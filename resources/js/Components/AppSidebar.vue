@@ -137,17 +137,17 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             :href="route(item.route)"
                             :data-tour="item.tour"
                             :class="cn(
-                                'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200 interactive-item',
+                                'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
                                 collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-10 gap-3 px-3',
                                 isActive(item.route)
-                                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/30'
-                                    : 'text-muted-foreground hover:bg-white/10 hover:text-foreground hover:translate-x-1',
+                                    ? 'glass-highlight text-primary'
+                                    : 'text-muted-foreground hover:bg-white/5 hover:text-foreground',
                             )"
                             :title="collapsed ? item.title : undefined"
                         >
                             <component
                                 :is="item.icon"
-                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110', isActive(item.route) && 'text-primary')"
+                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(item.route) ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')"
                             />
                             <span v-if="!collapsed" class="truncate flex-1">
                                 {{ item.title }}

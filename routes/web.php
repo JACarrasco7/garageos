@@ -66,6 +66,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/subscription/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel'])->name('subscription.cancel');
     Route::post('/subscription/resume', [SubscriptionController::class, 'resume'])->name('subscription.resume');
+    Route::get('/become-importer', function () {
+        return Inertia::render('Subscription/Importer');
+    })->name('subscription.importer');
 });
 
 Route::middleware(['auth', 'role:workshop'])->group(function () {

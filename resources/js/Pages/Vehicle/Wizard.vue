@@ -112,20 +112,14 @@ const submit = () => {
     <template #header>
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-foreground">Añadir vehículo</h1>
-          <p class="text-sm text-muted-foreground">Completa los pasos para registrar tu vehículo</p>
+          <h1 class="text-xl font-bold text-foreground">Nuevo vehículo</h1>
         </div>
-        <Button variant="ghost" size="sm" as-child>
-          <Link :href="route('vehicles.index')">
-            Cancelar
-          </Link>
-        </Button>
       </div>
     </template>
 
-    <div class="mx-auto max-w-4xl space-y-6">
-      <Card class="border backdrop-blur-xl bg-card/80">
-        <CardHeader>
+    <div class="mx-auto max-w-7xl space-y-6">
+
+        <CardHeader class="glass-panel">
           <div class="flex items-center justify-between">
             <CardTitle class="text-lg font-semibold">
               Paso {{ currentStep }} de {{ totalSteps }}
@@ -145,7 +139,7 @@ const submit = () => {
             />
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent class="glass-panel">
           <component
             :is="currentStepComponent"
             v-model="form"
@@ -154,13 +148,14 @@ const submit = () => {
             @submit="submit"
           />
         </CardContent>
-      </Card>
+
 
       <div class="flex items-center justify-between">
         <Button
           v-if="canGoBack"
           variant="ghost"
           size="lg"
+          class="text-muted-foreground hover:text-foreground"
           @click="prevStep"
         >
           Anterior
@@ -169,7 +164,7 @@ const submit = () => {
         <Button
           v-if="canGoNext"
           size="lg"
-          class="ml-auto"
+          class="ml-auto bg-accent text-accent-foreground hover:bg-accent/90"
           @click="nextStep"
         >
           Siguiente
@@ -178,7 +173,7 @@ const submit = () => {
         <Button
           v-if="currentStep === totalSteps"
           size="lg"
-          class="ml-auto"
+          class="ml-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
           :disabled="form.processing"
           @click="submit"
         >

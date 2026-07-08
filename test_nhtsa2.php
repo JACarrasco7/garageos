@@ -1,0 +1,1 @@
+<?php $r=file_get_contents("https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/Volkswagen/modelyear/2020?format=json");$d=json_decode($r,1);echo "Count: ".$d["Count"]."\n";if($d["Count"]>0){print_r(array_keys($d["Results"][0]));echo "\n";echo $d["Results"][0]["Model_Name"];}

@@ -78,20 +78,22 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
           <h1 class="text-3xl font-bold">Mis Importaciones</h1>
           <p class="text-muted-foreground mt-1">Gestiona tus trámites de importación DE→ES</p>
         </div>
-        <Link :href="route('imports.create')">
-          <Button>
-            <Plus class="h-4 w-4 mr-2" />
-            Nueva importación
-          </Button>
-        </Link>
       </div>
     </template>
 
     <div class="space-y-6">
-      <div v-if="imports.data.length === 0" class="text-center py-12">
-        <Car class="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-        <h3 class="text-lg font-semibold">No tienes importaciones</h3>
-        <p class="text-muted-foreground mt-2">Comienza una nueva importación desde Alemania</p>
+      <div v-if="imports.data.length === 0" class="text-center py-16">
+        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-purple-600 mb-6">
+          <Car class="h-10 w-10 text-white" />
+        </div>
+        <h3 class="text-xl font-semibold mb-2">No tienes importaciones</h3>
+        <p class="text-muted-foreground mb-6 max-w-md mx-auto">Comienza una nueva importación desde Alemania y lleva tu vehículo a España sin complicaciones</p>
+        <Link :href="route('imports.create')">
+          <Button size="lg" class="shadow-lg">
+            <Plus class="h-5 w-5 mr-2" />
+            Crear primera importación
+          </Button>
+        </Link>
       </div>
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -138,6 +140,15 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      <!-- Floating Add Button -->
+      <div class="fixed bottom-6 right-6 z-50">
+        <Link :href="route('imports.create')">
+          <Button size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700">
+            <Plus class="h-6 w-6" />
+          </Button>
+        </Link>
       </div>
     </div>
   </WebLayout>

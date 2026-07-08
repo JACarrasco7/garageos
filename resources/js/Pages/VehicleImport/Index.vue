@@ -33,7 +33,12 @@ const statusConfig: Record<string, { label: string; variant: 'default' | 'second
 
   <WebLayout>
     <template #header>
-      Importaciones
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold">Importaciones de Vehículos</h1>
+          <p class="text-muted-foreground mt-1">Gestiona las solicitudes de importación de vehículos</p>
+        </div>
+      </div>
     </template>
 
     <PageCard>
@@ -50,12 +55,18 @@ const statusConfig: Record<string, { label: string; variant: 'default' | 'second
       </template>
 
       <CardContent>
-        <div v-if="!imports?.data?.length" class="text-center py-12">
-          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-4">
-            <Car class="h-8 w-8 text-muted-foreground" />
+        <div v-if="!imports?.data?.length" class="text-center py-16">
+          <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-purple-600 mb-6">
+            <Car class="h-10 w-10 text-white" />
           </div>
-          <h3 class="font-medium text-foreground mb-1">No hay importaciones</h3>
-          <p class="text-sm text-muted-foreground">Crea tu primera importación</p>
+          <h3 class="text-xl font-semibold mb-2">No hay importaciones</h3>
+          <p class="text-muted-foreground mb-6 max-w-md mx-auto">Crea una nueva solicitud de importación de vehículo</p>
+          <Button as-child size="lg" class="shadow-lg">
+            <Link :href="route('imports.create')">
+              <Plus class="h-5 w-5 mr-2" />
+              Nueva Importación
+            </Link>
+          </Button>
         </div>
 
         <Table v-else>
@@ -88,5 +99,14 @@ const statusConfig: Record<string, { label: string; variant: 'default' | 'second
         </Table>
       </CardContent>
     </PageCard>
+
+    <!-- Floating Add Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+      <Button as-child size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700">
+        <Link :href="route('imports.create')">
+          <Plus class="h-6 w-6" />
+        </Link>
+      </Button>
+    </div>
   </WebLayout>
 </template>

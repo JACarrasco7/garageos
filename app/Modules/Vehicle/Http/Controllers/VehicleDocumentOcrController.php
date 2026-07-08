@@ -25,16 +25,25 @@ class VehicleDocumentOcrController extends Controller
             'document' => ['required', 'file', 'image', 'max:10240'],
         ]);
 
-        $path = Storage::put('temp/ocr', $validated['document']);
-        $fullPath = Storage::path($path);
+        $file = $validated['document'];
+        $name = 'ocr_'.uniqid().'.'.$file->extension();
+        $content = file_get_contents($file->getRealPath() ?: $file->getPathname());
+        Storage::put('temp/'.$name, $content);
+        $fullPath = Storage::path('temp/'.$name);
 
         $data = $this->ocrService->extractVehicleData($fullPath);
 
-        Storage::delete($path);
+        Storage::delete('temp/'.$name);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'extracted_data' => $data,
+            ]);
+        }
 
         return back()->with([
             'extracted_data' => $data,
-            'document_path' => $validated['document']->store('documents'),
+            'document_path' => 'temp/'.$name,
         ]);
     }
 }

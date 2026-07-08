@@ -22,8 +22,30 @@ class VehicleImportController extends Controller
     public function index(): Response
     {
         $imports = VehicleImport::where('user_id', auth()->id())
+            ->with(['importDocuments' => fn ($q) => $q->where('is_verified', true)])
             ->latest()
-            ->paginate(10);
+            ->paginate(10)
+            ->through(fn ($import) => [
+                'id' => $import->id,
+                'plate_original' => $import->plate_original,
+                'plate_new' => $import->plate_new,
+                'brand' => $import->brand,
+                'model' => $import->model,
+                'year' => $import->year,
+                'co2_emissions' => $import->co2_emissions,
+                'origin_country' => $import->origin_country,
+                'purchase_date' => $import->purchase_date?->format('Y-m-d'),
+                'arrival_date' => $import->arrival_date?->format('Y-m-d'),
+                'itv_deadline' => $import->itv_deadline?->format('Y-m-d'),
+                'current_step' => $import->current_step->value,
+                'current_step_label' => $import->current_step->getLabel(),
+                'current_step_order' => $import->current_step->getOrder(),
+                'needs_homologation' => $import->needs_homologation,
+                'status' => $import->status,
+                'progress_percentage' => $import->getProgressPercentage(),
+                'documents_count' => $import->importDocuments->count(),
+                'verified_documents_count' => $import->importDocuments->where('is_verified', true)->count(),
+            ]);
 
         return Inertia::render('Import/Index', [
             'imports' => $imports,

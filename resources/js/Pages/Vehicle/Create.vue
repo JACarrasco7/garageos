@@ -44,18 +44,7 @@ const submit = () => {
       Añadir Vehículo
     </template>
 
-    <PageCard class="max-w-2xl">
-      <template #title>
-        <CardHeader class="pb-3">
-          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-            <Car class="h-5 w-5" />
-            Nuevo vehículo
-          </CardTitle>
-        </CardHeader>
-      </template>
-
-      <CardContent>
-        <form @submit.prevent="submit" class="space-y-4">
+            <form @submit.prevent="submit" class="space-y-4">
           <div class="space-y-2">
             <Label for="plate">Matrícula</Label>
             <Input
@@ -144,6 +133,20 @@ const submit = () => {
             </Button>
           </div>
         </form>
+
+
+    <PageCard class="max-w-7xl">
+      <template #title>
+        <CardHeader class="pb-3">
+          <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+            <Car class="h-5 w-5" />
+            Nuevo vehículo
+          </CardTitle>
+        </CardHeader>
+      </template>
+
+      <CardContent>
+
       </CardContent>
     </PageCard>
   </WebLayout>

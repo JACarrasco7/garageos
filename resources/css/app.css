@@ -1,9 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 @import "tailwindcss";
-
-@import "tw-animate-css";
-
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -81,90 +76,90 @@
   --duration-normal: 280ms;
   --duration-slow: 480ms;
 
-  /* === Neutrals - Foundation === */
-  --background: #E8F5F0; /* Green Mist - Soft green background for glass contrast */
-  --foreground: #0F172A; /* Slate 900 - Carbon Fiber/Asphalt */
-  --card: oklch(1 0 0);
-  --card-foreground: #0F172A;
-  --popover: oklch(1 0 0);
-  --popover-foreground: #0F172A;
+  /* === Neutrals - Light Foundation (sólido y limpio) === */
+  --background: #FAFAF9; /* Off-white cálido */
+  --foreground: #18181B; /* Zinc 900 - texto principal */
+  --card: #FFFFFF; /* Card blanco puro */
+  --card-foreground: #18181B;
+  --popover: #FFFFFF;
+  --popover-foreground: #18181B;
 
   /* === Identity Colors - Motor Heritage === */
-  --primary: #0A3A2F; /* Nürburgring Green */
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #0A3A2F; /* Verde Nürburgring */
+  --primary-foreground: #FFFFFF;
   --sidebar-primary: #0A3A2F;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary-foreground: #FFFFFF;
 
   /* === Action Colors === */
-  --accent: #FF8000; /* McLaren Papaya Spark */
-  --accent-foreground: #FFFFFF;
-  --destructive: #CC0000; /* Ferrari Rosso Corsa */
+  --accent: #FF8000; /* Papaya Orange - McLaren Heritage */
+  --accent-foreground: #020617;
+  --destructive: #CC0000; /* Rojo Ferrari */
 
-  /* === Semantic States (NEW) === */
-  --success: #16A34A;       /* ITV OK / semáforo verde */
+  /* === Semantic States === */
+  --success: #16A34A;
   --success-foreground: #FFFFFF;
-  --warning: #F59E0B;       /* próximo service */
-  --warning-foreground: #1F2937;
-  --info: #318CE7;          /* info general */
+  --warning: #FBBF24;
+  --warning-foreground: #020617;
+  --info: #0053A0; /* Azul Alpine */
   --info-foreground: #FFFFFF;
-  --danger: #CC0000;        /* alias destructivo */
+  --danger: #CC0000;
   --danger-foreground: #FFFFFF;
 
-  /* === Heritage Palette - FIA Racing Colours (NEW) === */
-  --heritage-blue:   #318CE7; /* Bleu de France · Alpine F1 */
-  --heritage-silver: #B8B9BC; /* German Silver · Mercedes */
-  --heritage-yellow: #FAE042; /* Belgium Yellow · Spa */
-  --heritage-red:    #DC1F26; /* Japan Hi-Vis · Rising Sun */
-  --heritage-navy:   #002654; /* Le Mans Blue · Ford GT40 */
-  --heritage-bronze: #B08D57; /* Vintage Bronze · patina */
-  --heritage-copper: #B87333; /* Pure copper · patina aged */
+  /* === Heritage Palette === */
+  --heritage-green: #0A3A2F; /* Verde Nürburgring */
+  --heritage-green-light: #14532D; /* Variante clara */
+  --heritage-silver: #CBD5E1; /* Plata McLaren */
+  --heritage-papaya: #FF8000; /* Naranja McLaren */
+  --heritage-red: #CC0000; /* Rojo Ferrari */
+  --heritage-navy: #1E3A8A;
+  --heritage-bronze: #92400E;
 
   /* === Supporting Colors === */
-  --secondary: #CBD5E1; /* McLaren Silver 300 */
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;       /* Slate 100 · más suave */
-  --muted-foreground: #64748B; /* Slate 500 */
+  --secondary: #F4F4F5; /* Zinc 100 */
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F5;
+  --muted-foreground: #52525B; /* Zinc 600 - legible */
 
   /* === Structure === */
-  --border: #E2E8F0;       /* Slate 200 · más suave */
-  --input: #E2E8F0;
-  --ring: #0A3A2F;
+  --border: #E4E4E7; /* Zinc 200 - sutil pero visible */
+  --input: #FFFFFF;
+  --ring: #059669;
 
-  /* === Charts (rebalanceados a heritage) === */
-  --chart-1: #0A3A2F; /* Nürburgring Green */
-  --chart-2: #318CE7; /* Bleu de France */
-  --chart-3: #FF8000; /* Papaya */
-  --chart-4: #B08D57; /* Bronze */
-  --chart-5: #DC1F26; /* Japan Red */
+  /* === Charts === */
+  --chart-1: #059669;
+  --chart-2: #2563EB;
+  --chart-3: #D97706;
+  --chart-4: #92400E;
+  --chart-5: #DC2626;
 
-  /* === Sidebar === */
-  --sidebar: #F8FAFC;
-  --sidebar-foreground: #0F172A;
-  --sidebar-accent: #F1F5F9;
-  --sidebar-accent-foreground: #0F172A;
-  --sidebar-border: #E2E8F0;
-  --sidebar-ring: #0A3A2F;
+  /* === Sidebar - Light === */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #18181B;
+  --sidebar-accent: #ECFDF5; /* Mint 50 */
+  --sidebar-accent-foreground: #064E3B;
+  --sidebar-border: #E4E4E7;
+  --sidebar-ring: #059669;
 }
 
 .dark {
   /* === Neutrals - Dark Mode === */
-  --background: #020617; /* Slate 950 - Carbon Fiber/Asphalt Dark */
-  --foreground: #F8FAFC; /* Slate 50 */
-  --card: #0F172A;       /* Slate 900 · un punto más oscuro que antes */
+  --background: #020617; /* Carbon fiber dark */
+  --foreground: #F8FAFC;
+  --card: rgba(255, 255, 255, 0.05);
   --card-foreground: #F8FAFC;
-  --popover: #0F172A;
+  --popover: rgba(15, 23, 42, 0.95);
   --popover-foreground: #F8FAFC;
 
-  /* === Identity Colors === */
-  --primary: #22C55E; /* Green brillante sobre fondo oscuro · accesible */
+  /* === Identity Colors (dark) === */
+  --primary: #22C55E; /* Emerald brillante */
   --primary-foreground: #020617;
   --sidebar-primary: #22C55E;
   --sidebar-primary-foreground: #020617;
 
   /* === Action Colors === */
-  --accent: #FF9233; /* Papaya un punto más cálido para dark */
+  --accent: #FF9233; /* Papaya cálido */
   --accent-foreground: #020617;
-  --destructive: #EF4444;
+  --destructive: #F87171;
 
   /* === Semantic States === */
   --success: #22C55E;
@@ -177,13 +172,13 @@
   --danger-foreground: #020617;
 
   /* === Heritage Palette (dark) === */
-  --heritage-blue:   #60A5FA;
+  --heritage-green: #22C55E;
+  --heritage-green-light: #4ADE80;
   --heritage-silver: #D4D4D8;
-  --heritage-yellow: #FACC15;
-  --heritage-red:    #F87171;
-  --heritage-navy:   #3B82F6;
-  --heritage-bronze: #D4A574; /* más cálido sobre fondo oscuro */
-  --heritage-copper: #DA8A67;
+  --heritage-papaya: #FF8000;
+  --heritage-red: #F87171;
+  --heritage-navy: #3B82F6;
+  --heritage-bronze: #D4A574;
 
   /* === Supporting Colors === */
   --secondary: #1E293B;
@@ -217,14 +212,25 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
     font-family: var(--font-sans);
+    background-attachment: fixed;
+    min-height: 100vh;
   }
-  /* Default motorspace background for body */
+  /* Light mode body - sólido, sin gradient feo */
   body {
     background-color: var(--background);
+    background-image: none;
   }
+  /* Dark mode: deep carbon background */
+  .dark body {
+    background-color: #0A0F1A;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(245, 158, 11, 0.06) 0%, transparent 50%);
+  }
+}
   /* Custom Scrollbar - Space UI Style */
   ::-webkit-scrollbar {
     width: 8px;
@@ -261,7 +267,6 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
-}
 
 @layer utilities {
   .glass {
@@ -301,38 +306,84 @@
     box-shadow: 0 0 30px -5px oklch(0.65 0.20 145 / 0.4);
   }
 
-  /* Glass Minimalista - UI Space Style */
-  .glass-panel,
-  .glass-surface {
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    /* Sin box-shadow: causa el "doble fondo" en la esquina con scroll */
-  }
-  .glass-card {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-  }
-  .glass-item {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-  }
+  /* === Glassmorphism Profesional (adaptativo) === */
+  /* Dark mode glass */
   .dark .glass-panel,
   .dark .glass-surface {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-  .dark .glass-card {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .dark .glass-item {
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(10, 58, 47, 0.15);
+    backdrop-filter: blur(32px) saturate(150%);
+    -webkit-backdrop-filter: blur(32px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Light mode glass */
+  :root .glass-panel,
+  :root .glass-surface {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(32px) saturate(150%);
+    -webkit-backdrop-filter: blur(32px) saturate(150%);
+    border: 1px solid rgba(228, 228, 231, 0.8);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+      0 8px 32px rgba(0, 0, 0, 0.04);
+  }
+  /* Header/Main glass - más sólido */
+  .glass-content {
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(32px) saturate(150%);
+    -webkit-backdrop-filter: blur(32px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+      0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  /* Card glass - tinte frío */
+  .glass-card {
+    background: rgba(30, 41, 59, 0.3);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+  /* Item glass - más sutil */
+  .glass-item {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  /* Highlight glass - para elementos seleccionados */
+  .glass-highlight {
+    background: rgba(10, 58, 47, 0.08);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(10, 58, 47, 0.2);
+  }
+  /* Light mode overrides */
+  .light .glass-panel,
+  .light .glass-surface {
+    background: rgba(10, 58, 47, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+      0 8px 32px rgba(10, 58, 47, 0.1);
+  }
+  .light .glass-content {
+    background: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
+      0 8px 32px rgba(0, 0, 0, 0.1);
+  }
+  .light .glass-card {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+      0 8px 32px rgba(0, 0, 0, 0.08);
   }
 
   /* Enhanced Floating Shadows - Dark Mode */

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class VehicleDocumentOcrService
 {
-    protected string $apiKey;
+    protected ?string $apiKey;
     protected string $apiUrl = 'https://api.ocr.space/parse/image';
 
     public function __construct()
@@ -21,21 +21,42 @@ class VehicleDocumentOcrService
             return $this->extractLocal($imagePath);
         }
 
-        $response = Http::asForm()->post($this->apiUrl, [
-            'apikey' => $this->apiKey,
-            'language' => 'spa',
-            'isOverlayRequired' => 'true',
-            'file' => fopen($imagePath, 'r'),
-        ]);
+        try {
+            // OCR.space expects multipart upload with file attached
+            $response = Http::timeout(30)->attach(
+                'file', file_get_contents($imagePath), basename($imagePath)
+            )->post($this->apiUrl, [
+                'apikey' => $this->apiKey,
+                'language' => 'spa',
+                'isOverlayRequired' => 'false',
+                'detectOrientation' => 'true',
+                'scale' => 'true',
+                'OCREngine' => '2',
+            ]);
 
-        if (!$response->successful()) {
+            if (!$response->successful()) {
+                Log::warning('OCR.space error: '.$response->body());
+                return $this->extractLocal($imagePath);
+            }
+
+            $data = $response->json();
+
+            if (empty($data['ParsedResults'][0])) {
+                return $this->extractLocal($imagePath);
+            }
+
+            // Extraer texto plano del OCR (más fiable que TextOverlay)
+            $text = $data['ParsedResults'][0]['ParsedText'] ?? '';
+            if (empty(trim($text))) {
+                $lines = $data['ParsedResults'][0]['TextOverlay']['Lines'] ?? [];
+                $text = is_array($lines) ? implode("\n", array_column($lines, 'LineText')) : '';
+            }
+
+            return $this->parseVehicleText($text);
+        } catch (\Exception $e) {
+            Log::error('OCR.space exception: '.$e->getMessage());
             return $this->extractLocal($imagePath);
         }
-
-        $data = $response->json();
-        $text = $data['ParsedResults'][0]['TextOverlay']['Lines'] ?? [];
-
-        return $this->parseVehicleText($text);
     }
 
     protected function extractLocal(string $imagePath): array
@@ -74,6 +95,7 @@ class VehicleDocumentOcrService
             'brand' => null,
             'model' => null,
             'year' => null,
+            'registration_date' => null,
             'mileage_km' => null,
             'fuel_type' => null,
             'power_hp' => null,
@@ -87,6 +109,7 @@ class VehicleDocumentOcrService
         $data['brand'] = $this->extractBrand($text);
         $data['model'] = $this->extractModel($text);
         $data['year'] = $this->extractYear($text);
+        $data['registration_date'] = $this->extractRegistrationDate($text);
         $data['mileage_km'] = $this->extractMileage($text);
         $data['fuel_type'] = $this->extractFuelType($textLower);
         $data['power_hp'] = $this->extractPower($text);
@@ -130,6 +153,19 @@ class VehicleDocumentOcrService
     {
         if (preg_match('/(\d{1,3}(?:\.\d{3})*\s*(?:km|kilómetros))/i', $text, $matches)) {
             return (int) str_replace('.', '', str_replace('km', '', $matches[0]));
+        }
+        return null;
+    }
+
+    protected function extractRegistrationDate(string $text): ?string
+    {
+        if (preg_match('/matricul/i', $text)) {
+            if (preg_match('/(\d{4})-(\d{2})-(\d{2})/', $text, $matches)) {
+                return "{$matches[1]}-{$matches[2]}-{$matches[3]}";
+            }
+            if (preg_match('/(\d{2})\/(\d{2})\/(\d{4})/', $text, $matches)) {
+                return "{$matches[3]}-{$matches[2]}-{$matches[1]}";
+            }
         }
         return null;
     }

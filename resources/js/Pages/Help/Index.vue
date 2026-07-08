@@ -70,7 +70,7 @@ const openItem = ref<string | null>(null);
 <template>
     <WebLayout>
         <template #header>
-            Preguntas Frecuentes
+            Ayuda y Preguntas Frecuentes
         </template>
 
         <div class="max-w-4xl mx-auto py-8">
@@ -78,6 +78,10 @@ const openItem = ref<string | null>(null);
                 <HelpCircle class="w-8 h-8 text-primary" />
                 <h1 class="text-2xl font-bold">Preguntas Frecuentes</h1>
             </div>
+
+            <p class="text-muted-foreground mb-8">
+                Encuentra respuestas a las preguntas más comunes sobre importaciones de vehículos.
+            </p>
 
             <div class="space-y-6">
                 <PageCard v-for="(category, cIdx) in faqs" :key="cIdx">

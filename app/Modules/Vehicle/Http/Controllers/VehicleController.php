@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class VehicleController extends Controller
 {
@@ -29,7 +30,7 @@ class VehicleController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): SymfonyResponse
     {
         return redirect()->route('vehicles.wizard');
     }

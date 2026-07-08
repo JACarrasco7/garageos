@@ -5,7 +5,7 @@ defineSlots<{
 </script>
 
 <template>
-    <main class="glass-panel rounded-2xl p-6 md:p-8 border-white/20 shadow-sm h-full overflow-y-auto">
-            <slot />
+    <main class="glass-content rounded-2xl p-6 md:p-8 flex-1 overflow-y-auto">
+        <slot />
     </main>
 </template>

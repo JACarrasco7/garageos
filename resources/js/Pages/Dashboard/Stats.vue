@@ -139,13 +139,3 @@ const chartOptions = {
     </div>
   </WebLayout>
 </template>
-
-<style scoped>
-.glass-panel {
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-</style>
