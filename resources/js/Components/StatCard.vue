@@ -47,9 +47,8 @@ const accentText = computed(() => {
 
 const cardClasses = computed(() =>
     cn(
-        'group relative overflow-hidden rounded-2xl border backdrop-blur-xl p-5 transition-all duration-300',
-        'bg-card/80 border-border shadow-sm hover:bg-card hover:shadow-md',
-        'glass-kpi',
+        'group relative overflow-hidden rounded-2xl border backdrop-blur-md p-6 transition-all duration-300',
+        'bg-white/[0.04] border-white/5 hover:border-white/10',
         props.href && 'block cursor-pointer',
         props.class,
     ),
@@ -58,14 +57,6 @@ const cardClasses = computed(() =>
 
 <template>
     <Link v-if="href" :href="href" :class="cardClasses">
-        <div
-            :class="cn(
-                'absolute -top-12 -right-12 h-32 w-32 rounded-full blur-3xl opacity-40 transition-opacity duration-500',
-                accentBg,
-                'group-hover:opacity-60',
-            )"
-        />
-
         <div class="relative flex items-start justify-between gap-4">
             <div class="min-w-0 flex-1 space-y-2">
                 <p :class="cn('text-xs font-semibold uppercase tracking-wider', 'text-muted-foreground')">
@@ -99,8 +90,10 @@ const cardClasses = computed(() =>
 
             <div
                 :class="cn(
-                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-primary-foreground shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3',
-                    accentBg,
+                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl backdrop-blur-md border transition-transform duration-300 group-hover:scale-110',
+                    accent === 'primary' && 'bg-[#22C55E]/10 border-[#22C55E]/20 text-[#22C55E]',
+                    accent === 'accent' && 'bg-[#FF9233]/10 border-[#FF9233]/20 text-[#FF9233]',
+                    accent === 'destructive' && 'bg-[#F87171]/10 border-[#F87171]/20 text-[#F87171]',
                 )"
             >
                 <component :is="icon" class="h-5 w-5" />
@@ -119,14 +112,6 @@ const cardClasses = computed(() =>
     </Link>
 
     <div v-else :class="cardClasses">
-        <div
-            :class="cn(
-                'absolute -top-12 -right-12 h-32 w-32 rounded-full blur-3xl opacity-40 transition-opacity duration-500',
-                accentBg,
-                'group-hover:opacity-60',
-            )"
-        />
-
         <div class="relative flex items-start justify-between gap-4">
             <div class="min-w-0 flex-1 space-y-2">
                 <p :class="cn('text-xs font-semibold uppercase tracking-wider', 'text-muted-foreground')">
@@ -160,8 +145,10 @@ const cardClasses = computed(() =>
 
             <div
                 :class="cn(
-                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-primary-foreground shadow-lg transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3',
-                    accentBg,
+                    'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl backdrop-blur-md border transition-transform duration-300 group-hover:scale-110',
+                    accent === 'primary' && 'bg-[#22C55E]/10 border-[#22C55E]/20 text-[#22C55E]',
+                    accent === 'accent' && 'bg-[#FF9233]/10 border-[#FF9233]/20 text-[#FF9233]',
+                    accent === 'destructive' && 'bg-[#F87171]/10 border-[#F87171]/20 text-[#F87171]',
                 )"
             >
                 <component :is="icon" class="h-5 w-5" />

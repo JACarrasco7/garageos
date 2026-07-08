@@ -54,22 +54,24 @@ defineProps<{
             <!-- Dashboard Glassmorphism -->
         </template>
 
-        <!-- Liquid Glass Hero -->
+        <!-- Liquid Glass Hero - cristal puro con gradiente sutil -->
         <div
-            class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
+            class="relative overflow-hidden mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"
         >
-            <div class="glass-liquid rounded-3xl p-8">
+            <div class="relative bg-gradient-to-br from-white/[0.07] to-white/[0.02] backdrop-blur-md border border-white/10 rounded-2xl p-8 shadow-2xl">
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-[#22C55E]/10 rounded-full blur-3xl pointer-events-none"></div>
+
                 <p
-                    class="text-xs font-semibold uppercase tracking-[0.18em] text-primary/90"
+                    class="text-[10px] font-bold uppercase tracking-widest text-[#FF9233]"
                 >
-                    Panel principal
+                    Panel Principal
                 </p>
                 <h1
-                    class="mt-2 text-4xl font-bold tracking-tight text-foreground"
+                    class="mt-1 text-3xl font-bold tracking-tight text-foreground"
                 >
-                    Hola, <span class="text-gradient">conductor</span>
+                    Hola, conductor
                 </h1>
-                <p class="mt-1.5 text-base text-muted-foreground">
+                <p class="text-muted-foreground text-sm mt-1">
                     {{ vehicles?.length ?? 0 }}
                     {{
                         (vehicles?.length ?? 0) === 1
