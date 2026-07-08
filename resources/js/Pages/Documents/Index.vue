@@ -76,7 +76,7 @@ const documentLabels: Record<string, string> = {
               <div
                 v-for="doc in group"
                 :key="doc.id"
-                class="flex justify-between items-center p-3 rounded-lg glass-item hover:bg-accent/5 transition-colors"
+                class="flex justify-between items-center p-3 rounded-lg glass-panel bg-white/50 dark:bg-[#0f172a]/20 hover:bg-accent/5 transition-colors"
               >
                 <div>
                   <p class="font-medium text-foreground">{{ doc.title }}</p>

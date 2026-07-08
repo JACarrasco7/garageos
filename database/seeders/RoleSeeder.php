@@ -18,13 +18,13 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($roles as $name => $description) {
-            Role::create([
-                'name' => $name,
-                'description' => $description,
-            ]);
+            Role::firstOrCreate(
+                ['name' => $name],
+                ['description' => $description],
+            );
         }
 
-        $permissions = [
+        $permissionNames = [
             'admin.access_dashboard',
             'admin.manage_users',
             'admin.manage_roles',
@@ -34,8 +34,8 @@ class RoleSeeder extends Seeder
             'user.manage_profile',
         ];
 
-        foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+        foreach ($permissionNames as $permission) {
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
         $admin = Role::findByName('admin');

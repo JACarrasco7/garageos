@@ -37,6 +37,8 @@ Usuario por defecto:
 - Password: `admin`
 - Rol: `superadmin`
 
+> Los seeders usan `firstOrCreate` — son idempotentes, se pueden ejecutar múltiples veces sin errores.
+
 ## Configuración
 
 ### config/permission.php
@@ -84,16 +86,25 @@ $user->isAdmin();
 $user->isImporter();
 ```
 
+### Resolver plan actual
+```php
+$user->getPlanKey();  // 'free' | 'pro' | 'importer'
+```
+> Mapea `stripe_price` de la suscripción contra los `stripe_price_id` del config.
+> Si no hay suscripción activa, retorna `'free'`.
+
 ### Verificar feature
 ```php
 $user->hasFeature('marketplace.create');
 ```
+> Usa `getPlanKey()` internamente. Accede al config sin dot-notation (las keys como `vehicles.create` tienen dots).
 
 ### Verificar límite
 ```php
 $user->canCreateVehicle();
-$user->getVehicleLimit();
+$user->getVehicleLimit();  // 3 | null (ilimitado)
 ```
+> Lee desde `config('subscription.features')['vehicles.create']['limits']` directamente.
 
 ## Middleware
 
@@ -119,16 +130,43 @@ php artisan user:make-importer email@dominio.com
 php artisan user:make-importer email@dominio.com --force
 ```
 
-## Listener: AssignRoleOnSubscription
+## Listener: AssignRoleOnSubscription ⚠️ DESACTIVADO
 
-Escucha el evento `Login` y sincroniza los roles según la suscripción activa.
+~~Escucha el evento `Login` y sincroniza los roles según la suscripción activa.~~
+
+**DESACTIVADO** porque hacía `syncRoles(['user'])` en cada login, eliminando roles `admin`/`superadmin`.
+
+Se reactivará cuando el sistema de pagos esté operativo. Mientras tanto, los roles se asignan:
+- Al registrarse: `RegisteredUserController` asigna `user`
+- Manualmente vía seeder, Tinker o comando `user:make-importer`
+- En `SubscriptionController::success()` al completar checkout (cuando Stripe funcione)
 
 ## Testing
 
 ```php
 // Crear usuario con rol
-$user = $this->createUserWithRole('importer');
+$user = User::factory()->create();
+$user->assignRole('importer');
 
-// Crear usuario con suscripción
-$user = $this->createUserWithSubscription('pro');
+// Tests existentes
+php artisan test --filter=RolesTest           // 12 tests
+php artisan test --filter=SubscriptionHelpersTest  // 7 tests
 ```
+
+### RolesTest (12 tests)
+- Roles helpers (`isAdmin`, `isImporter`, `isUser`, `isSuperAdmin`)
+- Rol `workshop` existe en BD
+- Middleware `role:` permite/deniega según rol
+- Middleware requiere autenticación
+- `getPlanKey()` retorna `'free'` sin suscripción
+- `getVehicleLimit()` retorna 3 para free
+- `hasFeature()` para free (marketplace.view ✅, marketplace.create ❌)
+- Scopes `admins()`, `importers()`
+
+### SubscriptionHelpersTest (7 tests)
+- `SubscriptionHelper::getPlan()` retorna free con datos correctos
+- `canAddVehicle()` true sin vehículos
+- `getRemainingVehicles()` retorna 3 para free
+- Middleware `subscription:` redirige sin feature
+- Middleware requiere autenticación
+- Middleware `vehicle.limit` aplica a no suscritos

@@ -306,84 +306,38 @@
     box-shadow: 0 0 30px -5px oklch(0.65 0.20 145 / 0.4);
   }
 
-  /* === Glassmorphism Profesional (adaptativo) === */
-  /* Dark mode glass */
-  .dark .glass-panel,
-  .dark .glass-surface {
-    background: rgba(10, 58, 47, 0.15);
-    backdrop-filter: blur(32px) saturate(150%);
-    -webkit-backdrop-filter: blur(32px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-      0 8px 32px rgba(0, 0, 0, 0.2);
-  }
+  /* === Heritage Motorspace Glass Panel (único) === */
+  .glass-panel {
+    border-radius: 0.75rem;
+    border-width: 1px;
+    border-style: solid;
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    transition: all 0.3s ease;
 
-  /* Light mode glass */
-  :root .glass-panel,
-  :root .glass-surface {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(32px) saturate(150%);
-    -webkit-backdrop-filter: blur(32px) saturate(150%);
-    border: 1px solid rgba(228, 228, 231, 0.8);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
-      0 8px 32px rgba(0, 0, 0, 0.04);
+    /* Light mode - Heritage exact */
+    background: rgba(255, 255, 255, 0.65);
+    border-color: rgba(255, 255, 255, 0.8);
+    border-top-color: rgba(255, 255, 255, 0.12);
+    border-left-color: rgba(255, 255, 255, 0.12);
+    border-bottom-color: transparent;
+    border-right-color: transparent;
+    box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.03);
   }
-  /* Header/Main glass - más sólido */
-  .glass-content {
+  .dark .glass-panel {
     background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(32px) saturate(150%);
-    -webkit-backdrop-filter: blur(32px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-      0 8px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.12);
+    border-left-color: rgba(255, 255, 255, 0.12);
+    border-bottom-color: transparent;
+    border-right-color: transparent;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
   }
-  /* Card glass - tinte frío */
-  .glass-card {
-    background: rgba(30, 41, 59, 0.3);
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-      0 8px 32px rgba(0, 0, 0, 0.2);
+  .glass-panel:hover {
+    background: rgba(255, 255, 255, 0.7);
   }
-  /* Item glass - más sutil */
-  .glass-item {
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.04);
-  }
-  /* Highlight glass - para elementos seleccionados */
-  .glass-highlight {
-    background: rgba(10, 58, 47, 0.08);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(10, 58, 47, 0.2);
-  }
-  /* Light mode overrides */
-  .light .glass-panel,
-  .light .glass-surface {
-    background: rgba(10, 58, 47, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
-      0 8px 32px rgba(10, 58, 47, 0.1);
-  }
-  .light .glass-content {
-    background: rgba(255, 255, 255, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
-      0 8px 32px rgba(0, 0, 0, 0.1);
-  }
-  .light .glass-card {
-    background: rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
-      0 8px 32px rgba(0, 0, 0, 0.08);
+  .dark .glass-panel:hover {
+    background: rgba(15, 23, 42, 0.5);
   }
 
   /* Enhanced Floating Shadows - Dark Mode */
@@ -689,6 +643,7 @@
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     filter: none !important;
+    border-radius: 10px !important;
   }
 }
 

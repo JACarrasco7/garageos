@@ -70,7 +70,7 @@ const typeOptions = [
     </template>
 
     <div class="max-w-2xl mx-auto space-y-6">
-      <Card class="glass-surface border-0">
+      <Card class="glass-panel">
         <CardHeader>
           <CardTitle>Datos del servicio</CardTitle>
         </CardHeader>

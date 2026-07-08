@@ -147,7 +147,7 @@ const typeLabels: Record<string, string> = {
               class="relative pl-10"
             >
               <div class="absolute -left-3 w-7 h-7 rounded-full bg-primary border-4 border-background"></div>
-              <div class="rounded-xl glass-card p-4">
+              <div class="glass-panel p-4">
                 <div class="flex justify-between items-start">
                   <div>
                     <Badge variant="outline" class="text-xs uppercase">

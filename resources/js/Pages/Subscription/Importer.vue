@@ -53,7 +53,7 @@ const features = [
 
       <!-- Features -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card v-for="(feature, i) in features" :key="i" class="glass-surface">
+        <Card v-for="(feature, i) in features" :key="i" class="glass-panel">
           <CardHeader class="pb-3">
             <div class="flex items-center gap-3">
               <component :is="feature.icon" class="h-8 w-8 text-primary" />
@@ -67,7 +67,7 @@ const features = [
       </div>
 
       <!-- Pricing -->
-      <Card class="glass-surface">
+      <Card class="glass-panel">
         <CardHeader>
           <CardTitle class="text-2xl">Precio del Plan</CardTitle>
           <CardDescription>Acceso ilimitado a todas las funcionalidades</CardDescription>
@@ -104,7 +104,7 @@ const features = [
       </Card>
 
       <!-- Comparison -->
-      <Card class="glass-surface">
+      <Card class="glass-panel">
         <CardHeader>
           <CardTitle>Comparación de Planes</CardTitle>
         </CardHeader>

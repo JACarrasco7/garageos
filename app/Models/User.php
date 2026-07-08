@@ -117,12 +117,15 @@ class User extends Authenticatable
 
     /**
      * Check if user has access to a specific feature.
+     *
+     * NOTA: Usa acceso directo al array porque las keys (ej: 'vehicles.create')
+     * contienen dots que conflican con el accessor dot-notation de config().
      */
     public function hasFeature(string $feature): bool
     {
-        $features = config("subscription.features.{$feature}.plans", []);
+        $featureConfig = config('subscription.features')[$feature] ?? [];
 
-        return in_array($this->getPlanKey(), $features);
+        return in_array($this->getPlanKey(), $featureConfig['plans'] ?? []);
     }
 
     /**
@@ -130,7 +133,9 @@ class User extends Authenticatable
      */
     public function getVehicleLimit(): int|null
     {
-        return config("subscription.features.vehicles.create.limits.{$this->getPlanKey()}");
+        $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
+
+        return $limits[$this->getPlanKey()] ?? null;
     }
 
     /**

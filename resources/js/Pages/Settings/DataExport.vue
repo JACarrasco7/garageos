@@ -38,7 +38,7 @@ const deleteAccount = () => {
     </template>
 
     <div class="max-w-2xl space-y-6">
-      <Card class="glass-surface">
+      <Card class="glass-panel">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Download class="h-5 w-5" />
@@ -63,7 +63,7 @@ const deleteAccount = () => {
         </CardContent>
       </Card>
 
-      <Card class="glass-surface border-destructive">
+      <Card class="glass-panel border-destructive">
         <CardHeader>
           <CardTitle class="flex items-center gap-2 text-destructive">
             <AlertTriangle class="h-5 w-5" />

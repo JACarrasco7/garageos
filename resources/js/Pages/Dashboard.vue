@@ -58,7 +58,7 @@ defineProps<{
 
         <!-- Liquid Glass Hero - Heritage Motorspace UI -->
         <div class="relative mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div class="relative bg-white/65 dark:bg-[#0f172a]/40 backdrop-blur-xl border border-white/80 dark:border-white/[0.08] border-t border-l border-white/[0.12] border-b-transparent border-r-transparent shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] rounded-2xl p-8 overflow-hidden">
+            <div class="relative glass-panel p-8 overflow-hidden">
                 <div class="absolute -right-10 -top-10 w-40 h-40 bg-[#0A3A2F]/20 dark:bg-[#22C55E]/10 rounded-full blur-3xl pointer-events-none"></div>
 
                 <p class="text-[10px] font-bold uppercase tracking-widest text-[#FF9233]">
@@ -112,7 +112,7 @@ defineProps<{
         <!-- Glass Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Vehículos - Heritage Glass Panel -->
-            <div class="relative bg-white/65 dark:bg-[#0f172a]/40 backdrop-blur-xl border border-white/80 dark:border-white/[0.08] border-t border-l border-white/[0.12] border-b-transparent border-r-transparent shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] rounded-2xl overflow-hidden">
+            <div class="relative glass-panel overflow-hidden">
                 <div class="p-6 flex flex-col h-full">
                     <div class="flex flex-row items-center justify-between pb-4">
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
@@ -140,7 +140,7 @@ defineProps<{
                                 v-for="vehicle in vehicles"
                                 :key="vehicle.id"
                                 :href="route('vehicles.show', vehicle.id)"
-                                class="group flex items-center justify-between rounded-2xl p-4 bg-white/40 dark:bg-white/[0.03] border border-white/60 dark:border-white/[0.06] hover:bg-white/60 dark:hover:bg-white/[0.05] transition-all duration-200"
+                                class="group flex items-center justify-between glass-panel p-4 hover:bg-white/70 dark:hover:bg-[#0f172a]/50 transition-all duration-200"
                             >
                                 <div class="flex items-center gap-4">
                                     <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0A3A2F]/10 dark:bg-[#0A3A2F]/15 text-[#0A3A2F] dark:text-[#22C55E] border border-[#0A3A2F]/20 dark:border-[#0A3A2F]/20 backdrop-blur-md">
@@ -174,7 +174,7 @@ defineProps<{
             </div>
 
             <!-- Alertas - Heritage Glass Panel -->
-            <div class="relative bg-white/65 dark:bg-[#0f172a]/40 backdrop-blur-xl border border-white/80 dark:border-white/[0.08] border-t border-l border-white/[0.12] border-b-transparent border-r-transparent shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] rounded-2xl overflow-hidden">
+            <div class="relative glass-panel overflow-hidden">
                 <div class="p-6 flex flex-col h-full">
                     <div class="flex flex-row items-center justify-between pb-4">
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
@@ -199,7 +199,7 @@ defineProps<{
                             <div
                                 v-for="alert in alerts"
                                 :key="alert.id"
-                                class="flex items-start gap-4 rounded-2xl p-4 bg-white/40 dark:bg-white/[0.03] border border-white/60 dark:border-white/[0.06]"
+                                class="flex items-start gap-4 glass-panel p-4"
                             >
                                 <div class="flex h-11 w-11 items-center justify-center rounded-2xl shrink-0 bg-[#0A3A2F]/10 dark:bg-[#0A3A2F]/15 text-[#0A3A2F] dark:text-[#22C55E] border border-[#0A3A2F]/20 dark:border-[#0A3A2F]/20 backdrop-blur-md">
                                     <Wrench class="h-5 w-5" />

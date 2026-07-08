@@ -9,18 +9,21 @@ class SubscriptionHelper
     public static function getPlan(User $user): ?array
     {
         $planKey = $user->getPlanKey();
-        $planConfig = config("subscription.plans.{$planKey}");
+        $planConfig = config('subscription.plans')[$planKey] ?? null;
 
         if (! $planConfig) {
+            $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
+
             return [
                 'id' => 'free',
                 'name' => 'Gratuito',
-                'vehicle_limit' => config('subscription.features.vehicles.create.limits.free', 3),
+                'vehicle_limit' => $limits['free'] ?? 3,
                 'features' => ['marketplace.view', 'vehicles.create'],
             ];
         }
 
-        $vehicleLimit = config("subscription.features.vehicles.create.limits.{$planKey}");
+        $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
+        $vehicleLimit = $limits[$planKey] ?? null;
 
         return array_merge($planConfig, [
             'id' => $planKey,

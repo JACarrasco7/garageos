@@ -47,11 +47,7 @@ const accentText = computed(() => {
 
 const cardClasses = computed(() =>
     cn(
-        'group relative overflow-hidden rounded-2xl border backdrop-blur-xl p-6 transition-all duration-300',
-        'bg-white/65 dark:bg-[#0f172a]/40 border border-white/80 dark:border-white/[0.08]',
-        'border-t border-l border-white/[0.12] dark:border-t dark:dark:border-l dark:border-white/[0.12]',
-        'border-b-transparent border-r-transparent',
-        'shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]',
+        'group relative overflow-hidden glass-panel p-6 transition-all duration-300',
         'hover:bg-white/70 dark:hover:bg-[#0f172a]/50',
         props.href && 'block cursor-pointer',
         props.class,

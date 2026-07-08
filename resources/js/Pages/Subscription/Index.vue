@@ -37,7 +37,7 @@ function resume() {
 
     <div class="max-w-4xl space-y-6">
       <!-- Current subscription status -->
-      <Card v-if="subscribed" class="glass-surface border-0">
+      <Card v-if="subscribed" class="glass-panel">
         <CardHeader class="pb-3">
           <CardTitle class="flex items-center gap-2 text-lg font-semibold">
             <Shield class="h-5 w-5" />
@@ -73,7 +73,7 @@ function resume() {
           <Card
             v-for="plan in plans"
             :key="plan.id"
-            class="glass-surface border-0 transition-shadow"
+            class="glass-panel transition-shadow"
             :class="subscription?.stripe_price === plan.id ? 'ring-2 ring-primary' : ''"
           >
             <CardHeader class="text-center pb-3">
@@ -114,7 +114,7 @@ function resume() {
       </div>
 
       <!-- Become Importer CTA -->
-      <Card class="glass-surface border-[#0053A0]/20 bg-[#0053A0]/10 backdrop-blur-md">
+      <Card class="glass-panel border-[#0053A0]/20">
         <CardHeader>
           <CardTitle class="text-xl">¿Eres profesional en importaciones?</CardTitle>
           <CardDescription>

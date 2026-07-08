@@ -12,11 +12,13 @@ class SuperAdminSeeder extends Seeder
     public function run(): void
     {
         // Crear rol SuperAdmin
-        $superAdmin = Role::create([
-            'name' => 'superadmin',
-            'guard_name' => 'web',
-            'description' => 'Administrador total con acceso a todo',
-        ]);
+        $superAdmin = Role::firstOrCreate(
+            ['name' => 'superadmin'],
+            [
+                'guard_name' => 'web',
+                'description' => 'Administrador total con acceso a todo',
+            ]
+        );
 
         // Permisos para Stripe
         $stripePermissions = [
@@ -27,7 +29,7 @@ class SuperAdminSeeder extends Seeder
         ];
 
         foreach ($stripePermissions as $permission) {
-            Permission::create([
+            Permission::firstOrCreate([
                 'name' => $permission,
                 'guard_name' => 'web',
             ]);

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { Badge } from '@/Components/ui/badge'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/Components/ui/tabs'
+import { Tabs, TabsContent } from '@/Components/ui/tabs'
+import { Button } from '@/Components/ui/button'
+import { ArrowLeft, ArrowRight } from 'lucide-vue-next'
 
 export interface WizardStep {
   id: string
@@ -23,7 +24,7 @@ const props = withDefaults(defineProps<Props>(), {
   initialStep: '',
   showProgress: true,
   allowStepNavigation: true,
-  progressColor: 'bg-gradient-to-r from-[#0A3A2F] to-[#FF8000]'
+  progressColor: 'bg-gradient-to-r from-primary to-accent'
 })
 
 const emit = defineEmits<{
@@ -80,10 +81,6 @@ const prevStep = () => {
   }
 }
 
-const getStepIcon = (step: WizardStep) => {
-  return step.icon
-}
-
 defineExpose({
   nextStep,
   prevStep,
@@ -93,6 +90,8 @@ defineExpose({
   isLastStep: computed(() => activeTab.value === props.steps[props.steps.length - 1]?.id),
 })
 
+const getStepIcon = (step: WizardStep) => step.icon
+
 watch(() => props.initialStep, (newStep) => {
   if (newStep && newStep !== activeTab.value) {
     activeTab.value = newStep
@@ -101,73 +100,67 @@ watch(() => props.initialStep, (newStep) => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-5">
     <!-- Stepper Horizontal -->
-    <div v-if="showProgress" class="glass-panel rounded-xl p-6 border border-white/20 dark:border-white/10 shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] bg-white/65 dark:bg-[#0f172a]/40 backdrop-blur-xl">
+    <div v-if="showProgress" class="glass-panel px-4 py-3">
       <!-- Progress Info -->
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="h-2 w-48 md:w-64 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2 w-full">
+          <div class="h-1.5 w-full bg-border rounded-full overflow-hidden">
             <div
-              class="h-full rounded-full transition-all duration-700 ease-out"
-              :class="progressColor || 'bg-gradient-to-r from-[#0A3A2F] to-[#FF8000]'"
+              class="h-full rounded-full transition-all duration-700 ease-out borde"
+              :class="progressColor"
               :style="{ width: `${progressPercentage}%` }"
             />
           </div>
-          <span class="text-xs font-medium text-[#64748B] dark:text-slate-400">{{ progressPercentage }}%</span>
+          <span class="text-[11px] font-medium text-muted-foreground">{{ progressPercentage }}%</span>
         </div>
-        <span class="text-xs text-[#64748B] dark:text-slate-400">
-          Paso {{ currentStepData?.order ?? 1 }} de {{ steps.length }}
-        </span>
+        <!-- <span class="text-[11px] text-muted-foreground">
+          {{ currentStepData?.order ?? 1 }}/{{ steps.length }}
+        </span> -->
       </div>
 
-      <!-- Step Connector -->
+      <!-- Steps -->
       <div class="flex items-start justify-between">
         <div
           v-for="(step, index) in steps"
           :key="step.id"
           class="flex flex-col items-center flex-1 relative"
         >
-          <!-- Connector line -->
           <div
             v-if="index < steps.length - 1"
-            class="absolute top-4 left-[calc(50%+20px)] right-[calc(50%+20px)] h-0.5 z-0"
-            :class="isStepCompleted(step.id) ? 'bg-[#0A3A2F] dark:bg-[#22C55E]' : 'bg-slate-200 dark:bg-slate-700'"
+            class="absolute top-3.5 left-[calc(50%+16px)] right-[calc(50%+16px)] h-px z-0"
+            :class="isStepCompleted(step.id) ? 'bg-primary' : 'bg-border'"
           />
-
-          <!-- Step Circle -->
           <button
             :disabled="!isStepActive(step.order) || step.disabled"
-            class="relative z-10 flex flex-col items-center gap-1.5 group"
+            class="relative z-10 flex flex-col items-center gap-1 group cursor-pointer"
             @click="allowStepNavigation && isStepActive(step.order) ? goToStep(step.id) : null"
           >
-            <!-- Circle -->
             <div
-              class="flex items-center justify-center w-8 h-8 rounded-full border-2 transition-all duration-300"
+              class="flex items-center justify-center w-7 h-7 rounded-full border transition-all duration-300"
               :class="[
                 isStepCompleted(step.id)
-                  ? 'bg-[#0A3A2F] border-[#0A3A2F] text-white dark:bg-[#22C55E] dark:border-[#22C55E]'
+                  ? 'bg-primary border-primary text-primary-foreground'
                   : activeTab === step.id
-                    ? 'border-[#FF8000] bg-[#FF8000]/10 text-[#FF8000] shadow-[0_0_20px_rgba(255,128,0,0.3)]'
+                    ? 'border-accent bg-accent/10 text-accent'
                     : isStepActive(step.order)
-                      ? 'border-slate-300 dark:border-slate-600 bg-white dark:bg-transparent text-[#64748B]'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-300 dark:text-slate-700 cursor-not-allowed'
+                      ? 'border-border bg-card text-muted-foreground'
+                      : 'border-border bg-muted text-muted-foreground/30 cursor-not-allowed'
               ]"
             >
-              <component :is="getStepIcon(step)" class="h-4 w-4" />
+              <component :is="getStepIcon(step)" class="h-3.5 w-3.5" />
             </div>
-
-            <!-- Label -->
             <span
-              class="text-[10px] leading-tight text-center max-w-[80px] transition-colors hidden sm:block"
+              class="text-[12.5px] leading-tight text-center max-w-[72px] transition-colors"
               :class="[
                 isStepCompleted(step.id)
-                  ? 'text-[#0A3A2F] dark:text-[#22C55E] font-medium'
+                  ? 'text-primary font-medium'
                   : activeTab === step.id
-                    ? 'text-[#FF8000] font-semibold'
+                    ? 'text-accent font-semibold'
                     : isStepActive(step.order)
-                      ? 'text-[#64748B] dark:text-slate-400'
-                      : 'text-slate-300 dark:text-slate-700'
+                      ? 'text-muted-foreground'
+                      : 'text-muted-foreground/30'
               ]"
             >
               {{ step.label.replace(/^\d+\.\s*/, '') }}
@@ -177,9 +170,8 @@ watch(() => props.initialStep, (newStep) => {
       </div>
     </div>
 
-    <!-- Wizard Steps -->
+    <!-- Step Content -->
     <Tabs v-model="activeTab" class="w-full">
-      <!-- Tabs Content -->
       <TabsContent
         v-for="step in steps"
         :key="step.id"
@@ -191,5 +183,31 @@ watch(() => props.initialStep, (newStep) => {
         </div>
       </TabsContent>
     </Tabs>
+
+    <!-- Navigation Buttons -->
+    <div class="flex items-center justify-between pt-2">
+      <Button
+        v-if="!isFirstStep"
+        variant="outline"
+        size="sm"
+        class="gap-1.5"
+        @click="prevStep"
+      >
+        <ArrowLeft class="h-3.5 w-3.5" />
+        Anterior
+      </Button>
+      <div v-else />
+
+      <Button
+        v-if="!isLastStep"
+        variant="default"
+        size="sm"
+        class="gap-1.5"
+        @click="nextStep"
+      >
+        Siguiente
+        <ArrowRight class="h-3.5 w-3.5" />
+      </Button>
+    </div>
   </div>
 </template>
