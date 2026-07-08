@@ -1,17 +1,85 @@
 # Módulo VehicleImport
 
-> Wizard completo para importar vehículos Alemania → España con cálculo automático de impuestos.
+> Sistema completo de importación de vehículos Alemania → España con sourcing, pagos por hitos y ejecución.
 
 ---
 
-## 📋 Responsabilidades
+## 📋 Visión General del Flujo
 
-- Wizard de 6 pasos para importación DE→ES
-- Cálculo automático IEDMT, ITP, IVA según CO₂
-- Gestión de placas temporales alemanas
-- Alertas de caducidad de placas (30 días)
-- Documentos de importación (COC, ficha técnica, etc.)
-- Integración con gestoría y proveedores
+El módulo se divide en dos fases principales: **Sourcing** (búsqueda y contrato) y **Ejecución** (tramitación física y legal).
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             FASE 1: SOURCING                                │
+│  (Cliente solicita → Importador oferta → Contrato → Pago Reserva)          │
+└─────────────────────────────────────────────────────────────────────────────┘
+      ↓                           ↓                          ↓
+ [VehicleImportRequest] → [VehicleImportOffer] → [ImportContract]
+      ↓                           ↓                          ↓
+  Cliente busca        Importador ofrece      Pago H1 (20%)
+  vehículo específico   vehículos disponibles  al firmar
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           FASE 2: EJECUCIÓN (Wizard)                         │
+│               (Búsqueda/Verificación → Trámites → Entrega)                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+      ↓                          ↓                           ↓
+ [Verificación] → [Transporte → ITV → Impuestos → DGT → Placas] → [Entrega]
+      ↓                          ↓                           ↓
+ Importador         Proceso legal DE→ES           Pago H3 (30%)
+ encuentra coche    (Wizard 6 pasos)              al recibir
+      ↓                          ↓
+ Pago H2 (50%)               Creación Vehicle
+ (compra verificada)          en "Mi garaje"
+```
+
+### Fase 1: Sourcing (Antes del Wizard)
+
+1. **VehicleImportRequest**: El cliente define qué vehículo quiere (marca, modelo, presupuesto, etc.).
+2. **VehicleImportOffer**: Los importadores ofertan vehículos concretos que cumplen los criterios.
+3. **ImportContract**: El cliente acepta una oferta y se firma el contrato de importación.
+4. **Pago H1 (Reserva)**: 20% del total. Compromete al cliente y cubre gastos de búsqueda del importador.
+
+### Fase 2: Ejecución (El Wizard de 7 Pasos)
+
+El wizard inicia cuando el importador ha firmado el contrato con el cliente y debe buscar y tramitar el vehículo.
+
+1. **VERIFICATION** - Búsqueda y verificación del vehículo (Crítico - antes de pagar)
+   - Importador busca el coche según los criterios de la oferta
+   - Sube fotos y documentos (COC, Ficha Técnica DE, ITV DE)
+   - Sistema genera "Informe de Verificación" (Carfax mejorado)
+   - Cliente revisa el informe y aprueba
+   - **Evento:** `verification_status = 'CERTIFIED'` → Pago H2 (50%)
+
+2. **PURCHASE** - Confirmación de compra en Alemania
+   - Subir contrato de compraventa DE (Kaufvertrag)
+   - Verificación de identidad del vendedor
+   - Confirmación de VIN y placa original
+   - Inicio de trámites de exportación
+
+3. **TRANSPORT** - Transporte a España
+   - Gestión de placas temporales (Ausfuhrkennzeichen)
+   - Tracking logístico con eventos
+   - Seguro de transporte
+   - Fecha de llegada
+
+4. **ITV_INSPECTION** - ITV de importación
+   - Cita ITV
+   - Ficha técnica española
+   - Homologación si no hay COC
+   - **Evento:** ITV aprobada → Preparar impuestos
+
+5. **TAXES** - Liquidación de impuestos
+   - IEDMT (según CO₂)
+   - IVA o ITP
+   - IVTM
+
+6. **DGT_REGISTRATION** - Matriculación DGT
+   - Documentación completa
+
+7. **PLATES** - Placas físicas
+   - Montaje placas definitivas
+   - **Evento:** Entrega confirmada → Pago H3 (30%)
 
 ---
 

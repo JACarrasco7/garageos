@@ -96,19 +96,30 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
             <Link
                 :href="route('dashboard')"
                 :class="cn(
-                    'flex items-center gap-3 rounded-lg transition-all duration-200 hover:scale-105',
+                    'flex items-center gap-3 transition-all duration-200 hover:scale-105',
                     collapsed ? 'h-10 w-10 justify-center' : 'h-10 flex-1 px-2',
-                    'text-foreground hover:bg-muted/50'
+                    'dark:hover:bg-white/5',
+                    'hover:bg-slate-100',
                 )"
             >
                 <div
-                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary to-primary/80 text-primary-foreground shadow-lg interactive-item"
+                    class="flex h-9 w-9 shrink-0 items-center justify-center transition-all duration-300",
+                    'dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20',
+                    'bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20',
+                    'rounded-xl backdrop-blur-md',
+                ]"
                 >
                     <Car class="h-4 w-4" />
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span class="truncate font-bold text-foreground">GarageOS</span>
-                    <span class="truncate text-xs text-muted-foreground">
+                    <span class="truncate font-bold",
+                        'dark:text-white',
+                        'text-[#0F172A]',
+                    >GarageOS</span>
+                    <span class="truncate text-xs",
+                        'dark:text-muted-foreground',
+                        'text-[#64748B]',
+                    >
                         Gestión inteligente
                     </span>
                 </div>
@@ -124,10 +135,9 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
             >
                 <div
                     v-if="!collapsed"
-                    :class="cn(
-                        'px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors',
-                        'text-muted-foreground/70'
-                    )"
+                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors",
+                    'dark:text-muted-foreground/70',
+                    'text-[#64748B]',
                 >
                     {{ group.label }}
                 </div>
@@ -140,37 +150,33 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                 'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
                                 collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-10 gap-3 px-3',
                                 isActive(item.route)
-                                    ? 'glass-highlight text-primary border-l-2 border-primary rounded-l-lg'
-                                    : 'text-muted-foreground hover:bg-white/5 hover:text-foreground',
+                                    ? 'bg-[#0A3A2F]/10 text-[#0A3A2F] dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] border-l-2 border-[#0A3A2F] dark:border-[#22C55E] rounded-l-lg backdrop-blur-md'
+                                    : 'text-muted-foreground hover:bg-white/5 dark:hover:bg-white/5 hover:text-foreground',
                             )"
                             :title="collapsed ? item.title : undefined"
                         >
                             <component
                                 :is="item.icon"
-                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(item.route) ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground')"
+                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(item.route) ? 'text-[#0A3A2F] dark:text-[#22C55E]' : 'text-muted-foreground group-hover:text-foreground')"
                             />
                             <span v-if="!collapsed" class="truncate flex-1">
                                 {{ item.title }}
                             </span>
                             <span
                                 v-if="item.badge && !collapsed"
-                                :class="cn(
-                                    'flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold',
-                                    'bg-accent text-accent-foreground'
-                                )"
+                                class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold",
+                                'dark:bg-[#FF8000] dark:text-slate-950',
+                                'bg-[#FF8000] text-slate-950',
+                            ]"
                             >
                                 {{ item.badge }}
                             </span>
                             <span
                                 v-if="item.badge && collapsed"
-                                :class="cn('absolute top-1 right-1 h-2 w-2 rounded-full bg-accent badge-pulse')"
-                            />
-                            <span
-                                v-if="isActive(item.route)"
-                                :class="cn(
-                                    'absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-full',
-                                    'bg-primary shadow-[0_0_8px_rgba(10,58,47,0.6)]'
-                                )"
+                                class="absolute top-1 right-1 h-2 w-2 rounded-full badge-pulse",
+                                'dark:bg-[#FF8000]',
+                                'bg-[#FF8000]',
+                            ]
                             ></span>
                         </Link>
                     </li>
@@ -181,43 +187,63 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
         <!-- Footer / User -->
         <div
             :class="cn(
-                'shrink-0 border-t border-white/10 dark:border-white/10 p-2 transition-all duration-300'
+                'shrink-0 border-t p-2 transition-all duration-300',
+                'dark:border-white/5',
+                'border-white/80',
             )"
         >
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <button
                         :class="cn(
-                            'flex w-full items-center rounded-lg text-left transition-all duration-200 interactive-item',
+                            'flex w-full items-center rounded-lg text-left transition-all duration-200',
                             collapsed ? 'h-10 w-10 justify-center mx-auto' : 'gap-3 px-2 py-1.5',
-                            'hover:bg-muted/50'
+                            'dark:hover:bg-white/5',
+                            'hover:bg-slate-100',
                         )"
                     >
                         <div class="relative">
                             <Avatar :class="cn('shrink-0', collapsed ? 'h-8 w-8' : 'h-9 w-9')">
                                 <AvatarFallback
                                     :class="cn(
-                                        'rounded-lg bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-semibold shadow-lg',
+                                        'rounded-lg font-semibold',
                                         collapsed ? 'text-xs' : 'text-sm',
+                                        'dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20',
+                                        'bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20',
                                     )"
                                 >
                                     {{ (user?.name || 'U').charAt(0).toUpperCase() }}
                                 </AvatarFallback>
                             </Avatar>
-                            <span :class="cn('absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 bg-green-500 badge-pulse', 'border-card')"></span>
+                            <span :class="cn('absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 badge-pulse',
+                                'dark:border-slate-950/60 dark:bg-[#22C55E] dark:shadow-[0_0_8px_rgba(34,197,94,0.6)]',
+                                'border-white/80 bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.6)]',
+                            ]"></span>
                         </div>
                         <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                            <span class="truncate font-semibold text-foreground">
+                            <span class="truncate font-semibold",
+                                'dark:text-white',
+                                'text-[#0F172A]',
+                            >
                                 {{ user?.name || 'Usuario' }}
                             </span>
-                            <span class="truncate text-xs text-muted-foreground">
+                            <span class="truncate text-xs",
+                                'dark:text-muted-foreground',
+                                'text-[#64748B]',
+                            >
                                 {{ user?.email || '' }}
                             </span>
                         </div>
                     </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                    class="min-w-56 rounded-xl"
+                    :class="cn(
+                        'min-w-56 rounded-xl',
+                        'dark:bg-[#0f172a]/40 dark:border-white/[0.08] dark:backdrop-blur-xl',
+                        'dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]',
+                        'bg-white/65 border-white/80 backdrop-blur-xl',
+                        'shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]',
+                    )"
                     side="top"
                     align="end"
                     :side-offset="6"
@@ -226,21 +252,32 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                         <div
                             :class="cn(
                                 'flex items-center gap-3 px-2 py-2.5 text-left text-sm',
-                                'hover:bg-muted/50'
+                                'dark:hover:bg-white/5',
+                                'hover:bg-slate-100',
                             )"
                         >
                             <Avatar class="h-10 w-10 rounded-lg">
                                 <AvatarFallback
-                                    class="rounded-lg bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-semibold shadow-lg"
+                                    :class="cn(
+                                        'rounded-lg font-semibold',
+                                        'dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20',
+                                        'bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20',
+                                    )"
                                 >
                                     {{ (user?.name || 'U').charAt(0).toUpperCase() }}
                                 </AvatarFallback>
                             </Avatar>
                             <div class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold text-foreground">
+                                <span class="truncate font-semibold",
+                                    'dark:text-white',
+                                    'text-[#0F172A]',
+                                >
                                     {{ user?.name || 'Usuario' }}
                                 </span>
-                                <span class="truncate text-xs text-muted-foreground">
+                                <span class="truncate text-xs",
+                                    'dark:text-muted-foreground',
+                                    'text-[#64748B]',
+                                >
                                     {{ user?.email || '' }}
                                 </span>
                             </div>
@@ -250,7 +287,11 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                     <DropdownMenuItem as-child>
                         <Link
                             :href="route('profile.edit')"
-                            class="flex cursor-pointer items-center gap-2 transition-colors hover:bg-muted/50"
+                            :class="cn(
+                                'flex cursor-pointer items-center gap-2 transition-colors',
+                                'dark:hover:bg-white/5',
+                                'hover:bg-slate-100',
+                            )"
                         >
                             <User class="h-4 w-4" />
                             <span>Perfil</span>
@@ -262,7 +303,11 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             :href="route('logout')"
                             method="post"
                             as="button"
-                            class="flex w-full cursor-pointer items-center gap-2 transition-colors text-destructive hover:bg-destructive/10 focus:text-destructive"
+                            :class="cn(
+                                'flex w-full cursor-pointer items-center gap-2 transition-colors',
+                                'dark:text-[#CC0000] dark:hover:bg-[#CC0000]/10 dark:focus:text-[#CC0000]',
+                                'text-[#CC0000] hover:bg-[#CC0000]/10 focus:text-[#CC0000]',
+                            )"
                         >
                             <LogOut class="h-4 w-4" />
                             <span>Cerrar sesión</span>

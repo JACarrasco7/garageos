@@ -7,6 +7,7 @@ enum ImportStep: string
     case PURCHASE = 'purchase';
     case TRANSPORT = 'transport';
     case ITV_INSPECTION = 'itv_inspection';
+    case VERIFICATION = 'verification';
     case TAXES = 'taxes';
     case DGT_REGISTRATION = 'dgt_registration';
     case PLATES = 'plates';
@@ -18,6 +19,7 @@ enum ImportStep: string
             self::PURCHASE => 'Compra en Alemania',
             self::TRANSPORT => 'Transporte a España',
             self::ITV_INSPECTION => 'ITV de Importación',
+            self::VERIFICATION => 'Verificación de Documentos',
             self::TAXES => 'Liquidación de Impuestos',
             self::DGT_REGISTRATION => 'Matriculación DGT',
             self::PLATES => 'Placas Físicas',
@@ -31,10 +33,11 @@ enum ImportStep: string
             self::PURCHASE => 1,
             self::TRANSPORT => 2,
             self::ITV_INSPECTION => 3,
-            self::TAXES => 4,
-            self::DGT_REGISTRATION => 5,
-            self::PLATES => 6,
-            self::COMPLETED => 7,
+            self::VERIFICATION => 4,
+            self::TAXES => 5,
+            self::DGT_REGISTRATION => 6,
+            self::PLATES => 7,
+            self::COMPLETED => 8,
         };
     }
 
@@ -43,7 +46,8 @@ enum ImportStep: string
         return match ($this) {
             self::PURCHASE => self::TRANSPORT,
             self::TRANSPORT => self::ITV_INSPECTION,
-            self::ITV_INSPECTION => self::TAXES,
+            self::ITV_INSPECTION => self::VERIFICATION,
+            self::VERIFICATION => self::TAXES,
             self::TAXES => self::DGT_REGISTRATION,
             self::DGT_REGISTRATION => self::PLATES,
             self::PLATES => self::COMPLETED,
@@ -57,7 +61,8 @@ enum ImportStep: string
             self::PURCHASE => null,
             self::TRANSPORT => self::PURCHASE,
             self::ITV_INSPECTION => self::TRANSPORT,
-            self::TAXES => self::ITV_INSPECTION,
+            self::VERIFICATION => self::ITV_INSPECTION,
+            self::TAXES => self::VERIFICATION,
             self::DGT_REGISTRATION => self::TAXES,
             self::PLATES => self::DGT_REGISTRATION,
             self::COMPLETED => self::PLATES,
@@ -79,6 +84,7 @@ enum ImportStep: string
             self::ITV_INSPECTION => [
                 'ficha_itv_es',
             ],
+            self::VERIFICATION => [],
             self::TAXES => [
                 'modelo_576',
                 'modelo_309_300',

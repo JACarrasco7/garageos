@@ -37,9 +37,9 @@ class VehicleImportController extends Controller
                 'purchase_date' => $import->purchase_date?->format('Y-m-d'),
                 'arrival_date' => $import->arrival_date?->format('Y-m-d'),
                 'itv_deadline' => $import->itv_deadline?->format('Y-m-d'),
-                'current_step' => $import->current_step->value,
-                'current_step_label' => $import->current_step->getLabel(),
-                'current_step_order' => $import->current_step->getOrder(),
+                'current_step' => $import->current_step?->value ?? 'purchase',
+                'current_step_label' => $import->current_step?->getLabel() ?? 'Compra en Alemania',
+                'current_step_order' => $import->current_step?->getOrder() ?? 1,
                 'needs_homologation' => $import->needs_homologation,
                 'status' => $import->status,
                 'progress_percentage' => $import->getProgressPercentage(),
@@ -60,21 +60,23 @@ class VehicleImportController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'plate_original' => ['nullable', 'string', 'max:20'],
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],
-            'year' => ['required', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
-            'engine_cc' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'power_kw' => ['nullable', 'integer', 'min:0', 'max:2000'],
-            'co2_emissions' => ['nullable', 'integer', 'min:0', 'max:500'],
-            'origin_country' => ['nullable', 'string', 'size:2'],
+            'budget_min' => ['nullable', 'integer', 'min:0'],
+            'budget_max' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'link' => ['nullable', 'url', 'max:255'],
+            'min_year' => ['nullable', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
+            'min_power_kw' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'color' => ['nullable', 'string', 'max:50'],
+            'description' => ['nullable', 'string', 'max:2000'],
         ]);
 
         $import = VehicleImport::create([
             ...$validated,
             'user_id' => auth()->id(),
-            'origin_country' => $validated['origin_country'] ?? 'DE',
+            'origin_country' => 'DE',
             'current_step' => ImportStep::PURCHASE,
+            'status' => 'pending',
         ]);
 
         return redirect()->route('import.wizard', $import->id);
@@ -87,7 +89,7 @@ class VehicleImportController extends Controller
         $import->load(['importDocuments' => fn ($q) => $q->where('is_verified', true)]);
 
         return Inertia::render('Import/Wizard', [
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
             'steps' => collect(ImportStep::cases())
                 ->filter(fn ($step) => $step !== ImportStep::COMPLETED)
                 ->map(fn ($step) => [
@@ -114,7 +116,7 @@ class VehicleImportController extends Controller
         $import = $action->execute($import, $targetStep);
 
         return response()->json([
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
         ]);
     }
 
@@ -162,7 +164,7 @@ class VehicleImportController extends Controller
                 'id' => $document->id,
                 'is_verified' => $document->is_verified,
             ],
-            'import' => VehicleImportResource::make($document->vehicleImport),
+            'vehicleImport' => VehicleImportResource::make($document->vehicleImport),
         ]);
     }
 
@@ -178,7 +180,7 @@ class VehicleImportController extends Controller
         $import->update($validated);
 
         return response()->json([
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
         ]);
     }
 
@@ -197,7 +199,7 @@ class VehicleImportController extends Controller
         }
 
         return response()->json([
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
         ]);
     }
 
@@ -245,7 +247,7 @@ class VehicleImportController extends Controller
         }
 
         return response()->json([
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
             'message' => 'Entrega confirmada. Fondos H3 liberados al importador.',
         ]);
     }
@@ -258,7 +260,7 @@ class VehicleImportController extends Controller
         $import = $action->completeImport($import);
 
         return response()->json([
-            'import' => VehicleImportResource::make($import),
+            'vehicleImport' => VehicleImportResource::make($import),
         ]);
     }
 

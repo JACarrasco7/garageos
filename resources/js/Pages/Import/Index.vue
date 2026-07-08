@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
@@ -17,6 +18,7 @@ import {
   FileCheck,
   CreditCard,
 } from 'lucide-vue-next'
+import ImportRequestForm from '@/Components/ImportRequestForm.vue'
 
 interface VehicleImport {
   id: number
@@ -46,6 +48,8 @@ defineProps<{
   }
 }>()
 
+const showRequestForm = ref(false)
+
 const getStepIcon = (step: string) => {
   const icons = {
     purchase: Car,
@@ -73,12 +77,12 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
   <Head title="Importaciones" />
   <WebLayout>
     <template #header>
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold">Mis Importaciones</h1>
-          <p class="text-muted-foreground mt-1">Gestiona tus trámites de importación DE→ES</p>
-        </div>
-      </div>
+      <h1 class="text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
+        Mis Importaciones
+      </h1>
+      <p class="text-xs text-muted-foreground/70">
+        Gestiona tus trámites de importación DE→ES
+      </p>
     </template>
 
     <div class="space-y-6">
@@ -87,13 +91,11 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
           <Car class="h-10 w-10 text-white" />
         </div>
         <h3 class="text-xl font-semibold mb-2">No tienes importaciones</h3>
-        <p class="text-muted-foreground mb-6 max-w-md mx-auto">Comienza una nueva importación desde Alemania y lleva tu vehículo a España sin complicaciones</p>
-        <Link :href="route('imports.create')">
-          <Button size="lg" class="shadow-lg">
-            <Plus class="h-5 w-5 mr-2" />
-            Crear primera importación
-          </Button>
-        </Link>
+        <p class="text-muted-foreground mb-6 max-w-md mx-auto">Solicita una nueva importación de vehículo. Un representante te contactará para coordinar todos los detalles.</p>
+        <Button size="lg" class="shadow-lg" @click="showRequestForm = true">
+          <Plus class="h-5 w-5 mr-2" />
+          Solicitar primera importación
+        </Button>
       </div>
 
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -144,12 +146,13 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
 
       <!-- Floating Add Button -->
       <div class="fixed bottom-6 right-6 z-50">
-        <Link :href="route('imports.create')">
-          <Button size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700">
-            <Plus class="h-6 w-6" />
-          </Button>
-        </Link>
+        <Button size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700" @click="showRequestForm = true">
+          <Plus class="h-6 w-6" />
+        </Button>
       </div>
+
+      <!-- Import Request Form Modal -->
+      <ImportRequestForm :open="showRequestForm" @open-change="showRequestForm = $event" />
     </div>
   </WebLayout>
 </template>

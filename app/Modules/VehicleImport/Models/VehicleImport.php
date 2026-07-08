@@ -42,6 +42,14 @@ class VehicleImport extends Model
         'needs_homologation',
         'status',
         'rejection_reason',
+        'budget_min',
+        'budget_max',
+        'link',
+        'min_year',
+        'min_power_kw',
+        'color',
+        'description',
+        'step_completion',
     ];
 
     public function user(): BelongsTo
@@ -65,6 +73,7 @@ class VehicleImport extends Model
         'delivery_confirmed_at' => 'datetime',
         'needs_homologation' => 'boolean',
         'documents' => 'array',
+        'step_completion' => 'array',
         'current_step' => ImportStep::class,
     ];
 
@@ -172,7 +181,7 @@ class VehicleImport extends Model
     public function getProgressPercentage(): int
     {
         $order = $this->getCurrentStepOrder();
-        $totalSteps = 6;
+        $totalSteps = 7;
 
         return intdiv(($order - 1) * 100, $totalSteps);
     }

@@ -1,30 +1,27 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { useForm, Link, Head } from '@inertiajs/vue3';
+import { useForm, Head } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
-import Card from '@/Components/ui/card/Card.vue';
-import CardHeader from '@/Components/ui/card/CardHeader.vue';
-import CardTitle from '@/Components/ui/card/CardTitle.vue';
-import CardContent from '@/Components/ui/card/CardContent.vue';
-import Button from '@/Components/ui/button/Button.vue';
+import { Button } from '@/Components/ui/button';
+import { Badge } from '@/Components/ui/badge';
+import type { WizardStep } from '@/Components/Wizard.vue';
+import Wizard from '@/Components/Wizard.vue';
 import BasicData from './WizardSteps/BasicData.vue';
 import TechnicalSpecs from './WizardSteps/TechnicalSpecs.vue';
 import Photos from './WizardSteps/Photos.vue';
 import Documents from './WizardSteps/Documents.vue';
 import PurchaseInfo from './WizardSteps/PurchaseInfo.vue';
 import Review from './WizardSteps/Review.vue';
-import { cn } from '@/lib/utils';
 
-const currentStep = ref(1);
-const totalSteps = 6;
+const wizardRef = ref()
 
-const steps = [
-    { id: 1, title: 'Datos básicos', icon: 'car' },
-    { id: 2, title: 'Ficha técnica', icon: 'settings' },
-    { id: 3, title: 'Fotos', icon: 'image' },
-    { id: 4, title: 'Documentos', icon: 'file' },
-    { id: 5, title: 'Datos de compra', icon: 'shopping-cart' },
-    { id: 6, title: 'Revisar y crear', icon: 'check' },
+const wizardSteps: WizardStep[] = [
+  { id: 'basic_data', label: '1. Datos básicos', order: 1, icon: 'Car' },
+  { id: 'technical_specs', label: '2. Ficha técnica', order: 2, icon: 'Settings' },
+  { id: 'photos', label: '3. Fotos', order: 3, icon: 'Image' },
+  { id: 'documents', label: '4. Documentos', order: 4, icon: 'FileText' },
+  { id: 'purchase_info', label: '5. Datos de compra', order: 5, icon: 'ShoppingBag' },
+  { id: 'review', label: '6. Revisar y crear', order: 6, icon: 'CheckCircle2' },
 ];
 
 const form = useForm({
@@ -52,37 +49,6 @@ const form = useForm({
     official_consumption: null,
 });
 
-const currentStepComponent = computed(() => {
-    return {
-        1: BasicData,
-        2: TechnicalSpecs,
-        3: Photos,
-        4: Documents,
-        5: PurchaseInfo,
-        6: Review,
-    }[currentStep.value];
-});
-
-const canGoNext = computed(() => {
-    return currentStep.value < totalSteps;
-});
-
-const canGoBack = computed(() => {
-    return currentStep.value > 1;
-});
-
-const nextStep = () => {
-    if (canGoNext.value) {
-        currentStep.value++;
-    }
-};
-
-const prevStep = () => {
-    if (canGoBack.value) {
-        currentStep.value--;
-    }
-};
-
 const submit = () => {
     const formData = new FormData();
 
@@ -99,87 +65,97 @@ const submit = () => {
         forceFormData: true,
         onSuccess: () => {
             form.reset();
-            currentStep.value = 1;
+            wizardRef.value?.goToStep(wizardSteps[0].id);
         },
     });
 };
+
+const loadIcons = async () => {
+  const { Car, Settings, Image, FileText, ShoppingBag, CheckCircle2 } = await import('lucide-vue-next')
+  wizardSteps.forEach(step => {
+    const icons = { Car, Settings, Image, FileText, ShoppingBag, CheckCircle2 }
+    step.icon = icons[step.icon as keyof typeof icons] || Car
+  })
+}
+
+loadIcons()
 </script>
 
 <template>
-  <Head title="Añadir vehículo" />
+  <Head title="Nuevo vehículo" />
 
   <WebLayout>
     <template #header>
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-xl font-bold text-foreground">Nuevo vehículo</h1>
-        </div>
+      <div class="flex flex-col">
+        <h1 class="text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
+          Nuevo vehículo
+        </h1>
+        <p class="text-xs text-muted-foreground/70">
+          Completa los datos para añadir un nuevo vehículo a tu garaje
+        </p>
       </div>
     </template>
 
-    <div class="mx-auto max-w-7xl space-y-6">
+    <template #header-actions>
+      <Badge variant="outline" class="text-sm px-4 py-2">
+        Progreso: {{ Math.round((wizardRef?.currentStep ? wizardSteps.find(s => s.id === wizardRef.currentStep)?.order ?? 1 : 1) / wizardSteps.length * 100) }}%
+      </Badge>
+    </template>
 
-        <CardHeader class="glass-panel">
-          <div class="flex items-center justify-between">
-            <CardTitle class="text-lg font-semibold">
-              Paso {{ currentStep }} de {{ totalSteps }}
-            </CardTitle>
-            <span class="text-sm text-muted-foreground">
-              {{ steps[currentStep - 1].title }}
-            </span>
-          </div>
-          <div class="mt-4 flex items-center gap-2">
-            <div
-              v-for="step in steps"
-              :key="step.id"
-              :class="cn(
-                'flex-1 h-1 rounded-full transition-all duration-300',
-                step.id <= currentStep ? 'bg-primary' : 'bg-muted'
-              )"
-            />
-          </div>
-        </CardHeader>
-        <CardContent class="glass-panel">
-          <component
-            :is="currentStepComponent"
+    <div class="space-y-6">
+      <!-- Wizard -->
+      <Wizard
+        ref="wizardRef"
+        :steps="wizardSteps"
+      >
+        <template #basic_data="{ nextStep, prevStep }">
+          <BasicData
             v-model="form"
             @next="nextStep"
-            @back="prevStep"
             @submit="submit"
           />
-        </CardContent>
+        </template>
 
+        <template #technical_specs="{ nextStep, prevStep }">
+          <TechnicalSpecs
+            v-model="form"
+            @next="nextStep"
+            @submit="submit"
+          />
+        </template>
 
-      <div class="flex items-center justify-between">
-        <Button
-          v-if="canGoBack"
-          variant="ghost"
-          size="lg"
-          class="text-muted-foreground hover:text-foreground"
-          @click="prevStep"
-        >
-          Anterior
-        </Button>
+        <template #photos="{ nextStep, prevStep }">
+          <Photos
+            v-model="form"
+            @next="nextStep"
+            @submit="submit"
+          />
+        </template>
 
-        <Button
-          v-if="canGoNext"
-          size="lg"
-          class="ml-auto bg-accent text-accent-foreground hover:bg-accent/90"
-          @click="nextStep"
-        >
-          Siguiente
-        </Button>
+        <template #documents="{ nextStep, prevStep }">
+          <Documents
+            v-model="form"
+            @next="nextStep"
+            @submit="submit"
+          />
+        </template>
 
-        <Button
-          v-if="currentStep === totalSteps"
-          size="lg"
-          class="ml-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
-          :disabled="form.processing"
-          @click="submit"
-        >
-          {{ form.processing ? 'Guardando...' : 'Crear vehículo' }}
-        </Button>
-      </div>
+        <template #purchase_info="{ nextStep, prevStep }">
+          <PurchaseInfo
+            v-model="form"
+            @next="nextStep"
+            @submit="submit"
+          />
+        </template>
+
+        <template #review="{ nextStep, prevStep }">
+          <Review
+            v-model="form"
+            @next="nextStep"
+            @submit="submit"
+          />
+        </template>
+      </Wizard>
     </div>
   </WebLayout>
 </template>

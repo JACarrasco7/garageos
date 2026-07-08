@@ -25,11 +25,14 @@ interface VehicleImport {
   brand: string
   model: string
   year: number
-  current_step: Step
+  origin_country: string
+  current_step: string
   status: string
   arrival_date: string | null
   itv_deadline: string | null
   import_documents: ImportDocument[]
+  documents_count: number
+  verified_documents_count: number
 }
 
 interface Step {
@@ -52,7 +55,7 @@ const uploadForm = useForm({
 })
 
 const currentStepData = computed(() => {
-  return props.steps.find(s => s.id === props.vehicleImport.current_step?.id)
+  return props.steps.find(s => s.id === props.vehicleImport?.current_step)
 })
 
 const documentTypes: Record<string, string[]> = {
@@ -137,17 +140,20 @@ const loadProviders = () => {
 
   <WebLayout>
     <template #header>
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-2xl font-bold">{{ vehicleImport.brand }} {{ vehicleImport.model }} ({{ vehicleImport.year }})</h2>
-          <p class="text-sm text-muted-foreground">
-            Matrícula: {{ vehicleImport.plate_original }} → {{ vehicleImport.plate_new || 'Pendiente asignación' }}
-          </p>
-        </div>
-        <Badge :variant="vehicleImport.status === 'completed' ? 'success' : 'secondary'">
-          {{ vehicleImport.status }}
-        </Badge>
+      <div class="flex flex-col">
+        <h1 class="text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
+          Importación {{ vehicleImport.origin_country === 'DE' ? 'Alemania' : 'Extranjero' }} → España
+        </h1>
+        <p class="text-xs text-muted-foreground/70">
+          {{ vehicleImport.brand }} {{ vehicleImport.model }} ({{ vehicleImport.year }})
+        </p>
       </div>
+    </template>
+
+    <template #header-actions>
+      <Badge variant="outline" class="text-sm px-4 py-2">
+        {{ vehicleImport.documents_count }}/{{ vehicleImport.verified_documents_count }} documentos
+      </Badge>
     </template>
 
     <div class="space-y-6">
