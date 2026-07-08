@@ -77,7 +77,7 @@
   --duration-slow: 480ms;
 
   /* === Neutrals - Light Foundation (sólido y limpio) === */
-  --background: #FAFAF9; /* Off-white cálido */
+  --background: #F5F7FA; /* Gris azulado muy suave */
   --foreground: #18181B; /* Zinc 900 - texto principal */
   --card: #FFFFFF; /* Card blanco puro */
   --card-foreground: #18181B;
@@ -143,9 +143,9 @@
 
 .dark {
   /* === Neutrals - Dark Mode === */
-  --background: #020617; /* Carbon fiber dark */
+  --background: #0A0F1A; /* Carbon fiber oscuro */
   --foreground: #F8FAFC;
-  --card: rgba(255, 255, 255, 0.05);
+  --card: rgba(15, 23, 42, 0.6);
   --card-foreground: #F8FAFC;
   --popover: rgba(15, 23, 42, 0.95);
   --popover-foreground: #F8FAFC;
