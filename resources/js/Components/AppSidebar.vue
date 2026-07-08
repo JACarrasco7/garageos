@@ -96,7 +96,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 :class="cn(
                     'flex items-center gap-3 transition-all duration-200 hover:scale-105',
                     collapsed ? 'h-10 w-10 justify-center' : 'h-10 flex-1 px-2',
-                    'dark:hover:bg-white/5 hover:bg-slate-100',
+                    'dark:hover:bg-white/5 hover:bg-muted',
                 )"
             >
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20">
@@ -145,13 +145,13 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             </span>
                             <span
                                 v-if="item.badge && !collapsed"
-                                class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold bg-[#FF8000] text-slate-950 dark:bg-[#FF8000] dark:text-slate-950"
+                                class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold bg-[#FF8000]/10 text-[#FF8000] border border-[#FF8000]/20 dark:bg-[#FF8000]/15 dark:text-[#FF9233] dark:border-[#FF9233]/20"
                             >
                                 {{ item.badge }}
                             </span>
                             <span
                                 v-if="item.badge && collapsed"
-                                class="absolute top-1 right-1 h-2 w-2 rounded-full badge-pulse bg-[#FF8000] dark:bg-[#FF8000]"
+                                class="absolute top-1 right-1 h-2 w-2 rounded-full badge-pulse bg-[#FF8000]/10 text-[#FF8000] border border-[#FF8000]/20 dark:bg-[#FF8000]/15 dark:text-[#FF9233] dark:border-[#FF9233]/20"
                             ></span>
                         </Link>
                     </li>
@@ -171,8 +171,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                         :class="cn(
                             'flex w-full items-center rounded-lg text-left transition-all duration-200',
                             collapsed ? 'h-10 w-10 justify-center mx-auto' : 'gap-3 px-2 py-1.5',
-                            'dark:hover:bg-white/5 hover:bg-slate-100',
-                        )"
+                            'dark:hover:bg-white
                     >
                         <div class="relative">
                             <Avatar :class="cn('shrink-0', collapsed ? 'h-8 w-8' : 'h-9 w-9')">
@@ -215,7 +214,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                     <DropdownMenuLabel class="p-0 font-normal">
                         <div :class="cn(
                             'flex items-center gap-3 px-2 py-2.5 text-left text-sm',
-                            'dark:hover:bg-white/5 hover:bg-slate-100',
+                            'dark:hover:bg-white/5 hover:bg-muted',
                         )">
                             <Avatar class="h-10 w-10 rounded-lg">
                                 <AvatarFallback
@@ -244,7 +243,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             :href="route('profile.edit')"
                             :class="cn(
                                 'flex cursor-pointer items-center gap-2 transition-colors',
-                                'dark:hover:bg-white/5 hover:bg-slate-100',
+                                'dark:hover:bg-white/5 hover:bg-muted',
                             )"
                         >
                             <User class="h-4 w-4" />

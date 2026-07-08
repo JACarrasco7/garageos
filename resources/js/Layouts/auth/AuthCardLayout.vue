@@ -9,7 +9,7 @@ import { Car, Shield, Calendar, FileText, Wrench } from 'lucide-vue-next';
             <!-- Logo & Branding -->
             <div class="text-center mb-8">
                 <Link href="/" class="inline-flex items-center gap-3 mb-4">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary to-primary/80 text-primary-foreground shadow-lg">
+                    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0A3A2F] text-white border border-[#0A3A2F]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(10,58,47,0.15)]">
                         <Car class="h-7 w-7" />
                     </div>
                     <div class="text-left">

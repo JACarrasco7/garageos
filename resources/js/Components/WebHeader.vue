@@ -23,15 +23,15 @@ const user = (page.props.auth as any)?.user;
             </div>
 
             <!-- Global Search - cristal premium -->
-            <div class="hidden md:flex items-center relative max-w-md w-full">
+            <!-- <div class="hidden md:flex items-center relative max-w-md w-full">
                 <div class="absolute left-3 h-4 w-4 flex items-center justify-center">
                     <Search class="h-4 w-4 text-muted-foreground" />
                 </div>
                 <Input
                     placeholder="Buscar vehículo, documento..."
-                    class="pl-9 h-9 text-sm transition-all duration-300 bg-white/60 border-white/70 focus:bg-white/70 text-slate-900 placeholder:text-slate-500 dark:bg-white/5 dark:border-white/10 dark:focus:bg-white/10 dark:text-foreground dark:placeholder:text-muted-foreground/70"
+                    class="pl-9 h-9 text-sm transition-all duration-300 bg-white/60 border-white/70 focus:bg-white/70 text-foreground placeholder:text-muted-foreground dark:bg-white/5 dark:border-white/10 dark:focus:bg-white/10 dark:text-foreground dark:placeholder:text-muted-foreground/70"
                 />
-            </div>
+            </div> -->
         </div>
 
         <div class="flex items-center gap-3">
@@ -40,7 +40,7 @@ const user = (page.props.auth as any)?.user;
             <Button
                 variant="ghost"
                 size="icon"
-                class="rounded-full h-9 w-9 transition-all duration-200 hover:bg-slate-100 text-slate-900 dark:hover:bg-white/10 dark:text-foreground"
+                class="rounded-full h-9 w-9 transition-all duration-200 hover:bg-muted text-foreground dark:hover:bg-white/10 dark:text-foreground"
             >
                 <div class="relative">
                     <Bell class="h-4 w-4" />

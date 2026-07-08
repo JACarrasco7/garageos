@@ -163,7 +163,7 @@ onMounted(() => {
               </p>
             </div>
           </div>
-          <Badge :class="notification.enabled ? 'bg-green-500' : 'bg-gray-500'">
+          <Badge :class="notification.enabled ? 'bg-green-500' : 'bg-muted'">
             {{ notification.enabled ? 'Activado' : 'Desactivado' }}
           </Badge>
         </div>

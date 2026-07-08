@@ -29,28 +29,28 @@ const stats = [
     title: 'Total Vehículos',
     value: props.vehicles.length,
     icon: Car,
-    color: 'from-primary/10 to-accent/10',
+    color: 'bg-[#0A3A2F]/10',
     iconColor: 'text-primary',
   },
   {
     title: 'Activos',
     value: props.vehicles.filter(v => v.status !== 'maintenance').length,
     icon: CheckCircle2,
-    color: 'from-green-500/10 to-emerald-500/10',
+    color: 'bg-[#22C55E]/10',
     iconColor: 'text-green-600 dark:text-green-400',
   },
   {
     title: 'En mantenimiento',
     value: props.vehicles.filter(v => v.status === 'maintenance').length,
     icon: Wrench,
-    color: 'from-accent/10 to-orange-500/10',
+    color: 'bg-[#FF9233]/10',
     iconColor: 'text-accent',
   },
   {
     title: 'Pendientes',
     value: props.vehicles.filter(v => v.status === 'pending').length,
     icon: Clock,
-    color: 'from-destructive/10 to-red-500/10',
+    color: 'bg-[#F87171]/10',
     iconColor: 'text-destructive',
   },
 ]
@@ -70,7 +70,7 @@ const stats = [
             Vehículos asignados para mantenimiento
           </p>
         </div>
-        <Button as-child class="bg-gradient-to-r from-primary to-primary/80 hover:shadow-lg hover:shadow-primary/25 hover:scale-105 transition-all duration-200">
+        <Button as-child class="bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 border border-[#0A3A2F]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
           <Link :href="route('vehicles.create')">
             <Car class="mr-2 h-4 w-4" />
             Nuevo vehículo
@@ -84,10 +84,10 @@ const stats = [
           :key="stat.title"
           class="group transition-all duration-300 overflow-hidden relative"
         >
-          <div :class="['absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500', stat.color]" />
+          <div :class="['absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500', stat.color]" />
           <CardContent class="p-6 relative">
             <div class="flex items-center justify-between">
-              <div :class="['h-12 w-12 rounded-xl bg-gradient-to-br flex items-center justify-center shadow-sm', stat.color]">
+              <div :class="['h-12 w-12 rounded-xl flex items-center justify-center border backdrop-blur-md', stat.color, stat.iconColor]">
                 <component :is="stat.icon" :class="['h-6 w-6', stat.iconColor]" />
               </div>
             </div>
@@ -103,7 +103,7 @@ const stats = [
         <template #title>
           <CardHeader class="border-b border-border/50">
             <CardTitle class="flex items-center gap-2">
-              <div class="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+              <div class="h-8 w-8 rounded-lg bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20 flex items-center justify-center">
                 <Car class="h-4 w-4 text-primary" />
               </div>
               Vehículos asignados

@@ -55,9 +55,9 @@ const getStatusColor = (status: string) => {
     case 'active': return 'bg-green-500'
     case 'sold': return 'bg-blue-500'
     case 'reserved': return 'bg-yellow-500'
-    case 'draft': return 'bg-gray-500'
+    case 'draft': return 'bg-muted'
     case 'expired': return 'bg-red-500'
-    default: return 'bg-gray-500'
+    default: return 'bg-muted'
   }
 }
 

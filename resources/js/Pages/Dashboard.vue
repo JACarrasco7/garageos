@@ -118,7 +118,7 @@ defineProps<{
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
                             Mis Vehículos
                         </h3>
-                        <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-slate-900 dark:text-foreground">
+                        <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-muted dark:hover:bg-white/5 text-foreground dark:text-foreground">
                             <Link :href="route('vehicles.index')" class="flex items-center gap-1.5">
                                 Ver todos
                                 <ArrowRight class="h-4 w-4" />
@@ -180,7 +180,7 @@ defineProps<{
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
                             Alertas recientes
                         </h3>
-                        <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-slate-100 dark:hover:bg-white/5 text-slate-900 dark:text-foreground">
+                        <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-muted dark:hover:bg-white/5 text-foreground dark:text-foreground">
                             <Link :href="route('alerts.index' as any)" class="flex items-center gap-1.5">
                                 Ver todas
                                 <ArrowRight class="h-4 w-4" />

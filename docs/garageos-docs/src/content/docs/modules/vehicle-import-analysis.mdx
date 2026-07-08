@@ -1,0 +1,205 @@
+---
+title: VehicleImport (Análisis Crítico)
+description: Revisión de pasos, lógica, orden y organización de datos del wizard de importación.
+---
+
+# Análisis Crítico del Wizard de Importación
+
+> Revisión de pasos, lógica, orden y organización de datos
+
+---
+
+## 🔍 Estado Actual: Problemas Identificados
+
+### Problema 1: **Falta el paso "Verification"**
+
+**Situación:**
+- El wizard tiene 7 pasos definidos en `Wizard.vue`: `verification, purchase, transport, itv_inspection, taxes, dgt_registration, plates`
+- Solo existen 6 archivos de pasos: `Purchase, Transport, ItvInspection, Taxes, DgtRegistration, Plates`
+- El paso `verification` no tiene componente
+
+**Impacto:** El flujo de pago H2 (50%) no tiene un trigger claro. Según la documentación:
+> "Evento: `verification_status = 'CERTIFIED'` → Pago H2 (50%)"
+
+Sin este paso, no se puede implementar el flujo de pagos por hitos correctamente.
+
+---
+
+### Problema 2: **"Purchase" contiene datos de "Verification"**
+
+**Situación actual en `Purchase.vue`:**
+```typescript
+const form = useForm({
+  seller_name: '',
+  seller_contact: '',
+  vehicle_price: '',           // ✅ OK: Pago al vendedor
+  currency: 'EUR',
+  purchase_country: 'DE',
+  purchase_date: '',           // ✅ OK: Fecha de transacción
+  vin: '',                     // ❌ INCORRECTO: Esto es del paso Verification
+  brand: '',                   // ❌ INCORRECTO: Esto es del paso Verification
+  model: '',                   // ❌ INCORRECTO: Esto es del paso Verification
+  year: '',                    // ❌ INCORRECTO: Esto es del paso Verification
+  engine_cc: '',               // ❌ INCORRECTO: Esto es del paso Verification
+  power_kw: '',                // ❌ INCORRECTO: Esto es del paso Verification
+  co2_emissions: '',           // ❌ INCORRECTO: Esto es del paso Verification
+  invoice_file: null,          // ✅ OK: Comprobante del pago
+  coc_file: null,              // ❌ INCORRECTO: Esto es del paso Verification
+  technical_data_file: null,   // ❌ INCORRECTO: Esto es del paso Verification
+  original_itv_file: null,     // ❌ INCORRECTO: Esto es del paso Verification
+})
+```
+
+**¿Por qué es incorrecto?**
+- En el paso "Purchase" el coche **YA ESTÁ VERIFICADO Y APROBADO** por el cliente
+- El VIN, marca, modelo, etc. se definen cuando el importador encuentra el vehículo (paso 1)
+- Preguntar estos datos en el paso 2 es redundante y propenso a errores
+
+---
+
+### Problema 3: **Orden lógico vs. Realidad legal**
+
+**Orden actual:**
+1. Verification ← NUEVO
+2. Purchase (contiene datos del vehículo) ← PROBLEMA
+3. Transport
+4. ITV
+5. Taxes
+6. DGT
+7. Plates
+
+**Orden real según trámite legal:**
+```
+[Encontrar coche] → [Verificar/Inspeccionar] → [Comprar] → [Exportar] → [Transportar]
+     ↓                    ↓                       ↓           ↓            ↓
+   Paso 1              Paso 1 (parte)           Paso 2      Paso 2      Paso 3
+  Verification      Verification (en DE)      Purchase   Placas TP   Transport
+                                                                              ↓
+                                                                           Paso 4
+                                                                             ITV
+                                                                              ↓
+                                                                           Paso 5
+                                                                         Impuestos
+                                                                              ↓
+                                                                           Paso 6
+                                                                             DGT
+                                                                              ↓
+                                                                           Paso 7
+                                                                          Placas ES
+```
+
+**Problema:** "Exportar" y "Placas temporales" están mezclados en pasos diferentes.
+
+---
+
+## 📋 Propuesta de Reestructuración
+
+### Nueva Estructura de 7 Pasos
+
+| # | Paso | Datos Principal | Evento Clave | Pago Asociado |
+|---|------|-----------------|--------------|---------------|
+| 1 | **Discovery** | VIN, ubicación, fotos DE, link anunciado, precio DE | Importador encuentra coche | Ninguno |
+| 2 | **Verification** | Documentos (COC, Ficha DE, ITV DE), fotos completas, informe certificado | `verification_status = 'CERTIFIED'` | **H2 (50%)** |
+| 3 | **Purchase** | Contrato Kaufvertrag, precio pagado, fecha compra, vendedor confirmado | `purchase_status = 'PAID'` | Ninguno (dinero ya viajó) |
+| 4 | **Export & Transport** | Placas temporales, seguro export, tracking, fotos transporte | Llegada a España | Ninguno |
+| 5 | **ITV & Homologation** | Cita ITV, ficha técnica ES, certificado ITV | `itv_status = 'PASSED'` | Ninguno |
+| 6 | **Taxes & DGT** | IEDMT, IVA/ITP, permiso circulación, tarjeta ITV | `dgt_status = 'REGISTERED'` | Ninguno |
+| 7 | **Delivery** | Placas ES montadas, foto final, entrega confirmada | `delivery_status = 'CONFIRMED'` | **H3 (30%)** |
+
+---
+
+## 🎯 Lógica de Cada Paso (Propuesto)
+
+### Paso 1: Discovery (El importador encuentra el coche)
+
+**Responsable:** Importador
+**Quién ve:** Importador (privado), Cliente (solo básico)
+
+**Datos:**
+```typescript
+{
+  vin: string,                    // Obligatorio, 17 caracteres
+  source_link: string,            // URL del anuncio (Mobile.de, AutoScout24, etc.)
+  source_country: 'DE',           // País de origen
+  city: string,                   // Ciudad donde está el coche
+  distance_km: number,            // Distancia al importador (para cálculo coste transporte)
+  initial_price_eur: number,      // Precio del anuncio (sin impuestos ES)
+  photos_exterior: File[],        // 4-6 fotos: frontal, lateral, trasera, interior, motor
+  seller_type: 'dealer' | 'private', // Tipo de vendedor
+  notes: string                   // Observaciones del importador
+}
+```
+
+**Lógica:**
+- El importador busca coches según los criterios de la oferta aceptada
+- Sube fotos y el link del anuncio
+- El cliente solo ve "Coche encontrado" con fotos básicas, sin acceder al link (para que no se salte)
+- Si el cliente no le gusta, puede pedir que se busque otro (coste extra según contrato)
+
+**Validación:**
+- VIN debe tener 17 caracteres
+- Mínimo 4 fotos
+- Precio debe estar en rango de la oferta (+/- 10%)
+
+---
+
+### Paso 2: Verification (Informe certificado del vehículo)
+
+**Responsable:** Importador + Sistema
+**Quién ve:** Cliente (todos los datos)
+
+**Datos:**
+```typescript
+{
+  vin: string,                    // (heredado de Discovery)
+  brand: string,                  // (autocompletado del VIN)
+  model: string,                  // (autocompletado del VIN)
+  year: number,                   // (autocompletado del VIN)
+  engine_cc: number,              // (autocompletado del VIN)
+  power_kw: number,               // (autocompletado del VIN)
+  co2_emissions: number,          // (autocompletado del VIN)
+  fuel_type: string,              // (autocompletado del VIN)
+  transmission: string,           // (autocompletado del VIN)
+  odometer_km: number,            // Kilometraje real (manual)
+  has_coc: boolean,               // Tiene Certificado de Conformidad
+  coc_file: File,                 // Subida del CoC
+  technical_data_file: File,      // Ficha técnica alemana
+  original_itv_file: File,        // ITV original (TÜV, DEKRA)
+  photos_detailed: File[],        // Fotos detalladas: motor, chasis, neumáticos, etc.
+  inspection_date: string,        // Fecha de inspección del importador
+  inspection_notes: string,       // Notas de la inspección física
+  verification_status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'CERTIFIED'
+}
+```
+
+**Lógica:**
+1. El importador sube los documentos oficiales
+2. El sistema intenta decodificar el VIN (API NHTSA u otras)
+3. El importador añade fotos detalladas y notas de inspección
+4. El sistema genera el "Informe de Verificación":
+   - Datos técnicos
+   - Estado general (golpes, óxido, mecánica)
+   - Historial (consultas a bases de datos)
+   - Validez de documentos
+   - Recomendaciones
+5. El cliente revisa el informe y aprueba o rechaza
+6. Si aprueba → `verification_status = 'CERTIFIED'` → Dispara pago H2
+
+**Validación:**
+- VIN debe coincidir con el paso Discovery
+- Documentos obligatorios: CoC, Ficha técnica DE, ITV DE
+- Datos técnicos deben ser consistentes entre documentos
+- Si no hay CoC → Marca "homologación requerida" (alerta para paso ITV)
+
+---
+
+### Paso 3: Purchase (Confirmación de compra en Alemania)
+
+**Responsable:** Importador
+**Quién ve:** Cliente (resumen)
+
+**Datos:**
+```typescript
+{
+  vin: string,                    // (heredado, read-only)
+  purchase_price_eur: number,     // Precio pagado al vendedor (puede diferir del inicial)

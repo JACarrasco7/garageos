@@ -47,7 +47,7 @@ defineProps<{
     <MobileHeader title="GarageOS" />
 
     <div class="p-4 space-y-4">
-      <MobileCard class="p-4 bg-linear-to-br from-primary/10 to-accent/10">
+      <MobileCard class="p-4 bg-[#0A3A2F]/10 border border-[#0A3A2F]/20 backdrop-blur-md">
         <div class="flex items-center gap-3">
           <div class="p-2 bg-primary/20 rounded-lg">
             <Car class="h-6 w-6 text-primary" />

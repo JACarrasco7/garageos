@@ -114,7 +114,7 @@ function resume() {
       </div>
 
       <!-- Become Importer CTA -->
-      <Card class="glass-surface border-0 bg-linear-to-r from-blue-600/10 to-purple-600/10">
+      <Card class="glass-surface border-[#0053A0]/20 bg-[#0053A0]/10 backdrop-blur-md">
         <CardHeader>
           <CardTitle class="text-xl">¿Eres profesional en importaciones?</CardTitle>
           <CardDescription>

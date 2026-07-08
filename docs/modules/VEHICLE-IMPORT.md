@@ -146,52 +146,76 @@ app/Modules/VehicleImport/
 
 ---
 
-## 🔄 Flujo del Wizard
+## 🔄 Flujo Completo
 
 ```
-DISCOVERY → VERIFICATION → PURCHASE → TRANSPORT → ITV_INSPECTION → TAXES → DGT_REGISTRATION → PLATES
-   ↓           ↓              ↓           ↓              ↓            ↓          ↓            ↓
-Búsqueda   Informe       Compra      Placas       ITV       Impuestos   DGT      Placas
-vehículo   certificado  en DE       temp         España              ES                ES
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                             FASE 1: SOURCING                                │
+│  (Fuera del Wizard)                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+      Solicitud → Oferta → Contrato → Verificación → Aprobación
+           ↓          ↓         ↓            ↓             ↓
+        H1 (20%)  Importador  Pago H1    Informe      Pago H2
+                 ofrece       firmado    certificado    (50%)
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           FASE 2: EJECUCIÓN (Wizard)                         │
+│               (6 pasos oficiales según trámite legal DE→ES)                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+  PURCHASE → TRANSPORT → ITV_INSPECTION → TAXES → DGT_REGISTRATION → PLATES
+     ↓          ↓              ↓              ↓          ↓              ↓
+  Compra    Placas        ITV           IEDMT       Matriculación   Placas ES
+  en DE     temporales    España        + ITP        DGT           → Pago H3
+                                                                                 (30%)
 ```
 
-### Pasos:
+## 🗂️ Estructura de Archivos (Frontend)
 
-1. **DISCOVERY** - Búsqueda del vehículo
-   - Importador encuentra el coche según oferta aceptada
-   - Sube VIN, fotos básicas, link del anuncio
-   - Cliente revisa y aprueba
+```
+resources/js/Pages/Import/
+├── Wizard.vue                          # Wizard principal de 6 pasos
+├── WizardSteps/
+│   ├── Purchase.vue                    # Paso 1: Compra en Alemania
+│   ├── Transport.vue                   # Paso 2: Transporte a España
+│   ├── ItvInspection.vue               # Paso 3: ITV de importación
+│   ├── Taxes.vue                       # Paso 4: Liquidación de impuestos
+│   ├── DgtRegistration.vue             # Paso 5: Matriculación DGT
+│   └── Plates.vue                      # Paso 6: Placas físicas
 
-2. **VERIFICATION** - Verificación y certificación
-   - Sube documentos (COC, Ficha DE, ITV DE)
-   - Genera informe certificado del vehículo
-   - **Evento:** `verification_status = 'CERTIFIED'` → Pago H2 (50%)
+resources/js/Components/
+└── VehicleVerificationInfo.vue         # Componente de verificación (FASE 1)
+```
 
-3. **PURCHASE** - Confirmación de compra en Alemania
-   - Datos del vendedor y transacción
+## 📋 Pasos del Wizard (FASE 2)
+
+1. **PURCHASE** - Compra en Alemania
    - Contrato de compraventa (Kaufvertrag)
    - Factura oficial (Rechnung)
+   - Datos del vendedor
+   - CoC si está disponible
 
-4. **TRANSPORT** - Transporte a España
+2. **TRANSPORT** - Transporte a España
    - Placas temporales (Ausfuhrkennzeichen)
-   - Tracking logístico con eventos
+   - Tracking logístico
    - Fecha de llegada
 
-5. **ITV_INSPECTION** - ITV de importación
+3. **ITV_INSPECTION** - ITV de importación
    - Cita ITV
    - Ficha técnica española
    - Homologación si no hay COC
    - **Evento:** ITV aprobada → Preparar impuestos
 
-6. **TAXES** - Liquidación de impuestos
+4. **TAXES** - Liquidación de impuestos
    - IEDMT (según CO₂)
    - IVA o ITP
    - IVTM
 
-7. **DGT_REGISTRATION** - Matriculación DGT
+5. **DGT_REGISTRATION** - Matriculación DGT
    - Documentación completa
+   - Permiso de circulación
+   - Tarjeta ITV
 
-8. **PLATES** - Placas físicas
+6. **PLATES** - Placas físicas
    - Montaje placas definitivas
    - **Evento:** Entrega confirmada → Pago H3 (30%)
    - Tasa DGT (~52€)

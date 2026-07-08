@@ -53,7 +53,7 @@ const getBadgeColor = (type: string) => {
     case 'offer': return 'bg-green-500'
     case 'search_alert': return 'bg-purple-500'
     case 'import_reminder': return 'bg-yellow-500'
-    default: return 'bg-gray-500'
+    default: return 'bg-muted'
   }
 }
 

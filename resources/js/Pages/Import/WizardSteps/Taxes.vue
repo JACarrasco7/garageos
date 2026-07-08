@@ -162,7 +162,7 @@ const formatPrice = (value: string) => {
               id="iedmt_paid"
               v-model="form.iedmt_paid"
               type="checkbox"
-              class="rounded border-gray-300"
+              class="rounded border-input"
             />
           </div>
         </div>
@@ -211,7 +211,7 @@ const formatPrice = (value: string) => {
               id="itp_paid"
               v-model="form.itp_paid"
               type="checkbox"
-              class="rounded border-gray-300"
+              class="rounded border-input"
             />
           </div>
         </div>
@@ -260,7 +260,7 @@ const formatPrice = (value: string) => {
               id="ivtm_paid"
               v-model="form.ivtm_paid"
               type="checkbox"
-              class="rounded border-gray-300"
+              class="rounded border-input"
             />
           </div>
         </div>

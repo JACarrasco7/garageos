@@ -60,7 +60,7 @@ const displayPhotos = computed(() => {
       v-for="photo in displayPhotos"
       :key="photo.id"
       class="group relative aspect-square rounded-lg overflow-hidden cursor-pointer transition-transform hover:scale-105"
-      :class="cn('ring-2', categoryColors[photo.category] || 'ring-gray-300')"
+      :class="cn('ring-2', categoryColors[photo.category] || 'ring-input')"
       @click="emit('photoClick', photo)"
     >
       <img

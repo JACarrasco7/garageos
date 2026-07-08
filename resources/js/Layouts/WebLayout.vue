@@ -31,7 +31,7 @@ onMounted(() => {
             'hidden md:flex h-full z-30 shrink-0 transition-all duration-500 ease-in-out',
             sidebarOpen ? 'w-64' : 'w-16',
             'dark:bg-slate-950/60 backdrop-blur-2xl bg-white/65 backdrop-blur-xl',
-            'border-r dark:border-white/5 border-white/80',
+            'border-r dark:border-white/10 border-white/80',
             'dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]',
         ]">
             <AppSidebar :collapsed="!sidebarOpen" />
@@ -46,7 +46,7 @@ onMounted(() => {
         >
             <aside
                 v-if="mobileOpen"
-                class="fixed inset-y-2 left-2 z-50 flex h-auto w-72 flex-col transition-all duration-300 dark:bg-slate-950/60 backdrop-blur-2xl bg-white/65 backdrop-blur-xl border dark:border-white/5 border-white/80 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]"
+                class="fixed inset-y-2 left-2 z-50 flex h-auto w-72 flex-col transition-all duration-300 dark:bg-slate-950/60 backdrop-blur-2xl bg-white/65 backdrop-blur-xl border dark:border-white/10 border-white/80 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)] shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]"
             >
                 <AppSidebar :collapsed="false" @navigate="mobileOpen = false" />
             </aside>

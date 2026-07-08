@@ -12,8 +12,23 @@ export default defineConfig({
 				{
 					label: 'Guides',
 					items: [
-						// Each item here is one entry in the navigation menu.
 						{ label: 'Example Guide', slug: 'guides/example' },
+					],
+				},
+				{
+					label: 'Módulos',
+					items: [
+						{ label: 'Vehicle', slug: 'modules/vehicle' },
+						{ label: 'Vehicle Import', slug: 'modules/vehicle-import' },
+						{ label: 'Vehicle Import Guide', slug: 'modules/vehicle-import-guide' },
+						{ label: 'Vehicle Import Plan', slug: 'modules/vehicle-import-plan' },
+						{ label: 'Vehicle Import Flow', slug: 'modules/vehicle-import-flow' },
+						{ label: 'Vehicle Import Analysis', slug: 'modules/vehicle-import-analysis' },
+						{ label: 'Alerts', slug: 'modules/alerts' },
+						{ label: 'Documents', slug: 'modules/documents' },
+						{ label: 'Identity', slug: 'modules/identity' },
+						{ label: 'Maintenance', slug: 'modules/maintenance' },
+						{ label: 'Marketplace', slug: 'modules/marketplace' },
 					],
 				},
 				{

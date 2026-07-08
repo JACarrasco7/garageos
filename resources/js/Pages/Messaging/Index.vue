@@ -59,9 +59,9 @@ const filteredConversations = () => {
 const getStatusColor = (status: string) => {
   switch (status) {
     case 'active': return 'bg-green-500'
-    case 'archived': return 'bg-gray-500'
+    case 'archived': return 'bg-muted'
     case 'blocked': return 'bg-red-500'
-    default: return 'bg-gray-500'
+    default: return 'bg-muted'
   }
 }
 

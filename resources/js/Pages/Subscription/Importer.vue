@@ -40,7 +40,7 @@ const features = [
       <!-- Hero -->
       <div class="text-center space-y-4">
         <div class="flex justify-center">
-          <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-purple-600">
+          <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0053A0] text-white border border-[#0053A0]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(0,83,160,0.15)]">
             <Star class="h-10 w-10 text-white" />
           </div>
         </div>

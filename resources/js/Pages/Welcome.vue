@@ -26,12 +26,12 @@ defineProps<{
                 </Link>
                 <nav v-if="canLogin" class="flex items-center gap-2">
                     <template v-if="$page.props.auth.user">
-                        <Button as-child variant="ghost" class="hover:bg-slate-100 text-slate-900 dark:hover:bg-white/5 dark:text-foreground">
+                        <Button as-child variant="ghost" class="hover:bg-muted text-foreground dark:hover:bg-white/5 dark:text-foreground">
                             <Link :href="route('dashboard')">Dashboard</Link>
                         </Button>
                     </template>
                     <template v-else>
-                        <Button as-child variant="ghost" class="hover:bg-slate-100 text-slate-900 dark:hover:bg-white/5 dark:text-foreground">
+                        <Button as-child variant="ghost" class="hover:bg-muted text-foreground dark:hover:bg-white/5 dark:text-foreground">
                             <Link :href="route('login')">Iniciar sesión</Link>
                         </Button>
                         <Button as-child v-if="canRegister" class="bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] border border-[#0A3A2F]/20 backdrop-blur-md transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
@@ -54,7 +54,7 @@ defineProps<{
                     <Button as-child size="lg" class="bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] border border-[#0A3A2F]/20 backdrop-blur-md transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
                         <Link v-if="canRegister" :href="route('register')">Comenzar gratis</Link>
                     </Button>
-                    <Button as-child variant="outline" size="lg" class="border-white/40 bg-white/60 hover:bg-white/70 text-slate-900 dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:text-foreground">
+                        <Button as-child variant="outline" size="lg" class="border-white/40 bg-white/60 hover:bg-white/70 text-foreground dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:text-foreground">
                         <Link v-if="$page.props.auth.user" :href="route('vehicles.index')">Ver mis vehículos</Link>
                     </Button>
                 </div>

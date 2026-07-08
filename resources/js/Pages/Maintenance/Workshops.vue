@@ -42,7 +42,7 @@ defineProps<{
       </div>
 
       <div v-if="!workshops?.length" class="text-center py-16">
-        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 mb-4">
+        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20 mb-4">
           <Wrench class="h-10 w-10 text-primary" />
         </div>
         <h3 class="font-semibold text-foreground mb-1 text-lg">
@@ -63,7 +63,7 @@ defineProps<{
           <CardContent class="p-6">
             <div class="flex justify-between items-start mb-4">
               <div class="flex items-center gap-3">
-                <div class="h-12 w-12 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+                <div class="h-12 w-12 rounded-xl bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20 flex items-center justify-center">
                   <Wrench class="h-6 w-6 text-primary" />
                 </div>
                 <div>

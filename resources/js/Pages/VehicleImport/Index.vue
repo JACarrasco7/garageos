@@ -56,7 +56,7 @@ const statusConfig: Record<string, { label: string; variant: 'default' | 'second
 
       <CardContent>
         <div v-if="!imports?.data?.length" class="text-center py-16">
-          <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-linear-to-br from-blue-600 to-purple-600 mb-6">
+          <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#0053A0] text-white border border-[#0053A0]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(0,83,160,0.15)] mb-6">
             <Car class="h-10 w-10 text-white" />
           </div>
           <h3 class="text-xl font-semibold mb-2">No hay importaciones</h3>

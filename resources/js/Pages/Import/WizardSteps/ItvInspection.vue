@@ -194,14 +194,14 @@ const formatPrice = (value: string) => {
             id="homologation_required"
             v-model="form.homologation_required"
             type="checkbox"
-            class="rounded border-gray-300"
+            class="rounded border-input"
           />
           <Label for="homologation_required" class="cursor-pointer">
             Este vehículo requiere homologación
           </Label>
         </div>
 
-        <div v-if="form.homologation_required" class="space-y-4 pl-6 border-l-2 border-gray-300">
+        <div v-if="form.homologation_required" class="space-y-4 pl-6 border-l-2 border-input">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="space-y-2">
               <Label>Proveedor de homologación</Label>

@@ -73,11 +73,11 @@ const refreshOnboarding = () => {
       <CardContent class="space-y-4">
         <div class="grid grid-cols-2 gap-4">
           <div class="flex items-center gap-2">
-            <CheckCircle :class="account.charges_enabled ? 'text-green-500' : 'text-gray-400'" class="h-5 w-5" />
+            <CheckCircle :class="account.charges_enabled ? 'text-green-500' : 'text-muted-foreground'" class="h-5 w-5" />
             <span>Cobros habilitados</span>
           </div>
           <div class="flex items-center gap-2">
-            <CheckCircle :class="account.payouts_enabled ? 'text-green-500' : 'text-gray-400'" class="h-5 w-5" />
+            <CheckCircle :class="account.payouts_enabled ? 'text-green-500' : 'text-muted-foreground'" class="h-5 w-5" />
             <span>Pagos habilitados</span>
           </div>
         </div>

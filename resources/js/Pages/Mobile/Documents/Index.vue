@@ -42,7 +42,7 @@ const typeColors: Record<string, string> = {
   itv: 'bg-green-100 text-green-600',
   seguro: 'bg-purple-100 text-purple-600',
   impuesto: 'bg-yellow-100 text-yellow-600',
-  otro: 'bg-gray-100 text-gray-600',
+  otro: 'bg-muted text-muted-foreground',
 };
 </script>
 
@@ -64,7 +64,7 @@ const typeColors: Record<string, string> = {
       <div v-else class="grid grid-cols-2 gap-3">
         <div v-for="doc in documents" :key="doc.id" class="space-y-2">
           <MobileCard class="p-3 relative">
-            <div :class="cn('p-2 rounded-lg', typeColors[doc.type] || 'bg-gray-100')">
+            <div :class="cn('p-2 rounded-lg', typeColors[doc.type] || 'bg-muted')">
               <FileText class="h-6 w-6" />
             </div>
             <p class="text-sm font-medium truncate">{{ doc.title || typeLabels[doc.type] || doc.type }}</p>

@@ -232,7 +232,7 @@ const formatPrice = (value: string) => {
                     id="is_negotiable"
                     v-model="form.is_negotiable"
                     type="checkbox"
-                    class="rounded border-gray-300"
+                    class="rounded border-input"
                   />
                   <Label for="is_negotiable" class="cursor-pointer">Precio negociable</Label>
                 </div>

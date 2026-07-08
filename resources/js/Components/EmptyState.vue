@@ -33,7 +33,7 @@ withDefaults(defineProps<Props>(), {
                 :class="cn(
                     'flex items-center justify-center rounded-2xl',
                     compact ? 'h-14 w-14' : 'h-20 w-20',
-                    'bg-gradient-to-br from-primary/20 to-accent/10 text-primary ring-1 ring-border',
+                    'bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20',
                 )"
             >
                 <component :is="icon" :class="compact ? 'h-7 w-7' : 'h-10 w-10'" />
@@ -65,7 +65,7 @@ withDefaults(defineProps<Props>(), {
                 :href="actionHref"
                 :class="cn(
                     'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold shadow-lg transition-all duration-300 hover:scale-105 active:scale-95',
-                    'bg-gradient-to-r from-primary to-primary/85 text-primary-foreground shadow-primary/30',
+                    'bg-[#0A3A2F] text-white border border-[#0A3A2F]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] dark:bg-[#0A3A2F] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)]',
                 )"
             >
                 {{ actionLabel }}

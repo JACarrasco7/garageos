@@ -25,22 +25,22 @@ const props = withDefaults(defineProps<Props>(), { accent: 'primary' });
 
 const accentBg = computed(() => {
     const map: Record<NonNullable<Props['accent']>, string> = {
-        primary: 'bg-gradient-to-br from-primary to-primary/85',
-        accent: 'bg-gradient-to-br from-accent to-accent/85',
-        destructive: 'bg-gradient-to-br from-destructive to-destructive/85',
-        warning: 'bg-gradient-to-br from-amber-500 to-amber-600',
-        success: 'bg-gradient-to-br from-emerald-500 to-emerald-600',
+        primary: 'bg-[#22C55E]/10 border-[#22C55E]/20 text-[#22C55E]',
+        accent: 'bg-[#FF9233]/10 border-[#FF9233]/20 text-[#FF9233]',
+        destructive: 'bg-[#F87171]/10 border-[#F87171]/20 text-[#F87171]',
+        warning: 'bg-[#F59E0B]/10 border-[#F59E0B]/20 text-[#F59E0B]',
+        success: 'bg-[#22C55E]/10 border-[#22C55E]/20 text-[#22C55E]',
     };
     return map[props.accent];
 });
 
 const accentText = computed(() => {
     const map: Record<NonNullable<Props['accent']>, string> = {
-        primary: 'text-primary',
-        accent: 'text-accent',
-        destructive: 'text-destructive',
-        warning: 'text-amber-600',
-        success: 'text-emerald-600',
+        primary: 'text-[#22C55E]',
+        accent: 'text-[#FF9233]',
+        destructive: 'text-[#F87171]',
+        warning: 'text-[#F59E0B]',
+        success: 'text-[#22C55E]',
     };
     return map[props.accent];
 });

@@ -23,7 +23,7 @@ const props = withDefaults(defineProps<Props>(), {
   initialStep: '',
   showProgress: true,
   allowStepNavigation: true,
-  progressColor: 'from-blue-600 to-purple-600'
+  progressColor: 'bg-[#0A3A2F]'
 })
 
 const emit = defineEmits<{
@@ -107,7 +107,7 @@ watch(() => props.initialStep, (newStep) => {
       <div class="flex items-center gap-4 mb-6">
         <div class="h-2 flex-1 bg-muted rounded-full overflow-hidden">
           <div
-            class="h-full bg-gradient-to-r transition-all duration-500 ease-out"
+            class="h-full transition-all duration-500 ease-out"
             :class="progressColor"
             :style="{ width: `${progressPercentage}%` }"
           />

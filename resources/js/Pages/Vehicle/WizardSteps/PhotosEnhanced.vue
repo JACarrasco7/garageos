@@ -123,7 +123,7 @@ const getCategoryColor = (category: string) => {
     antes_reparacion: 'bg-slate-500',
     despues_reparacion: 'bg-teal-500',
   };
-  return colors[category] || 'bg-gray-500';
+  return colors[category] || 'bg-muted';
 };
 </script>
 
