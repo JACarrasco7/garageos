@@ -327,15 +327,26 @@
     border: 1px solid rgba(255, 255, 255, 0.7);
     box-shadow: 0 8px 32px rgba(15, 23, 42, 0.04);
   }
-  /* Header/Main glass - más sólido */
+  /* Main glass - más translúcido para dar aire sobre el sidebar */
   .glass-content {
-    background: rgba(15, 23, 42, 0.4);
-    backdrop-filter: blur(32px) saturate(150%);
-    -webkit-backdrop-filter: blur(32px) saturate(150%);
+    background: rgba(15, 23, 42, 0.3);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-      0 8px 32px rgba(0, 0, 0, 0.3);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+  /* Header glass - base + borde inferior distintivo */
+  .glass-header {
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 4px 16px rgba(0, 0, 0, 0.2);
   }
   /* Card glass - tinte frío */
   .glass-card {
@@ -353,11 +364,12 @@
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.04);
   }
-  /* Highlight glass - para elementos seleccionados */
+  /* Highlight glass - item activo sidebar (verde Nürburgring visible) */
   .glass-highlight {
-    background: rgba(10, 58, 47, 0.08);
+    background: rgba(10, 58, 47, 0.18);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(10, 58, 47, 0.2);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(10, 58, 47, 0.28);
   }
   /* Light mode overrides */
   .light .glass-panel,
@@ -369,11 +381,23 @@
       0 8px 32px rgba(10, 58, 47, 0.1);
   }
   .light .glass-content {
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.5),
+      0 8px 32px rgba(0, 0, 0, 0.08);
+  }
+  .light .glass-header {
     background: rgba(255, 255, 255, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.5);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
-      0 8px 32px rgba(0, 0, 0, 0.1);
+      0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+  .light .glass-highlight {
+    background: rgba(10, 58, 47, 0.12);
+    border: 1px solid rgba(10, 58, 47, 0.22);
   }
   .light .glass-card {
     background: rgba(255, 255, 255, 0.5);
@@ -662,30 +686,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* === ACCESSIBILITY: prefers-reduced-transparency === */
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .glass-strong,
-  .glass-strong-solid,
-  .glass-minimal,
-  .glass-panel,
-  .glass-surface,
-  .glass-card,
-  .glass-item,
-  .glass-liquid,
-  .glass-button,
-  .glass-kpi,
-  .glass-panel-adv,
-  .glass-item-adv,
-  .liquid-glass,
-  .liquid-glass-sm {
-    background: var(--card) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    filter: none !important;
   }
 }
 

@@ -140,7 +140,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                 'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
                                 collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-10 gap-3 px-3',
                                 isActive(item.route)
-                                    ? 'glass-highlight text-primary'
+                                    ? 'glass-highlight text-primary border-l-2 border-primary rounded-l-lg'
                                     : 'text-muted-foreground hover:bg-white/5 hover:text-foreground',
                             )"
                             :title="collapsed ? item.title : undefined"
@@ -181,8 +181,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
         <!-- Footer / User -->
         <div
             :class="cn(
-                'shrink-0 border-t p-2 transition-all duration-300',
-                'border-border bg-linear-to-r from-muted/30 to-transparent'
+                'shrink-0 border-t border-white/10 dark:border-white/10 p-2 transition-all duration-300'
             )"
         >
             <DropdownMenu>
