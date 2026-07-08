@@ -1,17 +1,24 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { Button } from '@/Components/ui/button'
-import { Input } from '@/Components/ui/input'
-import { Label } from '@/Components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Alert, AlertDescription } from '@/Components/ui/alert'
-import { Search, Upload, FileText, AlertCircle, CheckCircle2, Calendar } from 'lucide-vue-next'
+import Button from '@/Components/ui/button/Button.vue'
+import Input from '@/Components/ui/input/Input.vue'
+import Label from '@/Components/ui/label/Label.vue'
+import Select from '@/Components/ui/select/Select.vue'
+import SelectTrigger from '@/Components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/Components/ui/select/SelectValue.vue'
+import SelectContent from '@/Components/ui/select/SelectContent.vue'
+import SelectItem from '@/Components/ui/select/SelectItem.vue'
+import PageCard from '@/Components/PageCard.vue'
+import CardHeader from '@/Components/ui/card/CardHeader.vue'
+import CardTitle from '@/Components/ui/card/CardTitle.vue'
+import CardContent from '@/Components/ui/card/CardContent.vue'
+import Alert from '@/Components/ui/alert/Alert.vue'
+import AlertDescription from '@/Components/ui/alert/AlertDescription.vue'
+import { Search, Calendar, FileText, AlertCircle, CheckCircle2 } from 'lucide-vue-next'
 
 interface Props {
   importId: number
-  documents: any[]
   stepData: any
   itvDeadline?: string | null
 }
@@ -43,217 +50,170 @@ const itvStations = [
 ]
 
 const itvResults = [
-  { id: 'passed', label: 'Favorable (sin reparaciones)', color: 'bg-green-600' },
-  { id: 'passed_repairs', label: 'Favorable con reparaciones', color: 'bg-yellow-600' },
-  { id: 'failed', label: 'Desfavorable (vehículo no apto)', color: 'bg-red-600' },
+  { id: 'passed', label: 'Favorable', color: 'text-[#0A3A2F]' },
+  { id: 'passed_repairs', label: 'Favorable con reparaciones', color: 'text-[#FF8000]' },
+  { id: 'failed', label: 'Desfavorable', color: 'text-[#CC0000]' },
 ]
 
-const certificateUploaded = computed(() => form.itv_certificate_file !== null)
-const canSubmit = computed(() => certificateUploaded.value && form.itv_result)
+const canSubmit = computed(() => form.itv_certificate_file && form.itv_result)
 
 const submit = () => {
   uploading.value = true
   const formData = new FormData()
-
   Object.keys(form.data()).forEach(key => {
-    if (key.includes('_file') && form[key] instanceof File) {
-      formData.append(key, form[key])
-    } else if (form[key] !== null && form[key] !== '') {
-      formData.append(key, form[key])
-    }
+    if (key.includes('_file') && form[key] instanceof File) formData.append(key, form[key])
+    else if (form[key] !== null && form[key] !== '') formData.append(key, form[key])
   })
-
   formData.append('step', 'itv_inspection')
-
   form.post(`/imports/${props.importId}/upload`, {
     forceFormData: true,
-    onSuccess: () => {
-      uploading.value = false
-      emit('step-completed')
-    },
-    onError: () => {
-      uploading.value = false
-    },
+    onSuccess: () => { uploading.value = false; emit('step-completed') },
+    onError: () => { uploading.value = false },
   })
 }
 
 const handleFileUpload = (event: Event, field: string) => {
   const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    form[field] = target.files[0]
-  }
-}
-
-const formatPrice = (value: string) => {
-  return value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  if (target.files?.[0]) form[field] = target.files[0]
 }
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle>ITV de Importación</CardTitle>
-      <CardDescription>
-        Programa y pasa la ITV de importación en España (plazo: 30 días desde llegada)
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-6">
-      <!-- Deadline Alert -->
-      <Alert v-if="itvDeadline" class="border-orange-500">
-        <Calendar class="h-4 w-4" />
-        <AlertDescription>
-          <strong>Fecha límite:</strong> {{ new Date(itvDeadline).toLocaleDateString('es-ES') }}
-          - Tienes 30 días desde la llegada para pasar la ITV
-        </AlertDescription>
-      </Alert>
+  <div class="space-y-6">
+    <!-- Deadline Alert -->
+    <Alert v-if="itvDeadline" class="bg-[#FF8000]/5 border-[#FF8000]/20 rounded-xl">
+      <Calendar class="h-4 w-4 text-[#FF8000]" />
+      <AlertDescription class="text-xs text-slate-600 dark:text-slate-400">
+        <strong class="text-[#FF8000]">Fecha límite:</strong> {{ new Date(itvDeadline).toLocaleDateString('es-ES') }} — 30 días desde llegada
+      </AlertDescription>
+    </Alert>
 
-      <!-- Estación ITV -->
-      <div class="space-y-2">
-        <Label>Estación ITV *</Label>
-        <Select v-model="form.itv_station">
-          <SelectTrigger>
-            <SelectValue placeholder="Selecciona estación ITV" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="station in itvStations" :key="station.id" :value="station.id">
-              {{ station.name }} ({{ station.city }})
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Left -->
+      <div class="space-y-6">
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <Search class="h-4 w-4 text-[#0A3A2F]" />
+              Cita ITV
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="space-y-2">
+              <Label>Estación <span class="text-[#CC0000]">*</span></Label>
+              <Select v-model="form.itv_station">
+                <SelectTrigger class="bg-white/60 dark:bg-white/5"><SelectValue placeholder="Seleccionar" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="s in itvStations" :key="s.id" :value="s.id">{{ s.name }} ({{ s.city }})</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <Label for="itv_date">Fecha <span class="text-[#CC0000]">*</span></Label>
+                <Input id="itv_date" v-model="form.itv_date" type="date" class="bg-white/60 dark:bg-white/5" />
+              </div>
+              <div class="space-y-2">
+                <Label for="itv_time">Hora</Label>
+                <Input id="itv_time" v-model="form.itv_time" type="time" class="bg-white/60 dark:bg-white/5" />
+              </div>
+            </div>
+          </CardContent>
+        </PageCard>
 
-      <!-- Fecha y hora -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <Label for="itv_date">Fecha de la cita *</Label>
-          <Input
-            id="itv_date"
-            v-model="form.itv_date"
-            type="date"
-            :min="new Date().toISOString().split('T')[0]"
-          />
-        </div>
-        <div class="space-y-2">
-          <Label for="itv_time">Hora de la cita</Label>
-          <Input
-            id="itv_time"
-            v-model="form.itv_time"
-            type="time"
-          />
-        </div>
-      </div>
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <FileText class="h-4 w-4 text-[#0A3A2F]" />
+              Resultado
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="space-y-2">
+              <Label>Resultado <span class="text-[#CC0000]">*</span></Label>
+              <Select v-model="form.itv_result">
+                <SelectTrigger class="bg-white/60 dark:bg-white/5"><SelectValue placeholder="Seleccionar" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="r in itvResults" :key="r.id" :value="r.id">{{ r.label }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <Label for="notes">Notas</Label>
+              <textarea id="notes" v-model="form.notes" rows="3" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-white/5 px-3 py-2 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0A3A2F]/30" placeholder="Observaciones..." />
+            </div>
+          </CardContent>
+        </PageCard>
 
-      <!-- Resultado ITV -->
-      <div class="space-y-2">
-        <Label>Resultado de la ITV *</Label>
-        <Select v-model="form.itv_result">
-          <SelectTrigger>
-            <SelectValue placeholder="Selecciona resultado" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="result in itvResults" :key="result.id" :value="result.id">
-              {{ result.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <!-- Certificado ITV -->
-      <div class="space-y-4 pt-4 border-t">
-        <h3 class="font-semibold text-lg">Documentación</h3>
-        <Alert v-if="!certificateUploaded" variant="destructive">
-          <AlertCircle class="h-4 w-4" />
-          <AlertDescription>
-            Debes subir el certificado de la ITV para continuar
+        <Alert class="bg-[#0A3A2F]/5 border-[#0A3A2F]/20 rounded-xl">
+          <Search class="h-4 w-4 text-[#0A3A2F]" />
+          <AlertDescription class="text-xs text-slate-600 dark:text-slate-400">
+            <strong class="text-[#0A3A2F] dark:text-[#22C55E]">Pedir cita:</strong> <a href="https://www.itv.es/itv-web/" target="_blank" class="underline text-[#0A3A2F] dark:text-[#22C55E]">itv.es</a> — Documentación: DNI, factura, CoC, permiso de circulación original.
           </AlertDescription>
         </Alert>
-
-        <div class="space-y-2">
-          <Label for="itv_certificate_file">Certificado de ITV *</Label>
-          <div class="flex items-center gap-3">
-            <Input
-              id="itv_certificate_file"
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              @change="handleFileUpload($event, 'itv_certificate_file')"
-              :disabled="uploading"
-            />
-            <div v-if="form.itv_certificate_file" class="flex items-center gap-2 text-sm text-green-600">
-              <CheckCircle2 class="h-4 w-4" />
-              <span>{{ form.itv_certificate_file.name }}</span>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- Homologación -->
-      <div class="space-y-4 pt-4 border-t">
-        <h3 class="font-semibold text-lg">Homologación (si es necesaria)</h3>
-        <div class="flex items-center gap-2">
-          <input
-            id="homologation_required"
-            v-model="form.homologation_required"
-            type="checkbox"
-            class="rounded border-input"
-          />
-          <Label for="homologation_required" class="cursor-pointer">
-            Este vehículo requiere homologación
-          </Label>
-        </div>
-
-        <div v-if="form.homologation_required" class="space-y-4 pl-6 border-l-2 border-input">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Right -->
+      <div class="space-y-6">
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <CheckCircle2 class="h-4 w-4 text-[#0A3A2F]" />
+              Certificado ITV
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <Alert v-if="!form.itv_certificate_file" class="bg-[#CC0000]/5 border-[#CC0000]/20 rounded-xl">
+              <AlertCircle class="h-4 w-4 text-[#CC0000]" />
+              <AlertDescription class="text-xs text-slate-600 dark:text-slate-400">Sube el certificado para continuar</AlertDescription>
+            </Alert>
             <div class="space-y-2">
-              <Label>Proveedor de homologación</Label>
-              <Input
-                v-model="form.homologation_provider"
-                placeholder="Ej. Gestoría ABC"
+              <Label for="itv_certificate_file">Certificado <span class="text-[#CC0000]">*</span></Label>
+              <input type="file" id="itv_certificate_file" accept=".pdf,.jpg,.jpeg,.png"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#0A3A2F]/10 file:text-[#0A3A2F] hover:file:bg-[#0A3A2F]/20 transition-colors"
+                @change="handleFileUpload($event, 'itv_certificate_file')"
               />
+              <p v-if="form.itv_certificate_file" class="text-xs text-[#0A3A2F] mt-1">✓ {{ form.itv_certificate_file.name }}</p>
             </div>
-            <div class="space-y-2">
-              <Label>Coste estimado</Label>
-              <Input
-                v-model="form.homologation_cost"
-                placeholder="Ej. 800"
-                @input="form.homologation_cost = formatPrice(form.homologation_cost)"
-              />
+          </CardContent>
+        </PageCard>
+
+        <!-- Homologación -->
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <AlertCircle class="h-4 w-4 text-[#FF8000]" />
+              Homologación
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="flex items-center gap-2">
+              <input id="homologation_required" v-model="form.homologation_required" type="checkbox" class="h-4 w-4 accent-[#0A3A2F]" />
+              <Label for="homologation_required" class="text-sm">Requiere homologación</Label>
             </div>
-          </div>
-        </div>
-      </div>
+            <div v-if="form.homologation_required" class="grid grid-cols-2 gap-4 pl-4 border-l-2 border-[#FF8000]/30">
+              <div class="space-y-2 col-span-2">
+                <Label>Proveedor</Label>
+                <Input v-model="form.homologation_provider" placeholder="Gestoría ABC" class="bg-white/60 dark:bg-white/5" />
+              </div>
+              <div class="space-y-2 col-span-2">
+                <Label>Coste estimado</Label>
+                <Input v-model="form.homologation_cost" placeholder="800" class="bg-white/60 dark:bg-white/5" />
+              </div>
+            </div>
+          </CardContent>
+        </PageCard>
 
-      <!-- Notas -->
-      <div class="space-y-2">
-        <Label for="notes">Notas adicionales</Label>
-        <textarea
-          id="notes"
-          v-model="form.notes"
-          rows="3"
-          class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          placeholder="Observaciones sobre la inspección..."
-        />
+        <PageCard>
+          <CardContent class="pt-5">
+            <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white rounded-xl h-10 text-sm font-medium"
+              :disabled="!canSubmit || uploading" @click="submit"
+            >
+              {{ uploading ? 'Guardando...' : 'Confirmar ITV' }}
+            </Button>
+          </CardContent>
+        </PageCard>
       </div>
-
-      <!-- Enlace útil -->
-      <Alert>
-        <Search class="h-4 w-4" />
-        <AlertDescription>
-          <strong>Pedir cita ITV:</strong> Visita <a href="https://www.itv.es/itv-web/" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">itv.es</a>
-          para programar tu cita. Documentación necesaria: documento de identidad, factura de compra, certificado de conformidad, permiso de circulación original.
-        </AlertDescription>
-      </Alert>
-
-      <!-- Action Buttons -->
-      <div class="flex justify-end gap-3 pt-6 border-t">
-        <Button
-          type="submit"
-          :disabled="!canSubmit || uploading"
-          @click.prevent="submit"
-        >
-          <Upload v-if="!uploading" class="h-4 w-4 mr-2" />
-          {{ uploading ? 'Subiendo...' : 'Subir y continuar' }}
-        </Button>
-      </div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 </template>

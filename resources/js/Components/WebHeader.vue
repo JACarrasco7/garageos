@@ -16,7 +16,7 @@ const user = (page.props.auth as any)?.user;
 </script>
 
 <template>
-    <header class="flex items-center justify-between p-3 gap-4 transition-all duration-500 bg-white/65 backdrop-blur-xl border border-white/80 shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:bg-[#0f172a]/40 dark:border dark:border-white/[0.08] dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]">
+    <header class="flex items-center justify-between p-3 gap-4 transition-all duration-500 bg-white/70 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/[0.06] shadow-[0_8px_32px_0_rgba(15,23,42,0.03)] dark:bg-[#0f172a]/40 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]">
         <div class="flex items-center gap-6 flex-1">
             <div class="flex flex-col flex-1 min-w-0">
                 <slot name="header" />

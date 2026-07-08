@@ -16,23 +16,20 @@ class EnforceVehicleLimit
             return $next($request);
         }
 
-        // If user has an active subscription, check plan limits
-        if ($user->subscribed('default')) {
-            $plan = config('subscription.plans.'.$user->subscription('default')->stripe_price);
+        $limit = $user->getVehicleLimit();
 
-            if ($plan && $plan['vehicle_limit'] !== null) {
-                $vehicleCount = $user->garages()->withCount('vehicles')->get()->sum('vehicles_count');
+        if ($limit !== null) {
+            $vehicleCount = $user->garages()->withCount('vehicles')->get()->sum('vehicles_count');
 
-                if ($vehicleCount >= $plan['vehicle_limit']) {
-                    if ($request->expectsJson()) {
-                        return response()->json([
-                            'message' => 'Has alcanzado el límite de vehículos de tu plan. Actualiza tu suscripción para añadir más.',
-                        ], 403);
-                    }
-
-                    return redirect()->route('subscription.index')
-                        ->with('error', 'Has alcanzado el límite de vehículos de tu plan ('.$plan['vehicle_limit'].'). Actualiza tu suscripción para añadir más.');
+            if ($vehicleCount >= $limit) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => 'Has alcanzado el límite de vehículos de tu plan. Actualiza tu suscripción para añadir más.',
+                    ], 403);
                 }
+
+                return redirect()->route('subscription.index')
+                    ->with('error', "Has alcanzado el límite de {$limit} vehículos de tu plan. Actualiza tu suscripción para añadir más.");
             }
         }
 

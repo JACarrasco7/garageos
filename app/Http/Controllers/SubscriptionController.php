@@ -67,8 +67,8 @@ class SubscriptionController extends Controller
         $user = $request->user();
 
         // Asignar rol según el plan suscrito
-        $plan = $user->subscription('default')?->stripe_price;
-        if ($plan === 'importer') {
+        $planKey = $user->getPlanKey();
+        if ($planKey === 'importer') {
             $user->assignRole('importer');
         }
 

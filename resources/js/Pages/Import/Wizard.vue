@@ -5,8 +5,6 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert'
-import { Trophy, HelpCircle } from 'lucide-vue-next'
 import type { WizardStep } from '@/Components/Wizard.vue'
 import Wizard from '@/Components/Wizard.vue'
 import Purchase from './WizardSteps/Purchase.vue'
@@ -125,12 +123,12 @@ loadIcons()
   <WebLayout>
     <template #header>
       <div class="flex flex-col">
-        <h1 class="text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
+        <h1 class="text-lg font-semibold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
           Importación {{ vehicleImport.origin_country === 'DE' ? 'Alemania' : 'Extranjero' }} → España
         </h1>
-        <p class="text-xs text-muted-foreground/70">
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           {{ vehicleImport.brand }} {{ vehicleImport.model }} ({{ vehicleImport.year }})
-          <span v-if="vehicleImport.plate_original" class="ml-2 px-2 py-1 bg-muted rounded text-sm">
+          <span v-if="vehicleImport.plate_original" class="ml-2 px-2 py-1 bg-white/60 dark:bg-white/5 rounded text-xs font-mono text-slate-500 dark:text-slate-400">
             {{ vehicleImport.plate_original }}
           </span>
         </p>
@@ -138,54 +136,14 @@ loadIcons()
     </template>
 
     <template #header-actions>
-      <Badge :variant="canAdvance ? 'default' : 'outline'" class="text-sm px-4 py-2">
-        Progreso: {{ vehicleImport.progress_percentage }}%
-      </Badge>
-      <Badge variant="outline" class="text-sm px-4 py-2">
-        {{ vehicleImport.documents_count }}/{{ vehicleImport.verified_documents_count }} documentos
-      </Badge>
+      <div class="flex items-center gap-2">
+        <Badge variant="outline" class="text-xs px-3 py-1.5 bg-white/60 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
+          {{ vehicleImport.documents_count }}/{{ vehicleImport.verified_documents_count }} docs
+        </Badge>
+      </div>
     </template>
 
-    <div class="space-y-6">
-      <!-- Payment Milestones Banner -->
-      <div class="bg-[#0053A0]/10 border border-[#0053A0]/20 backdrop-blur-md rounded-lg p-4">
-        <div class="flex items-center justify-between flex-wrap gap-4">
-          <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
-              <div class="h-2 w-2 rounded-full bg-green-600" />
-              <span class="text-sm font-medium">H1: Reserva (20%)</span>
-              <Badge variant="outline" class="text-xs">Completado</Badge>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="h-2 w-2 rounded-full bg-green-600" />
-              <span class="text-sm font-medium">H2: Verificación (50%)</span>
-              <Badge variant="outline" class="text-xs">Pagado</Badge>
-            </div>
-            <div class="flex items-center gap-2">
-              <div :class="`h-2 w-2 rounded-full ${vehicleImport.current_step_order >= 6 ? 'bg-green-600' : 'bg-muted'}`" />
-              <span class="text-sm font-medium">H3: Entrega (30%)</span>
-              <Badge v-if="vehicleImport.current_step_order >= 6" variant="outline" class="text-xs">Pagado</Badge>
-              <Badge v-else variant="secondary" class="text-xs">Pendiente</Badge>
-            </div>
-          </div>
-          <div class="text-right">
-            <p class="text-xs text-muted-foreground">Progreso de ejecución</p>
-            <p class="text-lg font-bold text-blue-600 dark:text-blue-400">{{ vehicleImport.progress_percentage }}%</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Wizard -->
-      <!-- ITV Deadline Alert -->
-      <Alert v-if="vehicleImport.arrival_date && itvDeadlineStatus" :class="itvDeadlineStatus.color">
-        <HelpCircle class="h-4 w-4" />
-        <AlertTitle class="font-semibold">{{ itvDeadlineStatus.text }}</AlertTitle>
-        <AlertDescription>
-          Tienes {{ daysUntilItvDeadline }} días desde la llegada para pasar la ITV de importación.
-          <span v-if="itvDeadlineStatus.status === 'urgent'" class="font-semibold">¡Actúa ahora!</span>
-        </AlertDescription>
-      </Alert>
-
+    <div class="space-y-6 max-w-5xl mx-auto px-4">
       <!-- Wizard -->
       <Wizard
         ref="wizardRef"
@@ -245,28 +203,6 @@ loadIcons()
           />
         </template>
       </Wizard>
-
-      <!-- Certificate Generation -->
-      <div v-if="vehicleImport.current_step_order >= 6" class="flex justify-center pt-4">
-        <Button
-          variant="outline"
-          @click="generateCertificate"
-        >
-          <Trophy class="h-4 w-4 mr-2" />
-          Generar Certificado de Importación
-        </Button>
-      </div>
-
-      <!-- Floating Help Button -->
-      <div class="fixed bottom-6 right-6 z-50">
-        <Button
-          size="lg"
-          class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700"
-          @click="showInfo = true"
-        >
-          <HelpCircle class="h-6 w-6" />
-        </Button>
-      </div>
 
       <!-- Verification Info Dialog -->
       <ImportVerificationInfo

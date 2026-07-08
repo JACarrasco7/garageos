@@ -69,7 +69,8 @@ class User extends Authenticatable
         return $this->hasOne(Contact::class);
     }
 
-    // Helper methods for role checking
+    // ─── Helper methods for role checking ───
+
     public function isAdmin(): bool
     {
         return $this->hasRole('admin');
@@ -85,34 +86,62 @@ class User extends Authenticatable
         return $this->hasRole('user');
     }
 
-    // Check if user has a specific feature
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole('superadmin');
+    }
+
+    // ─── Plan / Subscription helpers ───
+
+    /**
+     * Resuelve la key del plan actual mapeando stripe_price_id del config.
+     * Si no hay suscripción activa, retorna 'free'.
+     */
+    public function getPlanKey(): string
+    {
+        if (! $this->subscribed('default')) {
+            return 'free';
+        }
+
+        $stripePrice = $this->subscription('default')->stripe_price;
+
+        // Buscar qué plan del config tiene este stripe_price_id
+        foreach (config('subscription.plans', []) as $key => $plan) {
+            if (($plan['stripe_price_id'] ?? null) === $stripePrice) {
+                return $key;
+            }
+        }
+
+        return 'free';
+    }
+
+    /**
+     * Check if user has access to a specific feature.
+     */
     public function hasFeature(string $feature): bool
     {
-        $plan = $this->subscription('default')?->stripe_price ?? 'free';
         $features = config("subscription.features.{$feature}.plans", []);
 
-        return in_array($plan, $features);
+        return in_array($this->getPlanKey(), $features);
     }
 
-    // Get vehicle limit from current plan
+    /**
+     * Get vehicle limit from current plan (null = unlimited).
+     */
     public function getVehicleLimit(): int|null
     {
-        $plan = $this->subscription('default')?->stripe_price ?? 'free';
-        return config("subscription.features.vehicles.create.limits.{$plan}");
+        return config("subscription.features.vehicles.create.limits.{$this->getPlanKey()}");
     }
 
-    // Check if user can create more vehicles
+    /**
+     * Check if user can create more vehicles.
+     */
     public function canCreateVehicle(): bool
     {
         $limit = $this->getVehicleLimit();
         if ($limit === null) return true;
 
         return $this->garages()->withCount('vehicles')->get()->sum('vehicles_count') < $limit;
-    }
-
-    public function isSuperAdmin(): bool
-    {
-        return $this->hasRole('superadmin');
     }
 
     public function scopeAdmins($query)

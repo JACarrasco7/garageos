@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { Button } from '@/Components/ui/button'
-import { Input } from '@/Components/ui/input'
-import { Label } from '@/Components/ui/label'
-import { Textarea } from '@/Components/ui/textarea'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Alert, AlertDescription } from '@/Components/ui/alert'
-import { CreditCard, Upload, CheckCircle2, Crown, Trophy, AlertCircle } from 'lucide-vue-next'
+import Button from '@/Components/ui/button/Button.vue'
+import Input from '@/Components/ui/input/Input.vue'
+import Label from '@/Components/ui/label/Label.vue'
+import Textarea from '@/Components/ui/textarea/Textarea.vue'
+import PageCard from '@/Components/PageCard.vue'
+import CardHeader from '@/Components/ui/card/CardHeader.vue'
+import CardTitle from '@/Components/ui/card/CardTitle.vue'
+import CardContent from '@/Components/ui/card/CardContent.vue'
+import Alert from '@/Components/ui/alert/Alert.vue'
+import AlertDescription from '@/Components/ui/alert/AlertDescription.vue'
+import { CreditCard, CheckCircle2, Trophy, AlertCircle, Camera, Euro } from 'lucide-vue-next'
 
 interface Props {
   importId: number
-  documents: any[]
   stepData: any
   newPlate?: string | null
 }
@@ -37,183 +40,150 @@ const platesProviders = [
   { id: 'online', name: 'Proveedor online' },
 ]
 
-const platesInstalled = computed(() => form.plates_installation_date !== '')
-const photoUploaded = computed(() => form.plates_photo_file !== null)
-const canSubmit = computed(() => platesInstalled.value && photoUploaded.value)
+const canSubmit = computed(() => form.plates_installation_date && form.plates_photo_file)
 
 const submit = () => {
   uploading.value = true
   const formData = new FormData()
-
   Object.keys(form.data()).forEach(key => {
-    if (key.includes('_file') && form[key] instanceof File) {
-      formData.append(key, form[key])
-    } else if (form[key] !== null && form[key] !== '') {
-      formData.append(key, form[key])
-    }
+    if (key.includes('_file') && form[key] instanceof File) formData.append(key, form[key])
+    else if (form[key]) formData.append(key, form[key])
   })
-
   formData.append('step', 'plates')
   formData.append('completed', 'true')
-
   form.post(`/imports/${props.importId}/upload`, {
     forceFormData: true,
-    onSuccess: () => {
-      uploading.value = false
-      emit('step-completed')
-      emit('import-finished')
-    },
-    onError: () => {
-      uploading.value = false
-    },
+    onSuccess: () => { uploading.value = false; emit('step-completed'); emit('import-finished') },
+    onError: () => { uploading.value = false },
   })
 }
 
 const handleFileUpload = (event: Event, field: string) => {
   const target = event.target as HTMLInputElement
-  if (target.files && target.files[0]) {
-    form[field] = target.files[0]
-  }
-}
-
-const formatPrice = (value: string) => {
-  return value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  if (target.files?.[0]) form[field as keyof typeof form] = target.files[0]
 }
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle class="flex items-center gap-2">
-        <Trophy class="h-6 w-6 text-yellow-500" />
-        Placas Físicas - Último Paso
-      </CardTitle>
-      <CardDescription>
-        Coloca las placas españolas y completa el proceso de importación
-      </CardDescription>
-    </CardHeader>
-    <CardContent class="space-y-6">
-      <!-- Celebración -->
-      <Alert class="border-green-500 bg-green-50 dark:bg-green-950/20">
-        <Crown class="h-5 w-5 text-green-600" />
-        <AlertDescription class="text-green-800 dark:text-green-200">
-          <strong>¡Felicidades!</strong> Estás en el último paso de la importación. Una vez colocadas las placas,
-          tu vehículo estará oficialmente matriculado en España.
-        </AlertDescription>
-      </Alert>
+  <div class="space-y-6">
+    <!-- Celebration Banner -->
+    <Alert class="bg-[#0A3A2F]/10 border-[#0A3A2F]/20 rounded-xl">
+      <Trophy class="h-5 w-5 text-[#0A3A2F]" />
+      <AlertDescription class="text-[#0A3A2F] dark:text-[#22C55E] text-sm font-medium">
+        ¡Último paso! Una vez colocadas las placas, tu vehículo estará matriculado en España.
+      </AlertDescription>
+    </Alert>
 
-      <!-- Nueva matrícula -->
-      <div v-if="newPlate" class="space-y-2 p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200 dark:border-blue-800">
-        <Label class="font-semibold text-blue-900 dark:text-blue-100">Tu nueva matrícula española:</Label>
-        <div class="text-3xl font-bold text-blue-700 dark:text-blue-300 tracking-wider">
-          {{ newPlate }}
-        </div>
-      </div>
+    <!-- New Plate Display -->
+    <div v-if="newPlate" class="glass-panel rounded-xl p-6 text-center border border-[#0A3A2F]/20 bg-white/70 dark:bg-[#0f172a]/40 backdrop-blur-xl">
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Matrícula asignada</p>
+      <p class="text-4xl font-bold tracking-[0.2em] text-[#0A3A2F] dark:text-[#22C55E]">{{ newPlate }}</p>
+    </div>
 
-      <!-- Proveedor -->
-      <div class="space-y-2">
-        <Label>Proveedor de placas</Label>
-        <select v-model="form.plates_provider" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-          <option value="">Selecciona proveedor...</option>
-          <option v-for="provider in platesProviders" :key="provider.id" :value="provider.id">
-            {{ provider.name }}
-          </option>
-        </select>
-      </div>
-
-      <!-- Coste e instalación -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="space-y-2">
-          <Label for="plates_cost">Coste de placas (€)</Label>
-          <Input
-            id="plates_cost"
-            v-model="form.plates_cost"
-            placeholder="Ej. 35"
-            @input="form.plates_cost = formatPrice(form.plates_cost)"
-          />
-        </div>
-        <div class="space-y-2">
-          <Label for="plates_installation_date">Fecha de instalación *</Label>
-          <Input
-            id="plates_installation_date"
-            v-model="form.plates_installation_date"
-            type="date"
-            :min="new Date().toISOString().split('T')[0]"
-          />
-        </div>
-      </div>
-
-      <!-- Foto de placas -->
-      <div class="space-y-4 pt-4 border-t">
-        <h3 class="font-semibold text-lg">Foto de las placas instaladas *</h3>
-        <div class="space-y-2">
-          <Label for="plates_photo_file">Sube una foto del vehículo con las placas nuevas *</Label>
-          <div class="flex items-center gap-3">
-            <Input
-              id="plates_photo_file"
-              type="file"
-              accept="image/*"
-              @change="handleFileUpload($event, 'plates_photo_file')"
-              :disabled="uploading"
-            />
-            <div v-if="form.plates_photo_file" class="flex items-center gap-2 text-sm text-green-600">
-              <CheckCircle2 class="h-4 w-4" />
-              <span>{{ form.plates_photo_file.name }}</span>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Left -->
+      <div class="space-y-6">
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <CreditCard class="h-4 w-4 text-[#0A3A2F]" />
+              Instalación
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="space-y-2">
+              <Label for="plates_provider">Proveedor</Label>
+              <select id="plates_provider" v-model="form.plates_provider"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/60 dark:bg-white/5 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0A3A2F]/30">
+                <option value="">Seleccionar...</option>
+                <option v-for="p in platesProviders" :key="p.id" :value="p.id">{{ p.name }}</option>
+              </select>
             </div>
-          </div>
-          <p class="text-sm text-muted-foreground">
-            Recomendamos que la foto muestre claramente las placas delanteras y traseras
-          </p>
-        </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <Label for="plates_cost">Coste (€)</Label>
+                <Input id="plates_cost" v-model="form.plates_cost" placeholder="35" class="bg-white/60 dark:bg-white/5" />
+              </div>
+              <div class="space-y-2">
+                <Label for="plates_installation_date">Fecha instalación <span class="text-[#CC0000]">*</span></Label>
+                <Input id="plates_installation_date" v-model="form.plates_installation_date" type="date" class="bg-white/60 dark:bg-white/5" />
+              </div>
+            </div>
+          </CardContent>
+        </PageCard>
+
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <Camera class="h-4 w-4 text-[#0A3A2F]" />
+              Foto de las Placas
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <Alert v-if="!form.plates_photo_file" class="bg-[#FF8000]/5 border-[#FF8000]/20 rounded-xl">
+              <AlertCircle class="h-4 w-4 text-[#FF8000]" />
+              <AlertDescription class="text-xs text-slate-600 dark:text-slate-400">
+                Foto obligatoria que muestre las placas delantera y trasera
+              </AlertDescription>
+            </Alert>
+            <div class="space-y-2">
+              <Label for="plates_photo_file">Foto <span class="text-[#CC0000]">*</span></Label>
+              <input type="file" id="plates_photo_file" accept="image/*"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#0A3A2F]/10 file:text-[#0A3A2F] hover:file:bg-[#0A3A2F]/20 transition-colors"
+                @change="handleFileUpload($event, 'plates_photo_file')"
+              />
+              <p v-if="form.plates_photo_file" class="text-xs text-[#0A3A2F] mt-1">✓ {{ form.plates_photo_file.name }}</p>
+            </div>
+          </CardContent>
+        </PageCard>
       </div>
 
-      <!-- Notas finales -->
-      <div class="space-y-2">
-        <Label for="final_notes">Notas finales (opcional)</Label>
-        <Textarea
-          id="final_notes"
-          v-model="form.final_notes"
-          rows="3"
-          placeholder="Comentarios sobre el proceso de importación..."
-        />
-      </div>
+      <!-- Right -->
+      <div class="space-y-6">
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <Euro class="h-4 w-4 text-[#0A3A2F]" />
+              Resumen de Costes
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul class="space-y-2 text-xs text-slate-500 dark:text-slate-400">
+              <li class="flex justify-between"><span>Compra (documentación)</span><span>0-100€</span></li>
+              <li class="flex justify-between"><span>Transporte</span><span>150-1.500€</span></li>
+              <li class="flex justify-between"><span>ITV importación</span><span>60-80€</span></li>
+              <li class="flex justify-between"><span>Impuestos (IEDMT+ITP+IVTM)</span><span>1.000-3.000€</span></li>
+              <li class="flex justify-between"><span>Matriculación DGT</span><span>52€ + seguro</span></li>
+              <li class="flex justify-between"><span>Placas físicas</span><span>30-50€</span></li>
+              <li class="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700 font-medium text-slate-900 dark:text-white">
+                <span>Total estimado</span><span>1.292-4.782€</span>
+              </li>
+            </ul>
+          </CardContent>
+        </PageCard>
 
-      <!-- Resumen costes -->
-      <div class="p-4 bg-muted rounded-lg space-y-2">
-        <h3 class="font-semibold">Resumen de costes estimados de importación</h3>
-        <ul class="text-sm space-y-1 text-muted-foreground">
-          <li>✓ Compra (documentación): 0-100€</li>
-          <li>✓ Transporte: 150-1.500€</li>
-          <li>✓ ITV de importación: 60-80€</li>
-          <li>✓ Impuestos (IEDMT + ITP + IVTM): 1.000-3.000€</li>
-          <li>✓ Matriculación DGT: 52€ + seguro</li>
-          <li>✓ Placas físicas: 30-50€</li>
-          <li class="pt-2 border-t font-medium">
-            Total estimado: 1.292 - 4.782€ (sin incluir precio del vehículo)
-          </li>
-        </ul>
-      </div>
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <CheckCircle2 class="h-4 w-4 text-[#0A3A2F]" />
+              Notas Finales
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Textarea id="final_notes" v-model="form.final_notes" rows="3" placeholder="Comentarios finales sobre el proceso..." class="bg-white/60 dark:bg-white/5" />
+          </CardContent>
+        </PageCard>
 
-      <!-- Alerta validación -->
-      <Alert v-if="!canSubmit" variant="destructive">
-        <AlertCircle class="h-4 w-4" />
-        <AlertDescription>
-          Debes indicar la fecha de instalación y subir una foto de las placas para completar la importación
-        </AlertDescription>
-      </Alert>
-
-      <!-- Action Buttons -->
-      <div class="flex justify-end gap-3 pt-6 border-t">
-        <Button
-          type="submit"
-          :disabled="!canSubmit || uploading"
-          @click.prevent="submit"
-          class="bg-green-600 hover:bg-green-700"
-        >
-          <CreditCard v-if="!uploading" class="h-4 w-4 mr-2" />
-          {{ uploading ? 'Procesando...' : 'Finalizar Importación' }}
-        </Button>
+        <PageCard>
+          <CardContent class="pt-5">
+            <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white rounded-xl h-10 text-sm font-medium"
+              :disabled="!canSubmit || uploading" @click="submit"
+            >
+              {{ uploading ? 'Procesando...' : '🚗 Finalizar Importación' }}
+            </Button>
+          </CardContent>
+        </PageCard>
       </div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 </template>

@@ -8,19 +8,24 @@ class SubscriptionHelper
 {
     public static function getPlan(User $user): ?array
     {
-        if (! $user->subscribed('default')) {
+        $planKey = $user->getPlanKey();
+        $planConfig = config("subscription.plans.{$planKey}");
+
+        if (! $planConfig) {
             return [
                 'id' => 'free',
                 'name' => 'Gratuito',
-                'vehicle_limit' => 1,
-                'features' => ['1 vehículo', 'Alertas básicas'],
+                'vehicle_limit' => config('subscription.features.vehicles.create.limits.free', 3),
+                'features' => ['marketplace.view', 'vehicles.create'],
             ];
         }
 
-        $priceId = $user->subscription('default')->stripe_price;
-        $plan = config("subscription.plans.{$priceId}");
+        $vehicleLimit = config("subscription.features.vehicles.create.limits.{$planKey}");
 
-        return $plan ? array_merge($plan, ['id' => $priceId]) : null;
+        return array_merge($planConfig, [
+            'id' => $planKey,
+            'vehicle_limit' => $vehicleLimit,
+        ]);
     }
 
     public static function canAddVehicle(User $user): bool

@@ -87,22 +87,24 @@ loadIcons()
   <WebLayout>
     <template #header>
       <div class="flex flex-col">
-        <h1 class="text-lg font-semibold tracking-tight text-foreground whitespace-nowrap">
+        <h1 class="text-lg font-semibold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap">
           Nuevo vehículo
         </h1>
-        <p class="text-xs text-muted-foreground/70">
+        <p class="text-xs text-[#64748B] dark:text-slate-400">
           Completa los datos para añadir un nuevo vehículo a tu garaje
         </p>
       </div>
     </template>
 
     <template #header-actions>
-      <Badge variant="outline" class="text-sm px-4 py-2">
-        Progreso: {{ Math.round((wizardRef?.currentStep ? wizardSteps.find(s => s.id === wizardRef.currentStep)?.order ?? 1 : 1) / wizardSteps.length * 100) }}%
-      </Badge>
+      <div class="flex items-center gap-2">
+        <Badge variant="outline" class="text-xs px-3 py-1.5 bg-white/60 dark:bg-white/5 border-slate-200 dark:border-white/10 text-[#64748B] dark:text-slate-400">
+          {{ wizardRef?.currentStep ? wizardSteps.find(s => s.id === wizardRef.currentStep)?.order ?? 1 : 1 }}/{{ wizardSteps.length }} pasos
+        </Badge>
+      </div>
     </template>
 
-    <div class="space-y-6">
+    <div class="space-y-6 max-w-5xl mx-auto px-4">
       <!-- Wizard -->
       <Wizard
         ref="wizardRef"

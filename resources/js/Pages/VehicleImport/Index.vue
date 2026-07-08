@@ -99,14 +99,5 @@ const statusConfig: Record<string, { label: string; variant: 'default' | 'second
         </Table>
       </CardContent>
     </PageCard>
-
-    <!-- Floating Add Button -->
-    <div class="fixed bottom-6 right-6 z-50">
-      <Button as-child size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700">
-        <Link :href="route('imports.create')">
-          <Plus class="h-6 w-6" />
-        </Link>
-      </Button>
-    </div>
   </WebLayout>
 </template>

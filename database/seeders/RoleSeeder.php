@@ -14,6 +14,7 @@ class RoleSeeder extends Seeder
             'admin' => 'Administrador del sistema',
             'importer' => 'Importador de vehículos',
             'user' => 'Usuario normal',
+            'workshop' => 'Taller mecánico',
         ];
 
         foreach ($roles as $name => $description) {
@@ -58,6 +59,12 @@ class RoleSeeder extends Seeder
 
         $user = Role::findByName('user');
         $user->givePermissionTo([
+            'user.view_dashboard',
+            'user.manage_profile',
+        ]);
+
+        $workshop = Role::findByName('workshop');
+        $workshop->givePermissionTo([
             'user.view_dashboard',
             'user.manage_profile',
         ]);

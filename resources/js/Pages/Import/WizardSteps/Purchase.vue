@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
-import { Button } from '@/Components/ui/button'
-import { Input } from '@/Components/ui/input'
-import { Label } from '@/Components/ui/label'
-import { Textarea } from '@/Components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert'
-import { Badge } from '@/Components/ui/badge'
-import { FileText, CheckCircle2, Info, Upload } from 'lucide-vue-next'
+import Button from '@/Components/ui/button/Button.vue'
+import Input from '@/Components/ui/input/Input.vue'
+import Label from '@/Components/ui/label/Label.vue'
+import Textarea from '@/Components/ui/textarea/Textarea.vue'
+import Select from '@/Components/ui/select/Select.vue'
+import SelectTrigger from '@/Components/ui/select/SelectTrigger.vue'
+import SelectValue from '@/Components/ui/select/SelectValue.vue'
+import SelectContent from '@/Components/ui/select/SelectContent.vue'
+import SelectItem from '@/Components/ui/select/SelectItem.vue'
+import PageCard from '@/Components/PageCard.vue'
+import CardHeader from '@/Components/ui/card/CardHeader.vue'
+import CardTitle from '@/Components/ui/card/CardTitle.vue'
+import CardContent from '@/Components/ui/card/CardContent.vue'
+import Alert from '@/Components/ui/alert/Alert.vue'
+import AlertTitle from '@/Components/ui/alert/AlertTitle.vue'
+import AlertDescription from '@/Components/ui/alert/AlertDescription.vue'
+import Badge from '@/Components/ui/badge/Badge.vue'
+import { FileText, CheckCircle2, Info, Upload, ShoppingCart, User, FileSpreadsheet } from 'lucide-vue-next'
 
 interface Props {
   importId: number
@@ -57,22 +66,9 @@ const documentTypes = [
   { key: 'invoice_file', label: 'Factura de compra (Rechnung)', required: true, description: 'Factura oficial del vendedor' },
 ]
 
-const requiredFields = computed(() => {
-  return [
-    { name: 'Precio de compra', value: form.purchase_price_eur },
-    { name: 'Fecha de compra', value: form.purchase_date },
-    { name: 'Nombre del vendedor', value: form.seller_name },
-    { name: 'Contacto del vendedor', value: form.seller_contact },
-  ]
-})
-
-const requiredDocsUploaded = computed(() => {
-  return documentTypes.filter(doc => doc.required).every(doc => form[doc.key] !== null)
-})
-
 const allRequiredFilled = computed(() => {
-  return requiredFields.value.every(f => f.value && f.value.trim() !== '') &&
-         requiredDocsUploaded.value
+  return form.purchase_price_eur && form.purchase_date && form.seller_name && form.seller_contact &&
+         documentTypes.filter(d => d.required).every(d => form[d.key as keyof typeof form])
 })
 
 const submit = () => {
@@ -109,175 +105,158 @@ const handleFileUpload = (field: string, event: Event) => {
     form[field] = input.files[0]
   }
 }
-
-const formatPrice = (value: string) => {
-  return value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
-}
 </script>
 
 <template>
   <div class="space-y-6">
-    <!-- Header -->
-    <div>
-      <h2 class="text-2xl font-bold text-foreground">Confirmación de Compra</h2>
-      <p class="text-sm text-muted-foreground mt-1">
-        Sube los documentos de la compra realizada en Alemania
-      </p>
-    </div>
-
     <!-- Vehicle Info Alert -->
-    <Alert v-if="vehicleDetails" class="bg-blue-50 border-blue-200 dark:bg-blue-950 dark:border-blue-800">
-      <Info class="h-4 w-4 text-blue-600 dark:text-blue-400" />
-      <AlertTitle class="text-blue-900 dark:text-blue-100">Vehículo Verificado</AlertTitle>
-      <AlertDescription class="text-blue-800 dark:text-blue-200">
-        {{ vehicleDetails.brand }} {{ vehicleDetails.model }} ({{ vehicleDetails.year }}) •
-        VIN: {{ vehicleDetails.vin }}
+    <Alert v-if="vehicleDetails" class="bg-[#0A3A2F]/5 border-[#0A3A2F]/20 dark:bg-[#0A3A2F]/10 dark:border-[#0A3A2F]/30 rounded-xl">
+      <Info class="h-4 w-4 text-[#0A3A2F] dark:text-[#22C55E]" />
+      <AlertTitle class="text-[#0A3A2F] dark:text-[#22C55E] text-sm font-semibold">Vehículo Verificado</AlertTitle>
+      <AlertDescription class="text-slate-600 dark:text-slate-400 text-xs">
+        {{ vehicleDetails.brand }} {{ vehicleDetails.model }} ({{ vehicleDetails.year }}) · VIN: {{ vehicleDetails.vin }}
       </AlertDescription>
     </Alert>
 
     <div class="grid gap-6 lg:grid-cols-2">
       <!-- Left Column -->
       <div class="space-y-6">
-        <!-- Purchase Details Card -->
-        <Card>
-          <CardHeader>
-            <CardTitle class="flex items-center gap-2">
-              <FileText class="h-5 w-5" />
+        <!-- Purchase Details -->
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <ShoppingCart class="h-4 w-4 text-[#0A3A2F]" />
               Detalles de la Transacción
             </CardTitle>
-            <CardDescription>
-              Información de la compra del vehículo
-            </CardDescription>
           </CardHeader>
-          <CardContent class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="space-y-2 col-span-2">
-                <Label for="purchase_price_eur">Precio pagado (€) <span class="text-red-500">*</span></Label>
-                <Input
-                  id="purchase_price_eur"
-                  v-model="form.purchase_price_eur"
-                  type="number"
-                  step="0.01"
-                  placeholder="Ej: 25000"
-                />
-              </div>
-
-              <div class="space-y-2 col-span-2">
-                <Label for="purchase_date">Fecha de compra <span class="text-red-500">*</span></Label>
-                <Input
-                  id="purchase_date"
-                  v-model="form.purchase_date"
-                  type="date"
-                />
-              </div>
+          <CardContent class="grid grid-cols-2 gap-4">
+            <div class="space-y-2 col-span-2">
+              <Label for="purchase_price_eur">Precio pagado (€) <span class="text-[#CC0000]">*</span></Label>
+              <Input id="purchase_price_eur" v-model="form.purchase_price_eur" type="number" step="0.01" placeholder="Ej: 25000" class="bg-white/60 dark:bg-white/5" />
             </div>
-
-            <div class="space-y-2">
+            <div class="space-y-2 col-span-2">
+              <Label for="purchase_date">Fecha de compra <span class="text-[#CC0000]">*</span></Label>
+              <Input id="purchase_date" v-model="form.purchase_date" type="date" class="bg-white/60 dark:bg-white/5" />
+            </div>
+            <div class="space-y-2 col-span-2">
               <Label for="payment_method">Método de pago</Label>
               <Select v-model="form.payment_method">
-                <SelectTrigger>
+                <SelectTrigger class="bg-white/60 dark:bg-white/5">
                   <SelectValue placeholder="Seleccionar" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem v-for="method in paymentMethods" :key="method.id" :value="method.id">
-                    {{ method.name }}
-                  </SelectItem>
+                  <SelectItem v-for="m in paymentMethods" :key="m.id" :value="m.id">{{ m.name }}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </CardContent>
-        </Card>
+        </PageCard>
 
-        <!-- Seller Card -->
-        <Card>
-          <CardHeader>
-            <CardTitle>Información del Vendedor</CardTitle>
-            <CardDescription>
-              Datos del vendedor en Alemania
-            </CardDescription>
+        <!-- Seller Info -->
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <User class="h-4 w-4 text-[#0A3A2F]" />
+              Información del Vendedor
+            </CardTitle>
           </CardHeader>
-          <CardContent class="space-y-4">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="space-y-2 col-span-2">
-                <Label for="seller_name">Nombre del vendedor <span class="text-red-500">*</span></Label>
-                <Input
-                  id="seller_name"
-                  v-model="form.seller_name"
-                  placeholder="Ej. Autohaus Müller GmbH"
-                />
-              </div>
-
-              <div class="space-y-2">
-                <Label for="seller_type">Tipo de vendedor</Label>
-                <Select v-model="form.seller_type">
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem v-for="type in sellerTypes" :key="type.id" :value="type.id">
-                      {{ type.name }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div class="space-y-2">
-                <Label for="seller_contact">Contacto <span class="text-red-500">*</span></Label>
-                <Input
-                  id="seller_contact"
-                  v-model="form.seller_contact"
-                  placeholder="Ej: +49 123 456789"
-                />
+          <CardContent class="grid grid-cols-2 gap-4">
+            <div class="space-y-2 col-span-2">
+              <Label for="seller_name">Nombre <span class="text-[#CC0000]">*</span></Label>
+              <Input id="seller_name" v-model="form.seller_name" placeholder="Autohaus Müller GmbH" class="bg-white/60 dark:bg-white/5" />
+            </div>
+            <div class="space-y-2">
+              <Label for="seller_type">Tipo</Label>
+              <Select v-model="form.seller_type">
+                <SelectTrigger class="bg-white/60 dark:bg-white/5"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="t in sellerTypes" :key="t.id" :value="t.id">{{ t.name }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div class="space-y-2">
+              <Label for="seller_contact">Contacto <span class="text-[#CC0000]">*</span></Label>
+              <Input id="seller_contact" v-model="form.seller_contact" placeholder="+49 123 456789" class="bg-white/60 dark:bg-white/5" />
+            </div>
+            <div class="col-span-2 flex items-center gap-3 p-3 bg-[#FF8000]/5 rounded-lg border border-[#FF8000]/20">
+              <CheckCircle2 class="h-5 w-5 text-[#FF8000] shrink-0" />
+              <div class="text-xs">
+                <p class="font-medium text-[#0A3A2F] dark:text-white">Vendedor Verificado</p>
+                <p class="text-slate-500 dark:text-slate-400 mt-0.5">Confirma que has verificado su identidad</p>
               </div>
             </div>
-
-            <div class="flex items-center gap-2 p-3 bg-amber-50 dark:bg-amber-950 rounded-lg border border-amber-200 dark:border-amber-800">
-              <CheckCircle2 class="h-5 w-5 text-amber-600 dark:text-amber-400" />
-              <div>
-                <p class="font-medium text-amber-900 dark:text-amber-100">Vendedor Verificado</p>
-                <p class="text-xs text-amber-800 dark:text-amber-200 mt-1">
-                  Confirma que has verificado la identidad del vendedor (NIF, registro comercial, etc.)
-                </p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <input
-                id="seller_verified"
-                v-model="form.seller_verified"
-                type="checkbox"
-                class="h-4 w-4"
-              />
-              <Label for="seller_verified" class="font-medium">
-                Confirmo que he verificado al vendedor
-              </Label>
+            <div class="col-span-2 flex items-center gap-2">
+              <input id="seller_verified" v-model="form.seller_verified" type="checkbox" class="h-4 w-4 accent-[#0A3A2F]" />
+              <Label for="seller_verified" class="text-sm font-medium">Confirmo verificación</Label>
             </div>
           </CardContent>
-        </Card>
+        </PageCard>
 
-        <!-- Notes Card -->
-        <Card>
-          <CardHeader>
-            <CardTitle>Notas de Compra</CardTitle>
+        <!-- Notes -->
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <FileSpreadsheet class="h-4 w-4 text-[#0A3A2F]" />
+              Notas de Compra
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div class="space-y-2">
-              <Label for="purchase_notes">Observaciones</Label>
-              <Textarea
-                id="purchase_notes"
-                v-model="form.purchase_notes"
-                rows="3"
-                placeholder="Notas sobre la compra, condiciones, extras, etc."
-              />
-            </div>
+            <Textarea id="purchase_notes" v-model="form.purchase_notes" rows="3" placeholder="Notas sobre la compra, condiciones, extras..." class="bg-white/60 dark:bg-white/5" />
           </CardContent>
-        </Card>
+        </PageCard>
       </div>
 
       <!-- Right Column -->
       <div class="space-y-6">
-        <!-- Documents Card -->
-        <Card>
+        <!-- Documents -->
+        <PageCard>
+          <CardHeader class="pb-3">
+            <CardTitle class="flex items-center gap-2 text-base">
+              <Upload class="h-4 w-4 text-[#0A3A2F]" />
+              Documentos de Compra
+            </CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div v-for="doc in documentTypes" :key="doc.key"
+              class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 transition-colors"
+              :class="form[doc.key as keyof typeof form] ? 'border-[#0A3A2F]/30 bg-[#0A3A2F]/5 dark:bg-[#0A3A2F]/10' : 'bg-white/40 dark:bg-transparent'"
+            >
+              <div class="flex items-center gap-2 mb-2">
+                <CheckCircle2 class="h-4 w-4" :class="form[doc.key as keyof typeof form] ? 'text-[#0A3A2F]' : 'text-slate-300'" />
+                <span class="text-sm font-medium text-slate-900 dark:text-white">{{ doc.label }}</span>
+                <Badge v-if="doc.required" class="text-[10px] bg-[#CC0000]/10 text-[#CC0000] border-[#CC0000]/20">Obligatorio</Badge>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">{{ doc.description }}</p>
+              <input type="file" :id="doc.key" accept=".pdf,.jpg,.jpeg,.png"
+                class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-[#0A3A2F]/10 file:text-[#0A3A2F] hover:file:bg-[#0A3A2F]/20 transition-colors"
+                @change="handleFileUpload(doc.key, $event)"
+              />
+              <p v-if="form[doc.key as keyof typeof form]" class="text-xs text-[#0A3A2F] mt-1">✓ {{ (form[doc.key as keyof typeof form] as File).name }}</p>
+            </div>
+          </CardContent>
+        </PageCard>
+
+        <!-- Submit -->
+        <PageCard :class="allRequiredFilled ? 'border-[#0A3A2F]/20' : ''">
+          <CardContent class="pt-5 space-y-4">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Validación</h3>
+            <div class="space-y-1.5">
+              <div v-for="field in ['Precio', 'Fecha', 'Vendedor', 'Contacto']" :key="field" class="flex items-center gap-2 text-xs">
+                <CheckCircle2 :class="allRequiredFilled ? 'text-[#0A3A2F]' : 'text-slate-300'" class="h-3.5 w-3.5" />
+                <span :class="allRequiredFilled ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400'">{{ field }}</span>
+              </div>
+            </div>
+            <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white rounded-xl h-10 text-sm font-medium"
+              :disabled="!allRequiredFilled || uploading" @click="submit"
+            >
+              {{ uploading ? 'Guardando...' : 'Confirmar Compra' }}
+            </Button>
+          </CardContent>
+        </PageCard>
+      </div>
+    </div>
+  </div>
+</template>
           <CardHeader>
             <CardTitle class="flex items-center gap-2">
               <Upload class="h-5 w-5" />
