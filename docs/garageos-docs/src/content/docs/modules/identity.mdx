@@ -1,0 +1,121 @@
+---
+title: Módulo Identity
+description: Usuarios, autenticación y garajes (multi-tenant).
+---
+
+# Módulo Identity
+
+> Usuarios, autenticación y garajes (multi-tenant).
+
+---
+
+## 📋 Responsabilidades
+
+- Registro y autenticación (Laravel Breeze)
+- Multi-tenant: un usuario puede tener varios garajes
+- Roles y permisos (Spatie Permission)
+- Suscripciones (Stripe Cashier)
+- API tokens (Sanctum)
+
+---
+
+## 📁 Estructura
+
+```
+app/Modules/Identity/
+├── Models/
+│   ├── Garage.php
+│   └── User.php (extiende App\Models\User)
+├── Providers/
+│   └── IdentityServiceProvider.php
+└── Policies/
+```
+
+---
+
+## 🗄️ Modelos
+
+### Garage
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `user_id` | int | FK → users (owner) |
+| `name` | string | Nombre del garaje |
+| `type` | enum | personal, professional, taller, dealership |
+| `address` | string | Dirección (nullable) |
+| `city` | string | Ciudad (nullable) |
+| `postal_code` | string | CP (nullable) |
+| `country` | string | ES (default) |
+| `phone` | string | Teléfono (nullable) |
+| `email` | string | Email (nullable) |
+| `is_default` | boolean | Por defecto |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+
+### User (extendido)
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `stripe_id` | string | ID Stripe |
+| `card_brand` | string | Marca tarjeta |
+| `card_last_four` | string | Últimos 4 dígitos |
+| `trial_ends_at` | timestamp | Fin trial |
+| `subscription_type` | enum | free, pro, business |
+
+---
+
+## 👥 Roles Predefinidos
+
+| Rol | Permisos |
+|-----|----------|
+| `owner` | Todo sobre sus vehículos y garajes |
+| `mechanic` | Leer/escribir mantenimientos, sin borrar |
+| `viewer` | Solo lectura, comparte QR |
+| `admin` | Gestión de plataforma |
+
+---
+
+## 💳 Suscripciones (Stripe Cashier)
+
+| Plan | Precio | Características |
+|------|--------|-----------------|
+| Free | 0€ | 1 vehículo, 3 alertas |
+| Pro | 9.99€/mes | 5 vehículos, alertas ilimitadas, OCR facturas |
+| Business | 29.99€/mes | Vehículos ilimitados, multi-usuario, API |
+
+Configurable vía `config/subscription.php`.
+
+---
+
+## 🌐 API Endpoints
+
+### Auth
+
+```http
+POST   /register
+POST   /login
+POST   /logout
+POST   /forgot-password
+POST   /reset-password
+```
+
+### Garages
+
+```http
+GET    /garages
+POST   /garages
+PUT    /garages/{id}
+DELETE /garages/{id}
+POST   /garages/{id}/set-default
+```
+
+---
+
+## 🔗 Relaciones
+
+```php
+User::hasMany(Garage::class)
+User::hasMany(Vehicle::class)
+User::belongsToMany(Role::class)  // Spatie Permission
+```

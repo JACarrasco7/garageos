@@ -1,0 +1,127 @@
+---
+title: VehicleImport (Plan)
+description: Plan de implementación del módulo de sourcing para Vehicle Import.
+---
+
+# Plan de Implementación: Módulo de Sourcing para Vehicle Import
+
+## 🎯 Objetivo
+
+Transformar el módulo `VehicleImport` de una herramienta de gestión de trámites a un Marketplace completo de importación. El flujo permitirá a los clientes solicitar vehículos y a los proveedores ofertar, integrando el proceso de importación una vez aceptada la oferta.
+
+---
+
+## 🏗️ Arquitectura de Datos
+
+### 1. Nuevos Modelos y Tablas
+
+#### `VehicleImportRequest` (La Solicitud)
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `user_id` | int | FK → users (Cliente) |
+| `brand` | string | Marca |
+| `model` | string | Modelo |
+| `year` | int | Año (nullable) |
+| `fuel_type` | string | Tipo combustible (nullable) |
+| `mileage` | int | Kilometraje (nullable) |
+| `budget_min` | decimal | Presupuesto mínimo |
+| `budget_max` | decimal | Presupuesto máximo |
+| `url_link` | string | URL (nullable) |
+| `description` | text | Descripción (nullable) |
+| `status` | enum | open, closed, cancelled |
+
+#### `VehicleImportOffer` (La Oferta)
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `vehicle_import_request_id` | int | FK → vehicle_import_requests |
+| `user_id` | int | FK → users (Proveedor) |
+| `price` | decimal | Precio |
+| `delivery_time_days` | int | Días entrega (nullable) |
+| `warranty_months` | int | Garantía meses (default 0) |
+| `description` | text | Descripción (nullable) |
+| `status` | enum | pending, accepted, rejected |
+
+#### `VehicleImportRating` (La Valoración)
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `vehicle_import_offer_id` | int | FK → vehicle_import_offers |
+| `user_id` | int | FK → users (Cliente) |
+| `rating` | int | Valoración 1-5 |
+| `comment` | text | Comentario (nullable) |
+
+---
+
+## 2. Modificaciones en Tablas Existentes
+
+#### `workshops`
+
+- Añadir `country` (string)
+- Añadir `province` (string)
+
+#### `vehicle_imports` (El Proceso de 6 pasos)
+
+- Añadir `vehicle_import_offer_id` (FK, nullable) - Para saber qué oferta originó el trámite.
+
+---
+
+## 🛠️ Implementación Backend
+
+### Fase 1: Base de Datos
+
+- [ ] Migración: Añadir `country` y `province` a `workshops`.
+- [ ] Migración: Crear `vehicle_import_requests`.
+- [ ] Migración: Crear `vehicle_import_offers`.
+- [ ] Migración: Crear `vehicle_import_ratings`.
+- [ ] Migración: Añadir `vehicle_import_offer_id` a `vehicle_imports`.
+
+### Fase 2: Modelos y Relaciones
+
+- [ ] Modelo `VehicleImportRequest` + Factory.
+- [ ] Modelo `VehicleImportOffer` + Factory.
+- [ ] Modelo `VehicleImportRating` + Factory.
+- [ ] Actualizar `VehicleImport` para incluir relación con `Offer`.
+
+### Fase 3: Lógica de Negocio (Actions & Requests)
+
+- [ ] `StoreVehicleImportRequest` (FormRequest).
+- [ ] `StoreVehicleImportOffer` (FormRequest).
+- [ ] `AcceptImportOfferAction` (Crea el `VehicleImport` y cierra la solicitud/oferta).
+
+### Fase 4: Controladores y Rutas
+
+- [ ] `VehicleImportRequestController` (API/Web).
+- [ ] `VehicleImportOfferController` (API/Web).
+- [ ] `PublicPortfolioController` (Vista pública de proveedores).
+- [ ] Registrar rutas en `VehicleImportServiceProvider`.
+
+---
+
+## 🎨 Implementación Frontend (Vue 3 + Inertia)
+
+### Para el Cliente (Usuario X)
+
+- [ ] `VehicleImport/Requests/Index.vue` (Mis solicitudes).
+- [ ] `VehicleImport/Requests/Create.vue` (Formulario de nueva solicitud).
+- [ ] `VehicleImport/Offers/Show.vue` (Ver ofertas recibidas y aceptar).
+- [ ] `VehicleImport/Tracking/Show.vue` (Timeline de seguimiento del proceso).
+
+### Para el Proveedor (Usuario Y)
+
+- [ ] `VehicleImport/Offers/Index.vue` (Ver solicitudes abiertas para ofertar).
+- [ ] `VehicleImport/Offers/Create.vue` (Formulario de oferta).
+- [ ] `VehicleImport/Management/Wizard.vue` (Gestión de los 6 pasos - Integración con lo existente).
+
+### Público
+
+- [ ] `VehicleImport/Public/Portfolio.vue` (Listado de proveedores con ratings).
+
+---
+
+## 🧪 Testing
+
+- [ ] Tests de integración para el flujo: Solicitud → Oferta → Aceptación → Creación de Import.
+- [ ] Tests de validación de FormRequests.
+- [ ] Tests de la lógica de cálculo de ratings.

@@ -1,0 +1,253 @@
+---
+title: VehicleImport (Guía DE→ES)
+description: Guía completa del trámite oficial de importación de vehículos Alemania → España.
+---
+
+# GarageOS — Importación de Vehículos (Alemania → España)
+
+> **Guía completa del trámite oficial DE→ES**
+> **Última actualización:** Julio 2026
+> **Base legal:** Reglamento (UE) 2018/858 + Ley 21/2001 + BOE IEDMT tramos CO₂
+
+---
+
+## 📋 Tabla de contenidos
+
+1. [Resumen del proceso](#resumen-del-proceso)
+2. [Paso 1: Compra en Alemania](#paso-1-compra-en-alemania)
+3. [Paso 2: Transporte a España](#paso-2-transporte-a-españa)
+4. [Paso 3: ITV de importación](#paso-3-itv-de-importación)
+5. [Paso 4: Liquidación de impuestos](#paso-4-liquidación-de-impuestos)
+6. [Paso 5: Matriculación DGT](#paso-5-matriculación-dgt)
+7. [Paso 6: Placas físicas](#paso-6-placas-físicas)
+8. [Costes totales estimados](#costes-totales-estimados)
+9. [Plazos clave](#plazos-clave)
+10. [Documentos checklist](#documentos-checklist)
+11. [Casos especiales](#casos-especiales)
+12. [URLs oficiales](#urls-oficiales-completas)
+13. [Implementación en GarageOS](#implementación-en-garageos)
+
+---
+
+## 📊 Resumen del proceso
+
+El proceso completo de importar un vehículo desde Alemania a España consiste en 6 pasos secuenciales:
+
+```
+Compra DE → Transporte → ITV ES → Impuestos → DGT → Placas → "Mi garaje"
+    ↓          ↓          ↓          ↓       ↓       ↓
+  1 día      1-3 días   1 día      5-7 días  2-3 días  1 día
+```
+
+**Tiempo total estimado:** 2-4 semanas desde la compra hasta tener el coche matriculado en España.
+
+**Coste total estimado:** 1.500-5.000€ (sin incluir el precio del vehículo)
+
+---
+
+## 🚗 Paso 1: Compra en Alemania
+
+### Documentos a obtener
+
+#### 1.1 Contrato de compraventa (Kaufvertrag)
+
+- **Obligatorio:** Sí
+- **Quién lo emite:** Vendedor (concesionario o particular)
+- **Coste:** 0-50€
+- **Contenido mínimo:**
+  - Datos del comprador y vendedor
+  - Marca, modelo, VIN, matrícula original
+  - Precio de compra
+  - Fecha de compra
+  - Kilometraje real
+  - Firmas de ambas partes
+- **URL plantilla oficial ADAC:** https://www.adac.de/rund-ums-fahrzeug/autoverkauf-kauf/kaufvertrag/
+
+#### 1.2 Certificado de Conformidad (COC)
+
+- **Obligatorio:** Recomendado (evita homologación)
+- **Quién lo emite:** Fabricante del vehículo
+- **Coste:** 0-150€
+- **Qué incluye:** Datos técnicos homologados UE, emisiones CO₂, peso, potencia
+
+#### 1.3 Ficha técnica alemana (Fahrzeugbrief)
+
+- **Obligatorio:** Sí
+- **Quién lo emite:** Kraftfahrt-Bundesamt (KBA)
+- **Coste:** Incluido en el vehículo
+
+#### 1.4 Tarjeta ITV/TÜV alemana (TÜV-Bericht)
+
+- **Obligatorio:** Sí
+- **Quién la emite:** TÜV, DEKRA, GTÜ, KÜS
+- **Coste:** Incluido
+
+### Verificaciones antes de pagar
+
+- **Historial kilometraje:** https://www.dat.de/ (~10-15€)
+- **Historial siniestros:** https://www.carfax.eu/ (~20-30€)
+- **Inspección pre-compra:** ~100-200€ (opcional)
+
+---
+
+## 🚛 Paso 2: Transporte a España
+
+### Opción A: Placas temporales alemanas (Ausfuhrkennzeichen)
+
+**Proceso:**
+
+1. Vendedor gestiona placas en Zulassungsstelle
+2. Placas rojas temporales (04, 05, 06...)
+3. Seguro obligatorio incluido (1 mes)
+
+**Costes:**
+
+- Placas: ~25-35€
+
+---
+
+## 🛠️ Paso 3: ITV de importación
+
+### Cita ITV
+
+- **Cuándo:** Al llegar a España
+- **Dónde:** Cualquier TÜV autorizado
+- **Documentos necesarios:**
+  - COC o Ficha técnica
+  - Contrato de compra
+  - DNI/NIE comprador
+  - Justificante de pago ITV
+
+### ITV básica (obligatoria)
+
+- **Coste:** ~100-150€
+- **Duración:** 1 año
+
+### Homologación (si no hay COC)
+
+- **Coste adicional:** 300-800€
+- **Tiempo:** 1-2 semanas extra
+
+---
+
+## 💰 Paso 4: Liquidación de impuestos
+
+### IEDMT (Impuesto Especial de Entrada de Mercancías Técnicas)
+
+**Cálculo por tramos CO₂:**
+
+| CO₂ g/km | Tramo | Tipo |
+|----------|-------|------|
+| 0-120 | Bajo | 0% |
+| 121-150 | Medio | 10% |
+| 151-200 | Alto | 20% |
+| >200 | Muy alto | 30% |
+
+**Ejemplo:** BMW 320d (120 g/km) = 0% IEDMT
+
+### IVA
+
+- **Nuevo:** 21%
+- **Usado (>6 meses):** 10%
+
+### ITP (Impuesto sobre Transmisiones Patrimoniales)
+
+- **Solo si no pagas IVA**
+- **Tipo:** 4-6% según antigüedad
+
+---
+
+## 📋 Paso 5: Matriculación DGT
+
+### Documentación
+
+1. **Ficha técnica española** (ITV)
+2. **Solicitud de matriculación** (Modelo 620)
+3. **Justificante de pago** (ITE + ITP)
+4. **DNI/NIE**
+5. **Certificado de seguro**
+
+### Proceso
+
+1. Rellenar modelo 620
+2. Pagar impuestos en Tesorería
+3. Presentar en Registro de la DGT
+4. Recoger placas
+
+---
+
+## 🏁 Paso 6: Placas físicas
+
+### Montaje
+
+- **Tiempo:** 1 día
+- **Coste:** ~30€
+- **Dónde:** Taller o Servicio Técnico
+
+---
+
+## 💵 Costes totales estimados
+
+| Concepto | Rango |
+|----------|-------|
+| ITV | 100-150€ |
+| Impuestos | 500-2.000€ |
+| Placas | 30-50€ |
+| Transporte | 200-800€ |
+| Homologación (si procede) | 300-800€ |
+| **Total estimado** | **1.500-5.000€** |
+
+---
+
+## ⏰ Plazos clave
+
+| Paso | Tiempo |
+|------|--------|
+| Compra | 1 día |
+| Transporte | 1-3 días |
+| ITV | 1 día |
+| Impuestos | 5-7 días |
+| Matriculación | 2-3 días |
+| Placas | 1 día |
+| **Total** | **2-4 semanas** |
+
+---
+
+## 📄 Documentos checklist
+
+```markdown
+- [ ] Kaufvertrag (contrato compra)
+- [ ] COC (certificado conformidad)
+- [ ] Fahrzeugbrief (ficha técnica alemana)
+- [ ] TÜV-Bericht (tarjeta ITV alemana)
+- [ ] Historial kilometraje
+- [ ] Historial siniestros
+- [ ] DNI/NIE
+- [ ] Justificante pago ITV
+- [ ] Modelo 620 (solicitud matriculación)
+- [ ] Certificado seguro
+```
+
+---
+
+## 🔧 Implementación en GarageOS
+
+El módulo `VehicleImport` automatiza este proceso:
+
+1. **Sourcing**: Cliente define requisitos → Importador oferta → Contrato → Pago H1 (20%)
+2. **Verificación**: Importador sube documentos → Informe automático → Pago H2 (50%)
+3. **Trámites**: ITV, impuestos, DGT → Pago H3 (30%) al entregar
+
+**Flujo de pagos:**
+
+```
+H1 (20%) → H2 (50%) → H3 (30%)
+   ↓           ↓           ↓
+Reserva    Compra      Entrega
+```
+
+**Documentos digitalizados:**
+
+- OCR automático de facturas
+- Extracción de datos (fecha, importe, VIN)
+- Generación de mantenimientos automáticos

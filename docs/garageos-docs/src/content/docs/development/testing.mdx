@@ -1,0 +1,106 @@
+---
+title: Testing
+description: Estrategia y herramientas de testing para GarageOS.
+---
+
+# Testing
+
+> Estrategia y herramientas de testing para GarageOS.
+
+---
+
+## 🧪 Stack de Testing
+
+- **Pest PHP 3** - Framework principal
+- **PHPUnit** - Bajo el capó de Pest
+- **Mockery** - Mocking de dependencias
+- **Faker** - Datos aleatorios realistas
+- **Factories** - Generadores de modelos
+
+---
+
+## 📁 Estructura
+
+```
+tests/
+├── Pest.php                       # Configuración global
+├── TestCase.php                   # TestCase base
+├── Feature/                       # Tests de integración
+│   ├── Vehicle/
+│   │   ├── VehicleRegistrationTest.php
+│   │   ├── VinDecodeTest.php
+│   │   └── PublicQrAccessTest.php
+│   ├── VehicleImport/
+│   ├── Maintenance/
+│   ├── Marketplace/
+│   └── ...
+└── Unit/                          # Tests unitarios
+    ├── Vehicle/
+    ├── VehicleImport/
+    │   ├── ImportValuationActionTest.php
+    │   └── IedmtCalculatorServiceTest.php
+    └── ...
+```
+
+---
+
+## 🚀 Comandos
+
+```bash
+# Todos los tests
+php artisan test
+
+# Con paralelización
+php artisan test --parallel
+
+# Solo Unit
+php artisan test --testsuite=Unit
+
+# Solo Feature
+php artisan test --testsuite=Feature
+
+# Test específico
+php artisan test --filter=VehicleImportRequestTest
+
+# Con coverage
+php artisan test --coverage
+
+# Solo tests modificados
+php artisan test --changed-since=main
+```
+
+---
+
+## 📝 Convenciones
+
+### Naming
+
+- Tests descriptivos que explican el comportamiento
+- `test('user can register a vehicle')` o `it('redirects unauthenticated users')`
+
+### Estructura AAA
+
+```php
+test('vehicle registration creates qr token', function () {
+    // Arrange
+    $user = User::factory()->create();
+    $data = ['plate' => '1234ABC', 'brand' => 'Toyota'];
+
+    // Act
+    $response = $this->actingAs($user)->post('/vehicles', $data);
+
+    // Assert
+    $response->assertCreated();
+    expect(Vehicle::where('plate', '1234ABC')->first())
+        ->not->toBeNull()
+        ->and(Vehicle::where('plate', '1234ABC')->first()->qr_token)
+        ->not->toBeNull();
+});
+```
+
+### Cobertura obligatoria
+
+- ✅ Happy path
+- ✅ Validación (datos inválidos)
+- ✅ Edge cases (límites, valores extremos)
+- ✅ Errores esperados

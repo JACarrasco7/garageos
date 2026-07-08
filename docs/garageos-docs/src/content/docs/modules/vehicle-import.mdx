@@ -1,0 +1,164 @@
+---
+title: Módulo VehicleImport
+description: Sistema completo de importación de vehículos Alemania → España con sourcing, pagos por hitos y ejecución.
+---
+
+# Módulo VehicleImport
+
+> Sistema completo de importación de vehículos Alemania → España con sourcing, pagos por hitos y ejecución.
+
+---
+
+## 🎯 Resumen Ejecutivo
+
+El módulo permite a los clientes importar vehículos de Alemania a España con total transparencia y seguridad financiera. El flujo se divide en dos fases:
+
+1. **Sourcing (Previo al Wizard):** El cliente solicita un tipo de vehículo → Los importadores ofertan vehículos concretos → Se firma contrato → Se paga la reserva (20%).
+2. **Ejecución (Wizard de 7 Pasos):** El importador busca y verifica el coche → Lo compra → Lo transporta → Lo tramita (ITV, Impuestos, DGT, Placas) → Se paga al entregar (30%).
+
+**Diferencia clave:** La verificación del vehículo ocurre ANTES de pagar la compra mayoritaria (50%). El cliente aprueba el vehículo basándose en un informe de verificación detallado antes de desembolsar el pago principal.
+
+---
+
+## 📋 Visión General del Flujo
+
+El módulo se divide en dos fases principales: **Sourcing** (búsqueda y contrato) y **Ejecución** (tramitación física y legal).
+
+### Fase 1: Sourcing (Antes del Wizard)
+
+1. **VehicleImportRequest**: El cliente define qué vehículo quiere (marca, modelo, presupuesto, etc.).
+2. **VehicleImportOffer**: Los importadores ofertan vehículos concretos que cumplen los criterios.
+3. **ImportContract**: El cliente acepta una oferta y se firma el contrato de importación.
+4. **Pago H1 (Reserva)**: 20% del total. Compromete al cliente y cubre gastos de búsqueda del importador.
+
+### Fase 2: Ejecución (El Wizard de 7 Pasos)
+
+El wizard inicia cuando el importador ha firmado el contrato con el cliente y debe buscar y tramitar el vehículo.
+
+| Paso | Estado | Acción | Pago |
+|------|--------|--------|------|
+| 1 | VERIFICATION | Búsqueda y verificación del vehículo | - |
+| 2 | PURCHASE | Confirmación de compra en Alemania | - |
+| 3 | TRANSPORT | Transporte a España | - |
+| 4 | ITV_INSPECTION | ITV de importación | - |
+| 5 | TAXES | Liquidación de impuestos | - |
+| 6 | DGT_REGISTRATION | Matriculación DGT | - |
+| 7 | PLATES | Placas físicas | Pago H3 (30%) |
+
+**Flujo de pagos:**
+
+```
+H1 (20%) → H2 (50%) → H3 (30%)
+   ↓           ↓           ↓
+Reserva    Compra      Entrega
+```
+
+---
+
+## 📁 Estructura
+
+```
+app/Modules/VehicleImport/
+├── Models/
+│   ├── VehicleImport.php
+│   ├── VehicleImportRequest.php
+│   ├── VehicleImportOffer.php
+│   └── ImportContract.php
+├── Http/Controllers/
+│   ├── VehicleImportController.php
+│   └── Api/VehicleImportApiController.php
+├── Actions/
+│   ├── CreateVehicleImportAction.php
+│   └── ProcessVerificationAction.php
+├── Services/
+│   ├── CarDataService.php
+│   └── ImportPaymentService.php
+├── Enums/
+│   ├── ImportStatus.php
+│   ├── PaymentStatus.php
+│   └── VerificationStatus.php
+├── Content/
+│   └── (Markdown por paso del wizard)
+├── Events/
+│   ├── ImportContractSigned.php
+│   ├── VerificationCertified.php
+│   └── ImportCompleted.php
+├── Jobs/
+│   └── ProcessImportJob.php
+├── Console/
+│   └── Commands/
+│       └── ProcessImportsCommand.php
+└── Resources/
+    ├── VehicleImportResource.php
+    └── ImportContractResource.php
+```
+
+---
+
+## 🗄️ Modelos Principales
+
+### VehicleImport
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `request_id` | int | FK → vehicle_import_requests |
+| `offer_id` | int | FK → vehicle_import_offers |
+| `qr_token` | string | Token QR único |
+| `vin` | string | VIN del vehículo |
+| `status` | enum | ImportStatus |
+| `total_price` | decimal | Precio total |
+| `paid_amount` | decimal | Total pagado hasta ahora |
+| `created_at` | timestamp | |
+
+### ImportContract
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `vehicle_import_id` | int | FK |
+| `contract_number` | string | Número de contrato |
+| `seller_name` | string | Nombre vendedor DE |
+| `seller_id_number` | string | ID vendedor (Cédula/ID) |
+| `contract_file` | string | Ruta PDF contrato |
+| `signed_at` | datetime | Firma |
+
+---
+
+## 💰 Pagos por Hitos
+
+| Hito | % | Condición |
+|------|---|-----------|
+| H1 | 20% | Al firmar contrato |
+| H2 | 50% | Al verificación certificada |
+| H3 | 30% | Al entregar en España |
+
+---
+
+## 🌐 API Endpoints
+
+```http
+POST   /api/v1/import/requests           # Crear solicitud
+GET    /api/v1/import/offers             # Listar ofertas
+POST   /api/v1/import/offers/{id}/accept  # Aceptar oferta
+GET    /api/v1/import/{qr_token}         # Detalle importación
+GET    /api/v1/import/{qr_token}/status   # Estado actual
+POST   /api/v1/import/{qr_token}/payment  # Pago hito
+```
+
+---
+
+## 📊 Uso común
+
+```php
+// Crear solicitud de importación
+$request = VehicleImportRequest::create([
+    'user_id' => auth()->id(),
+    'brand' => 'BMW',
+    'model' => 'X3',
+    'max_price' => 35000,
+]);
+
+// Verificar VIN
+$decoded = app(CarDataService::class)->decodeVin($vin);
+```

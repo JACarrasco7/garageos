@@ -9,6 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/Components/ui/alert'
 import { Trophy, HelpCircle } from 'lucide-vue-next'
 import type { WizardStep } from '@/Components/Wizard.vue'
 import Wizard from '@/Components/Wizard.vue'
+import Discovery from './WizardSteps/Discovery.vue'
+import Verification from './WizardSteps/Verification.vue'
 import Purchase from './WizardSteps/Purchase.vue'
 import Transport from './WizardSteps/Transport.vue'
 import ItvInspection from './WizardSteps/ItvInspection.vue'
@@ -50,13 +52,14 @@ const wizardRef = ref()
 const showInfo = ref(false)
 
 const importSteps: WizardStep[] = [
-  { id: 'verification', label: '1. Verificación', order: 1, icon: 'Search' },
-  { id: 'purchase', label: '2. Compra', order: 2, icon: 'Car' },
-  { id: 'transport', label: '3. Transporte', order: 3, icon: 'Truck' },
-  { id: 'itv_inspection', label: '4. ITV', order: 4, icon: 'Search' },
-  { id: 'taxes', label: '5. Impuestos', order: 5, icon: 'Calculator' },
-  { id: 'dgt_registration', label: '6. Matriculación', order: 6, icon: 'FileCheck' },
-  { id: 'plates', label: '7. Placas', order: 7, icon: 'CreditCard' },
+  { id: 'discovery', label: '1. Búsqueda', order: 1, icon: 'Search' },
+  { id: 'verification', label: '2. Verificación', order: 2, icon: 'Shield' },
+  { id: 'purchase', label: '3. Compra', order: 3, icon: 'Car' },
+  { id: 'transport', label: '4. Transporte', order: 4, icon: 'Truck' },
+  { id: 'itv_inspection', label: '5. ITV', order: 5, icon: 'Search' },
+  { id: 'taxes', label: '6. Impuestos', order: 6, icon: 'Calculator' },
+  { id: 'dgt_registration', label: '7. DGT', order: 7, icon: 'FileCheck' },
+  { id: 'plates', label: '8. Placas', order: 8, icon: 'CreditCard' },
 ]
 
 const canAdvance = computed(() => props.vehicleImport.can_advance_to !== null)
@@ -111,10 +114,10 @@ const generateCertificate = () => {
 }
 
 const loadIcons = async () => {
-  const { Car, Truck, Search, Calculator, FileCheck, CreditCard } = await import('lucide-vue-next')
+  const { Search, Shield, Car, Truck, Calculator, FileCheck, CreditCard } = await import('lucide-vue-next')
   importSteps.forEach(step => {
-    const icons = { Car, Truck, Search, Calculator, FileCheck, CreditCard }
-    step.icon = icons[step.icon as keyof typeof icons] || Car
+    const icons = { Search, Shield, Car, Truck, Calculator, FileCheck, CreditCard }
+    step.icon = icons[step.icon as keyof typeof icons] || Search
   })
 }
 
@@ -148,6 +151,36 @@ loadIcons()
     </template>
 
     <div class="space-y-6">
+      <!-- Payment Milestones Banner -->
+      <div class="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950 dark:to-purple-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+              <div class="h-2 w-2 rounded-full bg-green-600" />
+              <span class="text-sm font-medium">H1: Reserva (20%)</span>
+              <Badge variant="outline" class="text-xs">Completado</Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <div :class="`h-2 w-2 rounded-full ${vehicleImport.current_step_order >= 2 ? 'bg-green-600' : 'bg-gray-400'}`" />
+              <span class="text-sm font-medium">H2: Verificación (50%)</span>
+              <Badge v-if="vehicleImport.current_step_order >= 2" variant="outline" class="text-xs">Pagado</Badge>
+              <Badge v-else variant="secondary" class="text-xs">Pendiente</Badge>
+            </div>
+            <div class="flex items-center gap-2">
+              <div :class="`h-2 w-2 rounded-full ${vehicleImport.current_step_order >= 8 ? 'bg-green-600' : 'bg-gray-400'}`" />
+              <span class="text-sm font-medium">H3: Entrega (30%)</span>
+              <Badge v-if="vehicleImport.current_step_order >= 8" variant="outline" class="text-xs">Pagado</Badge>
+              <Badge v-else variant="secondary" class="text-xs">Pendiente</Badge>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-muted-foreground">Progreso total</p>
+            <p class="text-lg font-bold text-blue-600 dark:text-blue-400">{{ vehicleImport.progress_percentage }}%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wizard -->
       <!-- ITV Deadline Alert -->
       <Alert v-if="vehicleImport.arrival_date && itvDeadlineStatus" :class="itvDeadlineStatus.color">
         <HelpCircle class="h-4 w-4" />
@@ -164,11 +197,29 @@ loadIcons()
         :steps="importSteps"
         :initial-step="vehicleImport.current_step"
       >
+        <template #discovery="{ nextStep, prevStep }">
+          <Discovery
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.discovery"
+            :offer-details="vehicleImport.offer_details"
+            @vehicle-found="handleStepCompleted"
+          />
+        </template>
+
+        <template #verification="{ nextStep, prevStep }">
+          <Verification
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.verification"
+            :discovery-data="vehicleImport.discovery_data"
+            @verification-certified="handleStepCompleted"
+          />
+        </template>
+
         <template #purchase="{ nextStep, prevStep }">
           <Purchase
             :import-id="vehicleImport.id"
-            :documents="[]"
-            :step-data="{}"
+            :step-data="vehicleImport.step_data?.purchase"
+            :vehicle-details="vehicleImport.vehicle_details"
             @step-completed="handleStepCompleted"
           />
         </template>
@@ -190,13 +241,6 @@ loadIcons()
             :itv-deadline="vehicleImport.itv_deadline"
             @step-completed="handleStepCompleted"
           />
-        </template>
-
-        <template #verification>
-          <div class="text-center py-8">
-            <p class="text-muted-foreground">Paso de verificación de documentos</p>
-            <p class="text-sm text-muted-foreground mt-2">Un representante verificará tus documentos</p>
-          </div>
         </template>
 
         <template #taxes="{ nextStep, prevStep }">
@@ -231,7 +275,7 @@ loadIcons()
       </Wizard>
 
       <!-- Certificate Generation -->
-      <div v-if="vehicleImport.current_step_order >= 7" class="flex justify-center pt-4">
+      <div v-if="vehicleImport.current_step_order >= 8" class="flex justify-center pt-4">
         <Button
           variant="outline"
           @click="generateCertificate"

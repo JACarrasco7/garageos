@@ -103,31 +103,39 @@ watch(() => props.initialStep, (newStep) => {
 <template>
   <div class="space-y-6">
     <!-- Progress Bar -->
-    <div v-if="showProgress" class="bg-card rounded-lg p-6 border">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="h-3 flex-1 bg-muted rounded-full overflow-hidden">
+    <div v-if="showProgress" class="bg-card rounded-lg p-6 border shadow-sm">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="h-2 flex-1 bg-muted rounded-full overflow-hidden">
           <div
-            class="h-full bg-gradient-to-r transition-all duration-500"
+            class="h-full bg-gradient-to-r transition-all duration-500 ease-out"
             :class="progressColor"
             :style="{ width: `${progressPercentage}%` }"
           />
         </div>
-        <span class="text-sm font-medium whitespace-nowrap min-w-[120px]">
-          Paso {{ currentStepData?.order ?? 1 }} de {{ steps.length }}
-        </span>
+        <div class="text-right whitespace-nowrap">
+          <p class="text-xs text-muted-foreground">Progreso</p>
+          <p class="text-lg font-bold">{{ progressPercentage }}%</p>
+        </div>
       </div>
+
+      <!-- Step Badges -->
       <div class="flex flex-wrap gap-2">
         <Badge
           v-for="step in steps"
           :key="step.id"
           :class="[
-            'cursor-pointer transition-all',
-            isStepCompleted(step.id) ? 'bg-green-600 hover:bg-green-700' :
-            activeTab === step.id ? 'bg-blue-600' :
-            isStepActive(step.order) ? 'bg-muted' : 'opacity-50 bg-muted'
+            'cursor-pointer transition-all px-4 py-2 gap-2',
+            isStepCompleted(step.id)
+              ? 'bg-green-600 hover:bg-green-700 text-white'
+              : activeTab === step.id
+                ? 'bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-blue-800'
+                : isStepActive(step.order)
+                  ? 'bg-muted hover:bg-muted/80 text-foreground border'
+                  : 'opacity-40 bg-muted text-muted-foreground cursor-not-allowed'
           ]"
-          @click="allowStepNavigation ? goToStep(step.id) : null"
+          @click="allowStepNavigation && isStepActive(step.order) ? goToStep(step.id) : null"
         >
+          <component :is="getStepIcon(step)" class="h-3.5 w-3.5" />
           {{ step.label }}
         </Badge>
       </div>
@@ -135,26 +143,41 @@ watch(() => props.initialStep, (newStep) => {
 
     <!-- Wizard Steps -->
     <Tabs v-model="activeTab" class="w-full">
-      <TabsList class="grid w-full" :class="`grid-cols-${steps.length}`">
+      <!-- Tabs List -->
+      <TabsList class="grid w-full mb-6" :class="`grid-cols-${steps.length}`">
         <TabsTrigger
           v-for="step in steps"
           :key="step.id"
           :value="step.id"
           :disabled="!isStepActive(step.order) || step.disabled"
-          class="flex flex-col items-center gap-1 py-3 text-xs"
+          class="flex flex-col items-center gap-1.5 py-3 text-xs data-[state=active]:bg-blue-600 data-[state=active]:text-white"
         >
-          <component :is="getStepIcon(step)" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ step.order }}</span>
+          <div class="flex items-center justify-center h-6 w-6 rounded-full border-2"
+               :class="[
+                 isStepCompleted(step.id)
+                   ? 'border-green-600 bg-green-600 text-white'
+                   : activeTab === step.id
+                     ? 'border-blue-600 bg-blue-600 text-white'
+                     : isStepActive(step.order)
+                       ? 'border-border bg-background'
+                       : 'border-muted bg-muted text-muted-foreground'
+               ]">
+            <component :is="getStepIcon(step)" class="h-3 w-3" />
+          </div>
+          <span class="hidden sm:inline font-medium">{{ step.order }}</span>
         </TabsTrigger>
       </TabsList>
 
+      <!-- Tabs Content -->
       <TabsContent
         v-for="step in steps"
         :key="step.id"
         :value="step.id"
-        class="mt-6"
+        class="mt-0 focus:outline-none focus:ring-0"
       >
-        <slot :name="step.id" :step="step" :next-step="nextStep" :prev-step="prevStep" />
+        <div class="animate-in fade-in duration-300">
+          <slot :name="step.id" :step="step" :next-step="nextStep" :prev-step="prevStep" />
+        </div>
       </TabsContent>
     </Tabs>
   </div>

@@ -1,0 +1,171 @@
+---
+title: Design System
+description: Tokens y componentes del sistema de diseño de GarageOS.
+---
+
+# Design System
+
+> Sistema de diseño de GarageOS
+
+---
+
+## 🎨 Brand
+
+GarageOS es una plataforma SaaS para gestión de vehículos, talleres y mantenimientos. Audiencia: propietarios de coches, talleristas, importadores de vehículos alemanes.
+
+---
+
+## 🛠️ Stack Técnico
+
+- **Backend**: Laravel 13, PHP 8.4
+- **Frontend**: Vue 3.5, Inertia.js 2, TypeScript
+- **Estilos**: Tailwind CSS 4
+- **Componentes**: shadcn-vue
+- **Iconos**: lucide-vue-next
+
+---
+
+## 🎯 Paleta de Colores (Motor Heritage)
+
+### Neutrals (Foundation - 60-70% del diseño)
+
+| Token | Color | Uso |
+|-------|-------|-----|
+| `background` | `#F8FAFC` | Fondo principal |
+| `foreground` | `#0F172A` | Texto principal |
+| `card` | `oklch(1 0 0)` | Fondos de cards |
+| `border` | `#CBD5E1` | Bordes |
+| `muted` | `#CBD5E1` | Fondos secundarios |
+| `muted-foreground` | `#64748B` | Texto secundario |
+
+### Identity Colors (Essence)
+
+| Token | Color | Uso |
+|-------|-------|-----|
+| `primary` | `#0A3A2F` | Botones primarios, branding |
+| `primary-foreground` | `white` | Texto sobre primary |
+| `secondary` | `#FF8000` | Badges, tags, estados |
+| `accent` | `#0053A0` | Links, información |
+
+### Action Colors (Impact)
+
+| Token | Color | Uso |
+|-------|-------|-----|
+| `destructive` | `#CC0000` | Acciones peligrosas |
+| `destructive-foreground` | `white` | Texto sobre destructive |
+
+---
+
+## 🔤 Tipografía
+
+- **Font family**: Figtree, Inter, system-ui, sans-serif
+- **Headings**: `font-bold tracking-tight`
+- **Body**: `text-sm md:text-base`
+- **Labels**: `text-sm font-medium`
+
+---
+
+## 🧩 Componentes Clave
+
+### Botones
+
+```vue
+<!-- Primary -->
+<Button class="bg-gradient-to-r from-primary to-primary/80 hover:scale-105">
+
+<!-- Secondary -->
+<Button variant="secondary" class="border-border hover:bg-accent">
+
+<!-- Destructive -->
+<Button variant="destructive" class="bg-gradient-to-r from-destructive to-destructive/90">
+```
+
+### Cards
+
+```vue
+<Card class="rounded-xl border border-border/50 bg-card hover:shadow-lg transition-all">
+  <CardHeader>
+    <CardTitle>Título</CardTitle>
+  </CardHeader>
+  <CardContent>
+    Contenido
+  </CardContent>
+</Card>
+```
+
+### Inputs
+
+```vue
+<Input class="rounded-lg border border-input bg-background px-3 py-2 focus:ring-2 focus:ring-ring" />
+```
+
+### Iconos
+
+```vue
+<!-- Contenedor -->
+<div class="h-10 w-10 rounded-lg bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center">
+  <Icon class="h-4 w-4 text-primary" />
+</div>
+```
+
+---
+
+## 📐 Layout Patterns
+
+### Container
+
+```vue
+<div class="mx-auto w-full max-w-7xl px-6 py-6">
+  <!-- Content -->
+</div>
+```
+
+### Sidebar
+
+- Ancho: `w-64` (expandido), `w-16` (colapsado)
+- Glassmorphism: `backdrop-blur-xl`
+
+### Header
+
+- Sticky: `sticky top-0 z-30`
+- Altura: `h-16`
+
+---
+
+## 🌙 Dark Mode
+
+| Token | Light | Dark |
+|-------|-------|------|
+| `background` | `#F8FAFC` | `#0F172A` |
+| `card` | `white` | `#1E293B` |
+| `foreground` | `#0F172A` | `oklch(0.95 0.01 264)` |
+| `border` | `#CBD5E1` | `#334155` |
+
+---
+
+## ⚡ Animaciones
+
+| Elemento | Animación | Duración |
+|----------|-----------|----------|
+| Botón hover | `scale-105` | 200ms |
+| Card hover | `translate-y-[-4px]` | 300ms |
+| Sidebar link | `translate-x-1` | 200ms |
+| Page transition | `fade-in` | 400ms |
+
+---
+
+## 📏 Espaciado
+
+| Uso | Clase |
+|-----|-------|
+| Section | `p-6 md:p-8 lg:p-10` |
+| Card | `p-5 md:p-6` |
+| Stack | `gap-4` (sm), `gap-6` (md), `gap-8` (lg) |
+
+---
+
+## 🚫 Anti-Patterns
+
+- **NO** usar `text-gray-*`, usar colores semánticos (`text-foreground`, `text-muted-foreground`)
+- **NO** usar colores hardcodeados, usar tokens del sistema
+- **NO** editar componentes shadcn-vue directamente

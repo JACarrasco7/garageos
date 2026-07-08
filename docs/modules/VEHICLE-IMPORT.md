@@ -4,6 +4,17 @@
 
 ---
 
+## 🎯 Resumen Ejecutivo
+
+El módulo permite a los clientes importar vehículos de Alemania a España con total transparencia y seguridad financiera. El flujo se divide en dos fases:
+
+1. **Sourcing (Previo al Wizard):** El cliente solicita un tipo de vehículo → Los importadores ofertan vehículos concretos → Se firma contrato → Se paga la reserva (20%).
+2. **Ejecución (Wizard de 7 Pasos):** El importador busca y verifica el coche → Lo compra → Lo transporta → Lo tramita (ITV, Impuestos, DGT, Placas) → Se paga al entregar (30%).
+
+**Diferencia clave:** La verificación del vehículo ocurre ANTES de pagar la compra mayoritaria (50%). El cliente aprueba el vehículo basándose en un informe de verificación detallado antes de desembolsar el pago principal.
+
+---
+
 ## 📋 Visión General del Flujo
 
 El módulo se divide en dos fases principales: **Sourcing** (búsqueda y contrato) y **Ejecución** (tramitación física y legal).
@@ -138,34 +149,51 @@ app/Modules/VehicleImport/
 ## 🔄 Flujo del Wizard
 
 ```
-PURCHASE → TRANSPORT → ITV_INSPECTION → TAXES → DGT_REGISTRATION → PLATES → COMPLETED
-   ↓           ↓              ↓            ↓          ↓               ↓
- Compra    Placas temp.    ITV España   IEDMT+ITP   Matriculación   Placas ES
+DISCOVERY → VERIFICATION → PURCHASE → TRANSPORT → ITV_INSPECTION → TAXES → DGT_REGISTRATION → PLATES
+   ↓           ↓              ↓           ↓              ↓            ↓          ↓            ↓
+Búsqueda   Informe       Compra      Placas       ITV       Impuestos   DGT      Placas
+vehículo   certificado  en DE       temp         España              ES                ES
 ```
 
 ### Pasos:
 
-1. **PURCHASE** - Compra en Alemania
-   - Datos del vendedor
-   - Contrato compraventa
-   - COC si está disponible
+1. **DISCOVERY** - Búsqueda del vehículo
+   - Importador encuentra el coche según oferta aceptada
+   - Sube VIN, fotos básicas, link del anuncio
+   - Cliente revisa y aprueba
 
-2. **TRANSPORT** - Transporte a España
+2. **VERIFICATION** - Verificación y certificación
+   - Sube documentos (COC, Ficha DE, ITV DE)
+   - Genera informe certificado del vehículo
+   - **Evento:** `verification_status = 'CERTIFIED'` → Pago H2 (50%)
+
+3. **PURCHASE** - Confirmación de compra en Alemania
+   - Datos del vendedor y transacción
+   - Contrato de compraventa (Kaufvertrag)
+   - Factura oficial (Rechnung)
+
+4. **TRANSPORT** - Transporte a España
    - Placas temporales (Ausfuhrkennzeichen)
+   - Tracking logístico con eventos
    - Fecha de llegada
 
-3. **ITV_INSPECTION** - ITV de importación
+5. **ITV_INSPECTION** - ITV de importación
    - Cita ITV
    - Ficha técnica española
    - Homologación si no hay COC
+   - **Evento:** ITV aprobada → Preparar impuestos
 
-4. **TAXES** - Liquidación de impuestos
+6. **TAXES** - Liquidación de impuestos
    - IEDMT (según CO₂)
    - IVA o ITP
    - IVTM
 
-5. **DGT_REGISTRATION** - Matriculación DGT
+7. **DGT_REGISTRATION** - Matriculación DGT
    - Documentación completa
+
+8. **PLATES** - Placas físicas
+   - Montaje placas definitivas
+   - **Evento:** Entrega confirmada → Pago H3 (30%)
    - Tasa DGT (~52€)
 
 6. **PLATES** - Placas físicas definitivas

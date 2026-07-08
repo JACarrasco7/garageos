@@ -87,41 +87,24 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
 <template>
     <div class="flex h-full w-full flex-col">
         <!-- Header / Logo -->
-        <div
-            :class="[
-                'flex shrink-0 items-center h-16 transition-all duration-300',
-                collapsed ? 'justify-center px-2' : 'gap-3 px-4',
-            ]"
-        >
+        <div :class="[
+            'flex shrink-0 items-center h-16 transition-all duration-300',
+            collapsed ? 'justify-center px-2' : 'gap-3 px-4',
+        ]">
             <Link
                 :href="route('dashboard')"
                 :class="cn(
                     'flex items-center gap-3 transition-all duration-200 hover:scale-105',
                     collapsed ? 'h-10 w-10 justify-center' : 'h-10 flex-1 px-2',
-                    'dark:hover:bg-white/5',
-                    'hover:bg-slate-100',
+                    'dark:hover:bg-white/5 hover:bg-slate-100',
                 )"
             >
-                <div
-                    class="flex h-9 w-9 shrink-0 items-center justify-center transition-all duration-300",
-                    'dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20',
-                    'bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20',
-                    'rounded-xl backdrop-blur-md',
-                ]"
-                >
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-all duration-300 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20">
                     <Car class="h-4 w-4" />
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span class="truncate font-bold",
-                        'dark:text-white',
-                        'text-[#0F172A]',
-                    >GarageOS</span>
-                    <span class="truncate text-xs",
-                        'dark:text-muted-foreground',
-                        'text-[#64748B]',
-                    >
-                        Gestión inteligente
-                    </span>
+                    <span class="truncate font-bold text-[#0F172A] dark:text-white">GarageOS</span>
+                    <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">Gestión inteligente</span>
                 </div>
             </Link>
         </div>
@@ -135,9 +118,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
             >
                 <div
                     v-if="!collapsed"
-                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors",
-                    'dark:text-muted-foreground/70',
-                    'text-[#64748B]',
+                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors text-[#64748B] dark:text-muted-foreground/70"
                 >
                     {{ group.label }}
                 </div>
@@ -164,19 +145,13 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             </span>
                             <span
                                 v-if="item.badge && !collapsed"
-                                class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold",
-                                'dark:bg-[#FF8000] dark:text-slate-950',
-                                'bg-[#FF8000] text-slate-950',
-                            ]"
+                                class="flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold bg-[#FF8000] text-slate-950 dark:bg-[#FF8000] dark:text-slate-950"
                             >
                                 {{ item.badge }}
                             </span>
                             <span
                                 v-if="item.badge && collapsed"
-                                class="absolute top-1 right-1 h-2 w-2 rounded-full badge-pulse",
-                                'dark:bg-[#FF8000]',
-                                'bg-[#FF8000]',
-                            ]
+                                class="absolute top-1 right-1 h-2 w-2 rounded-full badge-pulse bg-[#FF8000] dark:bg-[#FF8000]"
                             ></span>
                         </Link>
                     </li>
@@ -185,21 +160,18 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
         </nav>
 
         <!-- Footer / User -->
-        <div
-            :class="cn(
-                'shrink-0 border-t p-2 transition-all duration-300',
-                'dark:border-white/5',
-                'border-white/80',
-            )"
-        >
+        <div :class="cn(
+            'shrink-0 border-t p-2 transition-all duration-300',
+            'dark:border-white/5',
+            'border-white/80',
+        )">
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <button
                         :class="cn(
                             'flex w-full items-center rounded-lg text-left transition-all duration-200',
                             collapsed ? 'h-10 w-10 justify-center mx-auto' : 'gap-3 px-2 py-1.5',
-                            'dark:hover:bg-white/5',
-                            'hover:bg-slate-100',
+                            'dark:hover:bg-white/5 hover:bg-slate-100',
                         )"
                     >
                         <div class="relative">
@@ -216,21 +188,15 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                 </AvatarFallback>
                             </Avatar>
                             <span :class="cn('absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 badge-pulse',
-                                'dark:border-slate-950/60 dark:bg-[#22C55E] dark:shadow-[0_0_8px_rgba(34,197,94,0.6)]',
                                 'border-white/80 bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.6)]',
-                            ]"></span>
+                                'dark:border-slate-950/60 dark:bg-[#22C55E] dark:shadow-[0_0_8px_rgba(34,197,94,0.6)]',
+                            )"></span>
                         </div>
                         <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                            <span class="truncate font-semibold",
-                                'dark:text-white',
-                                'text-[#0F172A]',
-                            >
+                            <span class="truncate font-semibold text-[#0F172A] dark:text-white">
                                 {{ user?.name || 'Usuario' }}
                             </span>
-                            <span class="truncate text-xs",
-                                'dark:text-muted-foreground',
-                                'text-[#64748B]',
-                            >
+                            <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">
                                 {{ user?.email || '' }}
                             </span>
                         </div>
@@ -239,23 +205,18 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 <DropdownMenuContent
                     :class="cn(
                         'min-w-56 rounded-xl',
-                        'dark:bg-[#0f172a]/40 dark:border-white/[0.08] dark:backdrop-blur-xl',
-                        'dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]',
-                        'bg-white/65 border-white/80 backdrop-blur-xl',
-                        'shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]',
+                        'dark:bg-[#0f172a]/40 dark:border-white/[0.08] dark:backdrop-blur-xl dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.35)]',
+                        'bg-white/65 border-white/80 backdrop-blur-xl shadow-[0_8px_32px_0_rgba(15,23,42,0.03)]',
                     )"
                     side="top"
                     align="end"
                     :side-offset="6"
                 >
                     <DropdownMenuLabel class="p-0 font-normal">
-                        <div
-                            :class="cn(
-                                'flex items-center gap-3 px-2 py-2.5 text-left text-sm',
-                                'dark:hover:bg-white/5',
-                                'hover:bg-slate-100',
-                            )"
-                        >
+                        <div :class="cn(
+                            'flex items-center gap-3 px-2 py-2.5 text-left text-sm',
+                            'dark:hover:bg-white/5 hover:bg-slate-100',
+                        )">
                             <Avatar class="h-10 w-10 rounded-lg">
                                 <AvatarFallback
                                     :class="cn(
@@ -268,16 +229,10 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                 </AvatarFallback>
                             </Avatar>
                             <div class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                                <span class="truncate font-semibold",
-                                    'dark:text-white',
-                                    'text-[#0F172A]',
-                                >
+                                <span class="truncate font-semibold text-[#0F172A] dark:text-white">
                                     {{ user?.name || 'Usuario' }}
                                 </span>
-                                <span class="truncate text-xs",
-                                    'dark:text-muted-foreground',
-                                    'text-[#64748B]',
-                                >
+                                <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">
                                     {{ user?.email || '' }}
                                 </span>
                             </div>
@@ -289,8 +244,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             :href="route('profile.edit')"
                             :class="cn(
                                 'flex cursor-pointer items-center gap-2 transition-colors',
-                                'dark:hover:bg-white/5',
-                                'hover:bg-slate-100',
+                                'dark:hover:bg-white/5 hover:bg-slate-100',
                             )"
                         >
                             <User class="h-4 w-4" />

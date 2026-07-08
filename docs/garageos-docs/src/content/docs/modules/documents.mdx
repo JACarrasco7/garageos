@@ -1,0 +1,125 @@
+---
+title: Módulo Documents
+description: Gestión de documentos de vehículos con OCR automático (Tesseract).
+---
+
+# Módulo Documents
+
+> Gestión de documentos de vehículos con OCR automático (Tesseract).
+
+---
+
+## 📋 Responsabilidades
+
+- Subida de documentos (PDF, imágenes)
+- OCR con Tesseract (español + inglés)
+- Extracción automática de datos (fecha, importe, tipo)
+- Vinculación con vehículos
+- Detección de tipo de mantenimiento desde factura
+
+---
+
+## 📁 Estructura
+
+```
+app/Modules/Documents/
+├── Models/
+│   └── Document.php
+├── Actions/
+│   └── UploadDocumentAction.php
+├── Jobs/
+│   └── ParseDocumentJob.php
+├── Listeners/
+│   └── CreateMaintenanceFromDocument.php
+├── Http/Controllers/
+│   └── DocumentController.php
+└── Providers/
+```
+
+---
+
+## 🗄️ Modelo Document
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `vehicle_id` | int | FK (nullable) |
+| `user_id` | int | FK |
+| `type` | enum | itv, insurance, factura, permiso, ficha_tecnica, otro |
+| `title` | string | Título |
+| `file_path` | string | Ruta del archivo |
+| `mime_type` | string | Tipo MIME |
+| `size_bytes` | int | Tamaño en bytes |
+| `document_date` | date | Fecha documento |
+| `expiry_date` | date | Fecha expiración |
+| `ocr_text` | text | Texto OCR |
+| `ocr_extracted_data` | json | Datos extraídos |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+
+---
+
+## 🤖 Flujo OCR
+
+1. Usuario sube documento
+2. `UploadDocumentAction` guarda el archivo
+3. Se dispara `ParseDocumentJob` (queue)
+4. Tesseract extrae texto (esp+eng)
+5. Regex/heurísticas extraen datos estructurados
+6. `CreateMaintenanceFromDocument` listener crea mantenimiento si es factura
+
+---
+
+## 🔍 Extracción de Datos
+
+Patrones regex aplicados al texto OCR:
+
+| Campo | Patrón |
+|-------|--------|
+| Fecha | `\d{1,2}[/-]\d{1,2}[/-]\d{2,4}` |
+| Importe | `\d+[,\.]\d{2}\s*€` |
+| Matrícula | `\d{4}\s?[A-Z]{3}` |
+| VIN | `[A-HJ-NPR-Z0-9]{17}` |
+| Tipo aceite | `5W-?30\|10W-?40` |
+
+---
+
+## 🌐 API Endpoints
+
+```http
+GET    /vehicles/{id}/documents
+POST   /vehicles/{id}/documents        # multipart/form-data
+GET    /documents/{id}
+DELETE /documents/{id}
+```
+
+---
+
+## 📂 Almacenamiento
+
+- **Local:** `storage/app/documents/{vehicle_id}/`
+- **Media Library:** `Spatie\MediaLibrary` para variantes (thumbnails)
+- **En producción:** S3 / DigitalOcean Spaces
+
+---
+
+## 🧪 Tests
+
+```php
+test('document upload triggers OCR job', function () {
+    // Arrange
+    $vehicle = Vehicle::factory()->create();
+    $file = UploadedFile::fake()->create('invoice.pdf', 1000);
+
+    // Act
+    $response = $this->post("/vehicles/{$vehicle->id}/documents", [
+        'document' => $file,
+        'type' => 'factura',
+    ]);
+
+    // Assert
+    $response->assertCreated();
+    $document = Document::first();
+    expect($document->ocr_text)->not->toBeEmpty();
+});
+```

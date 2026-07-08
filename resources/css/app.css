@@ -132,12 +132,12 @@
   --chart-4: #92400E;
   --chart-5: #DC2626;
 
-  /* === Sidebar - Light === */
-  --sidebar: #FFFFFF;
+  /* === Sidebar - Light (Heritage Glass) === */
+  --sidebar: rgba(255, 255, 255, 0.65);
   --sidebar-foreground: #18181B;
-  --sidebar-accent: #ECFDF5; /* Mint 50 */
+  --sidebar-accent: rgba(10, 58, 47, 0.08);
   --sidebar-accent-foreground: #064E3B;
-  --sidebar-border: #E4E4E7;
+  --sidebar-border: rgba(255, 255, 255, 0.7);
   --sidebar-ring: #059669;
 }
 
@@ -198,12 +198,12 @@
   --chart-4: #D4A574;
   --chart-5: #F87171;
 
-  /* === Sidebar === */
-  --sidebar: #020617;
+  /* === Sidebar - Dark (Heritage Glass) === */
+  --sidebar: rgba(2, 6, 23, 0.6);
   --sidebar-foreground: #F8FAFC;
-  --sidebar-accent: #0F172A;
-  --sidebar-accent-foreground: #CBD5E1;
-  --sidebar-border: #1E293B;
+  --sidebar-accent: rgba(34, 197, 94, 0.1);
+  --sidebar-accent-foreground: #22C55E;
+  --sidebar-border: rgba(255, 255, 255, 0.05);
   --sidebar-ring: #22C55E;
 }
 

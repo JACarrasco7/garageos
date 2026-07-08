@@ -1,0 +1,149 @@
+---
+title: Módulo Marketplace
+description: Compraventa de vehículos, valoraciones automáticas y transacciones B2C/B2B.
+---
+
+# Módulo Marketplace
+
+> Compraventa de vehículos, valoraciones automáticas y transacciones B2C/B2B.
+
+---
+
+## 📋 Responsabilidades
+
+- Listings (anuncios) de vehículos en venta
+- Valoración automática de mercado (scraping + algoritmo)
+- Búsqueda full-text con PostgreSQL `tsvector`
+- Transacciones (compra/venta) con escrow
+- Sistema de ofertas y negociación
+- Comisiones para la plataforma (Stripe Connect)
+
+---
+
+## 📁 Estructura
+
+```
+app/Modules/Marketplace/
+├── Models/
+│   ├── MarketplaceListing.php
+│   ├── Transaction.php
+│   ├── Valuation.php
+│   └── Offer.php
+├── Actions/
+│   ├── ScrapeMarketValueAction.php
+│   ├── CreateListingAction.php
+│   ├── CalculateScoreAction.php
+│   └── GenerateCertificateAction.php
+├── Services/
+│   └── AffiliateService.php
+├── Events/
+│   └── OfferReceived.php
+├── Http/Controllers/
+│   ├── MarketplaceController.php
+│   └── TransactionController.php
+├── Policies/
+│   ├── MarketplaceListingPolicy.php
+│   └── TransactionPolicy.php
+└── Providers/
+```
+
+---
+
+## 🗄️ Modelos
+
+### MarketplaceListing
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `vehicle_id` | int | FK → vehicles |
+| `seller_id` | int | FK → users |
+| `price` | decimal | Precio |
+| `currency` | string | EUR (default) |
+| `status` | enum | draft, active, reserved, sold, expired |
+| `description` | text | Descripción |
+| `location` | string | Ubicación |
+| `images` | json | Array de imágenes |
+| `views_count` | int | Vistas (default 0) |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+| `expires_at` | timestamp | |
+
+### Transaction
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `listing_id` | int | FK |
+| `buyer_id` | int | FK → users |
+| `seller_id` | int | FK → users |
+| `amount` | decimal | Importe |
+| `platform_fee` | decimal | Comisión (2.5% default) |
+| `stripe_payment_intent_id` | string | ID Stripe |
+| `status` | enum | pending, paid, completed, refunded, cancelled |
+| `completed_at` | timestamp | Fecha completada |
+
+### Valuation
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK |
+| `vehicle_id` | int | FK (nullable) |
+| `brand` | string | Marca |
+| `model` | string | Modelo |
+| `year` | int | Año |
+| `mileage_km` | int | Kilometraje |
+| `fuel_type` | string | Tipo combustible |
+| `power_hp` | int | Potencia HP |
+| `estimated_value` | decimal | Valor estimado |
+| `confidence_score` | decimal | Score confianza 0-1 |
+| `source` | enum | algorithm, manual, market |
+| `calculated_at` | timestamp | |
+
+---
+
+## 🔍 Búsqueda Full-Text
+
+PostgreSQL `tsvector` con stemmer español:
+
+```sql
+SELECT * FROM marketplace_listings
+WHERE search_vector @@ plainto_tsquery('spanish', 'BMW 320 diesel')
+ORDER BY ts_rank(search_vector, query) DESC;
+```
+
+---
+
+## 🌐 API Endpoints
+
+```http
+GET    /marketplace/listings           # Listar anuncios
+GET    /marketplace/listings/{id}      # Detalle
+POST   /marketplace/listings           # Crear
+PUT    /marketplace/listings/{id}      # Actualizar
+POST   /marketplace/listings/{id}/offers # Oferta
+POST   /marketplace/valuations         # Valorar vehículo
+GET    /marketplace/search             # Búsqueda con filtros
+```
+
+---
+
+## 💰 Comisiones
+
+| Rol | Comisión |
+|-----|----------|
+| Vendedor | 2.5% sobre venta |
+| Comprador | - |
+| Plataforma | Retiene comisión |
+
+---
+
+## 🔗 Relaciones
+
+```php
+MarketplaceListing::belongsTo(Vehicle::class)
+MarketplaceListing::belongsTo(User::class, 'seller_id')
+Transaction::belongsTo(MarketplaceListing::class)
+Transaction::belongsTo(User::class, 'buyer_id')
+Valuation::belongsTo(Vehicle::class)
+```

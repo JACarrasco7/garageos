@@ -1,0 +1,143 @@
+---
+title: Módulo Vehicle
+description: Gestión completa de vehículos del usuario.
+---
+
+# Módulo Vehicle
+
+> Gestión completa de vehículos del usuario.
+
+---
+
+## 📋 Responsabilidades
+
+- CRUD de vehículos
+- Especificaciones técnicas (VehicleSpec)
+- VIN decoder (NHTSA API)
+- Documentos asociados
+- Mantenimientos
+- QR público para compartir
+- Valoración de mercado (Marketplace integration)
+
+---
+
+## 📁 Estructura
+
+```
+app/Modules/Vehicle/
+├── Models/
+│   ├── Vehicle.php
+│   └── VehicleSpec.php
+├── Http/Controllers/
+│   ├── VehicleController.php
+│   ├── VehiclePhotoController.php
+│   ├── PublicVehicleController.php
+│   └── Api/VehicleApiController.php
+├── Events/
+│   └── VehicleRegistered.php
+├── Resources/
+│   ├── VehicleResource.php
+│   ├── VehicleSpecResource.php
+│   └── VehiclePhotoResource.php
+├── Services/
+│   └── CarDataService.php        # VIN decoder (NHTSA)
+├── Actions/
+│   └── RegisterVehicleAction.php
+├── Providers/
+│   └── VehicleServiceProvider.php
+└── Content/
+```
+
+---
+
+## 🗄️ Modelos
+
+### Vehicle
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK autoincremental |
+| `user_id` | int | FK → users |
+| `garage_id` | int | FK → garages (nullable) |
+| `plate` | string | Matrícula, único |
+| `brand` | string | Marca del vehículo |
+| `model` | string | Modelo |
+| `year` | int | Año de fabricación |
+| `current_km` | int | Kilometraje actual |
+| `vin` | string | VIN (nullable) |
+| `qr_token` | string | Token QR, único |
+| `color` | string | Color (nullable) |
+| `fuel_type` | enum | gasoline, diesel, hybrid, electric, lpg |
+| `purchase_date` | date | Fecha compra (nullable) |
+| `created_at` | timestamp | |
+| `updated_at` | timestamp | |
+
+### VehicleSpec
+
+| Campo | Tipo | Descripción |
+|-------|------|-------------|
+| `id` | int | PK autoincremental |
+| `vehicle_id` | int | FK → vehicles |
+| `engine_cc` | int | CC del motor (nullable) |
+| `power_hp` | int | Potencia HP (nullable) |
+| `power_kw` | int | Potencia kW (nullable) |
+| `co2_emissions` | int | Emisiones CO2 g/km (nullable) |
+| `transmission` | enum | manual, automatic |
+| `doors` | int | Número de puertas (nullable) |
+| `seats` | int | Número de asientos (nullable) |
+| `weight_kg` | int | Peso en kg (nullable) |
+
+---
+
+## 🌐 API Endpoints
+
+### Públicos (con QR token)
+
+```http
+GET /api/v1/vehicles/{qr_token}
+GET /api/v1/vehicles/{qr_token}/service-pack/{type}
+GET /api/v1/vehicles/decode-vin/{vin}
+```
+
+### Autenticados
+
+```http
+GET    /vehicles                   # Listar mis vehículos
+POST   /vehicles                   # Crear
+GET    /vehicles/{id}              # Detalle
+PUT    /vehicles/{id}              # Actualizar
+DELETE /vehicles/{id}              # Eliminar
+POST   /vehicles/{id}/photos       # Subir foto
+```
+
+---
+
+## 🔗 Relaciones
+
+```php
+Vehicle::belongsTo(User::class)
+Vehicle::belongsTo(Garage::class)
+Vehicle::hasOne(VehicleSpec::class)
+Vehicle::hasMany(Document::class)
+Vehicle::hasMany(Maintenance::class)
+Vehicle::hasOne(MarketplaceListing::class)
+```
+
+---
+
+## 📊 Uso común
+
+```php
+// Crear vehículo
+$vehicle = Vehicle::create([
+    'user_id' => auth()->id(),
+    'plate' => '1234 ABC',
+    'brand' => 'Toyota',
+    'model' => 'Yaris',
+    'year' => 2022,
+]);
+
+// VIN decoder
+$vin = '1HGBH41JXMN109186';
+$decoded = app(CarDataService::class)->decodeVin($vin);
+```
