@@ -105,7 +105,7 @@ watch(() => props.initialStep, (newStep) => {
 <template>
   <div class="space-y-5">
     <!-- Stepper Horizontal -->
-    <div v-if="showProgress" class="glass-panel px-4 py-3">
+    <div v-if="showProgress" class="glass-panel-card px-4 py-3">
       <!-- Progress Info -->
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2 w-full">

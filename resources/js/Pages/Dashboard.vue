@@ -58,7 +58,7 @@ defineProps<{
 
         <!-- Liquid Glass Hero - Heritage Motorspace UI -->
         <div class="relative mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div class="relative glass-panel p-8 overflow-hidden">
+            <div class="relative glass-panel-card p-8 overflow-hidden">
                 <div class="absolute -right-10 -top-10 w-40 h-40 bg-[#0A3A2F]/20 dark:bg-[#22C55E]/10 rounded-full blur-3xl pointer-events-none"></div>
 
                 <p class="text-[10px] font-bold uppercase tracking-widest text-[#FF9233]">

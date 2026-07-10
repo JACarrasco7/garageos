@@ -87,23 +87,29 @@ class IntegrateVehicleDetails extends Command
                             $engineDisplacement = $engine['displacement'];
                             $engineFuel = $engine['fuel_type'];
 
-                            // Match engine: "1.4 TSI" contains "1.4" and "TSI"
-                            // Or "1.2" matches "1.2 Petrol" when fuel_type is Petrol/Diesel
-                            $engineName = str_replace(' ', '', $detailEngine);
-                            $engineFuelNormalized = str_replace(' ', '', $engineFuel);
+                            // Create normalized engine name from details: "1.4 TSI" -> "1.4TSI"
+                            $detailEngineNormalized = str_replace(' ', '', $detailEngine);
+                            
+                            // Create normalized engine spec from database: "1.4" + "TSI" -> "1.4TSI"
+                            $engineSpec = $engineDisplacement . str_replace(' ', '', $engineFuel);
 
-                            // Check if displacement matches and fuel type matches (or is generic)
-                            $displacementMatches = str_contains($engineName, $engineDisplacement);
-                            $fuelMatches = str_contains($engineName, $engineFuelNormalized) ||
-                                ($engineFuelNormalized === 'Petrol' && !str_contains($engineName, 'Diesel') && !str_contains($engineName, 'Hybrid')) ||
-                                ($engineFuelNormalized === 'Diesel' && str_contains($engineName, 'Diesel')) ||
-                                ($engineFuelNormalized === 'Hybrid' && str_contains($engineName, 'Hybrid'));
-
-                            if ($displacementMatches && $fuelMatches) {
+                            // Exact match: displacement + fuel_type
+                            if ($detailEngineNormalized === $engineSpec) {
                                 $engine['emissions'] = $emissionData['co2_gkm'] ?? null;
                                 $engine['consumption'] = $emissionData['consumption_lp100km'] ?? null;
                                 $engine['eco_label'] = $emissionData['eco_label'] ?? null;
                                 $engine['euro_standard'] = $emissionData['euro_standard'] ?? null;
+                                continue; // Skip to next engine once matched
+                            }
+
+                            // Generic match for Petrol/Diesel: check if displacement matches
+                            if (in_array($engineFuel, ['Petrol', 'Diesel']) && 
+                                str_contains($detailEngineNormalized, $engineDisplacement)) {
+                                $engine['emissions'] = $emissionData['co2_gkm'] ?? null;
+                                $engine['consumption'] = $emissionData['consumption_lp100km'] ?? null;
+                                $engine['eco_label'] = $emissionData['eco_label'] ?? null;
+                                $engine['euro_standard'] = $emissionData['euro_standard'] ?? null;
+                                continue; // Skip to next engine once matched
                             }
                         }
                     }

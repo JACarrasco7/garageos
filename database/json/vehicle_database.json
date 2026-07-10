@@ -327,7 +327,34 @@
                             "power_range": [
                                 75,
                                 122
-                            ]
+                            ],
+                            "emissions": [
+                                154,
+                                169,
+                                184
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    8.5,
+                                    9.5,
+                                    10.5
+                                ],
+                                "extra_urban": [
+                                    5.2,
+                                    5.8,
+                                    6.4
+                                ],
+                                "combined": [
+                                    6.5,
+                                    7.2,
+                                    8
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.4",
@@ -335,7 +362,34 @@
                             "power_range": [
                                 122,
                                 170
-                            ]
+                            ],
+                            "emissions": [
+                                154,
+                                169,
+                                184
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    8.5,
+                                    9.5,
+                                    10.5
+                                ],
+                                "extra_urban": [
+                                    5.2,
+                                    5.8,
+                                    6.4
+                                ],
+                                "combined": [
+                                    6.5,
+                                    7.2,
+                                    8
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.6",
@@ -383,7 +437,34 @@
                             "power_range": [
                                 105,
                                 130
-                            ]
+                            ],
+                            "emissions": [
+                                129,
+                                139,
+                                149
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5.5,
+                                    6,
+                                    6.5
+                                ],
+                                "extra_urban": [
+                                    3.8,
+                                    4.2,
+                                    4.6
+                                ],
+                                "combined": [
+                                    4.5,
+                                    5,
+                                    5.5
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 4"
                         },
                         {
                             "displacement": "2.0",
@@ -391,7 +472,34 @@
                             "power_range": [
                                 136,
                                 170
-                            ]
+                            ],
+                            "emissions": [
+                                119,
+                                129,
+                                139
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.1,
+                                    4.6,
+                                    5.1
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 5"
                         }
                     ],
                     "trims": [
@@ -405,7 +513,117 @@
                         "GT",
                         "GTD",
                         "4motion"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Lapiz Blue",
+                            "code": "C6J",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Candy White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black Onyx",
+                            "code": "B9B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Reflex Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "United Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Tornado Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                15000,
+                                20000
+                            ],
+                            "gbp": [
+                                12000,
+                                16000
+                            ],
+                            "usd": [
+                                19000,
+                                25000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                18000,
+                                23000
+                            ],
+                            "gbp": [
+                                14500,
+                                18500
+                            ],
+                            "usd": [
+                                23000,
+                                29000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                21000,
+                                26000
+                            ],
+                            "gbp": [
+                                17000,
+                                21000
+                            ],
+                            "usd": [
+                                27000,
+                                33000
+                            ]
+                        },
+                        "Sportline": {
+                            "eur": [
+                                25000,
+                                30000
+                            ],
+                            "gbp": [
+                                20000,
+                                24000
+                            ],
+                            "usd": [
+                                32000,
+                                38000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                28000,
+                                34000
+                            ],
+                            "gbp": [
+                                22000,
+                                27000
+                            ],
+                            "usd": [
+                                35000,
+                                43000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk6",
@@ -428,7 +646,34 @@
                             "power_range": [
                                 85,
                                 105
-                            ]
+                            ],
+                            "emissions": [
+                                134,
+                                144,
+                                154
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7,
+                                    7.8,
+                                    8.6
+                                ],
+                                "extra_urban": [
+                                    4.6,
+                                    5.1,
+                                    5.6
+                                ],
+                                "combined": [
+                                    5.6,
+                                    6.2,
+                                    6.8
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.4",
@@ -436,7 +681,34 @@
                             "power_range": [
                                 122,
                                 160
-                            ]
+                            ],
+                            "emissions": [
+                                139,
+                                149,
+                                159
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.5,
+                                    8.3,
+                                    9.1
+                                ],
+                                "extra_urban": [
+                                    4.8,
+                                    5.3,
+                                    5.8
+                                ],
+                                "combined": [
+                                    5.8,
+                                    6.5,
+                                    7.2
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.6",
@@ -468,7 +740,34 @@
                             "power_range": [
                                 110,
                                 184
-                            ]
+                            ],
+                            "emissions": [
+                                109,
+                                119,
+                                129
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4.5,
+                                    5,
+                                    5.5
+                                ],
+                                "extra_urban": [
+                                    3.2,
+                                    3.6,
+                                    4
+                                ],
+                                "combined": [
+                                    3.7,
+                                    4.2,
+                                    4.7
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 5"
                         }
                     ],
                     "trims": [
@@ -480,7 +779,117 @@
                         "GTD",
                         "BlueMotion",
                         "4motion"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Pacific Blue",
+                            "code": "C6V",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Candy White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black",
+                            "code": "B9B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Titan Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Carbon Steel",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Sunset Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                18000,
+                                23000
+                            ],
+                            "gbp": [
+                                14500,
+                                18500
+                            ],
+                            "usd": [
+                                23000,
+                                29000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                21000,
+                                26000
+                            ],
+                            "gbp": [
+                                17000,
+                                21000
+                            ],
+                            "usd": [
+                                27000,
+                                33000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                24000,
+                                29000
+                            ],
+                            "gbp": [
+                                19000,
+                                23000
+                            ],
+                            "usd": [
+                                30000,
+                                37000
+                            ]
+                        },
+                        "Highline": {
+                            "eur": [
+                                28000,
+                                33000
+                            ],
+                            "gbp": [
+                                22000,
+                                27000
+                            ],
+                            "usd": [
+                                35000,
+                                42000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                32000,
+                                38000
+                            ],
+                            "gbp": [
+                                25000,
+                                30000
+                            ],
+                            "usd": [
+                                40000,
+                                48000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk7",
@@ -512,7 +921,34 @@
                             "power_range": [
                                 125,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                119,
+                                129,
+                                139
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    6,
+                                    6.7,
+                                    7.4
+                                ],
+                                "extra_urban": [
+                                    4.1,
+                                    4.6,
+                                    5.1
+                                ],
+                                "combined": [
+                                    4.9,
+                                    5.5,
+                                    6.1
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "1.5",
@@ -520,7 +956,34 @@
                             "power_range": [
                                 130,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                114,
+                                124,
+                                134
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5.8,
+                                    6.5,
+                                    7.2
+                                ],
+                                "extra_urban": [
+                                    4,
+                                    4.5,
+                                    5
+                                ],
+                                "combined": [
+                                    4.7,
+                                    5.3,
+                                    5.9
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "2.0",
@@ -528,7 +991,34 @@
                             "power_range": [
                                 220,
                                 310
-                            ]
+                            ],
+                            "emissions": [
+                                144,
+                                159,
+                                174
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.5,
+                                    8.5,
+                                    9.5
+                                ],
+                                "extra_urban": [
+                                    5,
+                                    5.6,
+                                    6.2
+                                ],
+                                "combined": [
+                                    6,
+                                    6.8,
+                                    7.6
+                                ]
+                            },
+                            "eco_label": [
+                                "D",
+                                "E"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "1.6",
@@ -544,7 +1034,34 @@
                             "power_range": [
                                 150,
                                 240
-                            ]
+                            ],
+                            "emissions": [
+                                99,
+                                109,
+                                119
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4,
+                                    4.5,
+                                    5
+                                ],
+                                "extra_urban": [
+                                    2.9,
+                                    3.3,
+                                    3.7
+                                ],
+                                "combined": [
+                                    3.3,
+                                    3.8,
+                                    4.3
+                                ]
+                            },
+                            "eco_label": [
+                                "A",
+                                "B"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "1.4",
@@ -552,7 +1069,33 @@
                             "power_range": [
                                 204,
                                 204
-                            ]
+                            ],
+                            "emissions": [
+                                39,
+                                44,
+                                49
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    1.5,
+                                    1.8,
+                                    2.1
+                                ],
+                                "extra_urban": [
+                                    1.4,
+                                    1.7,
+                                    2
+                                ],
+                                "combined": [
+                                    1.4,
+                                    1.7,
+                                    2
+                                ]
+                            },
+                            "eco_label": [
+                                "ECO"
+                            ],
+                            "euro_standard": "EURO 6"
                         }
                     ],
                     "trims": [
@@ -569,7 +1112,145 @@
                         "GT",
                         "GTD",
                         "BlueMotion"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Night Blue",
+                            "code": "C6V",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Pure White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black Pearl",
+                            "code": "B9B",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Limestone Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Tungsten Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Racing Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                22000,
+                                27000
+                            ],
+                            "gbp": [
+                                17500,
+                                21500
+                            ],
+                            "usd": [
+                                28000,
+                                34000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                25000,
+                                30000
+                            ],
+                            "gbp": [
+                                20000,
+                                24000
+                            ],
+                            "usd": [
+                                32000,
+                                38000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                28000,
+                                33000
+                            ],
+                            "gbp": [
+                                22000,
+                                27000
+                            ],
+                            "usd": [
+                                35000,
+                                42000
+                            ]
+                        },
+                        "Highline": {
+                            "eur": [
+                                32000,
+                                38000
+                            ],
+                            "gbp": [
+                                25000,
+                                30000
+                            ],
+                            "usd": [
+                                40000,
+                                48000
+                            ]
+                        },
+                        "R-Line": {
+                            "eur": [
+                                36000,
+                                42000
+                            ],
+                            "gbp": [
+                                28000,
+                                34000
+                            ],
+                            "usd": [
+                                45000,
+                                54000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                38000,
+                                45000
+                            ],
+                            "gbp": [
+                                30000,
+                                36000
+                            ],
+                            "usd": [
+                                48000,
+                                58000
+                            ]
+                        },
+                        "GTE": {
+                            "eur": [
+                                42000,
+                                49000
+                            ],
+                            "gbp": [
+                                33000,
+                                39000
+                            ],
+                            "usd": [
+                                53000,
+                                63000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk8",
@@ -591,7 +1272,34 @@
                             "power_range": [
                                 130,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                114,
+                                124,
+                                134
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5.6,
+                                    6.3,
+                                    7
+                                ],
+                                "extra_urban": [
+                                    3.9,
+                                    4.4,
+                                    4.9
+                                ],
+                                "combined": [
+                                    4.6,
+                                    5.2,
+                                    5.8
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6d"
                         },
                         {
                             "displacement": "2.0",
@@ -599,7 +1307,34 @@
                             "power_range": [
                                 245,
                                 320
-                            ]
+                            ],
+                            "emissions": [
+                                154,
+                                169,
+                                184
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.8,
+                                    8.7,
+                                    9.6
+                                ],
+                                "extra_urban": [
+                                    5.2,
+                                    5.8,
+                                    6.4
+                                ],
+                                "combined": [
+                                    6.3,
+                                    7.1,
+                                    7.9
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 6d"
                         },
                         {
                             "displacement": "2.0",
@@ -607,7 +1342,34 @@
                             "power_range": [
                                 150,
                                 200
-                            ]
+                            ],
+                            "emissions": [
+                                109,
+                                119,
+                                129
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4.4,
+                                    5,
+                                    5.6
+                                ],
+                                "extra_urban": [
+                                    3.2,
+                                    3.7,
+                                    4.2
+                                ],
+                                "combined": [
+                                    3.6,
+                                    4.1,
+                                    4.6
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6d"
                         },
                         {
                             "displacement": "1.4",
@@ -615,7 +1377,33 @@
                             "power_range": [
                                 204,
                                 245
-                            ]
+                            ],
+                            "emissions": [
+                                29,
+                                34,
+                                39
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    1.3,
+                                    1.6,
+                                    1.9
+                                ],
+                                "extra_urban": [
+                                    1.2,
+                                    1.5,
+                                    1.8
+                                ],
+                                "combined": [
+                                    1.2,
+                                    1.5,
+                                    1.8
+                                ]
+                            },
+                            "eco_label": [
+                                "ECO"
+                            ],
+                            "euro_standard": "EURO 6d"
                         }
                     ],
                     "trims": [
@@ -627,7 +1415,125 @@
                         "R",
                         "GTE",
                         "Alltrack"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Atlantic Blue",
+                            "code": "C6V",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Great Falls White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black Pearl",
+                            "code": "B9B",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Limestone Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Kings Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                28000,
+                                33000
+                            ],
+                            "gbp": [
+                                22000,
+                                27000
+                            ],
+                            "usd": [
+                                35000,
+                                42000
+                            ]
+                        },
+                        "Life": {
+                            "eur": [
+                                32000,
+                                37000
+                            ],
+                            "gbp": [
+                                25000,
+                                30000
+                            ],
+                            "usd": [
+                                40000,
+                                47000
+                            ]
+                        },
+                        "Style": {
+                            "eur": [
+                                36000,
+                                42000
+                            ],
+                            "gbp": [
+                                28000,
+                                34000
+                            ],
+                            "usd": [
+                                45000,
+                                54000
+                            ]
+                        },
+                        "R-Line": {
+                            "eur": [
+                                42000,
+                                49000
+                            ],
+                            "gbp": [
+                                33000,
+                                39000
+                            ],
+                            "usd": [
+                                53000,
+                                63000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                46000,
+                                54000
+                            ],
+                            "gbp": [
+                                36000,
+                                43000
+                            ],
+                            "usd": [
+                                58000,
+                                69000
+                            ]
+                        },
+                        "GTE": {
+                            "eur": [
+                                50000,
+                                58000
+                            ],
+                            "gbp": [
+                                39000,
+                                46000
+                            ],
+                            "usd": [
+                                63000,
+                                75000
+                            ]
+                        }
+                    }
                 }
             ],
             "common_trims": [
@@ -865,7 +1771,34 @@
                             "power_range": [
                                 75,
                                 86
-                            ]
+                            ],
+                            "emissions": [
+                                144,
+                                154,
+                                164
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.5,
+                                    8.3,
+                                    9.1
+                                ],
+                                "extra_urban": [
+                                    4.9,
+                                    5.5,
+                                    6.1
+                                ],
+                                "combined": [
+                                    5.9,
+                                    6.6,
+                                    7.3
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 4"
                         },
                         {
                             "displacement": "1.4",
@@ -881,7 +1814,34 @@
                             "power_range": [
                                 74,
                                 130
-                            ]
+                            ],
+                            "emissions": [
+                                119,
+                                129,
+                                139
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.1,
+                                    4.6,
+                                    5.1
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 4"
                         }
                     ],
                     "trims": [
@@ -890,7 +1850,97 @@
                         "Sportline",
                         "GTI",
                         "Polo GTI Edition 30"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Flash Red",
+                            "code": "L5L",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Candy White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Reflex Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Indigo Blue",
+                            "code": "C6J",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "United Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                11000,
+                                14000
+                            ],
+                            "gbp": [
+                                8500,
+                                11000
+                            ],
+                            "usd": [
+                                14000,
+                                18000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                13000,
+                                16000
+                            ],
+                            "gbp": [
+                                10000,
+                                13000
+                            ],
+                            "usd": [
+                                17000,
+                                20000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                15000,
+                                18000
+                            ],
+                            "gbp": [
+                                11500,
+                                14000
+                            ],
+                            "usd": [
+                                19000,
+                                23000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                19000,
+                                23000
+                            ],
+                            "gbp": [
+                                14500,
+                                17500
+                            ],
+                            "usd": [
+                                24000,
+                                29000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk5",
@@ -905,7 +1955,34 @@
                             "power_range": [
                                 85,
                                 105
-                            ]
+                            ],
+                            "emissions": [
+                                124,
+                                134,
+                                144
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    6.5,
+                                    7.2,
+                                    7.9
+                                ],
+                                "extra_urban": [
+                                    4.3,
+                                    4.8,
+                                    5.3
+                                ],
+                                "combined": [
+                                    5.2,
+                                    5.8,
+                                    6.4
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.4",
@@ -913,7 +1990,34 @@
                             "power_range": [
                                 85,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                134,
+                                144,
+                                154
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7,
+                                    7.8,
+                                    8.6
+                                ],
+                                "extra_urban": [
+                                    4.6,
+                                    5.1,
+                                    5.6
+                                ],
+                                "combined": [
+                                    5.6,
+                                    6.2,
+                                    6.8
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "1.6",
@@ -921,7 +2025,34 @@
                             "power_range": [
                                 75,
                                 95
-                            ]
+                            ],
+                            "emissions": [
+                                99,
+                                109,
+                                119
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4,
+                                    4.5,
+                                    5
+                                ],
+                                "extra_urban": [
+                                    2.9,
+                                    3.3,
+                                    3.7
+                                ],
+                                "combined": [
+                                    3.3,
+                                    3.8,
+                                    4.3
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "2.0",
@@ -929,7 +2060,34 @@
                             "power_range": [
                                 143,
                                 143
-                            ]
+                            ],
+                            "emissions": [
+                                109,
+                                119,
+                                129
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4.4,
+                                    5,
+                                    5.6
+                                ],
+                                "extra_urban": [
+                                    3.2,
+                                    3.7,
+                                    4.2
+                                ],
+                                "combined": [
+                                    3.6,
+                                    4.1,
+                                    4.6
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 5"
                         }
                     ],
                     "trims": [
@@ -939,7 +2097,117 @@
                         "BlueMotion",
                         "GTI",
                         "CrossPolo"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Lapiz Blue",
+                            "code": "C6J",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Candy White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black",
+                            "code": "B9B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Reflex Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Carbon Steel",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Sunset Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                13000,
+                                16000
+                            ],
+                            "gbp": [
+                                10000,
+                                13000
+                            ],
+                            "usd": [
+                                17000,
+                                20000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                15000,
+                                18000
+                            ],
+                            "gbp": [
+                                11500,
+                                14000
+                            ],
+                            "usd": [
+                                19000,
+                                23000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                17000,
+                                20000
+                            ],
+                            "gbp": [
+                                13000,
+                                16000
+                            ],
+                            "usd": [
+                                22000,
+                                26000
+                            ]
+                        },
+                        "Highline": {
+                            "eur": [
+                                19000,
+                                23000
+                            ],
+                            "gbp": [
+                                14500,
+                                17500
+                            ],
+                            "usd": [
+                                24000,
+                                29000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                22000,
+                                26000
+                            ],
+                            "gbp": [
+                                17000,
+                                20000
+                            ],
+                            "usd": [
+                                28000,
+                                33000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk6",
@@ -954,7 +2222,34 @@
                             "power_range": [
                                 95,
                                 115
-                            ]
+                            ],
+                            "emissions": [
+                                109,
+                                119,
+                                129
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5.5,
+                                    6.1,
+                                    6.7
+                                ],
+                                "extra_urban": [
+                                    3.8,
+                                    4.3,
+                                    4.8
+                                ],
+                                "combined": [
+                                    4.5,
+                                    5,
+                                    5.5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "1.5",
@@ -962,7 +2257,34 @@
                             "power_range": [
                                 150,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                119,
+                                129,
+                                139
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    6,
+                                    6.7,
+                                    7.4
+                                ],
+                                "extra_urban": [
+                                    4.1,
+                                    4.6,
+                                    5.1
+                                ],
+                                "combined": [
+                                    4.9,
+                                    5.5,
+                                    6.1
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "2.0",
@@ -970,7 +2292,34 @@
                             "power_range": [
                                 200,
                                 200
-                            ]
+                            ],
+                            "emissions": [
+                                144,
+                                154,
+                                164
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.5,
+                                    8.3,
+                                    9.1
+                                ],
+                                "extra_urban": [
+                                    4.9,
+                                    5.5,
+                                    6.1
+                                ],
+                                "combined": [
+                                    5.9,
+                                    6.6,
+                                    7.3
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "1.6",
@@ -978,7 +2327,34 @@
                             "power_range": [
                                 80,
                                 95
-                            ]
+                            ],
+                            "emissions": [
+                                94,
+                                104,
+                                114
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    3.8,
+                                    4.3,
+                                    4.8
+                                ],
+                                "extra_urban": [
+                                    2.7,
+                                    3.1,
+                                    3.5
+                                ],
+                                "combined": [
+                                    3.1,
+                                    3.6,
+                                    4.1
+                                ]
+                            },
+                            "eco_label": [
+                                "A",
+                                "B"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "2.0",
@@ -986,7 +2362,34 @@
                             "power_range": [
                                 116,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                104,
+                                114,
+                                124
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    4.2,
+                                    4.8,
+                                    5.4
+                                ],
+                                "extra_urban": [
+                                    3,
+                                    3.5,
+                                    4
+                                ],
+                                "combined": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ]
+                            },
+                            "eco_label": [
+                                "A",
+                                "B"
+                            ],
+                            "euro_standard": "EURO 6"
                         }
                     ],
                     "trims": [
@@ -995,7 +2398,117 @@
                         "R-Line",
                         "GTI",
                         "BlueGT"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Kings Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Pure White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black Pearl",
+                            "code": "B9B",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Limestone Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Atlantic Blue",
+                            "code": "C6V",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Tungsten Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                15000,
+                                18000
+                            ],
+                            "gbp": [
+                                11500,
+                                14000
+                            ],
+                            "usd": [
+                                19000,
+                                23000
+                            ]
+                        },
+                        "Life": {
+                            "eur": [
+                                17000,
+                                20000
+                            ],
+                            "gbp": [
+                                13000,
+                                16000
+                            ],
+                            "usd": [
+                                22000,
+                                26000
+                            ]
+                        },
+                        "Style": {
+                            "eur": [
+                                19000,
+                                23000
+                            ],
+                            "gbp": [
+                                14500,
+                                17500
+                            ],
+                            "usd": [
+                                24000,
+                                29000
+                            ]
+                        },
+                        "R-Line": {
+                            "eur": [
+                                21000,
+                                25000
+                            ],
+                            "gbp": [
+                                16000,
+                                19500
+                            ],
+                            "usd": [
+                                27000,
+                                32000
+                            ]
+                        },
+                        "GTI": {
+                            "eur": [
+                                25000,
+                                30000
+                            ],
+                            "gbp": [
+                                19000,
+                                23000
+                            ],
+                            "usd": [
+                                32000,
+                                38000
+                            ]
+                        }
+                    }
                 }
             ],
             "validation_rules": {
@@ -1179,7 +2692,34 @@
                             "power_range": [
                                 122,
                                 180
-                            ]
+                            ],
+                            "emissions": [
+                                149,
+                                164,
+                                179
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    8,
+                                    9,
+                                    10
+                                ],
+                                "extra_urban": [
+                                    5.3,
+                                    5.9,
+                                    6.5
+                                ],
+                                "combined": [
+                                    6.3,
+                                    7.1,
+                                    7.9
+                                ]
+                            },
+                            "eco_label": [
+                                "D",
+                                "E"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "2.0",
@@ -1187,7 +2727,34 @@
                             "power_range": [
                                 180,
                                 220
-                            ]
+                            ],
+                            "emissions": [
+                                169,
+                                184,
+                                199
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    9.5,
+                                    10.5,
+                                    11.5
+                                ],
+                                "extra_urban": [
+                                    6,
+                                    6.7,
+                                    7.4
+                                ],
+                                "combined": [
+                                    7.2,
+                                    8,
+                                    8.8
+                                ]
+                            },
+                            "eco_label": [
+                                "D",
+                                "E"
+                            ],
+                            "euro_standard": "EURO 5"
                         },
                         {
                             "displacement": "2.0",
@@ -1195,7 +2762,34 @@
                             "power_range": [
                                 110,
                                 184
-                            ]
+                            ],
+                            "emissions": [
+                                129,
+                                139,
+                                149
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5.5,
+                                    6.1,
+                                    6.7
+                                ],
+                                "extra_urban": [
+                                    3.8,
+                                    4.2,
+                                    4.6
+                                ],
+                                "combined": [
+                                    4.4,
+                                    4.9,
+                                    5.4
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 5"
                         }
                     ],
                     "trims": [
@@ -1203,7 +2797,117 @@
                         "Sport & Style",
                         "Track & Style",
                         "R-Line"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Lapiz Blue",
+                            "code": "C6J",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Candy White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black",
+                            "code": "B9B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Reflex Silver",
+                            "code": "R7R",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "United Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Tornado Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                26000,
+                                32000
+                            ],
+                            "gbp": [
+                                20000,
+                                25000
+                            ],
+                            "usd": [
+                                33000,
+                                40000
+                            ]
+                        },
+                        "Trendline": {
+                            "eur": [
+                                29000,
+                                36000
+                            ],
+                            "gbp": [
+                                22500,
+                                27500
+                            ],
+                            "usd": [
+                                37000,
+                                45000
+                            ]
+                        },
+                        "Comfortline": {
+                            "eur": [
+                                32000,
+                                39000
+                            ],
+                            "gbp": [
+                                25000,
+                                30000
+                            ],
+                            "usd": [
+                                41000,
+                                49000
+                            ]
+                        },
+                        "Highline": {
+                            "eur": [
+                                36000,
+                                43000
+                            ],
+                            "gbp": [
+                                28000,
+                                33000
+                            ],
+                            "usd": [
+                                46000,
+                                54000
+                            ]
+                        },
+                        "R-Line": {
+                            "eur": [
+                                39000,
+                                47000
+                            ],
+                            "gbp": [
+                                30000,
+                                36000
+                            ],
+                            "usd": [
+                                50000,
+                                60000
+                            ]
+                        }
+                    }
                 },
                 {
                     "name": "Mk2",
@@ -1218,7 +2922,34 @@
                             "power_range": [
                                 130,
                                 150
-                            ]
+                            ],
+                            "emissions": [
+                                144,
+                                154,
+                                164
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    7.5,
+                                    8.3,
+                                    9.1
+                                ],
+                                "extra_urban": [
+                                    4.9,
+                                    5.5,
+                                    6.1
+                                ],
+                                "combined": [
+                                    5.9,
+                                    6.6,
+                                    7.3
+                                ]
+                            },
+                            "eco_label": [
+                                "C",
+                                "D"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "2.0",
@@ -1226,7 +2957,34 @@
                             "power_range": [
                                 190,
                                 320
-                            ]
+                            ],
+                            "emissions": [
+                                159,
+                                174,
+                                189
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    8.5,
+                                    9.5,
+                                    10.5
+                                ],
+                                "extra_urban": [
+                                    5.5,
+                                    6.1,
+                                    6.7
+                                ],
+                                "combined": [
+                                    6.6,
+                                    7.4,
+                                    8.2
+                                ]
+                            },
+                            "eco_label": [
+                                "D",
+                                "E"
+                            ],
+                            "euro_standard": "EURO 6"
                         },
                         {
                             "displacement": "2.0",
@@ -1234,7 +2992,34 @@
                             "power_range": [
                                 150,
                                 200
-                            ]
+                            ],
+                            "emissions": [
+                                124,
+                                134,
+                                144
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.6,
+                                    6.2
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.1,
+                                    4.6,
+                                    5.1
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
                         }
                     ],
                     "trims": [
@@ -1242,7 +3027,117 @@
                         "Elegance",
                         "R-Line",
                         "R"
-                    ]
+                    ],
+                    "colors": [
+                        {
+                            "name": "Atlantic Blue",
+                            "code": "C6V",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Great Falls White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Deep Black Pearl",
+                            "code": "B9B",
+                            "type": "Metallic",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Limestone Grey",
+                            "code": "7T4",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Kings Red",
+                            "code": "L5L",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        },
+                        {
+                            "name": "Oryx White",
+                            "code": "9T9",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                30000,
+                                37000
+                            ],
+                            "gbp": [
+                                23000,
+                                28500
+                            ],
+                            "usd": [
+                                38000,
+                                46000
+                            ]
+                        },
+                        "Life": {
+                            "eur": [
+                                34000,
+                                41000
+                            ],
+                            "gbp": [
+                                26000,
+                                32000
+                            ],
+                            "usd": [
+                                43000,
+                                52000
+                            ]
+                        },
+                        "Style": {
+                            "eur": [
+                                38000,
+                                46000
+                            ],
+                            "gbp": [
+                                29000,
+                                36000
+                            ],
+                            "usd": [
+                                48000,
+                                58000
+                            ]
+                        },
+                        "R-Line": {
+                            "eur": [
+                                42000,
+                                51000
+                            ],
+                            "gbp": [
+                                32000,
+                                40000
+                            ],
+                            "usd": [
+                                53000,
+                                65000
+                            ]
+                        },
+                        "R-Line Plus": {
+                            "eur": [
+                                48000,
+                                57000
+                            ],
+                            "gbp": [
+                                37000,
+                                44000
+                            ],
+                            "usd": [
+                                61000,
+                                73000
+                            ]
+                        }
+                    }
                 }
             ]
         },
@@ -2777,34 +4672,7 @@
                             "power_range": [
                                 60,
                                 75
-                            ],
-                            "emissions": [
-                                124,
-                                129,
-                                134
-                            ],
-                            "consumption": {
-                                "urban": [
-                                    6,
-                                    6.3,
-                                    6.6
-                                ],
-                                "extra_urban": [
-                                    4.2,
-                                    4.4,
-                                    4.6
-                                ],
-                                "combined": [
-                                    5,
-                                    5.3,
-                                    5.5
-                                ]
-                            },
-                            "eco_label": [
-                                "C",
-                                "B"
-                            ],
-                            "euro_standard": "EURO 5"
+                            ]
                         },
                         {
                             "displacement": "1.4",
@@ -2828,34 +4696,7 @@
                             "power_range": [
                                 80,
                                 110
-                            ],
-                            "emissions": [
-                                114,
-                                119,
-                                124
-                            ],
-                            "consumption": {
-                                "urban": [
-                                    5,
-                                    5.3,
-                                    5.6
-                                ],
-                                "extra_urban": [
-                                    3.6,
-                                    3.8,
-                                    4
-                                ],
-                                "combined": [
-                                    4.2,
-                                    4.5,
-                                    4.8
-                                ]
-                            },
-                            "eco_label": [
-                                "B",
-                                "C"
-                            ],
-                            "euro_standard": "EURO 5"
+                            ]
                         }
                     ],
                     "trims": [
@@ -2865,97 +4706,7 @@
                         "Sport",
                         "Cup",
                         "RS"
-                    ],
-                    "colors": [
-                        {
-                            "name": "Glacier White",
-                            "code": "A1A",
-                            "type": "Solid",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Black Onyx",
-                            "code": "B9B",
-                            "type": "Solid",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Silver Metallic",
-                            "code": "R7R",
-                            "type": "Metallic",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Grey Urban",
-                            "code": "9T9",
-                            "type": "Metallic",
-                            "availability": "Optional"
-                        },
-                        {
-                            "name": "Red Flame",
-                            "code": "L5L",
-                            "type": "Metallic",
-                            "availability": "Optional"
-                        }
-                    ],
-                    "prices": {
-                        "Base": {
-                            "eur": [
-                                11000,
-                                14000
-                            ],
-                            "gbp": [
-                                9500,
-                                12000
-                            ],
-                            "usd": [
-                                15000,
-                                19000
-                            ]
-                        },
-                        "Expression": {
-                            "eur": [
-                                14000,
-                                17000
-                            ],
-                            "gbp": [
-                                12000,
-                                14500
-                            ],
-                            "usd": [
-                                19000,
-                                23000
-                            ]
-                        },
-                        "Zen": {
-                            "eur": [
-                                17000,
-                                20000
-                            ],
-                            "gbp": [
-                                14500,
-                                17000
-                            ],
-                            "usd": [
-                                23000,
-                                27000
-                            ]
-                        },
-                        "RS": {
-                            "eur": [
-                                22000,
-                                26000
-                            ],
-                            "gbp": [
-                                18500,
-                                22000
-                            ],
-                            "usd": [
-                                30000,
-                                35000
-                            ]
-                        }
-                    }
+                    ]
                 },
                 {
                     "name": "Mk5",
@@ -3190,34 +4941,7 @@
                             "power_range": [
                                 95,
                                 100
-                            ],
-                            "emissions": [
-                                119,
-                                124,
-                                129
-                            ],
-                            "consumption": {
-                                "urban": [
-                                    5.5,
-                                    5.8,
-                                    6.1
-                                ],
-                                "extra_urban": [
-                                    4,
-                                    4.2,
-                                    4.4
-                                ],
-                                "combined": [
-                                    4.7,
-                                    5,
-                                    5.2
-                                ]
-                            },
-                            "eco_label": [
-                                "B",
-                                "C"
-                            ],
-                            "euro_standard": "EURO 5"
+                            ]
                         },
                         {
                             "displacement": "1.6",
@@ -3225,34 +4949,7 @@
                             "power_range": [
                                 130,
                                 200
-                            ],
-                            "emissions": [
-                                139,
-                                144,
-                                149
-                            ],
-                            "consumption": {
-                                "urban": [
-                                    7,
-                                    7.3,
-                                    7.6
-                                ],
-                                "extra_urban": [
-                                    5,
-                                    5.2,
-                                    5.4
-                                ],
-                                "combined": [
-                                    6,
-                                    6.3,
-                                    6.6
-                                ]
-                            },
-                            "eco_label": [
-                                "C",
-                                "B"
-                            ],
-                            "euro_standard": "EURO 5"
+                            ]
                         },
                         {
                             "displacement": "1.5",
@@ -3279,97 +4976,7 @@
                         "Sport",
                         "RS",
                         "E-Tech"
-                    ],
-                    "colors": [
-                        {
-                            "name": "Ice White",
-                            "code": "A1A",
-                            "type": "Solid",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Black Pearl",
-                            "code": "B9B",
-                            "type": "Solid",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Aluminium Grey",
-                            "code": "R7R",
-                            "type": "Metallic",
-                            "availability": "Standard"
-                        },
-                        {
-                            "name": "Storm Grey",
-                            "code": "9T9",
-                            "type": "Metallic",
-                            "availability": "Optional"
-                        },
-                        {
-                            "name": "Flame Red",
-                            "code": "L5L",
-                            "type": "Metallic",
-                            "availability": "Optional"
-                        }
-                    ],
-                    "prices": {
-                        "Base": {
-                            "eur": [
-                                18000,
-                                22000
-                            ],
-                            "gbp": [
-                                15000,
-                                18500
-                            ],
-                            "usd": [
-                                25000,
-                                30000
-                            ]
-                        },
-                        "Expression": {
-                            "eur": [
-                                22000,
-                                26000
-                            ],
-                            "gbp": [
-                                18500,
-                                22000
-                            ],
-                            "usd": [
-                                30000,
-                                35000
-                            ]
-                        },
-                        "Zen": {
-                            "eur": [
-                                24000,
-                                28000
-                            ],
-                            "gbp": [
-                                20000,
-                                23500
-                            ],
-                            "usd": [
-                                33000,
-                                38000
-                            ]
-                        },
-                        "GT": {
-                            "eur": [
-                                28000,
-                                32000
-                            ],
-                            "gbp": [
-                                23500,
-                                27000
-                            ],
-                            "usd": [
-                                38000,
-                                42000
-                            ]
-                        }
-                    }
+                    ]
                 }
             ]
         },

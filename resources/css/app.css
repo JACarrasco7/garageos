@@ -306,16 +306,61 @@
     box-shadow: 0 0 30px -5px oklch(0.65 0.20 145 / 0.4);
   }
 
-  /* === Heritage Motorspace Glass Panel (único) === */
+  /* === Heritage Motorspace Glass System === */
+  
+  /* glass-panel-base: paneles base (header, sidebar, maincontent) */
+  .glass-panel-base {
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.20);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+  }
+  .dark .glass-panel-base {
+    background: rgba(15, 23, 42, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
+  }
+  .glass-panel-base:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .dark .glass-panel-base:hover {
+    background: rgba(15, 23, 42, 0.20);
+  }
+
+  /* glass-panel-card: cards internas (más transparente, sin borde, w-full h-full) */
+  .glass-panel-card {
+    width: 100%;
+    height: 100%;
+    border-radius: 0.75rem;
+    border: none;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: none;
+  }
+  .dark .glass-panel-card {
+    background: rgba(15, 23, 42, 0.15);
+    box-shadow: none;
+  }
+  .glass-panel-card:hover {
+    background: rgba(255, 255, 255, 0.10);
+  }
+  .dark .glass-panel-card:hover {
+    background: rgba(15, 23, 42, 0.12);
+  }
+
+  /* glass-panel: alias de glass-panel-base (compatibilidad) */
   .glass-panel {
     border-radius: 0.75rem;
     border: 1px solid rgba(255, 255, 255, 0.22);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     transition: all 0.3s ease;
-
-    /* Light mode - css.glass style */
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.20);
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
   }
   .dark .glass-panel {
@@ -327,7 +372,7 @@
     background: rgba(255, 255, 255, 0.18);
   }
   .dark .glass-panel:hover {
-    background: rgba(15, 23, 42, 0.2);
+    background: rgba(15, 23, 42, 0.20);
   }
 
   /* Enhanced Floating Shadows - Dark Mode */

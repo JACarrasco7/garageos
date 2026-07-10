@@ -148,10 +148,21 @@ class MobileDeScraperService
             'images' => [],
         ];
 
-        if (preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $html, $matches)) {
-            $json = json_decode($matches[1], true);
-            if (isset($json['@type']) && str_contains(strtolower($json['@type'] ?? ''), 'car')) {
-                return $this->parseJsonLd($json, $data);
+        // Intentar múltiples scripts JSON-LD (puede haber varios en la página)
+        if (preg_match_all('/<script[^>]*type=["\']application\/ld\+json["\'][^>]*>(.*?)<\/script>/s', $html, $matches)) {
+            foreach ($matches[1] as $jsonString) {
+                $json = json_decode($jsonString, true);
+                if (! is_array($json)) {
+                    continue;
+                }
+
+                // Verificar si tiene datos de vehículo (múltiples tipos posibles)
+                $type = $json['@type'] ?? '';
+                $hasVehicleData = isset($json['brand']) || isset($json['offers']) || isset($json['vehicleModelDate']) ||
+                    str_contains(strtolower((string) $type), 'car') || str_contains(strtolower((string) $type), 'vehicle');
+                if ($hasVehicleData) {
+                    return $this->parseJsonLd($json, $data);
+                }
             }
         }
 
@@ -243,14 +254,14 @@ class MobileDeScraperService
         $patterns = [
             'title' => '/<h1[^>]*class="[^"]*vehicle-header[^"]*"[^>]*>(.*?)<\/h1>/s',
             'price' => '/<span[^>]*class="[^"]*price-block[^"]*"[^>]*>([\d.,]+)\s*€/i',
-            'year' => '/(?:First registration|Erstzulassung)[^:]*:\s*(\d{4})/i',
-            'mileage' => '/(?:Mileage|Kilometerstand)[^:]*:\s*([\d.]+)\s*km/i',
-            'co2' => '/(?:CO₂? emissions?|CO₂?-Emission)[^:]*:\s*(\d+)\s*g\/km/i',
-            'power' => '/(?:Power|Leistung)[^:]*:\s*(\d+(?:[.,]\d+)?)\s*kW/i',
-            'engine' => '/(?:Engine displacement|Hubraum)[^:]*:\s*(\d+)\s*cc?m/i',
-            'fuel' => '/(?:Fuel|Kraftstoff)[^:]*:\s*([^<\n]+)/i',
-            'transmission' => '/(?:Transmission|Getriebe)[^:]*:\s*([^<\n]+)/i',
-            'location' => '/(?:Location|Standort)[^:]*:\s*([^<\n]+)/i',
+            'year' => '/(?:First registration|Erstzulassung|Primera matriculación|1er Reg\.|Año)[^:]*:\s*(\d{4})/i',
+            'mileage' => '/(?:Mileage|Kilometerstand|Kilometraje)[^:]*:\s*([\d.]+)\s*km/i',
+            'co2' => '/(?:CO₂? emissions?|CO₂?-Emission|CO₂|Emissions CO₂)[^:]*:\s*(\d+)\s*g/i',
+            'power' => '/(?:Power|Leistung|Potencia)[^:]*:\s*(\d+(?:[.,]\d+)?)\s*(kW|CV|PS)/i',
+            'engine' => '/(?:Engine displacement|Hubraum|Motor|Cilindrada)[^:]*:\s*(\d+)\s*cc?m/i',
+            'fuel' => '/(?:Fuel|Kraftstoff|Combustible)[^:]*:\s*([^<\n]+)/i',
+            'transmission' => '/(?:Transmission|Getriebe|Cambio|Transmisión)[^:]*:\s*([^<\n]+)/i',
+            'location' => '/(?:Location|Standort|Ubicación)[^:]*:\s*([^<\n]+)/i',
         ];
 
         foreach ($patterns as $key => $pattern) {

@@ -77,7 +77,7 @@ const chartOptions = {
 
     <div class="space-y-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card class="glass-panel border-0">
+        <Card class="glass-panel-card border-0">
           <CardHeader>
             <CardTitle>Vehículos</CardTitle>
           </CardHeader>
@@ -86,7 +86,7 @@ const chartOptions = {
           </CardContent>
         </Card>
 
-        <Card class="glass-panel border-0">
+        <Card class="glass-panel-card border-0">
           <CardHeader>
             <CardTitle>Documentos</CardTitle>
           </CardHeader>
@@ -95,7 +95,7 @@ const chartOptions = {
           </CardContent>
         </Card>
 
-        <Card class="glass-panel border-0">
+        <Card class="glass-panel-card border-0">
           <CardHeader>
             <CardTitle>Mantenimientos</CardTitle>
           </CardHeader>
@@ -104,7 +104,7 @@ const chartOptions = {
           </CardContent>
         </Card>
 
-        <Card class="glass-panel border-0">
+        <Card class="glass-panel-card border-0">
           <CardHeader>
             <CardTitle>Gasto total</CardTitle>
           </CardHeader>
@@ -113,7 +113,7 @@ const chartOptions = {
           </CardContent>
         </Card>
 
-        <Card class="glass-panel border-0">
+        <Card class="glass-panel-card border-0">
           <CardHeader>
             <CardTitle>Coste/km</CardTitle>
           </CardHeader>
@@ -123,7 +123,7 @@ const chartOptions = {
         </Card>
       </div>
 
-      <Card v-if="stats.monthly_spending?.length" class="glass-panel border-0">
+      <Card v-if="stats.monthly_spending?.length" class="glass-panel-card border-0">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <TrendingUp class="h-5 w-5" />

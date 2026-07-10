@@ -75,7 +75,7 @@ const handleFileUpload = (event: Event, field: string) => {
     </Alert>
 
     <!-- New Plate Display -->
-    <div v-if="newPlate" class="glass-panel rounded-xl p-6 text-center border border-[#0A3A2F]/20 bg-white/70 dark:bg-[#0f172a]/40 backdrop-blur-xl">
+    <div v-if="newPlate" class="glass-panel-card rounded-xl p-6 text-center border border-[#0A3A2F]/20 bg-white/70 dark:bg-[#0f172a]/40 backdrop-blur-xl">
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Matrícula asignada</p>
       <p class="text-4xl font-bold tracking-[0.2em] text-[#0A3A2F] dark:text-[#22C55E]">{{ newPlate }}</p>
     </div>

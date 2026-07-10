@@ -85,7 +85,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
 </script>
 
 <template>
-    <div class="glass-panel flex h-full w-full flex-col">
+    <div class="glass-panel-base flex h-full w-full flex-col">
         <!-- Header / Logo -->
         <div :class="[
             'flex shrink-0 items-center h-16 transition-all duration-300',

@@ -101,19 +101,24 @@ watch(() => form.value, async () => {
 async function recalculate(): Promise<void> {
   loading.value = true
   error.value = null
+
+  const price = Number(form.value.purchase_price)
+  if (!price || price <= 0) {
+    result.value = null
+    loading.value = false
+    return
+  }
+
   try {
     const payload: Record<string, unknown> = {
       brand: form.value.brand || null,
       model: form.value.model || null,
       year: form.value.year || null,
       co2_emissions: form.value.co2_emissions || null,
+      purchase_price: price,
       is_new: form.value.is_new,
       province: form.value.province,
       transport_cost: Number(form.value.transport_cost) || null,
-    }
-    
-    if (form.value.purchase_price) {
-      payload.purchase_price = Number(form.value.purchase_price)
     }
 
     const response = await axios.post(route('imports.calculator.preview'), payload)
@@ -148,7 +153,7 @@ async function save(): Promise<void> {
       transport_cost: Number(form.value.transport_cost) || null,
       label: form.value.label || null,
     }
-    
+
     if (form.value.purchase_price) {
       payload.purchase_price = Number(form.value.purchase_price)
     }
@@ -162,10 +167,10 @@ async function save(): Promise<void> {
       payload,
       { headers: { 'X-Inertia-Modal': '1' } },
     )
-    
+
     const calc = response.data.calculation
     savedCalcId.value = calc.id
-    
+
     // Si hay scraping pendiente, iniciar polling
     if (response.data.status === 'processing') {
       startPolling(calc.id)
@@ -185,7 +190,7 @@ async function pollCalculation(id: number): Promise<void> {
   try {
     const response = await axios.get(route('imports.calculator.show', id))
     const calc = response.data.calculation
-    
+
     if (calc.scrape_status === 'completed') {
       polling.value = false
       result.value = calc.breakdown
@@ -481,7 +486,7 @@ async function scrapeMobileDe(): Promise<void> {
             <Loader2 class="h-4 w-4 animate-spin text-primary" />
             <span class="text-muted-foreground">Extrayendo datos del anuncio...</span>
           </div>
-          
+
           <div v-else class="flex gap-2 pt-2">
             <Button class="flex-1" :disabled="saving || loading" @click="save">
               <Save v-if="!saving" class="mr-2 h-4 w-4" />

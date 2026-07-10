@@ -40,7 +40,7 @@ onMounted(() => {
         <aside :class="[
             'hidden md:flex h-full z-30 shrink-0 transition-all duration-500 ease-in-out',
             sidebarOpen ? 'w-64' : 'w-16',
-            'glass-panel',
+            'glass-panel-base',
         ]">
             <WebSidebar :collapsed="!sidebarOpen" />
         </aside>

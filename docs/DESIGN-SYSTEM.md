@@ -64,14 +64,29 @@ Tono emocional: Entrar al paddock de Nürburgring a las 6am — ordenado, profes
 
 ### 3.1 Fórmulas Exactas
 
-| Componente | Light | Dark |
-|-----------|-------|------|
-| **Sidebar** | `bg-white/65 backdrop-blur-xl border-r border-white/80` | `bg-slate-950/60 backdrop-blur-2xl border-r border-white/5` |
-| **Header** | `bg-white/65 backdrop-blur-xl border border-white/80` | `bg-[#0f172a]/40 backdrop-blur-xl border border-white/[0.08]` |
-| **Main content** | `bg-white/65 backdrop-blur-xl border border-white/80` | `bg-[#0f172a]/40 backdrop-blur-xl border border-white/[0.08]` |
-| **Cards** | `bg-white/65 backdrop-blur-xl border border-white/80` | `bg-[#0f172a]/40 backdrop-blur-xl border border-white/[0.08]` |
+| Componente | Clase CSS | Light | Dark | Notas |
+|-----------|-----------|-------|------|-------|
+| **Sidebar** | `.glass-panel-base` | `rgba(255,255,255,0.20)` | `rgba(15,23,42,0.25)` | Panel base, con borde |
+| **Header** | `.glass-panel-base` | `rgba(255,255,255,0.20)` | `rgba(15,23,42,0.25)` | Panel base, con borde |
+| **Main content** | `.glass-panel-base` | `rgba(255,255,255,0.20)` | `rgba(15,23,42,0.25)` | Panel base, con borde |
+| **Cards internas** | `.glass-panel-card` | `rgba(255,255,255,0.12)` | `rgba(15,23,42,0.15)` | Cards, sin borde, w-full h-full |
 
-### 3.2 Bordes Iluminados (Luz Superior)
+**Detalles técnicos**:
+- `blur(12px)` y `backdrop-filter` en todas las variantes
+- `border: 1px solid rgba(255,255,255,0.22)` (light) / `0.08` (dark) solo en `.glass-panel-base`
+- `border: none` en `.glass-panel-card` (sin borde)
+- `transition: all 0.3s ease` en todas las variantes
+- `.glass-panel` es alias de `.glass-panel-base` (compatibilidad)
+
+### 3.2 Cuándo usar cada tipo
+
+| Situación | Clase CSS |
+|-----------|-----------|
+| Paneles estructurales (sidebar, header, main) | `.glass-panel-base` |
+| Cards de contenido interno | `.glass-panel-card` |
+| Código legacy (mantener compatibilidad) | `.glass-panel` |
+
+### 3.3 Bordes Iluminados (Luz Superior)
 
 ```
 border-t border-l border-white/[0.12]
@@ -80,7 +95,7 @@ border-b-transparent border-r-transparent
 
 Este patrón crea un efecto de luz que viene de arriba-izquierda.
 
-### 3.3 Sombras (Depth)
+### 3.4 Sombras (Depth)
 
 | Nivel | Light | Dark |
 |-------|-------|------|

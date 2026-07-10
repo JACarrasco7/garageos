@@ -103,8 +103,8 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <Card v-for="importItem in imports.data" :key="importItem.id"
-          class="group overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl hover:border-[#0A3A2F]/40 hover:-translate-y-1 bg-white dark:bg-slate-900 flex flex-col">
-          <CardHeader class="p-5 pb-4 space-y-4 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900/50 dark:to-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+          class="group overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 glass-panel-card flex flex-col">
+          <CardHeader class="p-5 pb-4 space-y-4 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="h-12 w-12 shrink-0 rounded-xl bg-[#0A3A2F]/10 dark:bg-[#0A3A2F]/20 flex items-center justify-center group-hover:bg-[#0A3A2F] group-hover:text-white transition-all duration-300 shadow-sm">
@@ -146,7 +146,7 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
 
           <CardContent class="p-5 space-y-4 flex-1">
             <!-- Paso actual -->
-            <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors group-hover:bg-[#0A3A2F]/5">
+            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 transition-colors hover:bg-white/5">
               <div class="flex items-center gap-2">
                 <Clock class="h-4 w-4 text-[#0A3A2F] dark:text-[#22C55E]" />
                 <span class="text-xs text-muted-foreground font-medium">Paso actual:</span>
@@ -156,11 +156,11 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
 
             <!-- Detalles adicionales -->
             <div class="grid grid-cols-2 gap-3">
-              <div v-if="importItem.origin_country" class="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div v-if="importItem.origin_country" class="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                 <p class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1 font-bold">Origen</p>
                 <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ importItem.origin_country }}</p>
               </div>
-              <div v-if="importItem.plate_new" class="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div v-if="importItem.plate_new" class="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                 <p class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1 font-bold">Matrícula ES</p>
                 <p class="text-sm font-bold text-slate-900 dark:text-white font-mono">{{ importItem.plate_new }}</p>
               </div>

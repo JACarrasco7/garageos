@@ -47,7 +47,7 @@ const accentText = computed(() => {
 
 const cardClasses = computed(() =>
     cn(
-        'group relative overflow-hidden glass-panel p-6 transition-all duration-300',
+        'group relative overflow-hidden glass-panel-card p-6 transition-all duration-300',
         'hover:bg-white/70 dark:hover:bg-[#0f172a]/50',
         props.href && 'block cursor-pointer',
         props.class,

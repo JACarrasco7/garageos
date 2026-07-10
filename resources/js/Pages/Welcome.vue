@@ -62,7 +62,7 @@ defineProps<{
 
             <!-- Features - Heritage Glass Cards -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
                         <Car class="h-6 w-6" />
                     </div>
@@ -70,7 +70,7 @@ defineProps<{
                     <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Registra y gestiona todos tus vehículos con información detallada.</p>
                 </div>
 
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
                         <Wrench class="h-6 w-6" />
                     </div>
@@ -78,7 +78,7 @@ defineProps<{
                     <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Programa y registra todos los mantenimientos de tu vehículo.</p>
                 </div>
 
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
                         <FileText class="h-6 w-6" />
                     </div>
@@ -86,7 +86,7 @@ defineProps<{
                     <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Almacena y organiza todos los documentos de tu vehículo.</p>
                 </div>
 
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#FF8000]/10 text-[#FF8000] border border-[#FF8000]/20 backdrop-blur-md dark:bg-[#FF8000]/15 dark:text-[#FF9233] dark:border-[#FF9233]/20">
                         <Shield class="h-6 w-6" />
                     </div>
@@ -94,7 +94,7 @@ defineProps<{
                     <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Planes adaptados a las necesidades de tu taller.</p>
                 </div>
 
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
                         <Users class="h-6 w-6" />
                     </div>
@@ -102,7 +102,7 @@ defineProps<{
                     <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Gestiona clientes y sus vehículos desde el panel de taller.</p>
                 </div>
 
-                <div class="glass-panel p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
+                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
                     <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
                         <BarChart3 class="h-6 w-6" />
                     </div>

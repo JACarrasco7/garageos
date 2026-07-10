@@ -66,7 +66,7 @@ defineProps<{
             v-for="vehicle in vehicles"
             :key="vehicle.id"
             :href="route('vehicles.show', vehicle.id)"
-            class="glass-panel border-0 hover:bg-accent/5 transition-all duration-200 group"
+            class="glass-panel-card border-0 hover:bg-accent/5 transition-all duration-200 group"
           >
             <div class="flex justify-between items-start mb-3">
               <div>
