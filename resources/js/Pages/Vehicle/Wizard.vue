@@ -29,6 +29,8 @@ const form = useForm({
     plate: '',
     brand: '',
     model: '',
+    generation: '',
+    commercial_name: '',
     year: new Date().getFullYear(),
     vin: '',
     registration_date: null,

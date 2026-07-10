@@ -79,39 +79,31 @@ class CarDataService
         });
     }
 
-    public function getModels(string $brand, int $year): array
+    public function getModels(string $brand, ?int $year = null): array
     {
-        $cacheKey = "car_models_{$brand}_{$year}";
+        $cacheKey = "car_models_{$brand}";
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand, $year) {
-            // NHTSA API primero
-            try {
-                $ctx = stream_context_create(['http' => ['timeout' => 10]]);
-                $body = @file_get_contents(
-                    self::NHTSA_BASE_URL."/GetModelsForMakeYear/make/{$brand}/modelyear/{$year}?format=json",
-                    false, $ctx
-                );
-                if ($body) {
-                    $data = json_decode($body, true);
-                    $results = $data['Results'] ?? [];
-                    if (!empty($results) && isset($results[0]['Model_Name'])) {
-                        $models = collect($results)
-                            ->filter(fn ($item) => isset($item['Model_Name']) && !empty($item['Model_Name']))
-                            ->map(fn ($item) => [
-                                'name' => $item['Model_Name'],
-                                'id' => $item['Model_ID'] ?? 0,
-                            ])
-                            ->unique('name')
-                            ->sortBy('name')
-                            ->values()
-                            ->all();
-                        if (!empty($models)) return $models;
-                    }
-                }
-            } catch (\Exception $e) { /* fallback */ }
-
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand) {
             // Fallback JSON local
             return $this->loadLocalModels($brand);
+        });
+    }
+
+    public function getVersions(string $brand, string $model): array
+    {
+        $cacheKey = "car_versions_{$brand}_{$model}";
+
+        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand, $model) {
+            $models = $this->getModels($brand);
+            $targetModel = collect($models)->first(fn ($m) => $m['name'] === $model);
+
+            if (!$targetModel || !isset($targetModel['versions'])) {
+                // Si no hay versiones en los datos, devolver array vacío
+                return [];
+            }
+
+            $versions = $targetModel['versions'];
+            return array_map(fn ($name, $i) => ['name' => $name, 'id' => $i + 1], $versions, array_keys($versions));
         });
     }
 

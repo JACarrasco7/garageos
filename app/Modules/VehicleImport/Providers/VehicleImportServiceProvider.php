@@ -3,6 +3,7 @@
 namespace App\Modules\VehicleImport\Providers;
 
 use App\Modules\VehicleImport\Http\Controllers\DocumentVerificationController;
+use App\Modules\VehicleImport\Http\Controllers\ImportCalculationController;
 use App\Modules\VehicleImport\Http\Controllers\ImportDocumentController;
 use App\Modules\VehicleImport\Http\Controllers\ImportPaymentController;
 use App\Modules\VehicleImport\Http\Controllers\PublicVehiclePortfolioController;
@@ -60,6 +61,16 @@ class VehicleImportServiceProvider extends ServiceProvider
 
             // VIN Decoder API
             Route::post('/vin/decode', [VinDecoderController::class, 'decode'])->name('vin.decode');
+
+            // Calculadora fiscal de importación
+            Route::get('/imports/calculator', [ImportCalculationController::class, 'index'])->name('imports.calculator.index');
+            Route::post('/imports/calculator/preview', [ImportCalculationController::class, 'preview'])->name('imports.calculator.preview');
+            Route::post('/imports/calculator', [ImportCalculationController::class, 'store'])->name('imports.calculator.store');
+            Route::get('/imports/calculator/{calculation}', [ImportCalculationController::class, 'show'])->name('imports.calculator.show');
+            Route::delete('/imports/calculator/{calculation}', [ImportCalculationController::class, 'destroy'])->name('imports.calculator.destroy');
+
+            // Scraping Mobile.de
+            Route::post('/imports/scrape/mobile-de', [ImportCalculationController::class, 'scrapeMobileDe'])->name('imports.scrape.mobile-de');
 
             // Rutas para el sourcing (solicitudes y ofertas)
             Route::get('/vehicle-import/requests', [VehicleImportRequestController::class, 'index'])->name('vehicle-import.requests.index');

@@ -46,7 +46,7 @@
 | **[Sistema de Roles y Suscripciones](docs/SYSTEM_ROLES_SUBSCRIPTIONS.md)** | Roles, planes y features |
 
 #### 🔑 Credenciales SuperAdmin
-- **Email:** `jacararsco@garageos.com`
+- **Email:** `jacarrasco@garageos.com`
 - **Password:** `admin`
 - **Rol:** `superadmin`
 - **Acceso:** `/admin`

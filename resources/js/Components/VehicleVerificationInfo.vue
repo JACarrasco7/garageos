@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
+
+declare global {
+  interface Window {
+    URL: typeof URL;
+  }
+}
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -27,6 +33,10 @@ interface Props {
 const props = defineProps<Props>()
 
 const emit = defineEmits(['vehicle-verified'])
+
+const getObjectUrl = (file: File | Blob) => {
+  return (globalThis as any).URL.createObjectURL(file)
+}
 
 const form = useForm({
   vin: '',
@@ -271,7 +281,7 @@ const submit = () => {
           <CardContent class="space-y-4">
             <div
               class="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer"
-              @click="$refs.photosInput.click()"
+              @click="($refs.photosInput as any)?.click()"
             >
               <Upload class="h-10 w-10 mx-auto text-muted-foreground mb-2" />
               <p class="text-sm font-medium text-foreground">Haz clic para subir fotos</p>
@@ -292,7 +302,7 @@ const submit = () => {
                 class="relative group aspect-video bg-muted rounded-lg overflow-hidden"
               >
                 <img
-                  :src="URL.createObjectURL(photo)"
+                  :src="getObjectUrl(photo)"
                   alt="Foto vehículo"
                   class="w-full h-full object-cover"
                 />

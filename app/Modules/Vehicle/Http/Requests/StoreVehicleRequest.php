@@ -29,6 +29,8 @@ class StoreVehicleRequest extends FormRequest
             'vin' => ['nullable', 'string', 'max:17', 'unique:vehicles,vin'],
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],
+            'generation' => ['nullable', 'string', 'max:50'],
+            'commercial_name' => ['nullable', 'string', 'max:100'],
             'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
             'registration_date' => ['nullable', 'date', 'before_or_equal:today'],
             'fuel_type' => ['required', 'string', 'in:'.implode(',', array_column(FuelType::cases(), 'value'))],
@@ -42,6 +44,7 @@ class StoreVehicleRequest extends FormRequest
             'photo' => ['nullable', 'image', 'max:5120'], // 5MB
 
             // Specs
+            'specs.technical_variant' => ['nullable', 'string', 'max:100'],
             'specs.engine_cc' => ['nullable', 'integer', 'min:0'],
             'specs.power_hp' => ['nullable', 'integer', 'min:0'],
             'specs.torque_nm' => ['nullable', 'integer', 'min:0'],
@@ -60,6 +63,8 @@ class StoreVehicleRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'year.min' => 'El año de fabricación debe ser posterior a 1900.',
+            'year.max' => 'El año de fabricación no puede ser futuro.',
             'fuel_type.in' => 'El tipo de combustible no es válido.',
             'eco_label.in' => 'La etiqueta medioambiental no es válida.',
             'emissions_co2.max' => 'Las emisiones de CO2 no pueden superar 500 g/km.',

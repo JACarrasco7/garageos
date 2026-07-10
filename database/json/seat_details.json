@@ -1,0 +1,169 @@
+{
+  "Seat": {
+    "Leon": {
+      "emissions_and_consumption": {
+        "Mk3": {
+          "2.0 TSI": {
+            "co2_gkm": [169, 179, 189],
+            "consumption_lp100km": {
+              "urban": [9.5, 10.0, 10.5],
+              "extra_urban": [6.5, 6.8, 7.0],
+              "combined": [7.7, 8.1, 8.5]
+            },
+            "eco_label": ["D", "C"],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [5.5, 5.8, 6.1],
+              "extra_urban": [4.0, 4.2, 4.4],
+              "combined": [4.6, 4.9, 5.2]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk4": {
+          "2.0 TSI": {
+            "co2_gkm": [164, 169, 174],
+            "consumption_lp100km": {
+              "urban": [9.0, 9.5, 10.0],
+              "extra_urban": [6.0, 6.3, 6.5],
+              "combined": [7.2, 7.6, 8.0]
+            },
+            "eco_label": ["D", "C"],
+            "euro_standard": "EURO 6"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.0, 5.3, 5.6],
+              "extra_urban": [3.6, 3.8, 4.0],
+              "combined": [4.2, 4.5, 4.8]
+            },
+            "eco_label": ["B", "A"],
+            "euro_standard": "EURO 6"
+          }
+        }
+      },
+      "colors": {
+        "Mk3": [
+          {"name": "Black Pearl", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "White Pure", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Reflex", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Grey Urban", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Tornado", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ],
+        "Mk4": [
+          {"name": "Black Onyx", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "White Arctic", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Crystal", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Grey Titanium", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Fire", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk3": {
+          "S": {"eur": [18000, 22000], "gbp": [15000, 18500], "usd": [25000, 30000]},
+          "SE": {"eur": [22000, 26000], "gbp": [18500, 22000], "usd": [30000, 35000]},
+          "FR": {"eur": [26000, 30000], "gbp": [22000, 25000], "usd": [35000, 40000]},
+          "Cupra": {"eur": [32000, 36000], "gbp": [27000, 30000], "usd": [42000, 48000]}
+        },
+        "Mk4": {
+          "S": {"eur": [20000, 24000], "gbp": [17000, 20000], "usd": [28000, 32000]},
+          "SE": {"eur": [24000, 28000], "gbp": [20000, 23000], "usd": [32000, 37000]},
+          "FR": {"eur": [28000, 32000], "gbp": [23000, 26000], "usd": [37000, 42000]},
+          "Cupra": {"eur": [35000, 39000], "gbp": [29500, 33000], "usd": [46000, 52000]}
+        }
+      }
+    },
+    "Ibiza": {
+      "emissions_and_consumption": {
+        "Mk5": {
+          "1.0 TSI": {
+            "co2_gkm": [114, 119, 124],
+            "consumption_lp100km": {
+              "urban": [5.0, 5.3, 5.6],
+              "extra_urban": [3.6, 3.8, 4.0],
+              "combined": [4.2, 4.5, 4.8]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 TSI": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [6.2, 6.5, 6.8],
+              "extra_urban": [4.4, 4.6, 4.8],
+              "combined": [5.1, 5.4, 5.6]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk5": [
+          {"name": "White Solid", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Black Solid", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Metallic", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Grey Metallic", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Metallic", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk5": {
+          "S": {"eur": [12000, 15000], "gbp": [10000, 12500], "usd": [16000, 20000]},
+          "SE": {"eur": [15000, 18000], "gbp": [12500, 15000], "usd": [20000, 24000]},
+          "FR": {"eur": [18000, 21000], "gbp": [15000, 17500], "usd": [24000, 28000]},
+          "Cupra": {"eur": [22000, 26000], "gbp": [18500, 21000], "usd": [30000, 35000]}
+        }
+      }
+    },
+    "Ateca": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.5 TSI": {
+            "co2_gkm": [139, 144, 149],
+            "consumption_lp100km": {
+              "urban": [7.0, 7.3, 7.6],
+              "extra_urban": [5.0, 5.2, 5.4],
+              "combined": [5.8, 6.1, 6.4]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.2, 5.5, 5.8],
+              "extra_urban": [3.8, 4.0, 4.2],
+              "combined": [4.4, 4.7, 5.0]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [
+          {"name": "Black Onyx", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "White Glacier", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Crystal", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Grey Urban", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Passion", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk1": {
+          "S": {"eur": [20000, 24000], "gbp": [17000, 20000], "usd": [28000, 32000]},
+          "SE": {"eur": [24000, 28000], "gbp": [20000, 23000], "usd": [32000, 37000]},
+          "SE Dynamic": {"eur": [26000, 30000], "gbp": [22000, 25000], "usd": [35000, 40000]},
+          "FR": {"eur": [28000, 32000], "gbp": [23000, 26000], "usd": [37000, 42000]},
+          "Cupra": {"eur": [35000, 39000], "gbp": [29500, 33000], "usd": [46000, 52000]}
+        }
+      }
+    }
+  }
+}

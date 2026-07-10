@@ -88,7 +88,11 @@ test('H3 milestone releases after delivery confirmed', function () {
         'status' => 'paid',
     ]);
 
-    $this->import->update(['delivery_confirmed_at' => now()]);
+    $this->import->update([
+        'delivery_confirmed_at' => now(),
+        'plate_new' => '1234ABC',
+        'itv_deadline' => now()->addYear(),
+    ]);
 
     actingAs($this->user);
 

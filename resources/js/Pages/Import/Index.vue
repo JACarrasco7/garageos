@@ -6,6 +6,7 @@ import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/Components/ui/dialog'
 import {
   Car,
   Plus,
@@ -19,6 +20,7 @@ import {
   CreditCard,
 } from 'lucide-vue-next'
 import ImportRequestForm from '@/Components/ImportRequestForm.vue'
+import IedmtCalculator from '@/Components/IedmtCalculator.vue'
 
 interface VehicleImport {
   id: number
@@ -49,6 +51,7 @@ defineProps<{
 }>()
 
 const showRequestForm = ref(false)
+const showCalculator = ref(false)
 
 const getStepIcon = (step: string) => {
   const icons = {
@@ -98,61 +101,129 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
         </Button>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card v-for="importItem in imports.data" :key="importItem.id">
-          <CardHeader>
-            <div class="flex items-start justify-between">
-              <div>
-                <CardTitle class="flex items-center gap-2">
-                  <component :is="getStepIcon(importItem.current_step)" class="h-5 w-5" />
-                  {{ importItem.brand }} {{ importItem.model }}
-                </CardTitle>
-                <CardDescription class="mt-1">
-                  {{ importItem.year }}
-                  <span v-if="importItem.plate_original" class="ml-2 text-xs">
-                    {{ importItem.plate_original }}
-                  </span>
-                </CardDescription>
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <Card v-for="importItem in imports.data" :key="importItem.id"
+          class="group overflow-hidden border-2 transition-all duration-300 hover:shadow-2xl hover:border-[#0A3A2F]/40 hover:-translate-y-1 bg-white dark:bg-slate-900 flex flex-col">
+          <CardHeader class="p-5 pb-4 space-y-4 bg-gradient-to-br from-slate-50 to-white dark:from-slate-900/50 dark:to-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="h-12 w-12 shrink-0 rounded-xl bg-[#0A3A2F]/10 dark:bg-[#0A3A2F]/20 flex items-center justify-center group-hover:bg-[#0A3A2F] group-hover:text-white transition-all duration-300 shadow-sm">
+                  <component :is="getStepIcon(importItem.current_step)" class="h-6 w-6 text-[#0A3A2F] dark:text-[#22C55E] group-hover:text-white" />
+                </div>
+                <div class="min-w-0">
+                  <CardTitle class="text-base md:text-lg font-bold leading-tight group-hover:text-[#0A3A2F] transition-colors truncate">
+                    {{ importItem.brand }} {{ importItem.model }}
+                  </CardTitle>
+                  <CardDescription class="mt-1 flex items-center gap-2">
+                    <span class="font-semibold text-slate-700 dark:text-slate-300">{{ importItem.year }}</span>
+                    <span v-if="importItem.plate_original" class="text-[10px] px-2 py-0.5 bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400 rounded-full font-mono uppercase">
+                      {{ importItem.plate_original }}
+                    </span>
+                  </CardDescription>
+                </div>
               </div>
-              <Badge :variant="getStatusBadge(importItem).variant" :class="getStatusBadge(importItem).class">
+              <Badge :variant="getStatusBadge(importItem).variant"
+                :class="[
+                  getStatusBadge(importItem).class,
+                  'text-[10px] md:text-xs px-2 py-1 font-bold shadow-sm whitespace-nowrap shrink-0'
+                ]">
                 {{ getStatusBadge(importItem).text }}
               </Badge>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div class="space-y-3">
-              <div>
-                <div class="flex justify-between text-sm mb-1">
-                  <span class="text-muted-foreground">Progreso</span>
-                  <span class="font-medium">{{ importItem.progress_percentage }}%</span>
-                </div>
-                <div class="h-2 bg-muted rounded-full overflow-hidden">
-                  <div class="h-full bg-primary transition-all" :style="{ width: `${importItem.progress_percentage}%` }" />
-                </div>
+
+            <!-- Progreso -->
+            <div class="pt-2">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-muted-foreground font-medium">Progreso general</span>
+                <span class="font-bold text-[#0A3A2F] dark:text-[#22C55E]">{{ importItem.progress_percentage }}%</span>
               </div>
-              <div class="text-sm">
-                <span class="text-muted-foreground">Paso actual:</span>
-                <span class="ml-2 font-medium">{{ importItem.current_step_label }}</span>
+              <div class="h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden shadow-inner">
+                <div class="h-full bg-gradient-to-r from-[#0A3A2F] to-[#22C55E] dark:from-[#22C55E] dark:to-[#0A3A2F] rounded-full transition-all duration-700 ease-out"
+                  :style="{ width: `${importItem.progress_percentage}%` }" />
               </div>
-              <Link :href="route('import.wizard', importItem.id)">
-                <Button variant="outline" class="w-full">
-                  Ver detalles
-                </Button>
-              </Link>
             </div>
+          </CardHeader>
+
+          <CardContent class="p-5 space-y-4 flex-1">
+            <!-- Paso actual -->
+            <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-200 dark:border-slate-700 transition-colors group-hover:bg-[#0A3A2F]/5">
+              <div class="flex items-center gap-2">
+                <Clock class="h-4 w-4 text-[#0A3A2F] dark:text-[#22C55E]" />
+                <span class="text-xs text-muted-foreground font-medium">Paso actual:</span>
+              </div>
+              <span class="text-xs font-bold text-slate-900 dark:text-white truncate ml-2">{{ importItem.current_step_label }}</span>
+            </div>
+
+            <!-- Detalles adicionales -->
+            <div class="grid grid-cols-2 gap-3">
+              <div v-if="importItem.origin_country" class="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1 font-bold">Origen</p>
+                <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ importItem.origin_country }}</p>
+              </div>
+              <div v-if="importItem.plate_new" class="p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-slate-800">
+                <p class="text-[10px] uppercase tracking-wider text-muted-foreground mb-1 font-bold">Matrícula ES</p>
+                <p class="text-sm font-bold text-slate-900 dark:text-white font-mono">{{ importItem.plate_new }}</p>
+              </div>
+            </div>
+
+            <!-- Botón de acción -->
+            <Link :href="route('import.wizard', importItem.id)" class="block w-full">
+              <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white font-medium h-10 group-hover:shadow-lg transition-all">
+                Ver Detalles
+                <Truck class="h-4 w-4 ml-2" />
+              </Button>
+            </Link>
           </CardContent>
         </Card>
       </div>
 
-      <!-- Floating Add Button -->
-      <div class="fixed bottom-6 right-6 z-50">
-        <Button size="lg" class="rounded-full shadow-lg bg-blue-600 hover:bg-blue-700" @click="showRequestForm = true">
+      <!-- Floating Action Buttons -->
+      <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+        <Button
+          size="icon"
+          class="h-12 w-12 rounded-full shadow-lg bg-orange-600 hover:bg-orange-700"
+          :title="'Abrir calculadora de impuestos'"
+          aria-label="Abrir calculadora de impuestos"
+          @click="showCalculator = true"
+        >
+          <Calculator class="h-5 w-5" />
+        </Button>
+        <Button
+          size="icon"
+          class="h-14 w-14 rounded-full shadow-lg bg-blue-600 hover:bg-blue-700"
+          :title="'Nueva solicitud de importación'"
+          aria-label="Nueva solicitud de importación"
+          @click="showRequestForm = true"
+        >
           <Plus class="h-6 w-6" />
         </Button>
       </div>
 
       <!-- Import Request Form Modal -->
       <ImportRequestForm :open="showRequestForm" @open-change="showRequestForm = $event" />
+
+      <!-- IEDMT Calculator Modal -->
+      <Dialog :open="showCalculator" @update:open="showCalculator = $event">
+        <DialogContent class="max-w-5xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle class="flex items-center gap-2">
+              <Calculator class="h-5 w-5" />
+              Calculadora de Importación
+            </DialogTitle>
+            <DialogDescription>
+              Estima IEDMT, ITP/IVA e IVTM. Los datos no se guardan al cerrar.
+            </DialogDescription>
+          </DialogHeader>
+          <IedmtCalculator embedded />
+          <p class="mt-2 text-xs text-muted-foreground">
+            ¿Quieres guardar el histórico? Abre la
+            <Link :href="route('imports.calculator.index')" class="underline hover:text-primary">
+              calculadora completa
+            </Link>
+            para guardar simulaciones.
+          </p>
+        </DialogContent>
+      </Dialog>
     </div>
   </WebLayout>
 </template>

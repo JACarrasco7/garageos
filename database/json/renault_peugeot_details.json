@@ -1,0 +1,178 @@
+{
+  "Renault": {
+    "Clio": {
+      "emissions_and_consumption": {
+        "Mk4": {
+          "1.2 Petrol": {
+            "co2_gkm": [124, 129, 134],
+            "consumption_lp100km": {
+              "urban": [6.0, 6.3, 6.6],
+              "extra_urban": [4.2, 4.4, 4.6],
+              "combined": [5.0, 5.3, 5.5]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [114, 119, 124],
+            "consumption_lp100km": {
+              "urban": [5.0, 5.3, 5.6],
+              "extra_urban": [3.6, 3.8, 4.0],
+              "combined": [4.2, 4.5, 4.8]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk4": [
+          {"name": "Glacier White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Black Onyx", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Metallic", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Grey Urban", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Flame", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk4": {
+          "Base": {"eur": [11000, 14000], "gbp": [9500, 12000], "usd": [15000, 19000]},
+          "Expression": {"eur": [14000, 17000], "gbp": [12000, 14500], "usd": [19000, 23000]},
+          "Zen": {"eur": [17000, 20000], "gbp": [14500, 17000], "usd": [23000, 27000]},
+          "RS": {"eur": [22000, 26000], "gbp": [18500, 22000], "usd": [30000, 35000]}
+        }
+      }
+    },
+    "Megane": {
+      "emissions_and_consumption": {
+        "Mk4": {
+          "1.3 Petrol": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.5, 5.8, 6.1],
+              "extra_urban": [4.0, 4.2, 4.4],
+              "combined": [4.7, 5.0, 5.2]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [139, 144, 149],
+            "consumption_lp100km": {
+              "urban": [7.0, 7.3, 7.6],
+              "extra_urban": [5.0, 5.2, 5.4],
+              "combined": [6.0, 6.3, 6.6]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk4": [
+          {"name": "Ice White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Black Pearl", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Aluminium Grey", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Storm Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Flame Red", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk4": {
+          "Base": {"eur": [18000, 22000], "gbp": [15000, 18500], "usd": [25000, 30000]},
+          "Expression": {"eur": [22000, 26000], "gbp": [18500, 22000], "usd": [30000, 35000]},
+          "Zen": {"eur": [24000, 28000], "gbp": [20000, 23500], "usd": [33000, 38000]},
+          "GT": {"eur": [28000, 32000], "gbp": [23500, 27000], "usd": [38000, 42000]}
+        }
+      }
+    }
+  },
+  "Peugeot": {
+    "208": {
+      "emissions_and_consumption": {
+        "Mk2": {
+          "1.2 Petrol": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.8, 6.1, 6.4],
+              "extra_urban": [4.2, 4.4, 4.6],
+              "combined": [4.9, 5.2, 5.4]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [109, 114, 119],
+            "consumption_lp100km": {
+              "urban": [4.5, 4.8, 5.1],
+              "extra_urban": [3.5, 3.7, 3.9],
+              "combined": [3.9, 4.2, 4.4]
+            },
+            "eco_label": ["A", "B"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk2": [
+          {"name": "Bianca White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Noir Perla", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Gris Aluminium", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Hurricane Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Rouge Flamme", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk2": {
+          "Base": {"eur": [13000, 16000], "gbp": [11000, 13500], "usd": [18000, 22000]},
+          "Active": {"eur": [16000, 19000], "gbp": [13500, 16000], "usd": [22000, 26000]},
+          "Allure": {"eur": [19000, 22000], "gbp": [16000, 18500], "usd": [26000, 30000]},
+          "GT": {"eur": [22000, 26000], "gbp": [18500, 22000], "usd": [30000, 35000]}
+        }
+      }
+    },
+    "308": {
+      "emissions_and_consumption": {
+        "Mk3": {
+          "1.6 Petrol": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [6.5, 6.8, 7.1],
+              "extra_urban": [4.8, 5.0, 5.2],
+              "combined": [5.6, 5.9, 6.2]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Hybrid": {
+            "co2_gkm": [49, 54, 59],
+            "consumption_lp100km": {
+              "urban": [4.0, 4.2, 4.4],
+              "extra_urban": [3.0, 3.2, 3.4],
+              "combined": [3.4, 3.6, 3.8]
+            },
+            "eco_label": ["A", "B"],
+            "euro_standard": "EURO 6"
+          }
+        }
+      },
+      "colors": {
+        "Mk3": [
+          {"name": "Neptune White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Obsidian Black", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Titanium Grey", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Storm Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Cyclone Red", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk3": {
+          "Base": {"eur": [20000, 24000], "gbp": [17000, 20000], "usd": [28000, 32000]},
+          "Active": {"eur": [24000, 28000], "gbp": [20000, 23000], "usd": [32000, 37000]},
+          "Allure": {"eur": [26000, 30000], "gbp": [22000, 25000], "usd": [35000, 40000]},
+          "GT": {"eur": [30000, 34000], "gbp": [25000, 28500], "usd": [42000, 48000]}
+        }
+      }
+    }
+  }
+}

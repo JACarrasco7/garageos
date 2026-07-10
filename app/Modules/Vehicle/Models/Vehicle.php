@@ -31,6 +31,8 @@ class Vehicle extends Model implements HasMedia
         'qr_token',
         'brand',
         'model',
+        'generation',
+        'commercial_name',
         'year',
         'registration_date',
         'fuel_type',

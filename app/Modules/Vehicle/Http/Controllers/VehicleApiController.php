@@ -17,9 +17,14 @@ class VehicleApiController extends Controller
         return response()->json($this->carDataService->getBrands());
     }
 
-    public function getModels(string $brand, int $year): JsonResponse
+    public function getModels(string $brand): JsonResponse
     {
-        return response()->json($this->carDataService->getModels($brand, $year));
+        return response()->json($this->carDataService->getModels($brand));
+    }
+
+    public function getVersions(string $brand, string $model): JsonResponse
+    {
+        return response()->json($this->carDataService->getVersions($brand, $model));
     }
 
     public function decodeVin(string $vin): JsonResponse

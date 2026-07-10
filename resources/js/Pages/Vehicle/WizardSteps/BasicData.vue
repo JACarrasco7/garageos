@@ -3,18 +3,24 @@ import { ref, computed, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import Input from '@/Components/ui/input/Input.vue';
 import Label from '@/Components/ui/label/Label.vue';
-import Select from '@/Components/ui/select/Select.vue';
-import SelectTrigger from '@/Components/ui/select/SelectTrigger.vue';
-import SelectValue from '@/Components/ui/select/SelectValue.vue';
-import SelectContent from '@/Components/ui/select/SelectContent.vue';
-import SelectItem from '@/Components/ui/select/SelectItem.vue';
 import Button from '@/Components/ui/button/Button.vue';
 import Dialog from '@/Components/ui/dialog/Dialog.vue';
 import DialogContent from '@/Components/ui/dialog/DialogContent.vue';
 import DialogHeader from '@/Components/ui/dialog/DialogHeader.vue';
 import DialogTitle from '@/Components/ui/dialog/DialogTitle.vue';
-import { Loader2, RefreshCw, Camera, Scan } from 'lucide-vue-next';
-import { cn } from '@/lib/utils';
+import {
+    Combobox,
+    ComboboxAnchor,
+    ComboboxEmpty,
+    ComboboxGroup,
+    ComboboxInput,
+    ComboboxItem,
+    ComboboxItemIndicator,
+    ComboboxList,
+    ComboboxTrigger,
+} from '@/Components/ui/combobox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select';
+import { Loader2, RefreshCw, Camera, Scan, Check, ChevronsUpDown } from 'lucide-vue-next';
 
 const props = defineProps<{
     modelValue: ReturnType<typeof useForm>;
@@ -31,8 +37,10 @@ const form = computed({
 
 const brands = ref<Array<{ id: number; name: string }>>([]);
 const models = ref<Array<{ id: number; name: string }>>([]);
+const versions = ref<Array<{ id: number; name: string }>>([]);
 const loadingBrands = ref(false);
 const loadingModels = ref(false);
+const loadingVersions = ref(false);
 const vinDecoded = ref(false);
 const isScanning = ref(false);
 const showScanDialog = ref(false);
@@ -40,6 +48,14 @@ const scannedImage = ref<File | null>(null);
 const previewUrl = computed(() =>
     scannedImage.value ? window.URL.createObjectURL(scannedImage.value) : null
 );
+
+const selectedBrand = ref(form.value.brand);
+const selectedModel = ref(form.value.model);
+const selectedGeneration = ref(form.value.generation);
+
+watch(selectedBrand, (val) => { form.value.brand = val; });
+watch(selectedModel, (val) => { form.value.model = val; });
+watch(selectedGeneration, (val) => { form.value.generation = val; });
 
 const handleScan = async () => {
     isScanning.value = true;
@@ -70,7 +86,7 @@ const handleScan = async () => {
             const mapping: Record<string, string> = {
                 brand: 'brand',
                 model: 'model',
-                year: 'year',
+                year: 'manufacture_date',
                 registration_date: 'registration_date',
                 mileage_km: 'current_km',
                 fuel_type: 'fuel_type',
@@ -81,8 +97,13 @@ const handleScan = async () => {
             Object.keys(mapping).forEach(key => {
                 if (data.extracted_data[key] !== null) {
                     const targetKey = mapping[key];
-                    (form.value as any)[targetKey] = data.extracted_data[key];
-                    console.log(`✅ ${targetKey} = ${data.extracted_data[key]}`);
+                    const val = data.extracted_data[key];
+                    if (targetKey === 'manufacture_date' && val) {
+                        form.value.manufacture_date = val.length === 4 ? `${val}-01-01` : val;
+                    } else {
+                        (form.value as any)[targetKey] = val;
+                    }
+                    console.log(`✅ ${targetKey} = ${val}`);
                 }
             });
         } else {
@@ -128,20 +149,48 @@ const fetchBrands = async () => {
 };
 
 const fetchModels = async () => {
-    if (!form.value.brand || !form.value.year) return;
+    if (!selectedBrand.value) {
+        models.value = [];
+        versions.value = [];
+        return;
+    }
 
     loadingModels.value = true;
     try {
-        const response = await fetch(`/api/vehicles/models/${form.value.brand}/${form.value.year}`, {
+        const response = await fetch(`/api/vehicles/models/${selectedBrand.value}`, {
             credentials: 'include',
         });
         console.log('🚗 Modelos status:', response.status);
         models.value = await response.json();
         console.log('🚗 Modelos cargados:', models.value.length);
+        versions.value = [];
+        selectedModel.value = '';
+        selectedGeneration.value = '';
     } catch (error) {
         console.error('❌ Error modelos:', error);
     } finally {
         loadingModels.value = false;
+    }
+};
+
+const fetchVersions = async () => {
+    if (!selectedBrand.value || !selectedModel.value) {
+        versions.value = [];
+        return;
+    }
+
+    loadingVersions.value = true;
+    try {
+        const response = await fetch(`/api/vehicles/versions/${selectedBrand.value}/${selectedModel.value}`, {
+            credentials: 'include',
+        });
+        console.log('🚀 Versiones status:', response.status);
+        versions.value = await response.json();
+        console.log('🚀 Versiones cargadas:', versions.value.length);
+    } catch (error) {
+        console.error('❌ Error versiones:', error);
+    } finally {
+        loadingVersions.value = false;
     }
 };
 
@@ -165,9 +214,9 @@ const decodeVin = async () => {
         // Normalizar marca: "VOLKSWAGEN" → "Volkswagen"
         const vinBrand = data.brand || '';
         const matched = brands.value.find(b => b.name.toUpperCase() === vinBrand.toUpperCase());
-        form.value.brand = matched ? matched.name : vinBrand.charAt(0).toUpperCase() + vinBrand.slice(1).toLowerCase();
+        selectedBrand.value = matched ? matched.name : vinBrand.charAt(0).toUpperCase() + vinBrand.slice(1).toLowerCase();
 
-        form.value.model = data.model || '';
+        selectedModel.value = data.model || '';
         form.value.year = data.year || new Date().getFullYear();
         form.value.engine_cc = data.engine_cc || null;
         form.value.power_hp = data.power_hp || null;
@@ -176,21 +225,22 @@ const decodeVin = async () => {
         form.value.doors = data.doors || null;
         form.value.seats = data.seats || null;
         vinDecoded.value = true;
-        console.log('✅ Form actualizado:', form.value.brand, form.value.model, form.value.year);
+        console.log('✅ Form actualizado:', selectedBrand.value, selectedModel.value, form.value.year);
 
         await fetchModels();
         console.log('🚗 Modelos disponibles:', models.value.length);
 
         // Si el modelo vino vacío o no está en la lista, usar el primero
-        const modelInList = models.value.some(m => m.name === form.value.model);
-        if ((!form.value.model || !modelInList) && models.value.length > 0) {
-            form.value.model = models.value[0].name;
-            console.log('✅ Modelo asignado:', form.value.model);
+        const modelInList = models.value.some(m => m.name === selectedModel.value);
+        if ((!selectedModel.value || !modelInList) && models.value.length > 0) {
+            selectedModel.value = models.value[0].name;
+            console.log('✅ Modelo asignado:', selectedModel.value);
         }
 
-        if (data.brand && form.value.model && data.year) {
+        if (data.brand && selectedModel.value && data.year) {
             try {
-                const spanishResponse = await fetch(`/api/vehicles/spanish-specs/${data.brand}/${data.model}/${data.year}`, {
+                const year = data.year;
+                const spanishResponse = await fetch(`/api/vehicles/spanish-specs/${data.brand}/${selectedModel.value}/${year}`, {
                     credentials: 'include',
                 });
                 const spanishData = await spanishResponse.json();
@@ -205,8 +255,8 @@ const decodeVin = async () => {
     } catch { console.log('❌ Error VIN decode (catch)'); }
 };
 
-watch(() => form.value.brand, fetchModels);
-watch(() => form.value.year, fetchModels);
+watch(selectedBrand, fetchModels);
+watch(selectedModel, fetchVersions);
 
 fetchBrands();
 </script>
@@ -279,75 +329,138 @@ fetchBrands();
 
       <div class="space-y-2">
         <Label for="brand">Marca *</Label>
-        <Select v-model="form.brand" :disabled="loadingBrands">
-          <SelectTrigger :class="{ 'border-destructive': form.errors.brand }">
-            <SelectValue placeholder="Selecciona marca" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="custom">Otra (especificar abajo)</SelectItem>
-            <SelectItem
-              v-for="brand in brands"
-              :key="brand.id"
-              :value="brand.name"
-            >
-              {{ brand.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <Combobox v-model="selectedBrand">
+          <ComboboxAnchor as-child>
+            <ComboboxTrigger as-child>
+              <Button
+                variant="outline"
+                role="combobox"
+                :aria-expanded="loadingBrands"
+                class="w-full justify-between"
+                :class="{ 'border-destructive': form.errors.brand }"
+              >
+                {{ selectedBrand ?? 'Selecciona marca' }}
+                <ChevronsUpDown class="opacity-50" />
+              </Button>
+            </ComboboxTrigger>
+          </ComboboxAnchor>
+          <ComboboxList class="w-full">
+            <ComboboxInput placeholder="Buscar marca..." />
+            <ComboboxEmpty>{{ loadingBrands ? 'Cargando...' : 'No se encontró marca' }}</ComboboxEmpty>
+            <ComboboxGroup>
+              <ComboboxItem
+                v-for="brand in brands"
+                :key="brand.id"
+                :value="brand.name"
+              >
+                {{ brand.name }}
+                <ComboboxItemIndicator>
+                  <Check class="h-4 w-4" />
+                </ComboboxItemIndicator>
+              </ComboboxItem>
+            </ComboboxGroup>
+          </ComboboxList>
+        </Combobox>
         <p v-if="form.errors.brand" class="text-sm text-destructive">
           {{ form.errors.brand }}
         </p>
       </div>
 
-      <div v-if="form.brand === 'custom'" class="space-y-2">
-        <Label for="brand-custom">Marca (personalizada)</Label>
-        <Input
-          id="brand-custom"
-          v-model="form.brand"
-          placeholder="Ej: Toyota"
-        />
-      </div>
-
       <div class="space-y-2">
         <Label for="model">Modelo *</Label>
-        <Select v-model="form.model" :disabled="!form.brand || loadingModels">
-          <SelectTrigger :class="{ 'border-destructive': form.errors.model }">
-            <SelectValue placeholder="Selecciona modelo" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="custom">Otro (especificar abajo)</SelectItem>
-            <SelectItem
-              v-for="model in models"
-              :key="model.id"
-              :value="model.name"
-            >
-              {{ model.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <Combobox v-model="selectedModel" :disabled="!selectedBrand">
+          <ComboboxAnchor as-child>
+            <ComboboxTrigger as-child>
+              <Button
+                variant="outline"
+                role="combobox"
+                :aria-expanded="loadingModels"
+                class="w-full justify-between"
+                :class="{ 'border-destructive': form.errors.model }"
+              >
+                {{ selectedModel ?? 'Selecciona modelo' }}
+                <ChevronsUpDown class="opacity-50" />
+              </Button>
+            </ComboboxTrigger>
+          </ComboboxAnchor>
+          <ComboboxList class="w-full">
+            <ComboboxInput placeholder="Buscar modelo..." />
+            <ComboboxEmpty>{{ loadingModels ? 'Cargando...' : !selectedBrand ? 'Selecciona marca primero' : 'No se encontró modelo' }}</ComboboxEmpty>
+            <ComboboxGroup>
+              <ComboboxItem
+                v-for="model in models"
+                :key="model.id"
+                :value="model.name"
+              >
+                {{ model.name }}
+                <ComboboxItemIndicator>
+                  <Check class="h-4 w-4" />
+                </ComboboxItemIndicator>
+              </ComboboxItem>
+            </ComboboxGroup>
+          </ComboboxList>
+        </Combobox>
         <p v-if="form.errors.model" class="text-sm text-destructive">
           {{ form.errors.model }}
         </p>
       </div>
 
-      <div v-if="form.model === 'custom'" class="space-y-2">
-        <Label for="model-custom">Modelo (personalizado)</Label>
+      <div class="space-y-2">
+        <Label for="generation">Generación *</Label>
+        <Combobox v-model="selectedGeneration" :disabled="!selectedModel">
+          <ComboboxAnchor as-child>
+            <ComboboxTrigger as-child>
+              <Button
+                variant="outline"
+                role="combobox"
+                :aria-expanded="loadingVersions"
+                class="w-full justify-between"
+              >
+                {{ selectedGeneration ?? 'Selecciona generación (opcional)' }}
+                <ChevronsUpDown class="opacity-50" />
+              </Button>
+            </ComboboxTrigger>
+          </ComboboxAnchor>
+          <ComboboxList class="w-full">
+            <ComboboxInput
+              placeholder="Buscar generación..."
+              @input="(e: any) => selectedGeneration = e.target.value"
+            />
+            <ComboboxEmpty>{{ loadingVersions ? 'Cargando...' : !selectedModel ? 'Selecciona modelo primero' : 'No se encontró generación' }}</ComboboxEmpty>
+            <ComboboxGroup>
+              <ComboboxItem
+                v-for="version in versions"
+                :key="version.id"
+                :value="version.name"
+              >
+                {{ version.name }}
+                <ComboboxItemIndicator>
+                  <Check class="h-4 w-4" />
+                </ComboboxItemIndicator>
+              </ComboboxItem>
+            </ComboboxGroup>
+          </ComboboxList>
+        </Combobox>
+      </div>
+
+      <div class="space-y-2">
+        <Label for="commercial_name">Nombre Comercial / Acabado</Label>
         <Input
-          id="model-custom"
-          v-model="form.model"
-          placeholder="Ej: Corolla"
+          id="commercial_name"
+          v-model="form.commercial_name"
+          placeholder="Ej: Trendline, GT Sport, 1.9 TDI 4P 5V"
         />
       </div>
 
       <div class="space-y-2">
-        <Label for="year">Año *</Label>
+        <Label for="year">Año de fabricación *</Label>
         <Select v-model="form.year">
           <SelectTrigger :class="{ 'border-destructive': form.errors.year }">
             <SelectValue placeholder="Selecciona año" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem
-              v-for="year in Array.from({ length: 30 }, (_, i) => new Date().getFullYear() - i)"
+              v-for="year in Array.from({ length: 35 }, (_, i) => new Date().getFullYear() - i)"
               :key="year"
               :value="year"
             >
@@ -357,19 +470,6 @@ fetchBrands();
         </Select>
         <p v-if="form.errors.year" class="text-sm text-destructive">
           {{ form.errors.year }}
-        </p>
-      </div>
-
-      <div class="space-y-2">
-        <Label for="registration_date">Fecha de matriculación</Label>
-        <Input
-          id="registration_date"
-          v-model="form.registration_date"
-          type="date"
-          :class="{ 'border-destructive': form.errors.registration_date }"
-        />
-        <p v-if="form.errors.registration_date" class="text-sm text-destructive">
-          {{ form.errors.registration_date }}
         </p>
       </div>
 

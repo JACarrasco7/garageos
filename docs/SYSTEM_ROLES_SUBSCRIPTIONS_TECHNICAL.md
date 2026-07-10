@@ -33,7 +33,7 @@ Crea los roles:
 
 ### SuperAdmin
 Usuario por defecto:
-- Email: `jacararsco@garageos.com`
+- Email: `jacarrasco@garageos.com`
 - Password: `admin`
 - Rol: `superadmin`
 

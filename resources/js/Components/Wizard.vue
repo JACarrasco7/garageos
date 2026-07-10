@@ -81,13 +81,16 @@ const prevStep = () => {
   }
 }
 
+const isFirstStep = computed(() => activeTab.value === props.steps[0]?.id)
+const isLastStep = computed(() => activeTab.value === props.steps[props.steps.length - 1]?.id)
+
 defineExpose({
   nextStep,
   prevStep,
   goToStep,
   currentStep: computed(() => activeTab.value),
-  isFirstStep: computed(() => activeTab.value === props.steps[0]?.id),
-  isLastStep: computed(() => activeTab.value === props.steps[props.steps.length - 1]?.id),
+  isFirstStep,
+  isLastStep,
 })
 
 const getStepIcon = (step: WizardStep) => step.icon
@@ -187,7 +190,7 @@ watch(() => props.initialStep, (newStep) => {
     <!-- Navigation Buttons -->
     <div class="flex items-center justify-between pt-2">
       <Button
-        v-if="!isFirstStep"
+        v-if="activeTab !== steps[0]?.id"
         variant="outline"
         size="sm"
         class="gap-1.5"
@@ -199,7 +202,7 @@ watch(() => props.initialStep, (newStep) => {
       <div v-else />
 
       <Button
-        v-if="!isLastStep"
+        v-if="activeTab !== steps[steps.length - 1]?.id"
         variant="default"
         size="sm"
         class="gap-1.5"

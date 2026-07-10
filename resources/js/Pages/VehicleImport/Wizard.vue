@@ -58,6 +58,10 @@ const currentStepData = computed(() => {
   return props.steps.find(s => s.id === props.vehicleImport?.current_step)
 })
 
+const currentStepOrder = computed(() => {
+  return currentStepData.value?.order ?? 1
+})
+
 const documentTypes: Record<string, string[]> = {
   purchase: ['compraventa', 'coc', 'ficha_tecnica_origen', 'tarjeta_itv_origen'],
   transport: ['seguro_transporte'],
@@ -170,13 +174,11 @@ const loadProviders = () => {
               v-for="(step, index) in steps"
               :key="step.id"
               class="flex flex-col items-center relative"
-              :class="{ 'opacity-50': step.order > vehicleImport.current_step?.order }"
+              :class="{ 'opacity-50': step.order > currentStepOrder }"
             >
               <div
                 class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold mb-2"
-                :class="step.order <= vehicleImport.current_step?.order
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-muted text-muted-foreground'"
+                :class="step.order <= currentStepOrder ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'"
               >
                 {{ step.order }}
               </div>

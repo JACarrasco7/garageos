@@ -49,6 +49,10 @@ const form = useForm({
   verification_status: 'PENDING',
 })
 
+const photosInput = ref<HTMLInputElement | null>(null)
+
+const getObjectUrl = (file: File) => URL.createObjectURL(file)
+
 const uploading = ref(false)
 const decoding = ref(false)
 const autoDecoded = ref(false)
@@ -481,7 +485,7 @@ onMounted(() => {
           <CardContent class="space-y-4">
             <div
               class="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer"
-              @click="$refs.photosInput.click()"
+              @click="(photosInput as any)?.click()"
             >
               <Upload class="h-10 w-10 mx-auto text-muted-foreground mb-2" />
               <p class="text-sm font-medium text-foreground">Haz clic para subir fotos</p>
@@ -503,7 +507,7 @@ onMounted(() => {
                 class="relative group aspect-video bg-muted rounded-lg overflow-hidden"
               >
                 <img
-                  :src="URL.createObjectURL(photo)"
+                  :src="getObjectUrl(photo)"
                   alt="Foto detalle"
                   class="w-full h-full object-cover"
                 />

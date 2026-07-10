@@ -1,0 +1,279 @@
+{
+  "Volkswagen": {
+    "Golf": {
+      "emissions_and_consumption": {
+        "Mk5": {
+          "1.4 TSI": {
+            "co2_gkm": [139, 149, 159],
+            "consumption_lp100km": {
+              "urban": [7.9, 8.2, 8.5],
+              "extra_urban": [5.0, 5.2, 5.4],
+              "combined": [6.0, 6.4, 6.6]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 4"
+          },
+          "1.9 TDI": {
+            "co2_gkm": [139, 149, 159],
+            "consumption_lp100km": {
+              "urban": [6.1, 6.4, 6.8],
+              "extra_urban": [4.2, 4.4, 4.7],
+              "combined": [4.9, 5.2, 5.5]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 4"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [149, 159, 169],
+            "consumption_lp100km": {
+              "urban": [6.4, 6.7, 7.0],
+              "extra_urban": [4.4, 4.6, 4.9],
+              "combined": [5.2, 5.5, 5.8]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 4"
+          },
+          "2.0 GTI": {
+            "co2_gkm": [189, 199, 209],
+            "consumption_lp100km": {
+              "urban": [11.0, 11.5, 12.0],
+              "extra_urban": [7.0, 7.5, 8.0],
+              "combined": [8.5, 9.0, 9.5]
+            },
+            "eco_label": ["D"],
+            "euro_standard": "EURO 4"
+          }
+        },
+        "Mk6": {
+          "1.2 TSI": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [6.5, 6.8, 7.1],
+              "extra_urban": [4.5, 4.7, 4.9],
+              "combined": [5.3, 5.6, 5.8]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 TSI": {
+            "co2_gkm": [139, 144, 149],
+            "consumption_lp100km": {
+              "urban": [6.8, 7.1, 7.4],
+              "extra_urban": [4.8, 5.0, 5.2],
+              "combined": [5.6, 5.9, 6.2]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 TDI": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.2, 5.5, 5.8],
+              "extra_urban": [3.8, 4.0, 4.2],
+              "combined": [4.4, 4.7, 5.0]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [139, 144, 149],
+            "consumption_lp100km": {
+              "urban": [5.8, 6.1, 6.4],
+              "extra_urban": [4.2, 4.4, 4.6],
+              "combined": [4.9, 5.2, 5.4]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk7": {
+          "1.0 TSI": {
+            "co2_gkm": [109, 114, 119],
+            "consumption_lp100km": {
+              "urban": [5.2, 5.5, 5.8],
+              "extra_urban": [3.8, 4.0, 4.2],
+              "combined": [4.4, 4.7, 5.0]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 6"
+          },
+          "1.4 TSI": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [5.8, 6.1, 6.4],
+              "extra_urban": [4.2, 4.4, 4.6],
+              "combined": [4.9, 5.2, 5.4]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 6"
+          },
+          "1.6 TDI": {
+            "co2_gkm": [119, 124, 129],
+            "consumption_lp100km": {
+              "urban": [5.0, 5.3, 5.6],
+              "extra_urban": [3.6, 3.8, 4.0],
+              "combined": [4.2, 4.5, 4.8]
+            },
+            "eco_label": ["B", "A"],
+            "euro_standard": "EURO 6"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [129, 134, 139],
+            "consumption_lp100km": {
+              "urban": [5.5, 5.8, 6.1],
+              "extra_urban": [4.0, 4.2, 4.4],
+              "combined": [4.6, 4.9, 5.2]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 6"
+          }
+        }
+      },
+      "colors": {
+        "Mk5": [
+          {"name": "Candy White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Deep Black Pearl", "code": "B9B", "type": "Pearl", "availability": "Standard"},
+          {"name": "Reflex Silver", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "United Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Tornado Red", "code": "L5L", "type": "Metallic", "availability": "Optional"},
+          {"name": "Oryx White", "code": "2Y2", "type": "Pearl", "availability": "Optional"}
+        ],
+        "Mk6": [
+          {"name": "Candy White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Deep Black", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Reflex Silver", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Carbon Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Tornado Red", "code": "L5L", "type": "Metallic", "availability": "Optional"},
+          {"name": "Sunset Red", "code": "M5M", "type": "Metallic", "availability": "Optional"}
+        ],
+        "Mk7": [
+          {"name": "Pure White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Deep Black Pearl", "code": "B9B", "type": "Pearl", "availability": "Standard"},
+          {"name": "Reflex Silver", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Indium Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Viper Green", "code": "G5G", "type": "Metallic", "availability": "Optional"},
+          {"name": "Red Tornado", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk5": {
+          "Trendline": {"eur": [15000, 18000], "gbp": [13000, 15500], "usd": [20000, 24000]},
+          "Comfortline": {"eur": [18000, 22000], "gbp": [15500, 19000], "usd": [24000, 29000]},
+          "Sportline": {"eur": [22000, 26000], "gbp": [19000, 22000], "usd": [29000, 34000]},
+          "Highline": {"eur": [24000, 28000], "gbp": [20500, 23500], "usd": [31000, 36000]},
+          "GTI": {"eur": [28000, 32000], "gbp": [24000, 27000], "usd": [37000, 44000]}
+        },
+        "Mk6": {
+          "Trendline": {"eur": [16000, 19000], "gbp": [14000, 16000], "usd": [21000, 25000]},
+          "Comfortline": {"eur": [19000, 23000], "gbp": [16000, 19500], "usd": [25000, 30000]},
+          "Highline": {"eur": [25000, 29000], "gbp": [21000, 24500], "usd": [32000, 38000]},
+          "GTI": {"eur": [30000, 34000], "gbp": [25500, 28500], "usd": [40000, 47000]},
+          "GTD": {"eur": [28000, 32000], "gbp": [23500, 27000], "usd": [38000, 44000]}
+        },
+        "Mk7": {
+          "Trendline": {"eur": [18000, 21000], "gbp": [15000, 18000], "usd": [25000, 29000]},
+          "Comfortline": {"eur": [21000, 25000], "gbp": [18000, 21000], "usd": [29000, 34000]},
+          "Highline": {"eur": [26000, 30000], "gbp": [22000, 25000], "usd": [34000, 40000]},
+          "GTI": {"eur": [32000, 36000], "gbp": [27000, 30000], "usd": [42000, 48000]},
+          "GTE": {"eur": [35000, 39000], "gbp": [29500, 33000], "usd": [46000, 52000]}
+        }
+      }
+    },
+    "Polo": {
+      "emissions_and_consumption": {
+        "Mk5": {
+          "1.2 TSI": {
+            "co2_gkm": [124, 129, 134],
+            "consumption_lp100km": {
+              "urban": [5.8, 6.1, 6.4],
+              "extra_urban": [4.0, 4.2, 4.4],
+              "combined": [4.7, 5.0, 5.2]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 TSI": {
+            "co2_gkm": [134, 139, 144],
+            "consumption_lp100km": {
+              "urban": [6.2, 6.5, 6.8],
+              "extra_urban": [4.4, 4.6, 4.8],
+              "combined": [5.1, 5.4, 5.6]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 TDI": {
+            "co2_gkm": [114, 119, 124],
+            "consumption_lp100km": {
+              "urban": [4.8, 5.1, 5.4],
+              "extra_urban": [3.6, 3.8, 4.0],
+              "combined": [4.1, 4.4, 4.6]
+            },
+            "eco_label": ["B", "C"],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk5": [
+          {"name": "Candy White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Deep Black", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Reflex Silver", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Urban Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Flash Red", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk5": {
+          "Trendline": {"eur": [12000, 15000], "gbp": [10000, 12500], "usd": [16000, 20000]},
+          "Comfortline": {"eur": [15000, 18000], "gbp": [12500, 15000], "usd": [20000, 24000]},
+          "Highline": {"eur": [18000, 21000], "gbp": [15000, 17500], "usd": [24000, 28000]},
+          "GTI": {"eur": [24000, 28000], "gbp": [20000, 23000], "usd": [32000, 37000]}
+        }
+      }
+    },
+    "Passat": {
+      "emissions_and_consumption": {
+        "Mk5": {
+          "1.9 TDI": {
+            "co2_gkm": [149, 159, 169],
+            "consumption_lp100km": {
+              "urban": [6.2, 6.5, 6.8],
+              "extra_urban": [4.6, 4.8, 5.0],
+              "combined": [5.3, 5.6, 5.9]
+            },
+            "eco_label": ["C", "B"],
+            "euro_standard": "EURO 4"
+          },
+          "2.0 TDI": {
+            "co2_gkm": [159, 169, 179],
+            "consumption_lp100km": {
+              "urban": [6.5, 6.8, 7.1],
+              "extra_urban": [4.8, 5.0, 5.2],
+              "combined": [5.6, 5.9, 6.2]
+            },
+            "eco_label": ["C", "D"],
+            "euro_standard": "EURO 4"
+          }
+        }
+      },
+      "colors": {
+        "Mk5": [
+          {"name": "Candy White", "code": "A1A", "type": "Solid", "availability": "Standard"},
+          {"name": "Black Magic", "code": "B9B", "type": "Solid", "availability": "Standard"},
+          {"name": "Silver Arrow", "code": "R7R", "type": "Metallic", "availability": "Standard"},
+          {"name": "Meteor Grey", "code": "9T9", "type": "Metallic", "availability": "Optional"},
+          {"name": "Crimson Red", "code": "L5L", "type": "Metallic", "availability": "Optional"}
+        ]
+      },
+      "prices": {
+        "Mk5": {
+          "Trendline": {"eur": [22000, 26000], "gbp": [18500, 22000], "usd": [32000, 37000]},
+          "Comfortline": {"eur": [26000, 30000], "gbp": [22000, 25000], "usd": [37000, 42000]},
+          "Highline": {"eur": [30000, 34000], "gbp": [25000, 28500], "usd": [42000, 47000]},
+          "R32": {"eur": [38000, 42000], "gbp": [32000, 35000], "usd": [50000, 56000]}
+        }
+      }
+    }
+  }
+}

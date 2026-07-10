@@ -60,7 +60,7 @@ const submit = () => {
 
 const handleFileUpload = (event: Event, field: string) => {
   const target = event.target as HTMLInputElement
-  if (target.files?.[0]) form[field as keyof typeof form] = target.files[0]
+  if (target.files?.[0]) form[field] = target.files[0] as any
 }
 </script>
 

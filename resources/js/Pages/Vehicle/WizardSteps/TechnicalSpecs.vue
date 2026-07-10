@@ -34,6 +34,15 @@ const form = computed({
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div class="space-y-2">
+        <Label for="technical_variant">Variante Técnica / Tipo</Label>
+        <Input
+          id="technical_variant"
+          v-model="form.technical_variant"
+          placeholder="Ej: 1K / ABB XEXO/FM5"
+        />
+      </div>
+
+      <div class="space-y-2">
         <Label for="engine_cc">Cilindrada (CC)</Label>
         <Input
           id="engine_cc"
@@ -134,14 +143,19 @@ const form = computed({
       </div>
 
       <div class="space-y-2">
-        <Label for="registration_date">Fecha de matriculación</Label>
+        <Label for="registration_date">Fecha de matriculación en España *</Label>
         <Input
           id="registration_date"
           v-model="form.registration_date"
           type="date"
           :max="new Date().toISOString().split('T')[0]"
         />
-        <p class="text-xs text-muted-foreground">Fecha de primera matriculación en España</p>
+        <p class="text-xs text-muted-foreground">
+          Fecha de primera matriculación en España.
+          <span v-if="form.year" class="text-primary">
+            (Fabricado: {{ form.year }})
+          </span>
+        </p>
       </div>
 
       <div class="space-y-2">

@@ -8,6 +8,15 @@ Laravel 13 + Inertia 2 + Vue 3 + shadcn-vue + Tailwind 4. Módulos: Vehicle, Mai
 - Tests: happy path + validación + edge cases
 - Código sin comentarios obvios
 
+## Anti-bucle — REGLAS ESTRICTAS
+Estas reglas son OBLIGATORIAS. Ignorarlas causa bucles.
+
+1. **Nunca leer el mismo archivo dos veces en un turno.** Si ya lo leíste y necesitas releer, PRIMERO pregunta al usuario.
+2. **Máximo 2 ediciones al mismo archivo.** Si en 2 intentos no lo arreglaste → PARA y di "Bucle — ¿qué hago exactamente?"
+3. **Si detectas que estás repitiendo una acción** (mismo `git checkout`, mismo `read_file`, mismo edit que ya hiciste) → DETENTE al instante. Di "Bucle detectado — resumo: [1 línea]".
+4. **Prohibido auto-corregir en cadena.** Si haces un edit y el error persiste, no re-intentes sin preguntar antes.
+5. **Usa `/compact` si ves >3 turnos sin progreso real.**
+
 ## Frontend
 - **shadcn-vue** componentes en `@/Components/ui/` — NO editar directamente, usar CLI
 - **Tailwind 4** CSS-first config — NO tailwind.config.js

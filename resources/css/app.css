@@ -309,35 +309,25 @@
   /* === Heritage Motorspace Glass Panel (único) === */
   .glass-panel {
     border-radius: 0.75rem;
-    border-width: 1px;
-    border-style: solid;
-    backdrop-filter: blur(20px) saturate(150%);
-    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     transition: all 0.3s ease;
 
-    /* Light mode - Heritage exact */
-    background: rgba(255, 255, 255, 0.65);
-    border-color: rgba(255, 255, 255, 0.8);
-    border-top-color: rgba(255, 255, 255, 0.12);
-    border-left-color: rgba(255, 255, 255, 0.12);
-    border-bottom-color: transparent;
-    border-right-color: transparent;
-    box-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.03);
+    /* Light mode - css.glass style */
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
   }
   .dark .glass-panel {
-    background: rgba(15, 23, 42, 0.4);
-    border-color: rgba(255, 255, 255, 0.08);
-    border-top-color: rgba(255, 255, 255, 0.12);
-    border-left-color: rgba(255, 255, 255, 0.12);
-    border-bottom-color: transparent;
-    border-right-color: transparent;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+    background: rgba(15, 23, 42, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.15);
   }
   .glass-panel:hover {
-    background: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.18);
   }
   .dark .glass-panel:hover {
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(15, 23, 42, 0.2);
   }
 
   /* Enhanced Floating Shadows - Dark Mode */

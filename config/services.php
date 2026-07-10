@@ -48,4 +48,9 @@ return [
     'ocr' => [
         'api_key' => env('OCR_API_KEY'),
     ],
+
+    'scraperapi' => [
+        'api_key' => env('SCRAPERAPI_API_KEY'),
+        'base_url' => env('SCRAPERAPI_BASE_URL', 'https://api.scraperapi.com'),
+    ],
 ];

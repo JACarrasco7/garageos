@@ -98,4 +98,4 @@ Si el usuario SuperAdmin no existe:
 ```bash
 php artisan db:seed --class=SuperAdminSeeder
 ```
-Usuario: `jacararsco@garageos.com` / Password: `admin`
+Usuario: `jacarrasco@garageos.com` / Password: `admin`

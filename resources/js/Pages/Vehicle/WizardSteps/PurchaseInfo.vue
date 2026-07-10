@@ -23,7 +23,7 @@ const form = computed({
     <div class="space-y-4">
       <h3 class="text-lg font-semibold text-foreground">Datos de compra</h3>
       <p class="text-sm text-muted-foreground">
-        Esta información es opcional pero ayuda a calcular el coste por km y el valor de mercado.
+        Registra cuándo compraste el vehículo y a qué precio. Esta información se usa para calcular la depreciación y el coste total de mantenimiento por km.
       </p>
     </div>
 
@@ -63,15 +63,15 @@ const form = computed({
       <ul class="space-y-2 text-sm text-muted-foreground">
         <li class="flex items-start gap-2">
           <span class="text-primary">•</span>
-          <span>Calcular el coste de mantenimiento por km</span>
+          <span>Calcular el coste de mantenimiento por km (precio compra + gastos / kilómetros)</span>
         </li>
         <li class="flex items-start gap-2">
           <span class="text-primary">•</span>
-          <span>Seguimiento de valorización del vehículo</span>
+          <span>Seguimiento de depreciación del vehículo</span>
         </li>
         <li class="flex items-start gap-2">
           <span class="text-primary">•</span>
-          <span>Generación de informes de venta</span>
+          <span>Generación de informes de venta con valor de mercado estimado</span>
         </li>
       </ul>
     </div>

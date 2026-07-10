@@ -8,11 +8,13 @@ import { Button } from '@/Components/ui/button'
 import type { WizardStep } from '@/Components/Wizard.vue'
 import Wizard from '@/Components/Wizard.vue'
 import Purchase from './WizardSteps/Purchase.vue'
-import Transport from './WizardSteps/Transport.vue'
-import ItvInspection from './WizardSteps/ItvInspection.vue'
+import Inspection from './WizardSteps/Inspection.vue'
+import Offer from './WizardSteps/Offer.vue'
+import VehicleInfo from './WizardSteps/VehicleInfo.vue'
+import Contract from './WizardSteps/Contract.vue'
 import Taxes from './WizardSteps/Taxes.vue'
-import DgtRegistration from './WizardSteps/DgtRegistration.vue'
-import Plates from './WizardSteps/Plates.vue'
+import Registration from './WizardSteps/Registration.vue'
+import Delivery from './WizardSteps/Delivery.vue'
 import ImportVerificationInfo from '@/Components/ImportVerificationInfo.vue'
 
 interface VehicleImport {
@@ -38,6 +40,9 @@ interface VehicleImport {
   step_completion: Record<string, boolean>
   can_advance_to: { value: string; label: string } | null
   temporary_plates: any[]
+  step_data?: any
+  vehicle_details?: any
+  workflow_version?: string
 }
 
 const props = defineProps<{
@@ -48,12 +53,14 @@ const wizardRef = ref()
 const showInfo = ref(false)
 
 const importSteps: WizardStep[] = [
-  { id: 'purchase', label: '1. Compra', order: 1, icon: 'Car' },
-  { id: 'transport', label: '2. Transporte', order: 2, icon: 'Truck' },
-  { id: 'itv_inspection', label: '3. ITV', order: 3, icon: 'Search' },
-  { id: 'taxes', label: '4. Impuestos', order: 4, icon: 'Calculator' },
-  { id: 'dgt_registration', label: '5. DGT', order: 5, icon: 'FileCheck' },
-  { id: 'plates', label: '6. Placas', order: 6, icon: 'CreditCard' },
+  { id: 'offer', label: '1. Búsqueda', order: 1, icon: 'Car' },
+  { id: 'vehicle_info', label: '2. Info Vehículo', order: 2, icon: 'FileText' },
+  { id: 'contract', label: '3. Contrato', order: 3, icon: 'FileCheck' },
+  { id: 'inspection', label: '4. Inspección', order: 4, icon: 'Search' },
+  { id: 'purchase', label: '5. Compra', order: 5, icon: 'ShoppingCart' },
+  { id: 'taxes', label: '6. Fiscal', order: 6, icon: 'Calculator' },
+  { id: 'registration', label: '7. ITV/Matrícula', order: 7, icon: 'FileText' },
+  { id: 'delivery', label: '8. Entrega', order: 8, icon: 'Truck' },
 ]
 
 const canAdvance = computed(() => props.vehicleImport.can_advance_to !== null)
@@ -82,7 +89,7 @@ const advanceToNextStep = () => {
   }, {
     preserveScroll: true,
     onSuccess: () => {
-      wizardRef.value?.goToStep(props.vehicleImport.can_advance_to.value)
+      wizardRef.value?.goToStep(props.vehicleImport.can_advance_to?.value)
     }
   })
 }
@@ -91,6 +98,17 @@ const handleStepCompleted = () => {
   if (props.vehicleImport.can_advance_to) {
     advanceToNextStep()
   }
+}
+
+const handleInspectionRejected = (reason: string) => {
+  router.patch(route('import.reject', props.vehicleImport.id), {
+    reason
+  }, {
+    preserveScroll: true,
+    onSuccess: () => {
+      router.visit(route('imports.show', props.vehicleImport.id))
+    }
+  })
 }
 
 const handleImportFinished = () => {
@@ -108,9 +126,9 @@ const generateCertificate = () => {
 }
 
 const loadIcons = async () => {
-  const { Car, Truck, Search, Calculator, FileCheck, CreditCard } = await import('lucide-vue-next')
+  const { Car, Settings, FileCheck, Search, ShoppingCart, Calculator, FileText, Truck } = await import('lucide-vue-next')
   importSteps.forEach(step => {
-    const icons = { Car, Truck, Search, Calculator, FileCheck, CreditCard }
+    const icons = { Car, Settings, FileCheck, Search, ShoppingCart, Calculator, FileText, Truck }
     step.icon = icons[step.icon as keyof typeof icons] || Car
   })
 }
@@ -150,28 +168,45 @@ loadIcons()
         :steps="importSteps"
         :initial-step="vehicleImport.current_step"
       >
+        <template #offer="{ nextStep, prevStep }">
+          <Offer
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.offer"
+            @step-completed="handleStepCompleted"
+          />
+        </template>
+
+        <template #vehicle_info="{ nextStep, prevStep }">
+          <VehicleInfo
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.vehicle_info"
+            @step-completed="handleStepCompleted"
+          />
+        </template>
+
+        <template #contract="{ nextStep, prevStep }">
+          <Contract
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.contract"
+            @step-completed="handleStepCompleted"
+          />
+        </template>
+
+        <template #inspection="{ nextStep, prevStep }">
+          <Inspection
+            :import-id="vehicleImport.id"
+            :step-data="vehicleImport.step_data?.inspection"
+            :vehicle-details="vehicleImport.vehicle_details"
+            @step-completed="handleStepCompleted"
+            @inspection-rejected="handleInspectionRejected"
+          />
+        </template>
+
         <template #purchase="{ nextStep, prevStep }">
           <Purchase
             :import-id="vehicleImport.id"
             :step-data="vehicleImport.step_data?.purchase"
             :vehicle-details="vehicleImport.vehicle_details"
-            @step-completed="handleStepCompleted"
-          />
-        </template>
-
-        <template #transport="{ nextStep, prevStep }">
-          <Transport
-            :import-id="vehicleImport.id"
-            :step-data="vehicleImport.step_data?.transport"
-            @step-completed="handleStepCompleted"
-          />
-        </template>
-
-        <template #itv_inspection="{ nextStep, prevStep }">
-          <ItvInspection
-            :import-id="vehicleImport.id"
-            :step-data="vehicleImport.step_data?.itv_inspection"
-            :itv-deadline="vehicleImport.itv_deadline"
             @step-completed="handleStepCompleted"
           />
         </template>
@@ -185,19 +220,19 @@ loadIcons()
           />
         </template>
 
-        <template #dgt_registration="{ nextStep, prevStep }">
-          <DgtRegistration
+        <template #registration="{ nextStep, prevStep }">
+          <Registration
             :import-id="vehicleImport.id"
-            :step-data="vehicleImport.step_data?.dgt_registration"
+            :step-data="vehicleImport.step_data?.registration"
+            :itv-deadline="vehicleImport.itv_deadline"
             @step-completed="handleStepCompleted"
           />
         </template>
 
-        <template #plates="{ nextStep, prevStep }">
-          <Plates
+        <template #delivery="{ nextStep, prevStep }">
+          <Delivery
             :import-id="vehicleImport.id"
-            :step-data="vehicleImport.step_data?.plates"
-            :new-plate="vehicleImport.plate_new"
+            :step-data="vehicleImport.step_data?.delivery"
             @step-completed="handleImportFinished"
             @import-finished="handleImportFinished"
           />

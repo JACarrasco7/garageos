@@ -12,6 +12,7 @@ class VehicleSpec extends Model
 
     protected $fillable = [
         'vehicle_id',
+        'technical_variant',
         'engine_cc',
         'power_hp',
         'torque_nm',

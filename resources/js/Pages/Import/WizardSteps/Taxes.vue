@@ -118,8 +118,8 @@ const handleFileUpload = (event: Event, field: string) => {
               </CardTitle>
               <div class="flex items-center gap-2">
                 <Label :for="tax.formField + '_paid'" class="text-xs text-slate-500 cursor-pointer">Pagado</Label>
-                <input :id="tax.formField + '_paid'" :checked="form[tax.formField + '_paid' as keyof typeof form]" type="checkbox"
-                  class="h-4 w-4 accent-[#0A3A2F]" @change="(form[tax.formField + '_paid' as keyof typeof form] as boolean) = !form[tax.formField + '_paid' as keyof typeof form]" />
+                <input :id="tax.formField + '_paid'" :checked="!!form[tax.formField + '_paid' as keyof typeof form]" type="checkbox"
+                  class="h-4 w-4 accent-[#0A3A2F]" @change="(form[tax.formField + '_paid' as keyof typeof form] as any) = !(form[tax.formField + '_paid' as keyof typeof form] as any)" />
               </div>
             </div>
           </CardHeader>
@@ -129,7 +129,7 @@ const handleFileUpload = (event: Event, field: string) => {
               <div class="space-y-2 col-span-2">
                 <Label :for="tax.formField + '_amount'">Importe (€)</Label>
                 <Input :id="tax.formField + '_amount'" :value="form[tax.formField + '_amount' as keyof typeof form] as string"
-                  @input="(e: any) => form[tax.formField + '_amount' as keyof typeof form] = e.target.value"
+                  @input="(e: any) => (form[tax.formField + '_amount' as keyof typeof form] as any) = e.target.value"
                   placeholder="Ej. 1500" class="bg-white/60 dark:bg-white/5" />
               </div>
               <div class="space-y-2 col-span-2">

@@ -29,6 +29,16 @@ const props = defineProps<Props>()
 
 const emit = defineEmits(['step-completed', 'vehicle-found'])
 
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const openLink = (url: string) => {
+  window.open(url, '_blank')
+}
+
+const getObjectUrl = (file: File) => {
+  return URL.createObjectURL(file)
+}
+
 const form = useForm({
   vin: '',
   source_link: '',
@@ -202,7 +212,7 @@ const submit = () => {
                   v-if="form.source_link"
                   variant="outline"
                   size="icon"
-                  @click="window.open(form.source_link, '_blank')"
+                  @click="openLink(form.source_link)"
                 >
                   <ExternalLink class="h-4 w-4" />
                 </Button>
@@ -311,7 +321,7 @@ const submit = () => {
             <!-- Upload Area -->
             <div
               class="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-primary/50 transition-colors cursor-pointer"
-              @click="$refs.fileInput.click()"
+              @click="(fileInput as any)?.click()"
             >
               <Upload class="h-10 w-10 mx-auto text-muted-foreground mb-2" />
               <p class="text-sm font-medium text-foreground">Haz clic para subir fotos</p>
@@ -334,7 +344,7 @@ const submit = () => {
                 class="relative group aspect-video bg-muted rounded-lg overflow-hidden"
               >
                 <img
-                  :src="URL.createObjectURL(photo)"
+                  :src="getObjectUrl(photo)"
                   alt="Foto vehículo"
                   class="w-full h-full object-cover"
                 />
