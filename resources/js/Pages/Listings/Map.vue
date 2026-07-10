@@ -3,7 +3,8 @@ import { ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Card, CardContent } from '@/Components/ui/card'
-import ListingMap from '@/Components/ListingMap.vue'
+// ListingMap moved to deprecated - placeholder for future implementation
+// import ListingMap from '@/Components/ListingMap.vue'
 import { Input } from '@/Components/ui/input'
 import { Button } from '@/Components/ui/button'
 import { Search, MapPin } from 'lucide-vue-next'
@@ -64,7 +65,10 @@ const searchNearby = async (lat: number, lng: number) => {
               Buscar
             </Button>
           </div>
-          <ListingMap :listings="listings" />
+          <!-- ListingMap deprecated - placeholder -->
+          <div class="h-96 bg-muted/20 rounded-lg flex items-center justify-center">
+            <p class="text-muted-foreground">Mapa en desarrollo - componente deprecated</p>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -60,6 +60,11 @@ class ImportCalculationController extends Controller
 
             ScrapeVehicleJob::dispatch($calculation->id, $request->scrape_url);
 
+            Log::info('[ImportCalculation] Job dispatched for scraping', [
+                'calculation_id' => $calculation->id,
+                'url' => $request->scrape_url
+            ]);
+
             if ($request->wantsJson() || $request->header('X-Inertia-Modal')) {
                 return response()->json([
                     'calculation' => $calculation,

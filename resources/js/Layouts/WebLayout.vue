@@ -25,7 +25,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="relative flex h-dvh w-full overflow-hidden p-2 gap-2 bg-linear-to-br from-[#006633]/40 via-[#005533]/60 to-[#004422]/30">
+    <div class="relative flex h-dvh w-full overflow-hidden p-2 gap-2 bg-linear-to-br from-[#006633]/20 via-[#005533]/70 to-[#004422]/20">
         <!-- <div class="relative flex h-dvh w-full overflow-hidden p-2 gap-2 bg-radial from-[#006633]/40 via-[#005533]/60 to-[#004422]/30"> -->
 
         <!-- Fondo Ambiental Heritage -->

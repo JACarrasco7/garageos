@@ -1,0 +1,2090 @@
+{
+  "Renault": {
+    "Clio": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk2": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk3": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk4": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk5": {
+          "1.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.3 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [],
+        "Mk2": [],
+        "Mk3": [],
+        "Mk4": [],
+        "Mk5": []
+      },
+      "prices": {
+        "Mk1": {},
+        "Mk2": {},
+        "Mk3": {},
+        "Mk4": {},
+        "Mk5": {}
+      }
+    },
+    "Megane": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.4 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.8 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk2": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.8 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk3": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.8 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk4": {
+          "1.3 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [],
+        "Mk2": [],
+        "Mk3": [],
+        "Mk4": []
+      },
+      "prices": {
+        "Mk1": {},
+        "Mk2": {},
+        "Mk3": {},
+        "Mk4": {}
+      }
+    },
+    "Scenic": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk2": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk3": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.9 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk4": {
+          "1.3 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [],
+        "Mk2": [],
+        "Mk3": [],
+        "Mk4": []
+      },
+      "prices": {
+        "Mk1": {},
+        "Mk2": {},
+        "Mk3": {},
+        "Mk4": {}
+      }
+    }
+  },
+  "Peugeot": {
+    "208": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.0 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.4 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk2": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [],
+        "Mk2": []
+      },
+      "prices": {
+        "Mk1": {},
+        "Mk2": {}
+      }
+    },
+    "308": {
+      "emissions_and_consumption": {
+        "Mk1": {
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk2": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "2.0 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        },
+        "Mk3": {
+          "1.2 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Petrol": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.5 Diesel": {
+            "co2_gkm": [
+              120,
+              130,
+              140
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "B",
+              "C"
+            ],
+            "euro_standard": "EURO 5"
+          },
+          "1.6 Hybrid": {
+            "co2_gkm": [
+              140,
+              150,
+              160
+            ],
+            "consumption_lp100km": {
+              "urban": [
+                6,
+                6.5,
+                7
+              ],
+              "extra_urban": [
+                4,
+                4.5,
+                5
+              ],
+              "combined": [
+                5,
+                5.5,
+                6
+              ]
+            },
+            "eco_label": [
+              "C",
+              "D"
+            ],
+            "euro_standard": "EURO 5"
+          }
+        }
+      },
+      "colors": {
+        "Mk1": [],
+        "Mk2": [],
+        "Mk3": []
+      },
+      "prices": {
+        "Mk1": {},
+        "Mk2": {},
+        "Mk3": {}
+      }
+    }
+  }
+}

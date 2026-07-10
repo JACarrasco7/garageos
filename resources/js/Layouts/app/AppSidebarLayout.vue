@@ -3,11 +3,13 @@ import { onMounted, provide, ref } from 'vue';
 import { useFcm } from '@/Composables/useFcm';
 import { Toaster } from 'vue-sonner';
 
-import AppSidebar from '@/Components/AppSidebar.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
 import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
+
+// AppSidebar moved to deprecated - using WebSidebar instead
+// import AppSidebar from '@/Components/AppSidebar.vue';
 
 const { registerFcm, addListeners } = useFcm();
 
@@ -41,9 +43,7 @@ onMounted(() => {
                 'bg-card/50 border-white/15 shadow-xl',
             ]"
         >
-            <WebSidebar>
-                <AppSidebar :collapsed="!sidebarOpen" />
-            </WebSidebar>
+            <WebSidebar :collapsed="!sidebarOpen" />
         </aside>
 
         <!-- Sidebar (mobile drawer) -->
@@ -57,7 +57,7 @@ onMounted(() => {
                 v-if="mobileOpen"
                 class="fixed inset-y-2 left-2 z-50 flex h-auto w-72 flex-col rounded-2xl border backdrop-blur-3xl md:hidden bg-card/50 border-white/15 shadow-xl"
             >
-                <AppSidebar :collapsed="false" @navigate="mobileOpen = false" />
+                <WebSidebar :collapsed="false" @navigate="mobileOpen = false" />
             </aside>
         </transition>
 

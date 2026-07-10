@@ -1148,48 +1148,72 @@ class EnhancedVehicleDatabase
     }
 
     /**
-     * Save database to JSON file
+     * Save database to brand-specific JS files
      */
     public function saveDatabase(): void
     {
-        $jsonPath = database_path('json/vehicle_database.json');
-        $directory = dirname($jsonPath);
-
+        $directory = database_path('json');
+        
         if (!is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
 
-        file_put_contents($jsonPath, json_encode($this->vehicleDatabase, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        foreach ($this->vehicleDatabase as $brand => $models) {
+            $brandFile = $directory . '/' . strtolower($brand) . '.js';
+            $data = [$brand => $models];
+            file_put_contents($brandFile, 'export default ' . json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . ';');
+        }
     }
 
     /**
-     * Get comprehensive database
+     * Get comprehensive database from brand-specific JS files
      */
     public function getDatabase(): array
     {
         if (empty($this->vehicleDatabase)) {
-            $this->vehicleDatabase = $this->buildVolkswagenDatabase();
+            $this->vehicleDatabase = $this->loadBrandFiles();
         }
 
         return $this->vehicleDatabase;
     }
 
     /**
-     * Search engines by model and generation
+     * Load all brand files from database/json/*.js
+     */
+    private function loadBrandFiles(): array
+    {
+        $db = [];
+        $jsonDir = database_path('json');
+        
+        foreach (glob($jsonDir . '/*.js') as $file) {
+            $content = file_get_contents($file);
+            if (preg_match('/export default\s*(\{.*\});/s', $content, $matches)) {
+                $brandData = json_decode($matches[1], true);
+                $db = array_merge($db, $brandData);
+            }
+        }
+        
+        return $db;
+    }
+
+    /**
+     * Search engines by model and generation across all brands
      */
     public function searchEngines(string $model, string $generation): array
     {
         $db = $this->getDatabase();
 
-        if (!isset($db['Volkswagen'][$model])) {
-            return [];
-        }
+        foreach ($db as $brand => $models) {
+            if (!isset($models[$model])) {
+                continue;
+            }
 
-        $modelData = $db['Volkswagen'][$model];
+            $modelData = $models[$model];
 
-        foreach ($modelData['generations'] as $gen) {
-            if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
-                return $gen['engines'] ?? [];
+            foreach ($modelData['generations'] as $gen) {
+                if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
+                    return $gen['engines'] ?? [];
+                }
             }
         }
 
@@ -1197,21 +1221,23 @@ class EnhancedVehicleDatabase
     }
 
     /**
-     * Get trim levels for model and generation
+     * Get trim levels for model and generation across all brands
      */
     public function getTrims(string $model, string $generation): array
     {
         $db = $this->getDatabase();
 
-        if (!isset($db['Volkswagen'][$model])) {
-            return [];
-        }
+        foreach ($db as $brand => $models) {
+            if (!isset($models[$model])) {
+                continue;
+            }
 
-        $modelData = $db['Volkswagen'][$model];
+            $modelData = $models[$model];
 
-        foreach ($modelData['generations'] as $gen) {
-            if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
-                return $gen['trims'] ?? [];
+            foreach ($modelData['generations'] as $gen) {
+                if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
+                    return $gen['trims'] ?? [];
+                }
             }
         }
 
@@ -1257,21 +1283,23 @@ class EnhancedVehicleDatabase
     }
 
     /**
-     * Get type codes for model and generation
+     * Get type codes for model and generation across all brands
      */
     public function getTypeCodes(string $model, string $generation): array
     {
         $db = $this->getDatabase();
 
-        if (!isset($db['Volkswagen'][$model])) {
-            return [];
-        }
+        foreach ($db as $brand => $models) {
+            if (!isset($models[$model])) {
+                continue;
+            }
 
-        $modelData = $db['Volkswagen'][$model];
+            $modelData = $models[$model];
 
-        foreach ($modelData['generations'] as $gen) {
-            if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
-                return $gen['type_codes'] ?? [];
+            foreach ($modelData['generations'] as $gen) {
+                if (in_array($generation, [$gen['name'], $gen['also_known_as'] ?? null], true)) {
+                    return $gen['type_codes'] ?? [];
+                }
             }
         }
 

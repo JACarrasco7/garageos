@@ -3,7 +3,8 @@ import { Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
-import WorkshopMap from '@/Components/WorkshopMap.vue'
+// WorkshopMap moved to deprecated - placeholder for future implementation
+// import WorkshopMap from '@/Components/WorkshopMap.vue'
 
 interface Workshop {
   id: number
@@ -32,7 +33,10 @@ defineProps<{
     <div class="max-w-6xl mx-auto space-y-6 p-6">
       <Card class="border-none shadow-none bg-transparent">
         <CardContent class="p-0">
-          <WorkshopMap :workshops="workshops" />
+          <!-- WorkshopMap deprecated - placeholder -->
+          <div class="h-96 bg-muted/20 rounded-lg flex items-center justify-center">
+            <p class="text-muted-foreground">Mapa en desarrollo - componente deprecated</p>
+          </div>
         </CardContent>
       </Card>
     </div>

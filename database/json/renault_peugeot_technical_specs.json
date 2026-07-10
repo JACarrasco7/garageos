@@ -1,0 +1,86 @@
+{
+    "Renault": {
+        "Clio": {
+            "technical_specs": {
+                "Mk4": {
+                    "torque": {
+                        "1.2Petrol": [175, 200, 220],
+                        "1.5Diesel": [250, 280, 310]
+                    },
+                    "transmission": {
+                        "1.2Petrol": ["manual", "automatic"],
+                        "1.5Diesel": ["manual"]
+                    },
+                    "drive_type": {
+                        "1.2Petrol": ["fwd"],
+                        "1.5Diesel": ["fwd"]
+                    },
+                    "doors": 5,
+                    "seats": 5
+                }
+            }
+        },
+        "Megane": {
+            "technical_specs": {
+                "Mk4": {
+                    "torque": {
+                        "1.3Petrol": [200, 220, 250],
+                        "1.6Petrol": [250, 280, 310]
+                    },
+                    "transmission": {
+                        "1.3Petrol": ["manual", "automatic"],
+                        "1.6Petrol": ["manual", "automatic"]
+                    },
+                    "drive_type": {
+                        "1.3Petrol": ["fwd"],
+                        "1.6Petrol": ["fwd"]
+                    },
+                    "doors": 5,
+                    "seats": 5
+                }
+            }
+        }
+    },
+    "Peugeot": {
+        "208": {
+            "technical_specs": {
+                "Mk2": {
+                    "torque": {
+                        "1.2Petrol": [175, 200, 220],
+                        "1.5Diesel": [250, 280, 310]
+                    },
+                    "transmission": {
+                        "1.2Petrol": ["manual", "automatic"],
+                        "1.5Diesel": ["manual"]
+                    },
+                    "drive_type": {
+                        "1.2Petrol": ["fwd"],
+                        "1.5Diesel": ["fwd"]
+                    },
+                    "doors": 5,
+                    "seats": 5
+                }
+            }
+        },
+        "308": {
+            "technical_specs": {
+                "Mk3": {
+                    "torque": {
+                        "1.6Petrol": [250, 280, 310],
+                        "1.6Hybrid": [250, 280, 310]
+                    },
+                    "transmission": {
+                        "1.6Petrol": ["manual", "automatic"],
+                        "1.6Hybrid": ["automatic"]
+                    },
+                    "drive_type": {
+                        "1.6Petrol": ["fwd"],
+                        "1.6Hybrid": ["fwd"]
+                    },
+                    "doors": 5,
+                    "seats": 5
+                }
+            }
+        }
+    }
+}

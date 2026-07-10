@@ -1,0 +1,309 @@
+{
+  "Volkswagen": {
+    "Golf": {
+      "technical_specs": {
+        "Mk5": {
+          "torque": {
+            "1.4TSI": [200, 220, 250],
+            "1.6Petrol": [165, 185, 205],
+            "1.9TDI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310],
+            "2.0TFSI": [320, 350, 380]
+          },
+          "transmission": {
+            "1.4TSI": ["manual", "dsg"],
+            "1.6Petrol": ["manual"],
+            "1.9TDI": ["manual", "dsg"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "2.0TFSI": ["manual", "dsg", "automatic"]
+          },
+          "drive_type": {
+            "1.4TSI": ["fwd"],
+            "1.6Petrol": ["fwd"],
+            "1.9TDI": ["fwd"],
+            "2.0TDI": ["fwd", "awd"],
+            "2.0TFSI": ["fwd", "awd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk6": {
+          "torque": {
+            "1.2TSI": [175, 200, 220],
+            "1.4TSI": [200, 220, 250],
+            "1.6TDI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380]
+          },
+          "transmission": {
+            "1.2TSI": ["manual", "dsg"],
+            "1.4TSI": ["manual", "dsg"],
+            "1.6TDI": ["manual", "dsg"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "2.0TSI": ["manual", "dsg", "automatic"]
+          },
+          "drive_type": {
+            "1.2TSI": ["fwd"],
+            "1.4TSI": ["fwd"],
+            "1.6TDI": ["fwd"],
+            "2.0TDI": ["fwd", "awd"],
+            "2.0TSI": ["fwd", "awd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk7": {
+          "torque": {
+            "1.2TSI": [175, 200, 220],
+            "1.4TSI": [200, 220, 250],
+            "1.5TSI": [250, 280, 310],
+            "1.6TDI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "1.4GTE": [320, 350, 380]
+          },
+          "transmission": {
+            "1.2TSI": ["manual", "dsg"],
+            "1.4TSI": ["manual", "dsg"],
+            "1.5TSI": ["manual", "dsg"],
+            "1.6TDI": ["manual", "dsg"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "2.0TSI": ["manual", "dsg", "automatic"],
+            "1.4GTE": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.2TSI": ["fwd"],
+            "1.4TSI": ["fwd"],
+            "1.5TSI": ["fwd"],
+            "1.6TDI": ["fwd"],
+            "2.0TDI": ["fwd", "awd"],
+            "2.0TSI": ["fwd", "awd"],
+            "1.4GTE": ["fwd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk8": {
+          "torque": {
+            "1.5TSI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "2.0TDI": [250, 280, 310],
+            "1.4GTE": [320, 350, 380]
+          },
+          "transmission": {
+            "1.5TSI": ["manual", "dsg", "automatic"],
+            "2.0TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "1.4GTE": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.5TSI": ["fwd"],
+            "2.0TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"],
+            "1.4GTE": ["fwd"]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Polo": {
+      "technical_specs": {
+        "Mk4": {
+          "torque": {
+            "1.4Petrol": [130, 150, 170],
+            "1.9TDI": [230, 250, 280]
+          },
+          "transmission": {
+            "1.4Petrol": ["manual"],
+            "1.9TDI": ["manual"]
+          },
+          "drive_type": {
+            "1.4Petrol": ["fwd"],
+            "1.9TDI": ["fwd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk5": {
+          "torque": {
+            "1.2TSI": [175, 200, 220],
+            "1.4TSI": [200, 220, 250],
+            "1.6TDI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.2TSI": ["manual", "dsg"],
+            "1.4TSI": ["manual", "dsg"],
+            "1.6TDI": ["manual", "dsg"],
+            "2.0TDI": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.2TSI": ["fwd"],
+            "1.4TSI": ["fwd"],
+            "1.6TDI": ["fwd"],
+            "2.0TDI": ["fwd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk6": {
+          "torque": {
+            "1.0TSI": [120, 150, 175],
+            "1.5TSI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "1.6TDI": [230, 250, 280],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.0TSI": ["manual", "dsg"],
+            "1.5TSI": ["manual", "dsg"],
+            "2.0TSI": ["manual", "dsg"],
+            "1.6TDI": ["manual", "dsg"],
+            "2.0TDI": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.0TSI": ["fwd"],
+            "1.5TSI": ["fwd"],
+            "2.0TSI": ["fwd"],
+            "1.6TDI": ["fwd"],
+            "2.0TDI": ["fwd"]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Passat": {
+      "technical_specs": {
+        "B5": {
+          "torque": {
+            "1.6FSI": [150, 170, 190],
+            "1.9TDI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.6FSI": ["manual"],
+            "1.9TDI": ["manual", "automatic"],
+            "2.0TDI": ["manual", "automatic"]
+          },
+          "drive_type": {
+            "1.6FSI": ["fwd"],
+            "1.9TDI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B6": {
+          "torque": {
+            "1.4TSI": [175, 200, 220],
+            "1.8TSI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.4TSI": ["manual", "dsg"],
+            "1.8TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"]
+          },
+          "drive_type": {
+            "1.4TSI": ["fwd"],
+            "1.8TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B7": {
+          "torque": {
+            "1.4TSI": [175, 200, 220],
+            "1.8TSI": [250, 280, 310],
+            "2.0TDI": [250, 280, 310],
+            "1.4GTE": [320, 350, 380]
+          },
+          "transmission": {
+            "1.4TSI": ["manual", "dsg"],
+            "1.8TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "1.4GTE": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.4TSI": ["fwd"],
+            "1.8TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"],
+            "1.4GTE": ["fwd"]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B8": {
+          "torque": {
+            "1.4TSI": [175, 200, 220],
+            "1.5TSI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "2.0TDI": [250, 280, 310],
+            "1.4GTE": [320, 350, 380]
+          },
+          "transmission": {
+            "1.4TSI": ["manual", "dsg"],
+            "1.5TSI": ["manual", "dsg"],
+            "2.0TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"],
+            "1.4GTE": ["manual", "dsg"]
+          },
+          "drive_type": {
+            "1.4TSI": ["fwd"],
+            "1.5TSI": ["fwd"],
+            "2.0TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"],
+            "1.4GTE": ["fwd"]
+          },
+          "doors": 4,
+          "seats": 5
+        }
+      }
+    },
+    "Tiguan": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "1.4TSI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.4TSI": ["manual", "dsg", "automatic"],
+            "2.0TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"]
+          },
+          "drive_type": {
+            "1.4TSI": ["fwd"],
+            "2.0TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "1.5TSI": [250, 280, 310],
+            "2.0TSI": [320, 350, 380],
+            "2.0TDI": [250, 280, 310]
+          },
+          "transmission": {
+            "1.5TSI": ["manual", "dsg", "automatic"],
+            "2.0TSI": ["manual", "dsg", "automatic"],
+            "2.0TDI": ["manual", "dsg", "automatic"]
+          },
+          "drive_type": {
+            "1.5TSI": ["fwd"],
+            "2.0TSI": ["fwd", "awd"],
+            "2.0TDI": ["fwd", "awd"]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    }
+  }
+}

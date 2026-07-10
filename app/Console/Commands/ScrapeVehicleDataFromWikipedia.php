@@ -40,7 +40,7 @@ class ScrapeVehicleDataFromWikipedia extends Command
 
             $this->newLine();
             $this->info("✅ Database built successfully!");
-            $this->info("📁 Database saved to: database/json/vehicle_database.json");
+            $this->info("📁 Database saved to: database/json/*.js (brand-specific files)");
 
             return self::SUCCESS;
 

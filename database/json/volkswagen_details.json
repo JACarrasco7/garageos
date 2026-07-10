@@ -398,7 +398,7 @@
     "Passat": {
       "emissions_and_consumption": {
         "B5": {
-          "1.6 Petrol": {
+          "1.6 FSI": {
             "co2_gkm": [164, 179, 194],
             "consumption_lp100km": {
               "urban": [9.0, 10.0, 11.0],

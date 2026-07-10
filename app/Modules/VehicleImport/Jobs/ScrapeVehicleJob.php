@@ -23,6 +23,11 @@ class ScrapeVehicleJob implements ShouldQueue
 
     public function handle(MobileDeScraperService $scraper, IedmtCalculatorService $calculator): void
     {
+        Log::info('[ScrapeVehicleJob] Starting job', [
+            'calculation_id' => $this->calculationId,
+            'url' => $this->url
+        ]);
+
         $calculation = ImportCalculation::find($this->calculationId);
 
         if (! $calculation) {
@@ -32,11 +37,21 @@ class ScrapeVehicleJob implements ShouldQueue
         try {
             $calculation->update(['scrape_status' => 'processing']);
 
+            Log::info('[ScrapeVehicleJob] Calling scraper service', ['url' => $this->url]);
             $data = $scraper->scrape($this->url);
+            Log::info('[ScrapeVehicleJob] Scraper returned data', [
+                'calculation_id' => $this->calculationId,
+                'data' => $data
+            ]);
 
             // Calcular impuestos con los datos scrapeados
             $purchasePrice = $data['price_eur'] ?? $calculation->purchase_price;
             if ($purchasePrice <= 0) {
+                Log::warning('[ScrapeVehicleJob] Invalid purchase price', [
+                    'calculation_id' => $this->calculationId,
+                    'price' => $purchasePrice,
+                    'scraped_data' => $data
+                ]);
                 throw new \InvalidArgumentException('El scraping no devolvió precio válido.');
             }
 
@@ -76,6 +91,8 @@ class ScrapeVehicleJob implements ShouldQueue
                 'total_landed' => $result['summary']['total_landed'],
                 'breakdown' => $result,
             ]);
+
+            Log::info('[ScrapeVehicleJob] Job completed successfully', ['calculation_id' => $this->calculationId]);
         } catch (\Exception $e) {
             Log::error('Vehicle scraping failed', [
                 'calculation_id' => $this->calculationId,

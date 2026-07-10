@@ -1,0 +1,4897 @@
+{
+  "Volkswagen": {
+    "Golf": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk3": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk4": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk5": {
+          "torque": {
+            "1.4TSI": [
+              200,
+              220,
+              250
+            ],
+            "1.6Petrol": [
+              165,
+              185,
+              205
+            ],
+            "1.9TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TFSI": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.6Petrol": [
+              "manual"
+            ],
+            "1.9TDI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.6Petrol": [
+              "fwd"
+            ],
+            "1.9TDI": [
+              "fwd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk6": {
+          "torque": {
+            "1.2TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.4TSI": [
+              200,
+              220,
+              250
+            ],
+            "1.6TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.2TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.6TDI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.2TSI": [
+              "fwd"
+            ],
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.6TDI": [
+              "fwd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk7": {
+          "torque": {
+            "1.2TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.4TSI": [
+              200,
+              220,
+              250
+            ],
+            "1.5TSI": [
+              250,
+              280,
+              310
+            ],
+            "1.6TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "1.4GTE": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.2TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.5TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.6TDI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "1.4GTE": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.2TSI": [
+              "fwd"
+            ],
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.5TSI": [
+              "fwd"
+            ],
+            "1.6TDI": [
+              "fwd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "1.4GTE": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk8": {
+          "torque": {
+            "1.5TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "1.4GTE": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.5TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "1.4GTE": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.5TSI": [
+              "fwd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "1.4GTE": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Polo": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk3": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk4": {
+          "torque": {
+            "1.4Petrol": [
+              130,
+              150,
+              170
+            ],
+            "1.9TDI": [
+              230,
+              250,
+              280
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4Petrol": [
+              "manual"
+            ],
+            "1.9TDI": [
+              "manual"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4Petrol": [
+              "fwd"
+            ],
+            "1.9TDI": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk5": {
+          "torque": {
+            "1.2TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.4TSI": [
+              200,
+              220,
+              250
+            ],
+            "1.6TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.2TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.6TDI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.2TSI": [
+              "fwd"
+            ],
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.6TDI": [
+              "fwd"
+            ],
+            "2.0TDI": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk6": {
+          "torque": {
+            "1.0TSI": [
+              120,
+              150,
+              175
+            ],
+            "1.5TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "1.6TDI": [
+              230,
+              250,
+              280
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.0TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.5TSI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.6TDI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.0TSI": [
+              "fwd"
+            ],
+            "1.5TSI": [
+              "fwd"
+            ],
+            "2.0TSI": [
+              "fwd"
+            ],
+            "1.6TDI": [
+              "fwd"
+            ],
+            "2.0TDI": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Passat": {
+      "technical_specs": {
+        "B1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "B2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "B5": {
+          "torque": {
+            "1.6FSI": [
+              150,
+              170,
+              190
+            ],
+            "1.9TDI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.6FSI": [
+              "manual"
+            ],
+            "1.9TDI": [
+              "manual",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.6FSI": [
+              "fwd"
+            ],
+            "1.9TDI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B6": {
+          "torque": {
+            "1.4TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.8TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.8TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.8TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B7": {
+          "torque": {
+            "1.4TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.8TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "1.4GTE": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.8TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "1.4GTE": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.8TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "1.4GTE": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 4,
+          "seats": 5
+        },
+        "B8": {
+          "torque": {
+            "1.4TSI": [
+              175,
+              200,
+              220
+            ],
+            "1.5TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "1.4GTE": [
+              320,
+              350,
+              380
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4TSI": [
+              "manual",
+              "dsg"
+            ],
+            "1.5TSI": [
+              "manual",
+              "dsg"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "1.4GTE": [
+              "manual",
+              "dsg"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4TSI": [
+              "fwd"
+            ],
+            "1.5TSI": [
+              "fwd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "1.4GTE": [
+              "fwd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 4,
+          "seats": 5
+        }
+      }
+    },
+    "Beetle": {
+      "technical_specs": {
+        "New Beetle": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Beetle A5": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Tiguan": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "1.4TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.4TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.4TSI": [
+              "fwd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "1.5TSI": [
+              250,
+              280,
+              310
+            ],
+            "2.0TSI": [
+              320,
+              350,
+              380
+            ],
+            "2.0TDI": [
+              250,
+              280,
+              310
+            ],
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "1.5TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "2.0TDI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "1.5TSI": [
+              "fwd"
+            ],
+            "2.0TSI": [
+              "fwd",
+              "awd"
+            ],
+            "2.0TDI": [
+              "fwd",
+              "awd"
+            ],
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Corrado": {
+      "technical_specs": {
+        "VR6": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "G60": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "16V": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Scirocco": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Jetta": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk7": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Touareg": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Touran": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        },
+        "Mk2": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Sharan": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "T-Roc": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "Atlas": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "ID.3": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    },
+    "ID.4": {
+      "technical_specs": {
+        "Mk1": {
+          "torque": {
+            "Petrol": [
+              175,
+              200,
+              220
+            ],
+            "Diesel": [
+              250,
+              280,
+              310
+            ],
+            "TSI": [
+              200,
+              220,
+              250
+            ],
+            "TDI": [
+              250,
+              280,
+              310
+            ],
+            "TFSI": [
+              320,
+              350,
+              380
+            ],
+            "FSI": [
+              150,
+              170,
+              190
+            ],
+            "SDI": [
+              120,
+              140,
+              160
+            ],
+            "Electric": [
+              300,
+              350,
+              400
+            ]
+          },
+          "transmission": {
+            "Petrol": [
+              "manual",
+              "automatic"
+            ],
+            "Diesel": [
+              "manual"
+            ],
+            "TSI": [
+              "manual",
+              "dsg"
+            ],
+            "TDI": [
+              "manual",
+              "dsg"
+            ],
+            "TFSI": [
+              "manual",
+              "dsg",
+              "automatic"
+            ],
+            "FSI": [
+              "manual"
+            ],
+            "SDI": [
+              "manual"
+            ],
+            "Electric": [
+              "automatic"
+            ]
+          },
+          "drive_type": {
+            "Petrol": [
+              "fwd"
+            ],
+            "Diesel": [
+              "fwd"
+            ],
+            "TSI": [
+              "fwd"
+            ],
+            "TDI": [
+              "fwd"
+            ],
+            "TFSI": [
+              "fwd",
+              "awd"
+            ],
+            "FSI": [
+              "fwd"
+            ],
+            "SDI": [
+              "fwd"
+            ],
+            "Electric": [
+              "fwd"
+            ]
+          },
+          "doors": 5,
+          "seats": 5
+        }
+      }
+    }
+  }
+}
