@@ -19,8 +19,11 @@ interface CalcItem {
   co2_emissions: number | null
   is_new: boolean
   province: string
+  locality: string | null
+  transport_mode: string | null
   total_taxes: number
   total_landed: number
+  opportunity_score: number | null
   created_at: string | null
 }
 
@@ -28,6 +31,8 @@ defineProps<{
   calculations: CalcItem[]
   provinces: Record<string, number>
   co2Bands: Array<{ max: number | null; rate: number; label: string }>
+  gestoria: Record<string, number>
+  transportPresets: { origins: string[]; distances: Record<string, number>; modes: string[] }
 }>()
 
 const formatEur = (n: number) =>
@@ -36,6 +41,15 @@ const formatEur = (n: number) =>
 function destroyCalc(id: number): void {
   if (!confirm('¿Eliminar este cálculo guardado?')) return
   router.delete(route('imports.calculator.destroy', id))
+}
+
+function scoreColor(score: number | null): string {
+  if (score === null) return 'bg-gray-400 text-white'
+  if (score >= 80) return 'bg-green-500 text-white'
+  if (score >= 65) return 'bg-emerald-500 text-white'
+  if (score >= 50) return 'bg-yellow-500 text-white'
+  if (score >= 35) return 'bg-orange-500 text-white'
+  return 'bg-red-500 text-white'
 }
 </script>
 
@@ -52,7 +66,12 @@ function destroyCalc(id: number): void {
     </template>
 
     <div class="space-y-6">
-      <IedmtCalculator :provinces="provinces" :co2-bands="co2Bands" />
+      <IedmtCalculator
+  :provinces="provinces"
+  :co2-bands="co2Bands"
+  :gestoria="gestoria"
+  :transport-presets="transportPresets"
+/>
 
       <Card v-if="calculations.length > 0">
         <CardHeader>
@@ -66,13 +85,18 @@ function destroyCalc(id: number): void {
           <div class="divide-y divide-border">
             <div v-for="calc in calculations" :key="calc.id" class="grid grid-cols-12 items-center gap-3 py-3">
               <div class="col-span-12 md:col-span-5">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <CalcIcon class="h-4 w-4 text-muted-foreground" />
                   <span class="font-medium">{{ calc.display_name }}</span>
                   <Badge v-if="calc.is_new" variant="outline" class="text-[10px]">Nuevo</Badge>
+                  <Badge v-if="calc.opportunity_score !== null" :class="scoreColor(calc.opportunity_score)" class="text-[10px]">
+                    {{ calc.opportunity_score }}/100
+                  </Badge>
                 </div>
                 <p class="text-xs text-muted-foreground">
-                  {{ calc.co2_emissions ?? '—' }} g/km CO₂ · {{ calc.province }} · {{ calc.created_at }}
+                  {{ calc.co2_emissions ?? '—' }} g/km CO₂ · {{ calc.locality || calc.province }} ·
+                  {{ calc.transport_mode === 'self' ? 'autoconducción' : 'camión' }} ·
+                  {{ calc.created_at }}
                 </p>
               </div>
               <div class="col-span-6 md:col-span-3 text-right md:text-left">

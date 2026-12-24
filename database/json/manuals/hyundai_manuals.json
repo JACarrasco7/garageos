@@ -1,0 +1,1412 @@
+{
+  "i30": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/i30/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/i30/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/i30/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/i30/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Tucson": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/tucson/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/tucson/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/tucson/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/tucson/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Kona": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/kona/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/kona/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/kona/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/kona/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Ioniq": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/ioniq/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/ioniq/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/ioniq/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/ioniq/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Santa Fe": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/santa fe/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/santa fe/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/santa fe/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/santa fe/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Sonata": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/sonata/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/sonata/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/sonata/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/sonata/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Elantra": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/elantra/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/elantra/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/elantra/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/elantra/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Palisade": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/palisade/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/palisade/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/palisade/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/palisade/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Kona Electric": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/kona electric/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/kona electric/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/kona electric/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/kona electric/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Nexo": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/nexo/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/hyundai/nexo/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/hyundai/nexo/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/hyundai/nexo/info/manuals",
+        "image": null
+      }
+    }
+  }
+}

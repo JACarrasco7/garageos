@@ -1,6 +1,6 @@
 ﻿<script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
-import { Head } from '@inertiajs/vue3'
+import { Head, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
@@ -18,6 +18,7 @@ import {
   Fuel,
   Car,
   Image as ImageIcon,
+  Share2,
 } from 'lucide-vue-next'
 import { cn } from '@/lib/utils'
 
@@ -35,6 +36,8 @@ interface Vehicle {
   color: string
   current_km: number
   photo: string | null
+  share_history: boolean
+  share_invoices: boolean
   specs?: {
     engine_cc: number | null
     power_hp: number | null
@@ -48,7 +51,38 @@ interface Vehicle {
 
 const props = defineProps<{
   vehicle: Vehicle
+  shareUrl: string
 }>()
+
+const copied = ref(false)
+
+const saveShare = (changes: { share_history?: boolean; share_invoices?: boolean }) => {
+  router.put(
+    route('vehicles.share.update', props.vehicle.id),
+    {
+      share_history: props.vehicle.share_history,
+      share_invoices: props.vehicle.share_invoices,
+      ...changes,
+    },
+    { preserveScroll: true, preserveState: true },
+  )
+}
+
+const copyLink = async () => {
+  try {
+    await navigator.clipboard.writeText(props.shareUrl)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 2000)
+  } catch {
+    window.prompt('Copia el enlace:', props.shareUrl)
+  }
+}
+
+const regenerateLink = () => {
+  if (window.confirm('El enlace actual dejará de funcionar. ¿Crear uno nuevo?')) {
+    router.post(route('vehicles.share.regenerate', props.vehicle.id), {}, { preserveScroll: true, preserveState: true })
+  }
+}
 
 const activeTab = ref('info')
 
@@ -58,6 +92,7 @@ const tabs = [
   { id: 'photos', label: 'Fotos', icon: ImageIcon },
   { id: 'documents', label: 'Documentos', icon: FileText },
   { id: 'maintenance', label: 'Mantenimiento', icon: Wrench },
+  { id: 'share', label: 'Compartir', icon: Share2 },
 ]
 
 const ecoLabelColors: Record<string, string> = {
@@ -256,10 +291,56 @@ const ecoLabelColors: Record<string, string> = {
             <Wrench class="h-16 w-16 text-muted-foreground/50 mb-4" />
             <p class="text-muted-foreground mb-4">Historial de mantenimiento</p>
             <Button as-child>
-              <Link :href="route('maintenance.index', { vehicle: props.vehicle.id })">
+              <Link :href="route('maintenance.vehicle.index', props.vehicle.id)">
                 Ver mantenimiento
               </Link>
             </Button>
+          </div>
+        </CardContent>
+      </PageCard>
+
+      <!-- Tab: Compartir -->
+      <PageCard v-show="activeTab === 'share'" class="share-tab" title="Enlace para compradores">
+        <CardContent class="space-y-4 text-sm">
+          <p class="text-muted-foreground">
+            Quien tenga el enlace ve marca, modelo, año, matrícula, km, motor e ITV. Nunca el bastidor,
+            lo que pagaste, los costes ni tus notas.
+          </p>
+
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_history"
+              @change="saveShare({ share_history: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>Mostrar el historial de mantenimiento</span>
+          </label>
+
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_invoices"
+              :disabled="!props.vehicle.share_history"
+              @change="saveShare({ share_invoices: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>
+              Permitir abrir las facturas
+              <span class="block text-muted-foreground">
+                Suelen llevar tu nombre, DNI y dirección: tápalos antes de subirlas.
+              </span>
+            </span>
+          </label>
+
+          <p class="break-all rounded-lg bg-muted p-3">{{ props.shareUrl }}</p>
+
+          <div class="flex flex-wrap gap-2">
+            <Button size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
+            <Button as-child size="sm" variant="outline">
+              <a :href="props.shareUrl" target="_blank" rel="noopener">Ver como comprador</a>
+            </Button>
+            <Button size="sm" variant="ghost" @click="regenerateLink">Crear enlace nuevo</Button>
           </div>
         </CardContent>
       </PageCard>

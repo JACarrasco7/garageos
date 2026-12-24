@@ -1,0 +1,1419 @@
+{
+  "Clio": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/clio/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/clio/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/clio/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/clio/info/manuals",
+        "image": null
+      }
+    },
+    "real_manuals": [
+      {
+        "title": "[RENAULT] Manual de Propietario Renault Clio 2005",
+        "url": "https://www.todomecanica.com/manuales/24071-renault-manual-de-propietario-renault-clio-2005.html",
+        "type": "owner"
+      }
+    ]
+  },
+  "Megane": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/megane/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/megane/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/megane/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/megane/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Captur": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/captur/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/captur/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/captur/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/captur/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Kadjar": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/kadjar/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/kadjar/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/kadjar/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/kadjar/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Arkana": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/arkana/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/arkana/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/arkana/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/arkana/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Mégane": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/mégane/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/mégane/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/mégane/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/mégane/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Scénic": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/scénic/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/scénic/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/scénic/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/scénic/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Austral": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/austral/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/austral/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/austral/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/austral/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Master": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/master/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/master/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/master/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/master/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Kangoo": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/renault/kangoo/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/renault/kangoo/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/renault/kangoo/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/renault/kangoo/info/manuals",
+        "image": null
+      }
+    }
+  }
+}

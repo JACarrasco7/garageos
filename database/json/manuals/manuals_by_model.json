@@ -1,0 +1,146 @@
+{
+  "Alfa Romeo": {},
+  "Aston-Martin": {},
+  "Audi": {},
+  "Bentley": {},
+  "Bmw": {},
+  "Bugatti": {},
+  "Byd": {},
+  "Chevrolet": {
+    "Spark": [
+      {
+        "title": "[CHEVROLET] Manual de Taller Chevrolet Spark 2013",
+        "url": "https://www.todomecanica.com/manuales/24046-chevrolet-manual-de-taller-chevrolet-spark-2013.html",
+        "type": "service"
+      }
+    ]
+  },
+  "Chrysler": {},
+  "Citroen": {
+    "C5": [
+      {
+        "title": "[CITROEN] Manual de Taller Citroen C5 2006",
+        "url": "https://www.todomecanica.com/manuales/24066-citroen-manual-de-taller-citroen-c5-2006.html",
+        "type": "service"
+      }
+    ]
+  },
+  "Dacia": {},
+  "Dodge": {},
+  "Ds": {},
+  "Ferrari": {},
+  "Fiat": {},
+  "Ford": {
+    "Mustang": [
+      {
+        "title": "[FORD] Manual de Propietario Ford Mustang 2004",
+        "url": "https://www.todomecanica.com/manuales/24063-ford-manual-de-propietario-ford-mustang-2004.html",
+        "type": "owner"
+      }
+    ]
+  },
+  "Genesis": {},
+  "Great-Wall": {},
+  "Honda": {
+    "Civic": [
+      {
+        "title": "[HONDA] Manual de Motor Honda Civic 2011",
+        "url": "https://www.todomecanica.com/manuales/24083-honda-manual-de-motor-honda-civic-2011.html",
+        "type": "service"
+      },
+      {
+        "title": "[HONDA] Manual de Taller Honda Civic 1998",
+        "url": "https://www.todomecanica.com/manuales/24041-honda-manual-de-taller-honda-civic-1998.html",
+        "type": "service"
+      }
+    ],
+    "CR-V": [
+      {
+        "title": "[HONDA] Manual de Taller Honda CR-V 2000",
+        "url": "https://www.todomecanica.com/manuales/24049-honda-manual-de-taller-honda-cr-v-2000.html",
+        "type": "service"
+      },
+      {
+        "title": "[HONDA] Manual de Taller Honda CR-V 2020",
+        "url": "https://www.todomecanica.com/manuales/24039-honda-manual-de-taller-honda-cr-v-2020.html",
+        "type": "service"
+      }
+    ]
+  },
+  "Hyundai": {},
+  "Jaguar": {},
+  "Kia": {
+    "Sportage": [
+      {
+        "title": "[KIA] Manual de Motor Kia Sportage 2009",
+        "url": "https://www.todomecanica.com/manuales/24087-kia-manual-de-motor-kia-sportage-2009.html",
+        "type": "service"
+      }
+    ]
+  },
+  "Koenigsegg": {},
+  "Lamborghini": {},
+  "Lancia": {},
+  "Land Rover": {},
+  "Lexus": {},
+  "Lucid": {},
+  "Maserati": {},
+  "Mazda": {},
+  "Mclaren": {},
+  "Mercedes-Benz": {},
+  "Mg": {},
+  "Mini": {},
+  "Mitsubishi": {
+    "Lancer": [
+      {
+        "title": "[MITSUBISHI] Manual de Motor Mitsubishi Lancer 2008",
+        "url": "https://www.todomecanica.com/manuales/24052-mitsubishi-manual-de-motor-mitsubishi-lancer-2008.html",
+        "type": "service"
+      }
+    ]
+  },
+  "Nio": {},
+  "Nissan": {},
+  "Opel": {
+    "Corsa": [
+      {
+        "title": "[OPEL] Manual Eléctrico Opel Corsa 1997",
+        "url": "https://www.todomecanica.com/manuales/24051-opel-manual-electrico-opel-corsa-1997.html",
+        "type": "unknown"
+      }
+    ]
+  },
+  "Pagani": {},
+  "Peugeot": {},
+  "Polestar": {},
+  "Porsche": {},
+  "Ram": {},
+  "Renault": {
+    "Clio": [
+      {
+        "title": "[RENAULT] Manual de Propietario Renault Clio 2005",
+        "url": "https://www.todomecanica.com/manuales/24071-renault-manual-de-propietario-renault-clio-2005.html",
+        "type": "owner"
+      }
+    ]
+  },
+  "Rivian": {},
+  "Rolls-Royce": {},
+  "Seat": {
+    "Arona": [
+      {
+        "title": "[SEAT] Manual de Propietario Seat Arona 2018",
+        "url": "https://www.todomecanica.com/manuales/24079-seat-manual-de-propietario-seat-arona-2018.html",
+        "type": "owner"
+      }
+    ]
+  },
+  "Skoda": {},
+  "Subaru": {},
+  "Suzuki": {},
+  "Tesla": {},
+  "Toyota": {},
+  "Volkswagen": {},
+  "Volvo": {},
+  "Xpeng": {}
+}

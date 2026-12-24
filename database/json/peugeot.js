@@ -2,1003 +2,700 @@ export default {
   "Peugeot": {
     "208": {
       "name": "208",
-      "description": "Supermini car produced by Peugeot since 2012",
+      "description": "Peugeot 208 es un coche compacto de Peugeot, lanzado en 2012",
       "generations": [
         {
-          "name": "Mk1",
+          "name": "208 (RCZ)",
           "years": {
             "start": 2012,
-            "end": 2021
+            "end": 2019
           },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "PSA EMP2"
+          ],
           "engines": [
             {
-              "displacement": "1.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                65,
-                68
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
               "displacement": "1.2",
-              "fuel_type": "Petrol",
+              "fuel_type": "PureTech",
               "power_range": [
-                70,
-                115
+                75,
+                155
               ],
               "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
                 150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                115,
-                120
-              ],
-              "torque": [
-                175,
-                200,
-                220
+                250
               ],
               "transmission": [
-                "manual",
-                "automatic"
+                "5MT",
+                "6MT",
+                "6AT"
               ],
               "drive_type": [
                 "fwd"
               ],
               "emissions": [
-                120,
-                130,
-                140
+                110,
+                145
               ],
               "consumption": {
                 "urban": [
-                  6,
-                  6.5,
-                  7
+                  5.8
                 ],
                 "extra_urban": [
-                  4,
-                  4.5,
-                  5
+                  4.2
                 ],
                 "combined": [
-                  5,
-                  5.5,
-                  6
+                  5
                 ]
               },
               "eco_label": [
                 "B",
                 "C"
               ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.4",
-              "fuel_type": "Diesel",
-              "power_range": [
-                60,
-                68
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                115
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
+              "euro_standard": "EURO 6"
             }
           ],
           "trims": [
             "Base",
             "Active",
             "Allure",
+            "GT Line",
             "GT",
-            "GTI"
+            "RCZ"
           ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk2",
-          "years": {
-            "start": 2021,
-            "end": "present"
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
           },
-          "engines": [
-            {
-              "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                95,
-                130
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                130
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                100,
-                130
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            }
-          ],
-          "trims": [
-            "Base",
-            "Active",
-            "Allure",
-            "GT",
-            "GTI",
-            "Hybrid"
-          ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
         }
       ]
     },
     "308": {
       "name": "308",
-      "description": "Compact car produced by Peugeot since 2007",
+      "description": "Peugeot 308 es un coche familiar compacto de Peugeot, lanzado en 2007",
       "generations": [
         {
-          "name": "Mk1",
-          "years": {
-            "start": 2007,
-            "end": 2013
-          },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                120
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                115
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Diesel",
-              "power_range": [
-                130,
-                165
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "Active",
-            "Allure",
-            "Feline",
-            "GT",
-            "GTI"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk2",
+          "name": "308 (GT)",
           "years": {
             "start": 2013,
-            "end": 2021
+            "end": 2020
           },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "PSA EMP2"
+          ],
           "engines": [
             {
               "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                95,
-                120
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                120,
-                165
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                120
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Diesel",
-              "power_range": [
-                150,
-                180
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "Active",
-            "Allure",
-            "Feline",
-            "GT",
-            "GTI",
-            "Hybrid"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk3",
-          "years": {
-            "start": 2021,
-            "end": "present"
-          },
-          "engines": [
-            {
-              "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                95,
-                130
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                180
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                100,
-                130
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Hybrid",
+              "fuel_type": "PureTech",
               "power_range": [
                 110,
-                110
+                180
               ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
               "torque": [
-                250,
-                280,
-                310
+                205,
+                250
               ],
               "transmission": [
-                "automatic"
+                "5MT",
+                "6MT",
+                "6AT"
               ],
               "drive_type": [
                 "fwd"
-              ]
+              ],
+              "emissions": [
+                115,
+                165
+              ],
+              "consumption": {
+                "urban": [
+                  6
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.2
+                ]
+              },
+              "eco_label": [
+                "B",
+                "C"
+              ],
+              "euro_standard": "EURO 6"
             }
           ],
           "trims": [
             "Base",
             "Active",
             "Allure",
-            "Feline",
+            "GT Line",
             "GT",
-            "GTI",
-            "Hybrid"
+            "GTC"
           ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "508": {
+      "name": "508",
+      "description": "Peugeot 508 - Modelo en expansión",
+      "generations": [
+        {
+          "name": "508 (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "2008": {
+      "name": "2008",
+      "description": "Peugeot 2008 es un SUV subcompacto de Peugeot, lanzado en 2013",
+      "generations": [
+        {
+          "name": "2008 (2020-Present)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "PSA EMP2"
+          ],
+          "engines": [
+            {
+              "displacement": "1.2",
+              "fuel_type": "PureTech",
+              "power_range": [
+                100,
+                155
+              ],
+              "torque": [
+                205,
+                250
+              ],
+              "transmission": [
+                "6MT",
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                115,
+                145
+              ],
+              "consumption": {
+                "urban": [
+                  6
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.2
+                ]
+              },
+              "eco_label": [
+                "B",
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Active",
+            "Allure",
+            "GT Line",
+            "GT"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "3008": {
+      "name": "3008",
+      "description": "Peugeot 3008 es un SUV compacto de Peugeot, lanzado en 2009",
+      "generations": [
+        {
+          "name": "3008 (2021-Present)",
+          "years": {
+            "start": 2021,
+            "end": null
+          },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "PSA EMP2"
+          ],
+          "engines": [
+            {
+              "displacement": "1.2",
+              "fuel_type": "PureTech",
+              "power_range": [
+                130,
+                225
+              ],
+              "torque": [
+                230,
+                320
+              ],
+              "transmission": [
+                "6MT",
+                "6AT",
+                "8AT"
+              ],
+              "drive_type": [
+                "fwd",
+                "4x4"
+              ],
+              "emissions": [
+                135,
+                185
+              ],
+              "consumption": {
+                "urban": [
+                  7.5
+                ],
+                "extra_urban": [
+                  5.5
+                ],
+                "combined": [
+                  6.5
+                ]
+              },
+              "eco_label": [
+                "C",
+                "D"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Active",
+            "Allure",
+            "GT Line",
+            "GT",
+            "GTC"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "5008": {
+      "name": "5008",
+      "description": "Peugeot 5008 - Modelo en expansión",
+      "generations": [
+        {
+          "name": "5008 (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Rifter": {
+      "name": "Rifter",
+      "description": "Peugeot Rifter - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Rifter (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Traveller": {
+      "name": "Traveller",
+      "description": "Peugeot Traveller - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Traveller (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
         }
       ]
     }

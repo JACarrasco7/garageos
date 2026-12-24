@@ -16,12 +16,37 @@ use App\Modules\VehicleImport\Http\Controllers\VehicleVerificationController;
 use App\Modules\VehicleImport\Http\Controllers\VinDecoderController;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use App\Modules\VehicleImport\Policies\VehicleImportPolicy;
+use App\Modules\VehicleImport\Services\ScrapeCircuitBreaker;
+use App\Modules\VehicleImport\Services\ScrapeGuard;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class VehicleImportServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(ScrapeCircuitBreaker::class, function () {
+            return new ScrapeCircuitBreaker(
+                failureThreshold: (int) config('scrape.circuit_breaker.failure_threshold', 3),
+                cooldownSeconds: (int) config('scrape.circuit_breaker.cooldown_seconds', 1800),
+                maxBackoffSeconds: (int) config('scrape.circuit_breaker.max_backoff_seconds', 7200),
+            );
+        });
+
+        $this->app->singleton(ScrapeGuard::class, function () {
+            return new ScrapeGuard(
+                perMinute: (int) config('scrape.rate_limit.per_minute', 4),
+                jitterMin: (float) config('scrape.rate_limit.jitter_min', 1.0),
+                jitterMax: (float) config('scrape.rate_limit.jitter_max', 4.0),
+                coolDownOnLimit: (int) config('scrape.rate_limit.cool_down_on_limit', 60),
+                userAgents: (array) config('scrape.user_agents', []),
+                acceptLanguages: (array) config('scrape.accept_languages', []),
+                referers: (array) config('scrape.referers', []),
+            );
+        });
+    }
+
     public function boot(): void
     {
         Gate::policy(
@@ -42,6 +67,7 @@ class VehicleImportServiceProvider extends ServiceProvider
             Route::delete('/imports/documents/{document}', [ImportDocumentController::class, 'destroy'])->name('import.documents.destroy');
             Route::get('/imports/{import}/valuation', [VehicleImportController::class, 'valuation'])->name('import.valuation');
             Route::post('/imports/{import}/certificate', [VehicleImportController::class, 'generateCertificate'])->name('import.certificate');
+            Route::get('/imports/{import}/summary', [VehicleImportController::class, 'downloadSummary'])->name('import.summary');
             Route::post('/imports/{import}/confirm-delivery', [VehicleImportController::class, 'confirmDelivery'])->name('import.confirm-delivery');
             Route::get('/imports/{import}/providers', [VehicleImportController::class, 'suggestProviders'])->name('import.providers');
 

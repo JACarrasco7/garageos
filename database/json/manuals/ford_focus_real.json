@@ -1,0 +1,15 @@
+{
+  "Ford": {
+    "Focus": {
+      "manuals": [
+        {
+          "title": "[FORD] Manual de Motor Ford Ranger 2008 en Inglés",
+          "url": "https://www.todomecanica.com/manuales/24104-ford-manual-de-motor-ford-ranger-2008-en-ingles.html",
+          "type": "service",
+          "size": null
+        }
+      ],
+      "scraped_at": "2026-07-11T14:04:26.819Z"
+    }
+  }
+}

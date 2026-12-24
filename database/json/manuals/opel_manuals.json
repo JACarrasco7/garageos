@@ -1,0 +1,996 @@
+{
+  "Corsa": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/corsa/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/corsa/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/corsa/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/corsa/info/manuals",
+        "image": null
+      }
+    },
+    "real_manuals": [
+      {
+        "title": "[OPEL] Manual Eléctrico Opel Corsa 1997",
+        "url": "https://www.todomecanica.com/manuales/24051-opel-manual-electrico-opel-corsa-1997.html",
+        "type": "unknown"
+      }
+    ]
+  },
+  "Astra": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/astra/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/astra/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/astra/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/astra/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Mokka": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/mokka/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/mokka/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/mokka/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/mokka/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Grandland": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/grandland/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/grandland/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/grandland/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/grandland/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Insignia": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/insignia/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/insignia/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/insignia/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/insignia/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Combo": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/combo/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/combo/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/combo/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/combo/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Vivaro": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/opel/vivaro/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/opel/vivaro/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/opel/vivaro/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/opel/vivaro/info/manuals",
+        "image": null
+      }
+    }
+  }
+}

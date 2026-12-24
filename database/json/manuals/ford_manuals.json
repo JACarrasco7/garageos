@@ -1,0 +1,2124 @@
+{
+  "Focus": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/focus/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/focus/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/focus/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/focus/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Mustang": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/mustang/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/mustang/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/mustang/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/mustang/info/manuals",
+        "image": null
+      }
+    },
+    "real_manuals": [
+      {
+        "title": "[FORD] Manual de Propietario Ford Mustang 2004",
+        "url": "https://www.todomecanica.com/manuales/24063-ford-manual-de-propietario-ford-mustang-2004.html",
+        "type": "owner"
+      }
+    ]
+  },
+  "Fiesta": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/fiesta/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/fiesta/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/fiesta/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/fiesta/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Puma": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/puma/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/puma/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/puma/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/puma/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Bronco": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/bronco/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/bronco/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/bronco/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/bronco/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Explorer": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/explorer/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/explorer/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/explorer/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/explorer/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Escape": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/escape/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/escape/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/escape/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/escape/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "F-150": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/f-150/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/f-150/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/f-150/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/f-150/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Crown Victoria": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/crown victoria/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/crown victoria/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/crown victoria/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/crown victoria/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Fusion": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/fusion/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/fusion/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/fusion/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/fusion/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Taurus": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/taurus/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/taurus/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/taurus/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/taurus/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Edge": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/edge/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/edge/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/edge/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/edge/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Expedition": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/expedition/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/expedition/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/expedition/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/expedition/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Transit": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/transit/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/transit/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/transit/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/transit/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Ranger": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/ford/ranger/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/ford/ranger/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/ford/ranger/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/ford/ranger/info/manuals",
+        "image": null
+      }
+    }
+  }
+}

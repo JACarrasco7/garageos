@@ -1,0 +1,25 @@
+{
+  "folders": [
+    { "path": "." },
+    { "path": "../importnexcore" },
+    { "path": "../app_fitness" }
+  ],
+  "settings": {
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/vendor/**": true,
+      "**/storage/**": true,
+      "**/public/build/**": true,
+      "**/_tmp/**": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/vendor": true,
+      "**/storage": true,
+      "**/public/build": true,
+      "**/_tmp": true
+    },
+    "git.autofetch": false,
+    "extensions.autoUpdate": false
+  }
+}

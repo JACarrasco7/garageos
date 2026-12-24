@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Link } from '@inertiajs/vue3'
+import { Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
@@ -18,6 +18,7 @@ import {
   Calculator,
   FileCheck,
   CreditCard,
+  Download,
 } from 'lucide-vue-next'
 import ImportRequestForm from '@/Components/ImportRequestForm.vue'
 import IedmtCalculator from '@/Components/IedmtCalculator.vue'
@@ -167,12 +168,22 @@ const getStatusBadge = (vehicleImport: VehicleImport) => {
             </div>
 
             <!-- Botón de acción -->
-            <Link :href="route('import.wizard', importItem.id)" class="block w-full">
-              <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white font-medium h-10 group-hover:shadow-lg transition-all">
-                Ver Detalles
-                <Truck class="h-4 w-4 ml-2" />
+            <div class="flex gap-2">
+              <Link :href="route('import.wizard', importItem.id)" class="flex-1">
+                <Button class="w-full bg-[#0A3A2F] hover:bg-[#0A3A2F]/90 text-white font-medium h-10 group-hover:shadow-lg transition-all">
+                  Ver Detalles
+                  <Truck class="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+              <Button
+                size="sm"
+                variant="outline"
+                :title="'Descargar resumen PDF'"
+                @click="router.get(route('import.summary', importItem.id))"
+              >
+                <Download class="h-4 w-4" />
               </Button>
-            </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

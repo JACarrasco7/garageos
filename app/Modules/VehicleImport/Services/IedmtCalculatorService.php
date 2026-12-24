@@ -34,6 +34,44 @@ class IedmtCalculatorService
 
     private const CATALOG_PREMIUM = 1.30;
 
+    private const FIXED_COSTS = [
+        'matricula_fisica' => 95.00,
+        'placas_transporte' => 30.00,
+        'itv_previa' => 50.00,
+        'informe_dgt' => 8.00,
+        'cambio_titularidad' => 55.00,
+        'tasa_dgt_matriculacion' => 97.50,
+        'seguro_tramitacion_min' => 220.00,
+        'seguro_tramitacion_pct' => 0.012,
+    ];
+
+    private const GESTORIA_COSTS = [
+        'andalucia' => 180.00, 'aragon' => 220.00, 'asturias' => 200.00,
+        'cantabria' => 240.00, 'castilla_la_mancha' => 180.00, 'castilla_y_leon' => 190.00,
+        'cataluna' => 280.00, 'comunidad_valenciana' => 210.00, 'extremadura' => 170.00,
+        'galicia' => 220.00, 'islas_baleares' => 260.00, 'islas_canarias' => 300.00,
+        'la_rioja' => 200.00, 'madrid' => 250.00, 'murcia' => 190.00,
+        'navarra' => 240.00, 'pais_vasco' => 260.00,
+    ];
+
+    private const TRANSPORT_DISTANCE_KM = [
+        'irun' => 940, 'barcelona' => 1300, 'valencia' => 1500,
+        'madrid' => 1600, 'sevilla' => 1850, 'malaga' => 1900,
+        'murcia' => 1700, 'bilbao' => 1150, 'zaragoza' => 1250,
+    ];
+
+    private const TRANSPORT_SELF = [
+        'fuel_per_km' => 0.12,
+        'tolls_one_way' => 180.00,
+        'wear_and_tear' => 50.00,
+    ];
+
+    private const TRANSPORT_TRUCK = [
+        'base_fee' => 350.00,
+        'per_km' => 0.85,
+        'insurance_pct' => 0.01,
+    ];
+
     public function calculate(array $data): array
     {
         $input = $this->normalize($data);
@@ -47,6 +85,10 @@ class IedmtCalculatorService
         $co2 = $input['co2_emissions'];
         $isNew = $input['is_new'];
         $province = $input['province'];
+        $locality = $input['locality'];
+        $origin = $input['origin_location'];
+        $transportMode = $input['transport_mode'];
+        $transportKm = $input['transport_km'] ?? $this->defaultDistance($origin);
 
         $depreciationFactor = $this->depreciationFactor($age);
         $catalogEstimated = round($input['purchase_price'] * self::CATALOG_PREMIUM, 2);
@@ -68,17 +110,37 @@ class IedmtCalculatorService
         $taxAmount = round($taxBase * $taxRate, 2);
 
         $ivtmAmount = $this->estimateIvtm($fiscalValue);
-
         $homologationRequired = $co2 === null;
         $homologationCost = $homologationRequired ? 450.00 : 0.0;
 
-        $transportCost = $input['transport_cost'] ?? 800.00;
+        $transport = $this->estimateTransport($transportMode, $transportKm, $origin, $locality);
+        $transportCost = $transport['amount'];
 
-        $totalTaxes = round($iedmtAmount + $taxAmount + $ivtmAmount + $homologationCost, 2);
-        $totalLanded = round(
-            $input['purchase_price'] + $totalTaxes + $transportCost,
+        $gestoriaCost = $this->gestoriaCost($province);
+        $matricula = self::FIXED_COSTS['matricula_fisica'];
+        $placas = self::FIXED_COSTS['placas_transporte'];
+        $itvPrevia = $homologationRequired ? self::FIXED_COSTS['itv_previa'] : 0.0;
+        $informeDgt = self::FIXED_COSTS['informe_dgt'];
+        $tasaDgt = self::FIXED_COSTS['tasa_dgt_matriculacion'];
+        $cambioTitularidad = self::FIXED_COSTS['cambio_titularidad'];
+
+        $seguroBase = self::FIXED_COSTS['seguro_tramitacion_min'];
+        $seguroPct = $input['purchase_price'] * self::FIXED_COSTS['seguro_tramitacion_pct'];
+        $seguro = round(max($seguroBase, $seguroPct), 2);
+
+        $totalFixed = round(
+            $gestoriaCost + $matricula + $placas + $itvPrevia + $informeDgt + $tasaDgt + $cambioTitularidad,
             2
         );
+        $totalTaxes = round($iedmtAmount + $taxAmount + $ivtmAmount + $homologationCost, 2);
+        $totalLanded = round(
+            $input['purchase_price'] + $totalTaxes + $totalFixed + $seguro + $transportCost,
+            2
+        );
+
+        $homologationDays = $homologationRequired ? 21 : 0;
+        $matriculationDays = 14 + ($locality ? 3 : 0);
+        $estimatedDays = $homologationDays + $matriculationDays;
 
         return [
             'input' => $input,
@@ -104,11 +166,29 @@ class IedmtCalculatorService
                 'required' => $homologationRequired,
                 'amount' => $homologationCost,
             ],
-            'transport' => ['amount' => $transportCost],
+            'fixed_costs' => [
+                'gestoria' => $gestoriaCost,
+                'matricula_fisica' => $matricula,
+                'placas_transporte' => $placas,
+                'itv_previa' => $itvPrevia,
+                'informe_dgt' => $informeDgt,
+                'tasa_dgt_matriculacion' => $tasaDgt,
+                'cambio_titularidad' => $cambioTitularidad,
+                'subtotal' => $totalFixed,
+            ],
+            'seguro' => ['amount' => $seguro],
+            'transport' => $transport + [
+                'mode' => $transportMode,
+                'distance_km' => $transportKm,
+            ],
             'summary' => [
                 'purchase_price' => $input['purchase_price'],
                 'total_taxes' => $totalTaxes,
+                'total_fixed' => $totalFixed,
+                'total_seguro' => $seguro,
+                'total_transport' => $transportCost,
                 'total_landed' => $totalLanded,
+                'estimated_days' => $estimatedDays,
             ],
         ];
     }
@@ -121,6 +201,20 @@ class IedmtCalculatorService
     public function co2Bands(): array
     {
         return self::CO2_BANDS;
+    }
+
+    public function gestoriaByProvince(): array
+    {
+        return self::GESTORIA_COSTS;
+    }
+
+    public function transportPresets(): array
+    {
+        return [
+            'origins' => array_keys(self::TRANSPORT_DISTANCE_KM),
+            'distances' => self::TRANSPORT_DISTANCE_KM,
+            'modes' => ['self', 'truck'],
+        ];
     }
 
     private function normalize(array $data): array
@@ -143,7 +237,12 @@ class IedmtCalculatorService
             'co2_emissions' => $co2,
             'is_new' => (bool) ($data['is_new'] ?? false),
             'province' => $data['province'] ?? 'madrid',
-            'transport_cost' => isset($data['transport_cost']) ? (float) $data['transport_cost'] : null,
+            'locality' => $data['locality'] ?? null,
+            'origin_location' => $data['origin_location'] ?? null,
+            'transport_mode' => $data['transport_mode'] ?? 'truck',
+            'transport_km' => isset($data['transport_km']) && $data['transport_km'] !== ''
+                ? (int) $data['transport_km']
+                : null,
         ];
     }
 
@@ -178,5 +277,49 @@ class IedmtCalculatorService
     private function estimateIvtm(float $fiscalValue): float
     {
         return max(self::MIN_IVTM, round($fiscalValue * 0.005, 2));
+    }
+
+    private function gestoriaCost(string $province): float
+    {
+        return self::GESTORIA_COSTS[$province] ?? 200.00;
+    }
+
+    private function defaultDistance(?string $origin): int
+    {
+        if ($origin && isset(self::TRANSPORT_DISTANCE_KM[$origin])) {
+            return self::TRANSPORT_DISTANCE_KM[$origin];
+        }
+
+        return 1500;
+    }
+
+    private function estimateTransport(string $mode, int $km, ?string $origin, ?string $locality): array
+    {
+        if ($mode === 'self') {
+            $fuel = round($km * self::TRANSPORT_SELF['fuel_per_km'] * 2, 2);
+            $tolls = round(self::TRANSPORT_SELF['tolls_one_way'] * 1.5, 2);
+            $amount = round($fuel + $tolls + self::TRANSPORT_SELF['wear_and_tear'], 2);
+
+            return [
+                'amount' => $amount,
+                'fuel' => $fuel,
+                'tolls' => $tolls,
+                'wear_and_tear' => self::TRANSPORT_SELF['wear_and_tear'],
+                'note' => 'Vehículo conducido personalmente. Combustible + peajes + desgaste estimado.',
+            ];
+        }
+
+        $base = self::TRANSPORT_TRUCK['base_fee'];
+        $kmCost = $km * self::TRANSPORT_TRUCK['per_km'];
+        $insurance = round($km * self::TRANSPORT_TRUCK['insurance_pct'], 2);
+        $amount = round($base + $kmCost + $insurance, 2);
+
+        return [
+            'amount' => $amount,
+            'base_fee' => $base,
+            'km_cost' => round($kmCost, 2),
+            'insurance' => $insurance,
+            'note' => 'Transporte en camión portavehículos. Incluye seguro de carga.',
+        ];
     }
 }

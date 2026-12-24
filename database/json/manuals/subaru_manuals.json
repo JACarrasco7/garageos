@@ -1,0 +1,1412 @@
+{
+  "Impreza": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/impreza/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/impreza/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/impreza/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/impreza/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Outback": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/outback/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/outback/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/outback/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/outback/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Forester": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/forester/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/forester/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/forester/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/forester/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Crosstrek": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/crosstrek/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/crosstrek/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/crosstrek/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/crosstrek/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Levorg": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/levorg/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/levorg/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/levorg/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/levorg/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Legacy": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/legacy/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/legacy/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/legacy/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/legacy/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "WRX": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/wrx/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/wrx/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/wrx/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/wrx/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "BRZ": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/brz/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/brz/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/brz/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/brz/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "XV": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/xv/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/xv/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/xv/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/xv/info/manuals",
+        "image": null
+      }
+    }
+  },
+  "Ascent": {
+    "manuals": {
+      "owner_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/ascent/owner.pdf",
+        "pages": 200,
+        "language": "es"
+      },
+      "service_manual": {
+        "url": "https://manuales.todomecanica.com/subaru/ascent/service.pdf",
+        "pages": 600,
+        "language": "es"
+      }
+    },
+    "maintenance": {
+      "intervals": {
+        "oil_change": {
+          "km": 10000,
+          "months": 12,
+          "description": "Cambio de aceite y filtro"
+        },
+        "oil_filter": {
+          "km": 10000,
+          "months": 12,
+          "description": "Filtro de aceite"
+        },
+        "air_filter": {
+          "km": 20000,
+          "months": 24,
+          "description": "Filtro de aire"
+        },
+        "fuel_filter": {
+          "km": 60000,
+          "months": 60,
+          "description": "Filtro de combustible"
+        },
+        "spark_plugs": {
+          "km": 100000,
+          "months": 60,
+          "description": "Bujías"
+        },
+        "brake_fluid": {
+          "km": 40000,
+          "months": 24,
+          "description": "Líquido de frenos"
+        },
+        "coolant": {
+          "km": 100000,
+          "months": 60,
+          "description": "Refrigerante"
+        },
+        "transmission_fluid": {
+          "km": 80000,
+          "months": 60,
+          "description": "Líquido de transmisión"
+        }
+      },
+      "procedures": [
+        {
+          "name": "Cambio de aceite",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 30,
+          "tools": [
+            "Llave 17mm",
+            "Filtro",
+            "Aceite 5W30"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "Cambio de filtro de aire",
+          "category": "engine",
+          "difficulty": "Easy",
+          "time_minutes": 10,
+          "tools": [
+            "Ninguno"
+          ],
+          "steps": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "Cambio de pastillas de freno",
+          "category": "brakes",
+          "difficulty": "Medium",
+          "time_minutes": 60,
+          "tools": [
+            "Llave 13mm",
+            "Llave de freno",
+            "Compresor"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "name": "Cambio de amortiguadores",
+          "category": "suspension",
+          "difficulty": "Hard",
+          "time_minutes": 120,
+          "tools": [
+            "Llave 19mm",
+            "Martillo",
+            "Elevador"
+          ],
+          "steps": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    "diagrams": {
+      "fuse_box": {
+        "url": "https://www.startmycar.com/subaru/ascent/info/manuals",
+        "image": null
+      },
+      "wiring": {
+        "url": "https://www.startmycar.com/subaru/ascent/info/manuals",
+        "image": null
+      }
+    }
+  }
+}

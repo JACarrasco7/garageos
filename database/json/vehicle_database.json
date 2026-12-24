@@ -14400,5 +14400,1569 @@
                 }
             ]
         }
+    },
+    "BMW": {
+        "3 Series": {
+            "name": "3 Series",
+            "description": "BMW 3 Series is a vehicle model from BMW",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "5 Series": {
+            "name": "5 Series",
+            "description": "BMW 5 Series is a vehicle model from BMW",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "X3": {
+            "name": "X3",
+            "description": "BMW X3 is a vehicle model from BMW",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "X5": {
+            "name": "X5",
+            "description": "BMW X5 is a vehicle model from BMW",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "X1": {
+            "name": "X1",
+            "description": "BMW X1 is a vehicle model from BMW",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    },
+    "Mercedes-Benz": {
+        "C-Class": {
+            "name": "C-Class",
+            "description": "Mercedes-Benz C-Class is a vehicle model from Mercedes-Benz",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "E-Class": {
+            "name": "E-Class",
+            "description": "Mercedes-Benz E-Class is a vehicle model from Mercedes-Benz",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "GLC": {
+            "name": "GLC",
+            "description": "Mercedes-Benz GLC is a vehicle model from Mercedes-Benz",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "GLE": {
+            "name": "GLE",
+            "description": "Mercedes-Benz GLE is a vehicle model from Mercedes-Benz",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        "CLA": {
+            "name": "CLA",
+            "description": "Mercedes-Benz CLA is a vehicle model from Mercedes-Benz",
+            "generations": [
+                {
+                    "name": "Mk1",
+                    "years": {
+                        "start": 2000,
+                        "end": 2010
+                    },
+                    "type_codes": [
+                        "A1"
+                    ],
+                    "platforms": [
+                        "Platform A"
+                    ],
+                    "engines": [
+                        {
+                            "displacement": "1.6",
+                            "fuel_type": "Petrol",
+                            "power_range": [
+                                100,
+                                130
+                            ],
+                            "torque": [
+                                175,
+                                200,
+                                220
+                            ],
+                            "transmission": [
+                                "manual",
+                                "automatic"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": null,
+                            "euro_standard": null
+                        },
+                        {
+                            "displacement": "1.9",
+                            "fuel_type": "Diesel",
+                            "power_range": [
+                                90,
+                                120
+                            ],
+                            "torque": [
+                                250,
+                                280,
+                                310
+                            ],
+                            "transmission": [
+                                "manual"
+                            ],
+                            "drive_type": [
+                                "fwd"
+                            ],
+                            "emissions": [
+                                120,
+                                130,
+                                140
+                            ],
+                            "consumption": {
+                                "urban": [
+                                    5,
+                                    5.5,
+                                    6
+                                ],
+                                "extra_urban": [
+                                    3.5,
+                                    4,
+                                    4.5
+                                ],
+                                "combined": [
+                                    4.2,
+                                    4.6,
+                                    5
+                                ]
+                            },
+                            "eco_label": [
+                                "B",
+                                "C"
+                            ],
+                            "euro_standard": "EURO 6"
+                        }
+                    ],
+                    "trims": [
+                        "Base",
+                        "Sport",
+                        "Luxury"
+                    ],
+                    "colors": [
+                        {
+                            "name": "White",
+                            "code": "A1A",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Black",
+                            "code": "A2B",
+                            "type": "Solid",
+                            "availability": "Standard"
+                        },
+                        {
+                            "name": "Silver",
+                            "code": "A3S",
+                            "type": "Metallic",
+                            "availability": "Optional"
+                        }
+                    ],
+                    "prices": {
+                        "Base": {
+                            "eur": [
+                                20000,
+                                25000
+                            ]
+                        },
+                        "Sport": {
+                            "eur": [
+                                25000,
+                                30000
+                            ]
+                        },
+                        "Luxury": {
+                            "eur": [
+                                30000,
+                                35000
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
     }
 }

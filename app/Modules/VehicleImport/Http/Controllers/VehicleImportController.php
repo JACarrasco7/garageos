@@ -306,6 +306,19 @@ class VehicleImportController extends Controller
         ]);
     }
 
+    public function downloadSummary(VehicleImport $import)
+    {
+        $this->authorize('view', $import);
+
+        $action = new \App\Modules\VehicleImport\Actions\GenerateImportSummaryAction;
+        $path = $action->execute($import);
+
+        return Storage::disk('public')->download(
+            $path,
+            "resumen-{$import->id}-{$import->brand}-{$import->model}.pdf"
+        );
+    }
+
     public function suggestProviders(VehicleImport $import): JsonResponse
     {
         $this->authorize('view', $import);

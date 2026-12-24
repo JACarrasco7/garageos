@@ -43,12 +43,12 @@ class IntegrateVehicleDetails extends Command
         // Load database from brand-specific JS file
         $brandFile = strtolower($brand) . '.js';
         $mainDbPath = database_path("json/{$brandFile}");
-        
+
         if (!file_exists($mainDbPath)) {
             $this->error("❌ Brand file not found: {$mainDbPath}");
             return self::FAILURE;
         }
-        
+
         $content = file_get_contents($mainDbPath);
         // Extract JSON from "export default ..." format
         if (preg_match('/export default\s*(\{.*\});/s', $content, $matches)) {
@@ -98,7 +98,7 @@ class IntegrateVehicleDetails extends Command
         $brandFile = strtolower($brand) . '.js';
         $mainDbPath = database_path("json/{$brandFile}");
         file_put_contents($mainDbPath, 'export default ' . json_encode($mainDb, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . ';');
-        
+
         // Also update main JSON file
         $jsonPath = database_path('json/vehicle_database.json');
         $jsonContent = json_decode(file_get_contents($jsonPath), true);
@@ -165,7 +165,7 @@ class IntegrateVehicleDetails extends Command
 
                             // Create normalized engine name from details: "1.4 TSI" -> "1.4TSI"
                             $detailEngineNormalized = str_replace(' ', '', $detailEngine);
-                            
+
                             // Create normalized engine spec from database: "1.4" + "TSI" -> "1.4TSI"
                             $engineSpec = $engineDisplacement . str_replace(' ', '', $engineFuel);
 
@@ -179,7 +179,7 @@ class IntegrateVehicleDetails extends Command
                             }
 
                             // Generic match for Petrol/Diesel: check if displacement matches
-                            if (in_array($engineFuel, ['Petrol', 'Diesel']) && 
+                            if (in_array($engineFuel, ['Petrol', 'Diesel']) &&
                                 str_contains($detailEngineNormalized, $engineDisplacement)) {
                                 $engine['emissions'] = $emissionData['co2_gkm'] ?? null;
                                 $engine['consumption'] = $emissionData['consumption_lp100km'] ?? null;

@@ -1,0 +1,882 @@
+{
+    "brands": [
+        {
+            "name": "Alfa Romeo",
+            "id": 1
+        },
+        {
+            "name": "Audi",
+            "id": 2
+        },
+        {
+            "name": "BMW",
+            "id": 3
+        },
+        {
+            "name": "Citroën",
+            "id": 4
+        },
+        {
+            "name": "Cupra",
+            "id": 5
+        },
+        {
+            "name": "Dacia",
+            "id": 6
+        },
+        {
+            "name": "DS",
+            "id": 7
+        },
+        {
+            "name": "Fiat",
+            "id": 8
+        },
+        {
+            "name": "Ford",
+            "id": 9
+        },
+        {
+            "name": "Honda",
+            "id": 10
+        },
+        {
+            "name": "Hyundai",
+            "id": 11
+        },
+        {
+            "name": "Jaguar",
+            "id": 12
+        },
+        {
+            "name": "Jeep",
+            "id": 13
+        },
+        {
+            "name": "Kia",
+            "id": 14
+        },
+        {
+            "name": "Land Rover",
+            "id": 15
+        },
+        {
+            "name": "Lexus",
+            "id": 16
+        },
+        {
+            "name": "Mazda",
+            "id": 17
+        },
+        {
+            "name": "Mercedes-Benz",
+            "id": 18
+        },
+        {
+            "name": "Mini",
+            "id": 19
+        },
+        {
+            "name": "Mitsubishi",
+            "id": 20
+        },
+        {
+            "name": "Nissan",
+            "id": 21
+        },
+        {
+            "name": "Opel",
+            "id": 22
+        },
+        {
+            "name": "Peugeot",
+            "id": 23
+        },
+        {
+            "name": "Porsche",
+            "id": 24
+        },
+        {
+            "name": "Renault",
+            "id": 25
+        },
+        {
+            "name": "Seat",
+            "id": 26
+        },
+        {
+            "name": "Skoda",
+            "id": 27
+        },
+        {
+            "name": "Smart",
+            "id": 28
+        },
+        {
+            "name": "Subaru",
+            "id": 29
+        },
+        {
+            "name": "Suzuki",
+            "id": 30
+        },
+        {
+            "name": "Tesla",
+            "id": 31
+        },
+        {
+            "name": "Toyota",
+            "id": 32
+        },
+        {
+            "name": "Volkswagen",
+            "id": 33
+        },
+        {
+            "name": "Volvo",
+            "id": 34
+        }
+    ],
+    "models": {
+        "Volkswagen": {
+            "Golf": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line",
+                    "GTI",
+                    "GTD",
+                    "R",
+                    "eHybrid",
+                    "GTE"
+                ],
+                "engines": [
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 130CV",
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TSI 245CV GTI",
+                    "2.0 TSI 320CV R",
+                    "2.0 TDI 115CV",
+                    "2.0 TDI 150CV",
+                    "1.4 eHybrid 204CV"
+                ]
+            },
+            "Polo": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line",
+                    "GTI"
+                ],
+                "engines": [
+                    "1.0 MPI 80CV",
+                    "1.0 TSI 95CV",
+                    "1.0 TSI 110CV",
+                    "2.0 TSI 200CV GTI"
+                ]
+            },
+            "T-Cross": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line"
+                ],
+                "engines": [
+                    "1.0 TSI 95CV",
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV"
+                ]
+            },
+            "T-Roc": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line",
+                    "Cabrio"
+                ],
+                "engines": [
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV"
+                ]
+            },
+            "Tiguan": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line",
+                    "eHybrid"
+                ],
+                "engines": [
+                    "1.5 TSI 130CV",
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV",
+                    "2.0 TDI 200CV",
+                    "1.4 eHybrid 245CV"
+                ]
+            },
+            "Passat": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line"
+                ],
+                "engines": [
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 122CV",
+                    "2.0 TDI 150CV",
+                    "2.0 TDI 200CV",
+                    "1.4 eHybrid 204CV"
+                ]
+            },
+            "ID.3": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "Max",
+                    "GTX"
+                ],
+                "engines": [
+                    "58 kWh 150CV",
+                    "77 kWh 204CV",
+                    "77 kWh 299CV GTX"
+                ]
+            },
+            "ID.4": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "Max",
+                    "GTX"
+                ],
+                "engines": [
+                    "52 kWh 170CV",
+                    "77 kWh 204CV",
+                    "77 kWh 299CV GTX"
+                ]
+            },
+            "ID.5": {
+                "versions": [
+                    "Style",
+                    "Max",
+                    "GTX"
+                ],
+                "engines": [
+                    "77 kWh 174CV",
+                    "77 kWh 204CV",
+                    "77 kWh 299CV GTX"
+                ]
+            },
+            "Arteon": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line"
+                ],
+                "engines": [
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV"
+                ]
+            },
+            "Touran": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "R-Line"
+                ],
+                "engines": [
+                    "1.5 TSI 150CV",
+                    "2.0 TDI 150CV"
+                ]
+            },
+            "Multivan": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "PanAmericana"
+                ],
+                "engines": [
+                    "1.5 TSI 136CV",
+                    "2.0 TDI 150CV",
+                    "1.4 eHybrid 218CV"
+                ]
+            },
+            "Caddy": {
+                "versions": [
+                    "Life",
+                    "Style",
+                    "Cargo"
+                ],
+                "engines": [
+                    "1.5 TSI 114CV",
+                    "2.0 TDI 122CV"
+                ]
+            },
+            "California": {
+                "versions": [
+                    "Beach",
+                    "Coast",
+                    "Ocean"
+                ],
+                "engines": [
+                    "2.0 TDI 150CV",
+                    "2.0 TDI 199CV"
+                ]
+            }
+        },
+        "Seat": {
+            "Ibiza": {
+                "versions": [
+                    "Reference",
+                    "Style",
+                    "Xcellence",
+                    "FR"
+                ],
+                "engines": [
+                    "1.0 TSI 95CV",
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV FR"
+                ]
+            },
+            "Leon": {
+                "versions": [
+                    "Style",
+                    "Xcellence",
+                    "FR",
+                    "Cupra"
+                ],
+                "engines": [
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV",
+                    "1.4 eHybrid 204CV"
+                ]
+            },
+            "Arona": {
+                "versions": [
+                    "Style",
+                    "Xcellence",
+                    "FR"
+                ],
+                "engines": [
+                    "1.0 TSI 95CV",
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV"
+                ]
+            },
+            "Ateca": {
+                "versions": [
+                    "Style",
+                    "Xcellence",
+                    "FR"
+                ],
+                "engines": [
+                    "1.0 TSI 110CV",
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV"
+                ]
+            },
+            "Tarraco": {
+                "versions": [
+                    "Style",
+                    "Xcellence",
+                    "FR"
+                ],
+                "engines": [
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV",
+                    "2.0 TDI 150CV"
+                ]
+            }
+        },
+        "BMW": {
+            "Serie 1": {
+                "versions": [
+                    "Essential",
+                    "Advantage",
+                    "M Sport"
+                ],
+                "engines": [
+                    "118i 136CV",
+                    "120i 178CV",
+                    "M135i xDrive 306CV",
+                    "116d 116CV",
+                    "118d 150CV",
+                    "120d 163CV"
+                ]
+            },
+            "Serie 3": {
+                "versions": [
+                    "Essential",
+                    "Advantage",
+                    "M Sport"
+                ],
+                "engines": [
+                    "318i 156CV",
+                    "320i 184CV",
+                    "330i 258CV",
+                    "M340i 374CV",
+                    "318d 150CV",
+                    "320d 190CV",
+                    "330e 292CV"
+                ]
+            },
+            "X1": {
+                "versions": [
+                    "Essential",
+                    "Advantage",
+                    "M Sport"
+                ],
+                "engines": [
+                    "sDrive18i 136CV",
+                    "sDrive20i 170CV",
+                    "xDrive23i 218CV",
+                    "xDrive25e 245CV"
+                ]
+            },
+            "X3": {
+                "versions": [
+                    "Essential",
+                    "Advantage",
+                    "M Sport"
+                ],
+                "engines": [
+                    "xDrive20i 184CV",
+                    "xDrive30i 258CV",
+                    "xDrive20d 190CV",
+                    "xDrive30d 286CV",
+                    "M40i 360CV"
+                ]
+            },
+            "X5": {
+                "versions": [
+                    "Advantage",
+                    "M Sport"
+                ],
+                "engines": [
+                    "xDrive30d 286CV",
+                    "xDrive40i 360CV",
+                    "xDrive50e 490CV"
+                ]
+            }
+        },
+        "Audi": {
+            "A3": {
+                "versions": [
+                    "Advanced",
+                    "S line",
+                    "Black line"
+                ],
+                "engines": [
+                    "30 TFSI 110CV",
+                    "35 TFSI 150CV",
+                    "40 TFSI 190CV",
+                    "35 TDI 150CV",
+                    "40 TDI 163CV"
+                ]
+            },
+            "A4": {
+                "versions": [
+                    "Advanced",
+                    "S line",
+                    "Black line"
+                ],
+                "engines": [
+                    "35 TFSI 150CV",
+                    "40 TFSI 190CV",
+                    "45 TFSI 245CV",
+                    "35 TDI 163CV",
+                    "40 TDI 190CV"
+                ]
+            },
+            "Q3": {
+                "versions": [
+                    "Advanced",
+                    "S line",
+                    "Black line"
+                ],
+                "engines": [
+                    "35 TFSI 150CV",
+                    "40 TFSI 190CV",
+                    "45 TFSI 230CV",
+                    "35 TDI 150CV"
+                ]
+            },
+            "Q5": {
+                "versions": [
+                    "Advanced",
+                    "S line",
+                    "Black line"
+                ],
+                "engines": [
+                    "40 TFSI 190CV",
+                    "45 TFSI 265CV",
+                    "40 TDI 163CV",
+                    "45 TDI 286CV"
+                ]
+            }
+        },
+        "Mercedes-Benz": {
+            "Clase A": {
+                "versions": [
+                    "Progressive",
+                    "Avantgarde",
+                    "AMG Line"
+                ],
+                "engines": [
+                    "A180 136CV",
+                    "A200 163CV",
+                    "A250 224CV",
+                    "AMG A35 306CV",
+                    "AMG A45S 421CV",
+                    "A180d 116CV",
+                    "A200d 150CV"
+                ]
+            },
+            "Clase C": {
+                "versions": [
+                    "Progressive",
+                    "Avantgarde",
+                    "AMG Line"
+                ],
+                "engines": [
+                    "C180 170CV",
+                    "C200 204CV",
+                    "C300 258CV",
+                    "AMG C43 408CV",
+                    "C220d 200CV",
+                    "C300d 265CV",
+                    "C300e 313CV"
+                ]
+            },
+            "GLC": {
+                "versions": [
+                    "Progressive",
+                    "Avantgarde",
+                    "AMG Line"
+                ],
+                "engines": [
+                    "GLC200 204CV",
+                    "GLC300 258CV",
+                    "GLC220d 200CV",
+                    "GLC300d 269CV",
+                    "GLC300e 313CV"
+                ]
+            }
+        },
+        "Renault": {
+            "Clio": {
+                "versions": [
+                    "Life",
+                    "Zen",
+                    "Intens",
+                    "Esprit Alpine"
+                ],
+                "engines": [
+                    "1.0 SCe 65CV",
+                    "1.0 TCe 90CV",
+                    "1.6 E-Tech 145CV"
+                ]
+            },
+            "Captur": {
+                "versions": [
+                    "Life",
+                    "Zen",
+                    "Intens",
+                    "Esprit Alpine"
+                ],
+                "engines": [
+                    "1.0 TCe 90CV",
+                    "1.3 TCe 140CV"
+                ]
+            }
+        },
+        "Toyota": {
+            "Yaris": {
+                "versions": [
+                    "Active Tech",
+                    "Style",
+                    "GR SPORT"
+                ],
+                "engines": [
+                    "1.5 Hybrid 116CV"
+                ]
+            },
+            "Corolla": {
+                "versions": [
+                    "Active Tech",
+                    "Style",
+                    "GR SPORT"
+                ],
+                "engines": [
+                    "1.8 Hybrid 140CV",
+                    "2.0 Hybrid 196CV"
+                ]
+            },
+            "RAV4": {
+                "versions": [
+                    "Active Tech",
+                    "Style",
+                    "GR SPORT"
+                ],
+                "engines": [
+                    "2.0 Hybrid 197CV",
+                    "2.5 Hybrid 222CV"
+                ]
+            }
+        },
+        "Ford": {
+            "Focus": {
+                "versions": [
+                    "Trend",
+                    "Titanium",
+                    "ST-Line",
+                    "Active"
+                ],
+                "engines": [
+                    "1.0 EcoBoost 125CV",
+                    "1.5 EcoBoost 150CV"
+                ]
+            },
+            "Kuga": {
+                "versions": [
+                    "Trend",
+                    "Titanium",
+                    "ST-Line",
+                    "Active"
+                ],
+                "engines": [
+                    "1.5 EcoBoost 150CV",
+                    "2.5 Duratec 225CV"
+                ]
+            }
+        },
+        "Peugeot": {
+            "208": {
+                "versions": [
+                    "Active",
+                    "Allure",
+                    "GT Line",
+                    "GT"
+                ],
+                "engines": [
+                    "1.2 PureTech 100CV",
+                    "1.2 PureTech 130CV",
+                    "e-208 136CV"
+                ]
+            },
+            "308": {
+                "versions": [
+                    "Active",
+                    "Allure",
+                    "GT Line",
+                    "GT"
+                ],
+                "engines": [
+                    "1.2 PureTech 130CV",
+                    "1.6 Hybrid 180CV"
+                ]
+            }
+        },
+        "Opel": {
+            "Corsa": {
+                "versions": [
+                    "Edition",
+                    "GS",
+                    "GS Line",
+                    "Ultimate"
+                ],
+                "engines": [
+                    "1.2 Turbo 100CV",
+                    "1.2 Turbo 130CV"
+                ]
+            },
+            "Mokka": {
+                "versions": [
+                    "Edition",
+                    "GS",
+                    "GS Line",
+                    "Ultimate"
+                ],
+                "engines": [
+                    "1.2 Turbo 100CV",
+                    "1.2 Turbo 130CV"
+                ]
+            }
+        },
+        "Hyundai": {
+            "Tucson": {
+                "versions": [
+                    "Klass",
+                    "Maxx",
+                    "N Line",
+                    "Style"
+                ],
+                "engines": [
+                    "1.5 T-GDi 150CV",
+                    "1.6 T-GDi 230CV"
+                ]
+            },
+            "Kona": {
+                "versions": [
+                    "Klass",
+                    "Maxx",
+                    "N Line",
+                    "N"
+                ],
+                "engines": [
+                    "1.0 T-GDi 100CV",
+                    "1.6 T-GDi 198CV"
+                ]
+            }
+        },
+        "Kia": {
+            "Sportage": {
+                "versions": [
+                    "Concept",
+                    "Drive",
+                    "Tecno",
+                    "GT Line"
+                ],
+                "engines": [
+                    "1.5 T-GDi 150CV",
+                    "1.6 T-GDi 230CV"
+                ]
+            },
+            "Ceed": {
+                "versions": [
+                    "Concept",
+                    "Drive",
+                    "Tecno",
+                    "GT"
+                ],
+                "engines": [
+                    "1.0 T-GDi 100CV",
+                    "1.5 T-GDi 160CV"
+                ]
+            }
+        },
+        "Nissan": {
+            "Qashqai": {
+                "versions": [
+                    "Visia",
+                    "Acenta",
+                    "N-Connecta",
+                    "Tekna"
+                ],
+                "engines": [
+                    "1.3 DIG-T 140CV",
+                    "1.5 e-Power 190CV"
+                ]
+            }
+        },
+        "Volvo": {
+            "XC40": {
+                "versions": [
+                    "Essential",
+                    "Plus",
+                    "Ultimate"
+                ],
+                "engines": [
+                    "T2 129CV",
+                    "B3 163CV"
+                ]
+            }
+        },
+        "Dacia": {
+            "Sandero": {
+                "versions": [
+                    "Essential",
+                    "Expression",
+                    "Extreme"
+                ],
+                "engines": [
+                    "1.0 SCe 65CV",
+                    "1.0 TCe 90CV"
+                ]
+            },
+            "Duster": {
+                "versions": [
+                    "Essential",
+                    "Expression",
+                    "Extreme",
+                    "Journey"
+                ],
+                "engines": [
+                    "1.0 TCe 90CV",
+                    "1.3 TCe 130CV"
+                ]
+            }
+        },
+        "Skoda": {
+            "Octavia": {
+                "versions": [
+                    "Essence",
+                    "Selection",
+                    "Sportline",
+                    "RS"
+                ],
+                "engines": [
+                    "1.5 TSI 150CV",
+                    "2.0 TSI 190CV"
+                ]
+            },
+            "Fabia": {
+                "versions": [
+                    "Essence",
+                    "Selection",
+                    "Monte Carlo"
+                ],
+                "engines": [
+                    "1.0 TSI 95CV",
+                    "1.0 TSI 110CV"
+                ]
+            }
+        },
+        "Mazda": {
+            "3": {
+                "versions": [
+                    "Prime-Line",
+                    "Centre-Line",
+                    "Exclusive-Line",
+                    "Homura"
+                ],
+                "engines": [
+                    "2.0 e-Skyactiv G 122CV",
+                    "2.0 e-Skyactiv G 150CV"
+                ]
+            },
+            "CX-5": {
+                "versions": [
+                    "Prime-Line",
+                    "Centre-Line",
+                    "Exclusive-Line",
+                    "Homura"
+                ],
+                "engines": [
+                    "2.0 Skyactiv-G 165CV",
+                    "2.2 Skyactiv-D 150CV"
+                ]
+            }
+        },
+        "Honda": {
+            "Civic": {
+                "versions": [
+                    "Elegance",
+                    "Advance",
+                    "Type R"
+                ],
+                "engines": [
+                    "2.0 e:HEV 184CV"
+                ]
+            }
+        }
+    }
+}

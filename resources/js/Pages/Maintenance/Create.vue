@@ -36,13 +36,18 @@ const form = useForm({
   service_date: new Date().toISOString().split('T')[0],
   cost: '',
   notes: '',
+  invoice: null as File | null,
 })
+
+const onInvoiceChange = (event: Event) => {
+  form.invoice = (event.target as HTMLInputElement).files?.[0] ?? null
+}
 
 const submit = () => {
   form.post(route('maintenance.store', props.vehicle.id), {
     preserveScroll: true,
     onSuccess: () => {
-      router.visit(route('maintenance.index', props.vehicle.id))
+      router.visit(route('maintenance.vehicle.index', props.vehicle.id))
     },
   })
 }
@@ -150,6 +155,19 @@ const typeOptions = [
               />
             </div>
 
+            <!-- Factura -->
+            <div class="space-y-2">
+              <Label for="invoice">Factura (opcional)</Label>
+              <Input
+                id="invoice"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png,.webp"
+                @change="onInvoiceChange"
+              />
+              <p class="text-xs text-muted-foreground">PDF o imagen, máximo 10 MB.</p>
+              <p v-if="form.errors.invoice" class="text-sm text-destructive">{{ form.errors.invoice }}</p>
+            </div>
+
             <!-- Notas -->
             <div class="space-y-2">
               <Label for="notes">Notas técnicas</Label>
@@ -164,7 +182,7 @@ const typeOptions = [
             <!-- Botones -->
             <div class="flex justify-end space-x-3 pt-4">
               <Button as-child variant="ghost">
-                <Link :href="route('maintenance.index', vehicle.id)">
+                <Link :href="route('maintenance.vehicle.index', vehicle.id)">
                   <ArrowLeft class="w-4 h-4 mr-1" />
                   Cancelar
                 </Link>

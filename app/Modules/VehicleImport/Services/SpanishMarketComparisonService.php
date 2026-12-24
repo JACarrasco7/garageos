@@ -17,7 +17,7 @@ class SpanishMarketComparisonService
         }
 
         $query = Listing::query()
-            ->select('brand', 'model', 'year', 'price', 'mileage', 'fuel_type', 'power_kw', 'engine_cc')
+            ->select('brand', 'model', 'year', 'price_eur', 'mileage_km', 'fuel_type', 'power_hp')
             ->where('brand', 'like', '%'.$brand.'%')
             ->whereBetween('year', [$year - 2, $year + 2]);
 
@@ -31,8 +31,8 @@ class SpanishMarketComparisonService
             return $this->noComparisonResult($importData);
         }
 
-        $avgPrice = $matches->avg('price');
-        $medianPrice = $this->median($matches->pluck('price')->values()->all());
+        $avgPrice = $matches->avg('price_eur');
+        $medianPrice = $this->median($matches->pluck('price_eur')->values()->all());
 
         $mostSimilar = $this->findMostSimilar($importData, $matches);
 
@@ -51,8 +51,8 @@ class SpanishMarketComparisonService
                 'count' => $matches->count(),
                 'avg_price' => (float) $avgPrice,
                 'median_price' => (float) $medianPrice,
-                'min_price' => (float) $matches->min('price'),
-                'max_price' => (float) $matches->max('price'),
+                'min_price' => (float) $matches->min('price_eur'),
+                'max_price' => (float) $matches->max('price_eur'),
                 'most_similar' => $mostSimilar,
             ],
             'germany_plus_taxes' => [
@@ -119,12 +119,12 @@ class SpanishMarketComparisonService
         foreach ($matches as $m) {
             $score = 0;
 
-            if (isset($importData['mileage_km']) && $m->mileage) {
-                $score += abs($importData['mileage_km'] - $m->mileage) / 1000;
+            if (isset($importData['mileage_km']) && $m->mileage_km) {
+                $score += abs($importData['mileage_km'] - $m->mileage_km) / 1000;
             }
 
-            if (isset($importData['power_kw']) && $m->power_kw) {
-                $score += abs($importData['power_kw'] - $m->power_kw) / 10;
+            if (isset($importData['power_kw']) && $m->power_hp) {
+                $score += abs($importData['power_kw'] - $m->power_hp * 0.7355) / 10;
             }
 
             if (isset($importData['engine_cc']) && $m->engine_cc) {
@@ -153,4 +153,3 @@ class SpanishMarketComparisonService
         return $numbers[$middle];
     }
 }
-

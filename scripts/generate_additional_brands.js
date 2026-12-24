@@ -1,4 +1,4 @@
-const fs = require('fs');
+import fs from 'fs';
 
 const brands = ['BMW', 'Mercedes-Benz', 'Audi', 'Ford', 'Opel', 'Skoda', 'Toyota', 'Honda', 'Nissan', 'Mazda', 'Hyundai', 'Kia', 'Mitsubishi', 'Subaru', 'Volvo', 'Lexus', 'Jaguar', 'Land Rover', 'Fiat', 'Alfa Romeo', 'Lancia', 'Citroen', 'DS', 'Suzuki', 'Chevrolet', 'Chrysler', 'Dodge', 'Ram', 'Tesla', 'Porsche'];
 

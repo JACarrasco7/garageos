@@ -5,6 +5,7 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { Download } from 'lucide-vue-next'
 import type { WizardStep } from '@/Components/Wizard.vue'
 import Wizard from '@/Components/Wizard.vue'
 import Purchase from './WizardSteps/Purchase.vue'
@@ -158,6 +159,14 @@ loadIcons()
         <Badge variant="outline" class="text-xs px-3 py-1.5 bg-white/60 dark:bg-white/5 border-slate-200 dark:border-white/10 text-slate-500 dark:text-slate-400">
           {{ vehicleImport.documents_count }}/{{ vehicleImport.verified_documents_count }} docs
         </Badge>
+        <Button
+          variant="outline"
+          size="sm"
+          :title="'Descargar resumen PDF'"
+          @click="router.get(route('import.summary', vehicleImport.id))"
+        >
+          <Download class="h-4 w-4" />
+        </Button>
       </div>
     </template>
 

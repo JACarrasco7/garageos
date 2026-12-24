@@ -1153,7 +1153,7 @@ class EnhancedVehicleDatabase
     public function saveDatabase(): void
     {
         $directory = database_path('json');
-        
+
         if (!is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
@@ -1184,7 +1184,7 @@ class EnhancedVehicleDatabase
     {
         $db = [];
         $jsonDir = database_path('json');
-        
+
         foreach (glob($jsonDir . '/*.js') as $file) {
             $content = file_get_contents($file);
             if (preg_match('/export default\s*(\{.*\});/s', $content, $matches)) {
@@ -1192,7 +1192,7 @@ class EnhancedVehicleDatabase
                 $db = array_merge($db, $brandData);
             }
         }
-        
+
         return $db;
     }
 
@@ -1304,5 +1304,38 @@ class EnhancedVehicleDatabase
         }
 
         return [];
+    }
+
+    /**
+     * Get model data including manuals and maintenance
+     */
+    public function getModelData(string $brand, string $model): array
+    {
+        $db = $this->getDatabase();
+        $manuals = $this->getManualsData($brand, $model);
+
+        if (!isset($db[$brand][$model])) {
+            return [];
+        }
+
+        return array_merge($db[$brand][$model], $manuals);
+    }
+
+    /**
+     * Load manuals data from JSON files
+     */
+    private function getManualsData(string $brand, string $model): array
+    {
+        $manualsDir = database_path('json/manuals');
+        $brandFile = $manualsDir . '/' . strtolower(str_replace(' ', '_', $brand)) . '_manuals.json';
+
+        if (!file_exists($brandFile)) {
+            return [];
+        }
+
+        $content = file_get_contents($brandFile);
+        $data = json_decode($content, true);
+
+        return $data[$model] ?? [];
     }
 }

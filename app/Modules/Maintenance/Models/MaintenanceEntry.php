@@ -50,6 +50,16 @@ class MaintenanceEntry extends Model
     }
 
     /**
+     * Whether an invoice file is attached to this entry.
+     */
+    public function hasInvoice(): bool
+    {
+        return $this->document !== null
+            && $this->document->type === 'factura'
+            && $this->document->vehicle_id === $this->vehicle_id;
+    }
+
+    /**
      * Get the workshop where this maintenance was performed.
      */
     public function workshop(): BelongsTo

@@ -16,7 +16,7 @@ foreach (['Seat', 'Renault', 'Peugeot'] as $brand) {
                 'description' => $modelName . ' - ' . $brand . ' model',
                 'generations' => [],
             ];
-            
+
             // Extract generation names from emissions_data
             foreach ($modelDetails['emissions_data'] as $genName => $engines) {
                 $mainDb[$brand][$modelName]['generations'][] = [

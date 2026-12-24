@@ -117,6 +117,20 @@ class VehicleDatabaseController extends Controller
     }
 
     /**
+     * Get manuals and maintenance data for a model
+     */
+    public function getManuals(string $brand, string $model): JsonResponse
+    {
+        $manuals = $this->datasetService->getManuals($brand, $model);
+
+        if (empty($manuals)) {
+            return response()->json(['error' => 'Manuals not found'], 404);
+        }
+
+        return response()->json($manuals);
+    }
+
+    /**
      * Get all common trim levels for a brand
      */
     public function getCommonTrims(string $brand): JsonResponse

@@ -3,20 +3,67 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Vehicle\Models\Vehicle;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PublicVehicleController extends Controller
 {
     public function showByQr(string $token): Response
     {
-        $vehicle = Vehicle::with(['specs', 'documents' => fn ($q) => $q->where('type', 'itv')])
+        $vehicle = Vehicle::with('specs')
             ->where('qr_token', $token)
             ->firstOrFail();
 
+        $entries = $vehicle->share_history
+            ? $vehicle->maintenanceEntries()->with('document')->orderByDesc('service_date')->get()
+            : collect();
+
+        $itv = $vehicle->documents()
+            ->where('type', 'itv')
+            ->whereNotNull('expiry_date')
+            ->orderByDesc('expiry_date')
+            ->first();
+
+        // Solo se envían al navegador los campos pensados para un comprador:
+        // nada de bastidor, precio de compra, costes ni notas privadas.
         return Inertia::render('Vehicle/Public', [
-            'vehicle' => $vehicle,
+            'vehicle' => [
+                'plate' => $vehicle->plate,
+                'brand' => $vehicle->brand,
+                'model' => $vehicle->model,
+                'year' => $vehicle->year,
+                'fuel_type' => $vehicle->fuel_type,
+                'current_km' => $vehicle->current_km,
+                'engine_cc' => $vehicle->specs?->engine_cc,
+                'power_hp' => $vehicle->specs?->power_hp,
+                'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
+            ],
+            'historyShared' => $vehicle->share_history,
+            'entries' => $entries->map(fn ($entry) => [
+                'id' => $entry->id,
+                'type' => $entry->type,
+                'title' => $entry->title,
+                'description' => $entry->description,
+                'service_date' => $entry->service_date->format('Y-m-d'),
+                'km_at_service' => $entry->km_at_service,
+                'has_invoice' => $entry->hasInvoice(),
+                'invoice_url' => $vehicle->share_invoices && $entry->hasInvoice()
+                    ? route('public.vehicles.invoice', [$vehicle->qr_token, $entry->id])
+                    : null,
+            ])->values(),
         ]);
+    }
+
+    public function invoice(string $token, int $entry, ShowInvoiceAction $action): SymfonyResponse
+    {
+        $vehicle = Vehicle::where('qr_token', $token)
+            ->where('share_history', true)
+            ->where('share_invoices', true)
+            ->firstOrFail();
+
+        return $action->execute($vehicle->maintenanceEntries()->findOrFail($entry));
     }
 }

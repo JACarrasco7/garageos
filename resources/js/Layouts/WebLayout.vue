@@ -3,6 +3,7 @@ import { onMounted, provide, ref } from 'vue';
 import { useFcm } from '@/Composables/useFcm';
 import { Toaster } from 'vue-sonner';
 
+import AiChatWidget from '@/Components/AiChatWidget.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
 import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
@@ -75,5 +76,8 @@ onMounted(() => {
                 <slot />
             </WebMainContent>
         </div>
+
+        <!-- IA Chat Widget -->
+        <AiChatWidget />
     </div>
 </template>

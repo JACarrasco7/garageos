@@ -3,12 +3,16 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class MaintenanceController extends Controller
 {
@@ -84,15 +88,42 @@ class MaintenanceController extends Controller
             'service_date' => ['required', 'date'],
             'cost' => ['nullable', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string'],
+            'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
-        $vehicle->maintenanceEntries()->create($validated);
+        DB::transaction(function () use ($request, $vehicle, $validated) {
+            $data = Arr::except($validated, 'invoice');
+
+            if ($file = $request->file('invoice')) {
+                // Disco privado. No se lanza DocumentUploaded para que el OCR
+                // no cree una segunda entrada con la misma factura.
+                $data['document_id'] = $vehicle->documents()->create([
+                    'type' => 'factura',
+                    'title' => $validated['title'],
+                    'file_path' => $file->store('documents/'.$vehicle->id, 'local'),
+                    'file_size' => $file->getSize(),
+                    'mime_type' => $file->getMimeType(),
+                    'km_at_time' => $validated['km_at_service'],
+                    'document_date' => $validated['service_date'],
+                    'amount' => $validated['cost'] ?? null,
+                ])->id;
+            }
+
+            $vehicle->maintenanceEntries()->create($data);
+        });
 
         if ($validated['km_at_service'] > $vehicle->current_km) {
             $vehicle->update(['current_km' => $validated['km_at_service']]);
         }
 
         return back()->with('success', 'Entrada de mantenimiento añadida');
+    }
+
+    public function invoice(MaintenanceEntry $entry, ShowInvoiceAction $action): SymfonyResponse
+    {
+        $this->authorize('view', $entry->vehicle->garage);
+
+        return $action->execute($entry);
     }
 
     public function mobileIndex(Vehicle $vehicle): Response

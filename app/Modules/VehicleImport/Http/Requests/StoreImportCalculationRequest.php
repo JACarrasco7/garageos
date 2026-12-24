@@ -30,6 +30,10 @@ class StoreImportCalculationRequest extends FormRequest
             'co2_emissions' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'is_new' => ['nullable', 'boolean'],
             'province' => ['nullable', 'string', 'in:'.implode(',', $provinces)],
+            'locality' => ['nullable', 'string', 'max:120'],
+            'origin_location' => ['nullable', 'string', 'max:60'],
+            'transport_mode' => ['nullable', 'string', 'in:self,truck'],
+            'transport_km' => ['nullable', 'integer', 'min:100', 'max:5000'],
             'transport_cost' => ['nullable', 'numeric', 'min:0', 'max:99999'],
             'scrape_url' => ['nullable', 'url', 'max:2048'],
         ];

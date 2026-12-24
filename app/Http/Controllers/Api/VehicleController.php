@@ -37,6 +37,10 @@ class VehicleController extends ApiController
             ->with(['specs', 'documents', 'maintenanceEntries'])
             ->firstOrFail();
 
+        // El historial solo sale si el dueño lo ha compartido; los costes, nunca.
+        $documents = $vehicle->share_history ? $vehicle->documents : collect();
+        $maintenance = $vehicle->share_history ? $vehicle->maintenanceEntries : collect();
+
         return response()->json([
             'plate' => $vehicle->plate,
             'brand' => $vehicle->brand,
@@ -44,18 +48,17 @@ class VehicleController extends ApiController
             'year' => $vehicle->year,
             'current_km' => $vehicle->current_km,
             'specs' => $vehicle->specs,
-            'documents' => $vehicle->documents->map(fn ($d) => [
+            'documents' => $documents->map(fn ($d) => [
                 'type' => $d->type,
                 'title' => $d->title,
                 'document_date' => $d->document_date,
                 'expiry_date' => $d->expiry_date,
             ]),
-            'maintenance' => $vehicle->maintenanceEntries->map(fn ($m) => [
+            'maintenance' => $maintenance->map(fn ($m) => [
                 'type' => $m->type,
                 'title' => $m->title,
                 'service_date' => $m->service_date->format('Y-m-d'),
                 'km_at_service' => $m->km_at_service,
-                'cost' => $m->cost,
             ]),
         ]);
     }

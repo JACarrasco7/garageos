@@ -1,82 +1,139 @@
 <script setup lang="ts">
+import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
+import { FileText } from 'lucide-vue-next'
 
-interface Vehicle {
-  id: number
+interface PublicVehicle {
   plate: string
   brand: string
   model: string
   year: number
   fuel_type: string
   current_km: number
-  specs?: {
-    engine_cc: number | null
-    power_hp: number | null
-  } | null
-  documents?: Array<{
-    type: string
-    expiry_date: string | null
-  }>
+  engine_cc: number | null
+  power_hp: number | null
+  itv_expiry: string | null
+}
+
+interface PublicEntry {
+  id: number
+  type: string
+  title: string
+  description: string | null
+  service_date: string
+  km_at_service: number
+  has_invoice: boolean
+  invoice_url: string | null
 }
 
 defineProps<{
-  vehicle: Vehicle
+  vehicle: PublicVehicle
+  historyShared: boolean
+  entries: PublicEntry[]
 }>()
+
+const typeLabels: Record<string, string> = {
+  aceite: 'Aceite',
+  filtros: 'Filtros',
+  neumaticos: 'Neumáticos',
+  frenos: 'Frenos',
+  distribucion: 'Distribución',
+  embrague: 'Embrague',
+  bateria: 'Batería',
+  itv: 'ITV',
+  revision_general: 'Revisión General',
+  otro: 'Otro',
+}
+
+const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('es-ES')
 </script>
 
 <template>
-  <div class="min-h-screen bg-background py-12">
-    <div class="max-w-2xl mx-auto px-4">
+  <Head :title="`${vehicle.brand} ${vehicle.model}`">
+    <meta name="robots" content="noindex" />
+  </Head>
+
+  <div class="min-h-screen bg-background py-8">
+    <div class="max-w-2xl mx-auto px-4 space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle class="text-2xl">
-            {{ vehicle.brand }} {{ vehicle.model }}
-          </CardTitle>
+          <CardTitle class="text-2xl">{{ vehicle.brand }} {{ vehicle.model }}</CardTitle>
         </CardHeader>
-        <CardContent class="space-y-6">
-          <div class="grid grid-cols-2 gap-4">
+        <CardContent>
+          <dl class="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span class="text-muted-foreground">Matrícula:</span>
-              <span class="font-medium">{{ vehicle.plate }}</span>
+              <dt class="text-muted-foreground">Matrícula</dt>
+              <dd class="font-medium">{{ vehicle.plate }}</dd>
             </div>
             <div>
-              <span class="text-muted-foreground">Año:</span>
-              <span class="font-medium">{{ vehicle.year }}</span>
+              <dt class="text-muted-foreground">Año</dt>
+              <dd class="font-medium">{{ vehicle.year }}</dd>
             </div>
             <div>
-              <span class="text-muted-foreground">Km:</span>
-              <span class="font-medium">{{ vehicle.current_km.toLocaleString() }}</span>
+              <dt class="text-muted-foreground">Km</dt>
+              <dd class="font-medium">{{ vehicle.current_km.toLocaleString('es-ES') }}</dd>
             </div>
             <div>
-              <span class="text-muted-foreground">Combustible:</span>
-              <Badge variant="secondary" class="ml-1 capitalize">{{ vehicle.fuel_type }}</Badge>
+              <dt class="text-muted-foreground">Combustible</dt>
+              <dd class="font-medium capitalize">{{ vehicle.fuel_type }}</dd>
             </div>
-          </div>
+            <div v-if="vehicle.engine_cc">
+              <dt class="text-muted-foreground">Cilindrada</dt>
+              <dd class="font-medium">{{ vehicle.engine_cc }} cc</dd>
+            </div>
+            <div v-if="vehicle.power_hp">
+              <dt class="text-muted-foreground">Potencia</dt>
+              <dd class="font-medium">{{ vehicle.power_hp }} CV</dd>
+            </div>
+            <div v-if="vehicle.itv_expiry">
+              <dt class="text-muted-foreground">ITV hasta</dt>
+              <dd class="font-medium">{{ formatDate(vehicle.itv_expiry) }}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
 
-          <div v-if="vehicle.specs">
-            <h2 class="text-lg font-semibold mb-2">Especificaciones</h2>
-            <p v-if="vehicle.specs.engine_cc">{{ vehicle.specs.engine_cc }} cc</p>
-            <p v-if="vehicle.specs.power_hp">{{ vehicle.specs.power_hp }} CV</p>
-          </div>
+      <Card v-if="historyShared">
+        <CardHeader>
+          <CardTitle class="text-lg">Historial de mantenimiento</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-4">
+          <p v-if="!entries.length" class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>
 
-          <div v-if="vehicle.documents?.length">
-            <h2 class="text-lg font-semibold mb-2">ITV</h2>
-            <div
-              v-for="doc in vehicle.documents"
-              :key="doc.type"
-              class="text-sm"
+          <div v-for="entry in entries" :key="entry.id" class="border-l-2 border-border pl-4">
+            <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <Badge variant="outline">{{ typeLabels[entry.type] ?? entry.type }}</Badge>
+              <span>{{ formatDate(entry.service_date) }}</span>
+              <span>{{ entry.km_at_service.toLocaleString('es-ES') }} km</span>
+            </div>
+            <p class="font-medium mt-1">{{ entry.title }}</p>
+            <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>
+            <a
+              v-if="entry.invoice_url"
+              :href="entry.invoice_url"
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center gap-1 text-sm text-primary underline mt-1"
             >
-              <span class="text-muted-foreground">Vence:</span>
-              {{ doc.expiry_date }}
-            </div>
+              <FileText class="h-3 w-3" />
+              Ver factura
+            </a>
+            <p v-else-if="entry.has_invoice" class="text-xs text-muted-foreground mt-1">
+              Con factura (el dueño no la ha hecho pública)
+            </p>
+            <p v-else class="text-xs text-muted-foreground mt-1">Sin factura: dato aportado por el dueño</p>
           </div>
 
-          <p class="text-sm text-muted-foreground mt-8">
-            Escanea el QR para ver la información del vehículo
+          <p class="text-xs text-muted-foreground">
+            El historial lo introduce el propietario y no está verificado por un tercero.
           </p>
         </CardContent>
       </Card>
+
+      <p v-else class="text-sm text-muted-foreground text-center">
+        El propietario no ha compartido el historial de mantenimiento.
+      </p>
     </div>
   </div>
 </template>

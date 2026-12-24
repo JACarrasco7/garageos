@@ -5,7 +5,8 @@ import { Head } from '@inertiajs/vue3'
 import PageCard from '@/Components/PageCard.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
-import { Wrench, Calendar, Fuel, CheckCircle2 } from 'lucide-vue-next'
+import { Button } from '@/Components/ui/button'
+import { Wrench, Calendar, Fuel, CheckCircle2, FileText, Plus } from 'lucide-vue-next'
 
 interface Vehicle {
   id: number
@@ -23,6 +24,7 @@ interface MaintenanceEntry {
   service_date: string
   cost: number | null
   is_verified: boolean
+  document_id: number | null
   workshop?: { name: string } | null
 }
 
@@ -63,6 +65,15 @@ const typeLabels: Record<string, string> = {
         Mantenimiento
       </span>
     </template>
+
+    <div v-if="vehicle" class="flex justify-end mb-4">
+      <Button as-child size="sm">
+        <Link :href="route('maintenance.create', vehicle.id)">
+          <Plus class="w-4 h-4 mr-1" />
+          Añadir entrada
+        </Link>
+      </Button>
+    </div>
 
     <!-- Stats -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -157,7 +168,7 @@ const typeLabels: Record<string, string> = {
                     <p v-if="entry.description" class="text-sm text-muted-foreground mt-1">{{ entry.description }}</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm text-muted-foreground">{{ entry.service_date }}</p>
+                    <p class="text-sm text-muted-foreground">{{ new Date(entry.service_date).toLocaleDateString('es-ES') }}</p>
                     <p v-if="entry.cost" class="font-medium">{{ entry.cost.toLocaleString() }} €</p>
                   </div>
                 </div>
@@ -166,6 +177,16 @@ const typeLabels: Record<string, string> = {
                     <Calendar class="h-3 w-3" />
                     {{ entry.km_at_service.toLocaleString() }} km
                   </span>
+                  <a
+                    v-if="entry.document_id"
+                    :href="route('maintenance.invoice', entry.id)"
+                    target="_blank"
+                    rel="noopener"
+                    class="flex items-center gap-1 text-primary underline"
+                  >
+                    <FileText class="h-3 w-3" />
+                    Ver factura
+                  </a>
                   <span v-if="entry.workshop">{{ entry.workshop.name }}</span>
                   <span v-if="entry.is_verified" class="flex items-center gap-1 text-green-600">
                     <CheckCircle2 class="h-3 w-3" />

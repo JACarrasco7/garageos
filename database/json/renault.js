@@ -2,2578 +2,872 @@ export default {
   "Renault": {
     "Clio": {
       "name": "Clio",
-      "description": "Supermini car produced by Renault since 1992",
+      "description": "Renault Clio es un coche compacto de Renault, lanzado en 1990",
       "generations": [
         {
-          "name": "Mk1",
-          "years": {
-            "start": 1992,
-            "end": 2000
-          },
-          "engines": [
-            {
-              "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                60,
-                75
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.4",
-              "fuel_type": "Petrol",
-              "power_range": [
-                75,
-                90
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                110
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                60,
-                60
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Baccara",
-            "Williams",
-            "Sport"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk2",
-          "years": {
-            "start": 2000,
-            "end": 2005
-          },
-          "engines": [
-            {
-              "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                60,
-                75
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.4",
-              "fuel_type": "Petrol",
-              "power_range": [
-                75,
-                110
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                60,
-                80
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Cup",
-            "Williams"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk3",
-          "years": {
-            "start": 2005,
-            "end": 2012
-          },
-          "engines": [
-            {
-              "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                60,
-                75
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.4",
-              "fuel_type": "Petrol",
-              "power_range": [
-                75,
-                110
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                80,
-                110
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Cup",
-            "RS"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk4",
+          "name": "Clio (IV)",
           "years": {
             "start": 2012,
-            "end": 2019
+            "end": 2020
           },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "Renault-Nissan B0"
+          ],
           "engines": [
             {
               "displacement": "1.2",
-              "fuel_type": "Petrol",
-              "power_range": [
-                60,
-                75
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.4",
-              "fuel_type": "Petrol",
+              "fuel_type": "Energy TCe",
               "power_range": [
                 75,
-                110
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                160
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                80,
-                110
-              ],
-              "emissions": [
-                120,
-                130,
                 140
               ],
+              "torque": [
+                150,
+                205
+              ],
+              "transmission": [
+                "5MT",
+                "6MT",
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                110,
+                145
+              ],
               "consumption": {
                 "urban": [
-                  6,
-                  6.5,
-                  7
+                  5.8
                 ],
                 "extra_urban": [
-                  4,
-                  4.5,
-                  5
+                  4.2
                 ],
                 "combined": [
-                  5,
-                  5.5,
-                  6
+                  5
                 ]
               },
               "eco_label": [
                 "B",
                 "C"
               ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
+              "euro_standard": "EURO 6"
             }
           ],
           "trims": [
-            "Base",
-            "Expression",
-            "Initiale",
-            "Sport",
-            "Cup",
+            "Play",
+            "Life",
+            "Intens",
+            "Zen",
+            "Signature",
+            "GT Line",
             "RS"
           ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
-        },
-        {
-          "name": "Mk5",
-          "years": {
-            "start": 2019,
-            "end": "present"
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
           },
-          "engines": [
-            {
-              "displacement": "1.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                65,
-                75
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.3",
-              "fuel_type": "Petrol",
-              "power_range": [
-                95,
-                100
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                80,
-                115
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "Expression",
-            "Zen",
-            "Intens",
-            "Sport",
-            "RS",
-            "E-Tech"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
         }
       ]
     },
     "Megane": {
       "name": "Megane",
-      "description": "Compact car produced by Renault since 1995",
+      "description": "Renault Megane es un coche familiar compacto de Renault, lanzado en 1996",
       "generations": [
         {
-          "name": "Mk1",
-          "years": {
-            "start": 1995,
-            "end": 2002
-          },
-          "engines": [
-            {
-              "displacement": "1.4",
-              "fuel_type": "Petrol",
-              "power_range": [
-                75,
-                90
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.8",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                150
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                110
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Cup"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk2",
-          "years": {
-            "start": 2002,
-            "end": 2009
-          },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.8",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                180
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                160,
-                225
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                80,
-                110
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Cup",
-            "RS",
-            "GTT"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk3",
-          "years": {
-            "start": 2009,
-            "end": 2016
-          },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.8",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                200
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                160,
-                250
-              ],
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                115
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                130
-              ],
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5"
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Cup",
-            "RS",
-            "GT"
-          ],
-          "doors": 5,
-          "seats": 5,
-          "colors": [],
-          "prices": []
-        },
-        {
-          "name": "Mk4",
+          "name": "Megane (IV)",
           "years": {
             "start": 2016,
-            "end": "present"
+            "end": null
           },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "Renault-Nissan B0"
+          ],
           "engines": [
             {
               "displacement": "1.3",
-              "fuel_type": "Petrol",
+              "fuel_type": "Energy TCe",
               "power_range": [
-                95,
-                100
-              ],
-              "emissions": [
-                140,
-                150,
+                130,
                 160
               ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
               "torque": [
-                200,
-                220,
+                205,
                 250
               ],
               "transmission": [
-                "manual",
-                "automatic"
+                "6MT",
+                "6AT"
               ],
               "drive_type": [
                 "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                200
               ],
               "emissions": [
-                120,
-                130,
-                140
+                125,
+                165
               ],
               "consumption": {
                 "urban": [
-                  6,
-                  6.5,
-                  7
+                  6
                 ],
                 "extra_urban": [
-                  4,
-                  4.5,
-                  5
+                  4.5
                 ],
                 "combined": [
-                  5,
-                  5.5,
-                  6
+                  5.2
                 ]
               },
               "eco_label": [
                 "B",
                 "C"
               ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                115
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                120
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
+              "euro_standard": "EURO 6"
             }
           ],
           "trims": [
             "Base",
-            "Expression",
             "Zen",
             "Intens",
-            "Sport",
-            "RS",
-            "E-Tech"
+            "Signature",
+            "GT Line",
+            "RS"
           ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
         }
       ]
     },
-    "Scenic": {
-      "name": "Scenic",
-      "description": "Compact MPV produced by Renault since 1996",
+    "Captur": {
+      "name": "Captur",
+      "description": "Renault Captur es un SUV subcompacto de Renault, lanzado en 2013",
       "generations": [
         {
-          "name": "Mk1",
+          "name": "Captur (2020-Present)",
           "years": {
-            "start": 1996,
-            "end": 2003
+            "start": 2020,
+            "end": null
           },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                110
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                110
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            }
+          "type_codes": [
+            "A1",
+            "A2"
           ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale"
+          "platforms": [
+            "Renault-Nissan B0"
           ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
-        },
-        {
-          "name": "Mk2",
-          "years": {
-            "start": 2003,
-            "end": 2009
-          },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                90,
-                130
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                160
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            }
-          ],
-          "trims": [
-            "Base",
-            "RT",
-            "Initiale",
-            "Sport",
-            "Tech"
-          ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
-        },
-        {
-          "name": "Mk3",
-          "years": {
-            "start": 2009,
-            "end": 2019
-          },
-          "engines": [
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                110,
-                130
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.9",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                130
-              ],
-              "emissions": [
-                120,
-                130,
-                140
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "B",
-                "C"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                250,
-                280,
-                310
-              ],
-              "transmission": [
-                "manual"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "2.0",
-              "fuel_type": "Petrol",
-              "power_range": [
-                160,
-                200
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            }
-          ],
-          "trims": [
-            "Base",
-            "Expression",
-            "Initiale",
-            "Sport",
-            "Tech",
-            "GT"
-          ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
-        },
-        {
-          "name": "Mk4",
-          "years": {
-            "start": 2019,
-            "end": "present"
-          },
           "engines": [
             {
               "displacement": "1.3",
-              "fuel_type": "Petrol",
+              "fuel_type": "Energy TCe",
               "power_range": [
-                95,
-                100
-              ],
-              "emissions": [
-                140,
-                150,
+                115,
                 160
               ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
               "torque": [
-                175,
-                200,
-                220
+                205,
+                250
               ],
               "transmission": [
-                "manual",
-                "automatic"
+                "6MT",
+                "6AT"
               ],
               "drive_type": [
                 "fwd"
-              ]
-            },
-            {
-              "displacement": "1.6",
-              "fuel_type": "Petrol",
-              "power_range": [
-                130,
-                180
-              ],
-              "emissions": [
-                140,
-                150,
-                160
-              ],
-              "consumption": {
-                "urban": [
-                  6,
-                  6.5,
-                  7
-                ],
-                "extra_urban": [
-                  4,
-                  4.5,
-                  5
-                ],
-                "combined": [
-                  5,
-                  5.5,
-                  6
-                ]
-              },
-              "eco_label": [
-                "C",
-                "D"
-              ],
-              "euro_standard": "EURO 5",
-              "torque": [
-                175,
-                200,
-                220
-              ],
-              "transmission": [
-                "manual",
-                "automatic"
-              ],
-              "drive_type": [
-                "fwd"
-              ]
-            },
-            {
-              "displacement": "1.5",
-              "fuel_type": "Diesel",
-              "power_range": [
-                110,
-                115
               ],
               "emissions": [
                 120,
-                130,
-                140
+                165
               ],
               "consumption": {
                 "urban": [
-                  6,
-                  6.5,
-                  7
+                  6
                 ],
                 "extra_urban": [
-                  4,
-                  4.5,
-                  5
+                  4.5
                 ],
                 "combined": [
-                  5,
-                  5.5,
-                  6
+                  5.2
                 ]
               },
               "eco_label": [
                 "B",
                 "C"
               ],
-              "euro_standard": "EURO 5",
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Play",
+            "Life",
+            "Intens",
+            "Zen",
+            "Signature",
+            "GT Line"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Kadjar": {
+      "name": "Kadjar",
+      "description": "Renault Kadjar es un SUV compacto de Renault, lanzado en 2015",
+      "generations": [
+        {
+          "name": "Kadjar (2015-2021)",
+          "years": {
+            "start": 2015,
+            "end": 2021
+          },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "Renault-Nissan CMF-C"
+          ],
+          "engines": [
+            {
+              "displacement": "1.3",
+              "fuel_type": "Energy TCe",
+              "power_range": [
+                140,
+                160
+              ],
               "torque": [
                 250,
-                280,
-                310
+                260
               ],
               "transmission": [
-                "manual"
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd",
+                "awd"
+              ],
+              "emissions": [
+                135,
+                165
+              ],
+              "consumption": {
+                "urban": [
+                  7.5
+                ],
+                "extra_urban": [
+                  5.5
+                ],
+                "combined": [
+                  6.5
+                ]
+              },
+              "eco_label": [
+                "C",
+                "D"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Play",
+            "Life",
+            "Intens",
+            "Zen",
+            "Signature",
+            "GT Line"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Arkana": {
+      "name": "Arkana",
+      "description": "Renault Arkana es un SUV coupe de Renault, lanzado en 2020",
+      "generations": [
+        {
+          "name": "Arkana (2020-Present)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1",
+            "A2"
+          ],
+          "platforms": [
+            "Renault-Nissan B0"
+          ],
+          "engines": [
+            {
+              "displacement": "1.3",
+              "fuel_type": "Energy TCe",
+              "power_range": [
+                140,
+                160
+              ],
+              "torque": [
+                250,
+                260
+              ],
+              "transmission": [
+                "6AT"
               ],
               "drive_type": [
                 "fwd"
-              ]
+              ],
+              "emissions": [
+                135,
+                165
+              ],
+              "consumption": {
+                "urban": [
+                  7.5
+                ],
+                "extra_urban": [
+                  5.5
+                ],
+                "combined": [
+                  6.5
+                ]
+              },
+              "eco_label": [
+                "C",
+                "D"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Play",
+            "Life",
+            "Intens",
+            "Zen",
+            "Signature",
+            "GT Line"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Mégane": {
+      "name": "Mégane",
+      "description": "Renault Mégane - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Mégane (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
             }
           ],
           "trims": [
             "Base",
-            "Expression",
-            "Zen",
-            "Intens",
             "Sport",
-            "GT",
-            "E-Tech"
+            "Luxury"
           ],
-          "colors": [],
-          "prices": [],
-          "doors": 5,
-          "seats": 5
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Scénic": {
+      "name": "Scénic",
+      "description": "Renault Scénic - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Scénic (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Austral": {
+      "name": "Austral",
+      "description": "Renault Austral - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Austral (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Master": {
+      "name": "Master",
+      "description": "Renault Master - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Master (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
+        }
+      ]
+    },
+    "Kangoo": {
+      "name": "Kangoo",
+      "description": "Renault Kangoo - Modelo en expansión",
+      "generations": [
+        {
+          "name": "Kangoo (Actual)",
+          "years": {
+            "start": 2020,
+            "end": null
+          },
+          "type_codes": [
+            "A1"
+          ],
+          "platforms": [
+            "N/A"
+          ],
+          "engines": [
+            {
+              "displacement": "1.5",
+              "fuel_type": "Petrol",
+              "power_range": [
+                100,
+                150
+              ],
+              "torque": [
+                200,
+                250
+              ],
+              "transmission": [
+                "6AT"
+              ],
+              "drive_type": [
+                "fwd"
+              ],
+              "emissions": [
+                120,
+                150
+              ],
+              "consumption": {
+                "urban": [
+                  6.5
+                ],
+                "extra_urban": [
+                  4.5
+                ],
+                "combined": [
+                  5.5
+                ]
+              },
+              "eco_label": [
+                "C"
+              ],
+              "euro_standard": "EURO 6"
+            }
+          ],
+          "trims": [
+            "Base",
+            "Sport",
+            "Luxury"
+          ],
+          "dimensions": {
+            "length": 4100,
+            "width": 1750,
+            "height": 1450,
+            "wheelbase": 2550,
+            "ground_clearance": 140,
+            "boot_capacity": 320,
+            "fuel_tank": 45
+          },
+          "safety": {
+            "airbags": 6,
+            "abs": true,
+            "esp": true,
+            "ebd": true,
+            "traction_control": true,
+            "hill_descent": false,
+            "lane_assist": true,
+            "adaptive_cruise_control": true,
+            "parking_sensors": true,
+            "rear_camera": true
+          }
         }
       ]
     }

@@ -29,6 +29,8 @@ class Vehicle extends Model implements HasMedia
         'plate',
         'vin',
         'qr_token',
+        'share_history',
+        'share_invoices',
         'brand',
         'model',
         'generation',
@@ -58,6 +60,8 @@ class Vehicle extends Model implements HasMedia
         'purchase_price' => 'decimal:2',
         'official_consumption' => 'decimal:1',
         'is_active' => 'boolean',
+        'share_history' => 'boolean',
+        'share_invoices' => 'boolean',
     ];
 
     protected static function boot(): void

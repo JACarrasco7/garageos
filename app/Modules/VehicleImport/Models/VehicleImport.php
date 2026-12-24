@@ -129,6 +129,26 @@ class VehicleImport extends Model
         return $this->hasMany(PaymentIntent::class);
     }
 
+    public function inspectionItems(): HasMany
+    {
+        return $this->hasMany(ImportInspectionItem::class, 'import_id');
+    }
+
+    public function comparables(): HasMany
+    {
+        return $this->hasMany(ImportComparable::class, 'import_id');
+    }
+
+    public function itinerary(): HasMany
+    {
+        return $this->hasMany(ImportItinerary::class, 'import_id');
+    }
+
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(ImportContact::class, 'import_id');
+    }
+
     public function calculateItvDeadline(): void
     {
         if ($this->arrival_date) {

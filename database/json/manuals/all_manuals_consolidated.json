@@ -1,0 +1,26 @@
+{
+  "Ford": [
+    {
+      "source": "todomecanica",
+      "brand": "Ford",
+      "model": "Ford Mustang",
+      "title": "[FORD] Manual de Propietario Ford Mustang 2004",
+      "url": "https://www.todomecanica.com/manuales/24063-ford-manual-de-propietario-ford-mustang-2004.html",
+      "type": "owner"
+    }
+  ],
+  "Toyota": [],
+  "Volkswagen": [
+    {
+      "source": "todomecanica",
+      "brand": "Volkswagen",
+      "model": "Volkswagen Caribe",
+      "title": "[VOLKSWAGEN] Manual Eléctrico Volkswagen Caribe 1983",
+      "url": "https://www.todomecanica.com/manuales/24084-volkswagen-manual-electrico-volkswagen-caribe-1983.html",
+      "type": "unknown"
+    }
+  ],
+  "BMW": [],
+  "Mercedes-Benz": [],
+  "Audi": []
+}

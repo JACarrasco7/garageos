@@ -4,7 +4,9 @@ namespace App\Modules\VehicleImport\Jobs;
 
 use App\Modules\VehicleImport\Models\ImportCalculation;
 use App\Modules\VehicleImport\Services\IedmtCalculatorService;
+use App\Modules\VehicleImport\Services\MarketAggregatorService;
 use App\Modules\VehicleImport\Services\MobileDeScraperService;
+use App\Modules\VehicleImport\Services\OpportunityScoreService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -21,11 +23,15 @@ class ScrapeVehicleJob implements ShouldQueue
         private readonly string $url
     ) {}
 
-    public function handle(MobileDeScraperService $scraper, IedmtCalculatorService $calculator): void
-    {
+    public function handle(
+        MobileDeScraperService $scraper,
+        IedmtCalculatorService $calculator,
+        MarketAggregatorService $market,
+        OpportunityScoreService $score,
+    ): void {
         Log::info('[ScrapeVehicleJob] Starting job', [
             'calculation_id' => $this->calculationId,
-            'url' => $this->url
+            'url' => $this->url,
         ]);
 
         $calculation = ImportCalculation::find($this->calculationId);
@@ -41,7 +47,7 @@ class ScrapeVehicleJob implements ShouldQueue
             $data = $scraper->scrape($this->url);
             Log::info('[ScrapeVehicleJob] Scraper returned data', [
                 'calculation_id' => $this->calculationId,
-                'data' => $data
+                'data' => $data,
             ]);
 
             // Calcular impuestos con los datos scrapeados
@@ -50,7 +56,7 @@ class ScrapeVehicleJob implements ShouldQueue
                 Log::warning('[ScrapeVehicleJob] Invalid purchase price', [
                     'calculation_id' => $this->calculationId,
                     'price' => $purchasePrice,
-                    'scraped_data' => $data
+                    'scraped_data' => $data,
                 ]);
                 throw new \InvalidArgumentException('El scraping no devolvió precio válido.');
             }
@@ -87,10 +93,30 @@ class ScrapeVehicleJob implements ShouldQueue
                 'ivtm_amount' => $result['ivtm']['amount'],
                 'homologation_cost' => $result['homologation']['amount'],
                 'transport_cost' => $result['transport']['amount'],
+                'seguro_cost' => $result['seguro']['amount'],
+                'fixed_costs_total' => $result['fixed_costs']['subtotal'],
+                'estimated_days' => $result['summary']['estimated_days'],
+                'transport_km' => $result['transport']['distance_km'],
                 'total_taxes' => $result['summary']['total_taxes'],
                 'total_landed' => $result['summary']['total_landed'],
                 'breakdown' => $result,
             ]);
+
+            try {
+                $marketData = $market->compare($result['input'] + $result['summary']);
+                $opportunityData = $score->score($result, $marketData);
+                $calculation->update([
+                    'market_avg_price' => $marketData['aggregated']['avg_price'],
+                    'market_comparison' => $marketData,
+                    'opportunity_score' => $opportunityData['score'],
+                    'breakdown' => $result + ['market' => $marketData, 'opportunity' => $opportunityData],
+                ]);
+            } catch (\Exception $e) {
+                Log::warning('[ScrapeVehicleJob] Market/score failed', [
+                    'calculation_id' => $this->calculationId,
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             Log::info('[ScrapeVehicleJob] Job completed successfully', ['calculation_id' => $this->calculationId]);
         } catch (\Exception $e) {

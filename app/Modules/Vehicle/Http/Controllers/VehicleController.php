@@ -12,6 +12,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -128,7 +129,31 @@ class VehicleController extends Controller
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
+            'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
         ]);
+    }
+
+    public function updateShare(Request $request, Vehicle $vehicle): RedirectResponse
+    {
+        Gate::authorize('update', $vehicle->garage);
+
+        $validated = $request->validate([
+            'share_history' => ['required', 'boolean'],
+            'share_invoices' => ['required', 'boolean'],
+        ]);
+
+        $vehicle->update($validated);
+
+        return back()->with('success', 'Opciones del enlace guardadas');
+    }
+
+    public function regenerateShareLink(Vehicle $vehicle): RedirectResponse
+    {
+        Gate::authorize('update', $vehicle->garage);
+
+        $vehicle->update(['qr_token' => Str::random(64)]);
+
+        return back()->with('success', 'Enlace nuevo creado. El anterior ya no funciona.');
     }
 
     public function edit(Vehicle $vehicle): Response

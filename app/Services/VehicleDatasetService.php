@@ -336,6 +336,14 @@ class VehicleDatasetService
     }
 
     /**
+     * Get manuals and maintenance data for a model
+     */
+    public function getManuals(string $brand, string $model): array
+    {
+        return $this->enhancedDb->getManualsData($brand, $model);
+    }
+
+    /**
      * Get database reference
      */
     public function getDatabase(): array
