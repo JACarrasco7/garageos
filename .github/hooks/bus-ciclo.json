@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "hooks": {
+        "UserPromptSubmit": [
+            {
+                "type": "command",
+                "command": "node scripts/bus-ciclo.cjs hook prompt",
+                "timeoutSec": 20
+            }
+        ],
+        "PreToolUse": [
+            {
+                "type": "command",
+                "command": "node scripts/bus-ciclo.cjs hook tool",
+                "timeoutSec": 20
+            }
+        ],
+        "Stop": [
+            {
+                "type": "command",
+                "command": "node scripts/bus-ciclo.cjs hook stop",
+                "timeoutSec": 660
+            }
+        ]
+    }
+}

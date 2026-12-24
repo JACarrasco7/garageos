@@ -1,0 +1,23 @@
+{
+  "nombre": "garageos",
+  "base": "master",
+  "maxSesiones": 2,
+  "diasArchivo": 3,
+  "comprobaciones": null,
+  "verificar": null,
+  "publicar": null,
+  "ordenes": {},
+  "copia": {
+    "copiar": [
+      "vendor"
+    ],
+    "enlazar": [
+      "node_modules"
+    ],
+    "ficheros": [
+      ".env",
+      ".env.local",
+      ".vscode"
+    ]
+  }
+}
