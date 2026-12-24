@@ -1,7 +1,7 @@
 {
   "nombre": "garageos",
   "base": "master",
-  "maxSesiones": 2,
+  "maxSesiones": 1,
   "diasArchivo": 3,
   "comprobaciones": null,
   "verificar": null,
