@@ -1,6 +1,8 @@
 # GarageOS
 
-Laravel 13 + Inertia 2 + Vue 3 + shadcn-vue + Tailwind 4. Módulos: Vehicle, Maintenance, Alerts, Documents, Identity, Marketplace.
+PHP 8.4 + Laravel 13 + Inertia 3 + Vue 3.5 + shadcn-vue (reka-ui) + Tailwind 4. Módulos: Vehicle, Maintenance, Alerts, Documents, Identity, Marketplace.
+
+Antes de planificar o programar: sigue `docs/BASE_PROYECTOS.md` y `.ai/rules/calidad-codigo.md`.
 
 ## Convenciones
 - FormRequests para validación (no inline)
