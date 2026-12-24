@@ -1,10 +1,10 @@
 {
-  "_nota": "Motor sin ventana (Copilot CLI con clave propia). La clave es comun a los proyectos: C:\\laragon\\.bus-clave.json, fuera de git y de la web. Poner activo en true despues de la prueba.",
+  "_nota": "Motor sin ventana (Copilot CLI con clave propia). La clave se lee en tu PC de la configuracion de importnexcore y no se copia.",
   "bus-deepseek-flash": {
     "tipo": "openai",
     "base": "https://api.deepseek.com/v1",
     "modelo": "deepseek-v4-flash",
-    "clave": "../../.bus-clave.json#deepseek",
-    "activo": false
+    "clave": "../importnexcore/.vscode/settings.json#deepseek-copilot.apiKey",
+    "activo": true
   }
 }
