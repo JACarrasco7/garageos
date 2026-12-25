@@ -1181,7 +1181,9 @@ function guardarBus() {
     const ficheros = estado.split(/\r?\n/).map((l) => l.slice(3).replace(/"/g, '')).filter(esDelBus);
     if (!ficheros.length) return console.log('El bus ya estaba guardado.');
     g('add', '--', ...ficheros);
-    const c = g('commit', '-m', 'chore(bus): actualiza el bus', '--', ...ficheros);
+    // `commit -- rutas` bloquea el indice y choca con lint-staged: solo si hay algo ajeno ya preparado.
+    const ajenos = (g('diff', '--cached', '--name-only').stdout || '').split(/\r?\n/).filter((f) => f && !esDelBus(f));
+    const c = g('commit', '-m', 'chore(bus): actualiza el bus', ...(ajenos.length ? ['--', ...ficheros] : []));
     console.log(`${c.stdout || ''}${c.stderr || ''}`.trim().slice(-2500));
     process.exitCode = c.status === null ? 1 : c.status;
 }
