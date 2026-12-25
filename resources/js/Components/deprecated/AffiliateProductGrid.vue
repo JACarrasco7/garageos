@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AffiliateProductCard from './AffiliateProductCard.vue'
+import AffiliateProductCard from '../AffiliateProductCard.vue'
 import { Package } from 'lucide-vue-next'
 
 interface AffiliateLink {
