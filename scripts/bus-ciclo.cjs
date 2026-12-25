@@ -1239,6 +1239,18 @@ function finCli(id, codigo) {
     return motivo;
 }
 
+/** Ejecuta Copilot CLI para un encargo ya preparado (la clave llega por el entorno, nunca por argumentos). */
+function correrCli(id) {
+    const e = encargos().find((x) => x.id === id && x.motor === 'cli');
+    if (!e) throw new Error(`No hay encargo sin ventana ${id}`);
+    const orden = ordenChat(e);
+    const out = fs.openSync(fEnc(id, 'salida.log'), 'a');
+    const r = spawnSync([orden.bin, ...orden.args.map(comillas)].join(' '), { cwd: orden.cwd, shell: true, windowsHide: true, stdio: ['ignore', out, out] });
+    fs.closeSync(out);
+    finCli(id, r.status);
+    process.exitCode = r.status === null ? 1 : r.status;
+}
+
 function pasoVigilante(lanzar, sis = sistema) {
     if (parado()) return false;
     // Integracion: se marca «en curso» en disco antes de empezar, para que ningun otro proceso la
@@ -1541,15 +1553,13 @@ function vigilar() {
         if (lanzando) return;
         pasoVigilante((orden, envMotor) => {
             if (orden.motor === 'cli') {
-                const salidaLog = fEnc(path.basename(orden.args[orden.args.indexOf('--name') + 1]), 'salida.log');
-                const linea = [orden.bin, ...orden.args.map(comillas)].join(' ');
+                const idCli = path.basename(orden.args[orden.args.indexOf('--name') + 1]);
                 log(`lanzando sin ventana en ${orden.cwd}: copilot -p ... --model ${orden.args[orden.args.indexOf('--model') + 1]} (${orden.agente})`);
-                // Redirige la propia shell: con descriptores heredados y detached, en Windows el log quedaba vacio.
-                const hijo = spawn(`${linea} >> "${salidaLog}" 2>&1`, { cwd: orden.cwd, shell: true, windowsHide: true, detached: true, stdio: 'ignore', env: { BUS_ESPERA_MS: '120000', ...process.env, ...envMotor } });
-                const idCli = path.basename(path.dirname(salidaLog));
+                // Un proceso propio (sobrevive si el vigilante se reinicia) que guarda la salida y anota el motivo si falla.
+                const hijo = spawn(process.execPath, [__filename, 'correr-cli', idCli], { cwd: raiz, windowsHide: true, detached: true, stdio: 'ignore', env: { BUS_ESPERA_MS: '120000', ...process.env, ...envMotor } });
                 hijo.on('exit', (c) => {
-                    const motivo = finCli(idCli, c);
-                    log(`  -> copilot termino con codigo ${c}${motivo ? `: ${motivo}` : ''}`);
+                    const x = encargos().find((y) => y.id === idCli);
+                    log(`  -> ${idCli}: copilot termino con codigo ${c}${x && x.error ? `: ${x.error}` : ''}`);
                 });
                 hijo.unref();
                 return;
@@ -1927,6 +1937,7 @@ function main([orden, ...resto]) {
     if (orden === 'asegurar') return console.log(asegurarVigilante('asegurar', resto.includes('--si-hay-trabajo')) ? 'Vigilante arrancado en segundo plano.' : (vigilanteVivo() ? 'El vigilante ya esta vivo.' : 'No se arranco (PARAR o arranque en curso).'));
     if (orden === 'lista') return lista();
     if (orden === 'todos') return todos();
+    if (orden === 'correr-cli') return correrCli(resto[0]);
     if (orden === 'guardar-bus') return guardarBus();
     if (orden === 'saldo') {
         return saldo().catch((err) => {
