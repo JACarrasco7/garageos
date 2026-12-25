@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Services;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class CarDataService
 {
@@ -10,13 +11,17 @@ class CarDataService
 
     private const CACHE_TTL = 86400; // 24 horas
 
+    private const BRAND_ALIASES = ['mercedes' => 'Mercedes-Benz', 'vw' => 'Volkswagen', 'land-rover' => 'Land Rover'];
+
+    private ?array $catalog = null;
+
     public function decodeVin(string $vin): ?array
     {
         if (strlen($vin) !== 17) {
             return null;
         }
 
-        $cacheKey = "vin_decode_{$vin}";
+        $cacheKey = "vin_decode_v2_{$vin}";
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($vin) {
             try {
@@ -27,16 +32,16 @@ class CarDataService
                 $data = json_decode($body, true);
                 $parsed = $this->parseNhtsaResponse($data);
 
-                // Normalizar modelo: NHTSA da nombres raros a veces
-                if (!empty($parsed['model'])) {
-                    $parsed['model'] = $this->normalizeModelName($parsed['brand'], $parsed['model']);
+                // El bastidor solo identifica bien la marca: si no trae modelo, lo escribe el usuario.
+                if (empty($parsed['brand'])) {
+                    return null;
                 }
 
-                if (empty($parsed['model']) && !empty($parsed['brand']) && !empty($parsed['year'])) {
-                    $models = $this->getModels($parsed['brand'], $parsed['year']);
-                    if (!empty($models)) {
-                        $parsed['model'] = $models[0]['name'] ?? '';
-                    }
+                $brand = $parsed['brand'];
+                $parsed['brand'] = $this->normalizeBrandName($brand);
+
+                if (! empty($parsed['model'])) {
+                    $parsed['model'] = $this->normalizeModelName($brand, $parsed['model']);
                 }
 
                 return $parsed;
@@ -48,147 +53,47 @@ class CarDataService
 
     public function getBrands(): array
     {
-        $cacheKey = 'car_brands';
-
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () {
-            // NHTSA API primero (194 marcas globales)
-            try {
-                $ctx = stream_context_create(['http' => ['timeout' => 8]]);
-                $body = @file_get_contents(self::NHTSA_BASE_URL.'/GetMakesForVehicleType/car?format=json', false, $ctx);
-                if ($body) {
-                    $data = json_decode($body, true);
-                    $results = $data['Results'] ?? [];
-                    if (!empty($results) && isset($results[0]['MakeName'])) {
-                        $brands = collect($results)
-                            ->filter(fn ($item) => isset($item['MakeName']) && !empty($item['MakeName']))
-                            ->map(fn ($item) => [
-                                'name' => $item['MakeName'],
-                                'id' => $item['MakeId'] ?? 0,
-                            ])
-                            ->unique('name')
-                            ->sortBy('name')
-                            ->values()
-                            ->all();
-                        if (!empty($brands)) return $brands;
-                    }
-                }
-            } catch (\Exception $e) { /* fallback */ }
-
-            // Fallback JSON local
-            return $this->loadLocalBrands();
-        });
+        return $this->catalog()['brands'] ?? [];
     }
 
-    public function getModels(string $brand, ?int $year = null): array
+    /**
+     * Modelos conocidos de una marca. Son sugerencias: el usuario puede escribir otro.
+     */
+    public function getModels(string $brand): array
     {
-        $cacheKey = "car_models_{$brand}";
+        $models = $this->catalog()['models'][$this->normalizeBrandName($brand)] ?? [];
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand) {
-            // Fallback JSON local
-            return $this->loadLocalModels($brand);
-        });
+        return array_map(fn ($name, $index) => [
+            'name' => (string) $name,
+            'id' => $index + 1,
+            'versions' => $models[$name]['versions'] ?? [],
+            'engines' => $models[$name]['engines'] ?? [],
+        ], array_keys($models), array_keys(array_keys($models)));
     }
 
     public function getVersions(string $brand, string $model): array
     {
-        $cacheKey = "car_versions_{$brand}_{$model}";
+        $versions = collect($this->getModels($brand))->firstWhere('name', $model)['versions'] ?? [];
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand, $model) {
-            $models = $this->getModels($brand);
-            $targetModel = collect($models)->first(fn ($m) => $m['name'] === $model);
-
-            if (!$targetModel || !isset($targetModel['versions'])) {
-                // Si no hay versiones en los datos, devolver array vacío
-                return [];
-            }
-
-            $versions = $targetModel['versions'];
-            return array_map(fn ($name, $i) => ['name' => $name, 'id' => $i + 1], $versions, array_keys($versions));
-        });
+        return array_map(fn ($name, $index) => ['name' => $name, 'id' => $index + 1], $versions, array_keys($versions));
     }
 
-    private function loadLocalBrands(): array
+    private function catalog(): array
     {
         $path = storage_path('app/car-data.json');
-        if (!file_exists($path)) {
-            return [];
-        }
-        $json = json_decode(file_get_contents($path), true);
-        return $json['brands'] ?? [];
+
+        return $this->catalog ??= is_file($path) ? json_decode(file_get_contents($path), true) ?? [] : [];
     }
 
-    private function loadLocalModels(string $brand): array
-    {
-        $path = storage_path('app/car-data.json');
-        if (!file_exists($path)) {
-            return [];
-        }
-        $json = json_decode(file_get_contents($path), true);
-        $normalizedBrand = $this->normalizeBrandName($brand);
-        $models = $json['models'][$normalizedBrand] ?? [];
-
-        // Formato nuevo: objeto con versions/engines
-        if (is_array($models) && !array_is_list($models)) {
-            $result = [];
-            $i = 1;
-            foreach ($models as $name => $data) {
-                $result[] = [
-                    'name' => $name,
-                    'id' => $i++,
-                    'versions' => $data['versions'] ?? [],
-                    'engines' => $data['engines'] ?? [],
-                ];
-            }
-            return $result;
-        }
-
-        // Formato legacy: array de strings
-        return array_map(fn ($name, $i) => ['name' => $name, 'id' => $i + 1], $models, array_keys($models));
-    }
-
+    /**
+     * Nombre de la marca tal como está en el catálogo, sin importar mayúsculas ni acentos.
+     */
     private function normalizeBrandName(string $brand): string
     {
-        $map = [
-            'VOLKSWAGEN' => 'Volkswagen',
-            'MERCEDES-BENZ' => 'Mercedes-Benz',
-            'MERCEDES' => 'Mercedes-Benz',
-            'ALFA ROMEO' => 'Alfa Romeo',
-            'LAND ROVER' => 'Land Rover',
-            'SKODA' => 'Skoda',
-            'CITROEN' => 'Citroën',
-            'CITROËN' => 'Citroën',
-            'OPEL' => 'Opel',
-            'PEUGEOT' => 'Peugeot',
-            'RENAULT' => 'Renault',
-            'NISSAN' => 'Nissan',
-            'HYUNDAI' => 'Hyundai',
-            'KIA' => 'Kia',
-            'TOYOTA' => 'Toyota',
-            'HONDA' => 'Honda',
-            'MAZDA' => 'Mazda',
-            'FORD' => 'Ford',
-            'BMW' => 'BMW',
-            'AUDI' => 'Audi',
-            'SEAT' => 'Seat',
-            'CUPRA' => 'Cupra',
-            'DACIA' => 'Dacia',
-            'VOLVO' => 'Volvo',
-            'PORSCHE' => 'Porsche',
-            'JEEP' => 'Jeep',
-            'FIAT' => 'Fiat',
-            'MINI' => 'Mini',
-            'SMART' => 'Smart',
-            'TESLA' => 'Tesla',
-            'SUZUKI' => 'Suzuki',
-            'SUBARU' => 'Subaru',
-            'MITSUBISHI' => 'Mitsubishi',
-            'LEXUS' => 'Lexus',
-            'JAGUAR' => 'Jaguar',
-            'DS' => 'DS',
-        ];
+        $key = fn (string $name) => Str::of($name)->ascii()->lower()->trim()->value();
+        $wanted = self::BRAND_ALIASES[$key($brand)] ?? $brand;
 
-        $upper = strtoupper(trim($brand));
-        return $map[$upper] ?? $brand;
+        return collect($this->getBrands())->pluck('name')->first(fn ($name) => $key($name) === $key($wanted), trim($brand));
     }
 
     private function normalizeModelName(string $brand, string $model): string
@@ -371,131 +276,5 @@ class CarDataService
             str_contains(strtolower($value), 'fwd') || str_contains(strtolower($value), 'front') => 'fwd',
             default => 'fwd',
         };
-    }
-
-    public function getSpanishSpecs(string $brand, string $model, int $year): array
-    {
-        $cacheKey = "spanish_specs_{$brand}_{$model}_{$year}";
-
-        return Cache::remember($cacheKey, self::CACHE_TTL * 7, function () use ($brand, $model, $year) {
-            $specs = $this->fetchFromCo2API($brand, $model, $year);
-
-            if (empty($specs)) {
-                $specs = $this->estimateFromFuelType($brand, $model, $year);
-            }
-
-            return $specs;
-        });
-    }
-
-    private function fetchFromCo2API(string $brand, string $model, int $year): array
-    {
-        try {
-            $url = "https://data.gov.uk/resource/gbem-sqj7.json?"
-                .http_build_query(['manufacturer' => $brand, 'model' => $model, 'year' => $year]);
-            $ctx = stream_context_create(['http' => ['timeout' => 5, 'method' => 'GET']]);
-            $body = @file_get_contents($url, false, $ctx);
-            if (!$body) return [];
-
-            $data = collect(json_decode($body, true))->first();
-            if (!$data) return [];
-
-            return [
-                'emissions_co2' => (float) ($data['emissions_co2'] ?? 0),
-                'official_consumption' => (float) ($data['combined_metric_combined'] ?? 0),
-                'eco_label' => $this->calculateEcoLabel((float) ($data['emissions_co2'] ?? 0), $data['fuel_type'] ?? ''),
-            ];
-        } catch (\Exception $e) {
-            return [];
-        }
-    }
-
-    private function estimateFromFuelType(string $brand, string $model, int $year): array
-    {
-        return [
-            'emissions_co2' => $this->estimateCo2ByYear($year),
-            'official_consumption' => $this->estimateConsumptionByYear($year),
-            'eco_label' => $this->estimateEcoLabelByYear($year),
-        ];
-    }
-
-    private function estimateCo2ByYear(int $year): float
-    {
-        $base = 2024;
-        $modernValue = 120.0;
-
-        if ($year >= $base) {
-            return $modernValue;
-        }
-
-        $diff = $base - $year;
-        $increment = $diff * 2.5;
-
-        return min($modernValue + $increment, 250.0);
-    }
-
-    private function estimateConsumptionByYear(int $year): float
-    {
-        $base = 2024;
-        $modernValue = 5.5;
-
-        if ($year >= $base) {
-            return $modernValue;
-        }
-
-        $diff = $base - $year;
-        $increment = $diff * 0.1;
-
-        return min($modernValue + $increment, 12.0);
-    }
-
-    private function estimateEcoLabelByYear(int $year): string
-    {
-        $co2 = $this->estimateCo2ByYear($year);
-
-        if ($co2 <= 50) {
-            return 'Zero';
-        }
-
-        if ($co2 <= 100) {
-            return 'ECO';
-        }
-
-        if ($co2 <= 150) {
-            return 'C';
-        }
-
-        return 'B';
-    }
-
-    private function calculateEcoLabel(float $co2, string $fuelType): string
-    {
-        if ($co2 <= 0) {
-            return null;
-        }
-
-        $fuelLower = strtolower($fuelType);
-
-        $isElectric = str_contains($fuelLower, 'electric') || str_contains($fuelLower, 'ev') || str_contains($fuelLower, 'battery');
-        $isHybrid = str_contains($fuelLower, 'hybrid') || str_contains($fuelLower, 'plug-in');
-        $isGas = str_contains($fuelLower, 'gas') || str_contains($fuelLower, 'lpg') || str_contains($fuelLower, 'cng');
-
-        if ($isElectric && $co2 <= 0) {
-            return 'Zero';
-        }
-
-        if ($isElectric || ($isHybrid && $co2 <= 50)) {
-            return 'ECO';
-        }
-
-        if ($co2 <= 100 || ($isHybrid && $co2 <= 120)) {
-            return 'C';
-        }
-
-        if ($co2 <= 150) {
-            return 'B';
-        }
-
-        return 'B';
     }
 }

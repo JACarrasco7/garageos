@@ -24,7 +24,6 @@ Route::get('/vehicles/brands', [VehicleApiController::class, 'getBrands']);
 Route::get('/vehicles/models/{brand}', [VehicleApiController::class, 'getModels']);
 Route::get('/vehicles/versions/{brand}/{model}', [VehicleApiController::class, 'getVersions']);
 Route::get('/vehicles/decode-vin/{vin}', [VehicleApiController::class, 'decodeVin']);
-Route::get('/vehicles/spanish-specs/{brand}/{model}/{year}', [VehicleApiController::class, 'getSpanishSpecs']);
 
 // Rutas públicas para QR
 Route::middleware('throttle:30,1')->group(function () {

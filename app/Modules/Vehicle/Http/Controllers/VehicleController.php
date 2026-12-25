@@ -8,9 +8,12 @@ use App\Modules\Maintenance\Actions\RecommendServicePackAction;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
+use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -47,7 +50,10 @@ class VehicleController extends Controller
 
     public function store(StoreVehicleRequest $request, RegisterVehicleAction $action): RedirectResponse
     {
-        $vehicle = $action->execute($request->validated());
+        $data = $request->validated();
+        $data['garage_id'] ??= $request->user()->defaultGarage()->id;
+
+        $vehicle = $action->execute($data);
 
         return redirect()->route('vehicles.show', $vehicle)
             ->with('success', 'Vehículo registrado correctamente.');
@@ -168,23 +174,17 @@ class VehicleController extends Controller
         ]);
     }
 
-    public function update(Request $request, Vehicle $vehicle): RedirectResponse
+    public function update(UpdateVehicleRequest $request, Vehicle $vehicle): RedirectResponse
     {
-        Gate::authorize('update', $vehicle->garage);
+        $data = $request->validated();
 
-        $validated = $request->validate([
-            'garage_id' => ['required', 'exists:garages,id'],
-            'plate' => ['required', 'string', 'max:10'],
-            'vin' => ['nullable', 'string', 'max:17', 'unique:vehicles,vin,'.$vehicle->id],
-            'brand' => ['required', 'string', 'max:50'],
-            'model' => ['required', 'string', 'max:80'],
-            'year' => ['required', 'integer', 'min:1900', 'max:'.now()->year + 1],
-            'fuel_type' => ['required', 'in:gasolina,diesel,hibrido,electrico,glp'],
-            'color' => ['nullable', 'string', 'max:40'],
-            'current_km' => ['required', 'integer', 'min:0'],
-        ]);
+        DB::transaction(function () use ($vehicle, $data) {
+            $vehicle->update(Arr::except($data, 'specs'));
 
-        $vehicle->update($validated);
+            if (! empty($data['specs'])) {
+                $vehicle->specs()->updateOrCreate([], $data['specs']);
+            }
+        });
 
         return redirect()->route('vehicles.show', $vehicle)->with('success', 'Vehículo actualizado');
     }

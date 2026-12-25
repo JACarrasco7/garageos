@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Actions;
 
 use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 class RegisterVehicleAction
@@ -34,17 +35,33 @@ class RegisterVehicleAction
                 'current_km' => $data['current_km'] ?? 0,
                 'purchase_date' => $data['purchase_date'] ?? null,
                 'purchase_price' => $data['purchase_price'] ?? null,
-                'photo' => $data['photo'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
             ]);
 
-            if (! empty($data['specs'])) {
-                $vehicle->specs()->create($data['specs']);
+            $specs = array_filter($data['specs'] ?? [], fn ($value) => $value !== null);
+
+            if ($specs !== []) {
+                $vehicle->specs()->create($specs);
+            }
+
+            if (($data['photo'] ?? null) instanceof UploadedFile) {
+                $this->storeMainPhoto($vehicle, $data['photo']);
             }
 
             event(new VehicleRegistered($vehicle));
 
             return $vehicle;
         });
+    }
+
+    private function storeMainPhoto(Vehicle $vehicle, UploadedFile $photo): void
+    {
+        $vehicle->photos()->create([
+            'file_path' => $photo->store("vehicles/{$vehicle->id}/photos", 'public'),
+            'category' => 'principal',
+            'sort_order' => 1,
+            'file_type' => $photo->getClientMimeType(),
+            'file_size' => $photo->getSize(),
+        ]);
     }
 }

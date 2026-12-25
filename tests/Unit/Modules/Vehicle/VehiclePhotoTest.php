@@ -64,7 +64,7 @@ it('url_attribute_returns_asset_path', function () {
         'file_path' => 'vehicles/1/test.jpg',
     ]);
 
-    expect($photo->url)->toBe(asset('vehicles/1/test.jpg'));
+    expect($photo->url)->toBe(asset('storage/vehicles/1/test.jpg'));
 });
 
 it('thumbnail_url_attribute_returns_thumbnail_path', function () {
@@ -73,7 +73,7 @@ it('thumbnail_url_attribute_returns_thumbnail_path', function () {
         'file_path' => 'vehicles/1/test.jpg',
     ]);
 
-    expect($photo->thumbnail_url)->toBe(asset('vehicles/1/test-thumb.jpg'));
+    expect($photo->thumbnail_url)->toBe(asset('storage/vehicles/1/test-thumb.jpg'));
 });
 
 it('vehicle_photo_belongs_to_vehicle', function () {

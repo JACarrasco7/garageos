@@ -34,6 +34,15 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * El garaje donde caen sus coches si no elige otro; se crea la primera vez.
+     */
+    public function defaultGarage(): Garage
+    {
+        return $this->garages()->oldest('id')->first()
+            ?? $this->garages()->create(['name' => 'Mi garaje']);
+    }
+
     public function garages(): HasMany
     {
         return $this->hasMany(Garage::class);

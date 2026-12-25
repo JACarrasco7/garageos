@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Modules\Vehicle\Http\Requests;
+
+use App\Modules\Vehicle\Http\Requests\Concerns\HandlesVehicleInput;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class UpdateVehicleRequest extends FormRequest
+{
+    use HandlesVehicleInput;
+
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->route('vehicle')->garage);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'garage_id' => ['required', ...$this->ownGarageRule()],
+            'plate' => ['required', 'string', 'max:10'],
+            'vin' => ['nullable', 'string', 'max:17', Rule::unique('vehicles', 'vin')->ignore($this->route('vehicle'))],
+            'brand' => ['required', 'string', 'max:50'],
+            'model' => ['required', 'string', 'max:80'],
+            'year' => ['required', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
+            'fuel_type' => $this->fuelTypeRules(),
+            'color' => ['nullable', 'string', 'max:40'],
+            'current_km' => ['required', 'integer', 'min:0'],
+            ...$this->specRules(),
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'garage_id.exists' => 'Ese garaje no es tuyo.',
+            'vin.unique' => 'Este número de bastidor ya está registrado.',
+        ];
+    }
+}

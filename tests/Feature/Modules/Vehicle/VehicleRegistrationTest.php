@@ -1,0 +1,121 @@
+<?php
+
+use App\Models\User;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\getJson;
+
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->payload = [
+        'plate' => '1234ABC',
+        'brand' => 'Citroën',
+        'model' => 'Un modelo que no está en la lista',
+        'year' => 1987,
+        'fuel_type' => 'gasolina',
+        'current_km' => 50000,
+    ];
+});
+
+test('se puede dar de alta un modelo que no está en el catálogo', function () {
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+
+    expect(Vehicle::sole()->model)->toBe('Un modelo que no está en la lista');
+});
+
+test('sin garaje se crea el suyo, y el segundo coche va al mismo', function () {
+    Garage::factory()->create();
+
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+    actingAs($this->user)->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF'])->assertSessionHasNoErrors();
+
+    expect($this->user->garages()->count())->toBe(1)
+        ->and($this->user->garages()->first()->vehicles()->count())->toBe(2);
+});
+
+test('no se puede dar de alta un coche en el garaje de otro usuario', function () {
+    $ajeno = Garage::factory()->create();
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'garage_id' => $ajeno->id])
+        ->assertSessionHasErrors('garage_id');
+
+    expect(Vehicle::count())->toBe(0);
+});
+
+test('no se puede mover un coche al garaje de otro usuario', function () {
+    $garaje = Garage::factory()->create(['user_id' => $this->user->id]);
+    $ajeno = Garage::factory()->create();
+    $coche = Vehicle::factory()->create(['garage_id' => $garaje->id]);
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $ajeno->id])
+        ->assertSessionHasErrors('garage_id');
+
+    expect($coche->fresh()->garage_id)->toBe($garaje->id);
+});
+
+test('un usuario no puede editar el coche de otro', function () {
+    $coche = Vehicle::factory()->create(['garage_id' => Garage::factory()->create()->id]);
+    $propio = Garage::factory()->create(['user_id' => $this->user->id]);
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $propio->id])
+        ->assertForbidden();
+});
+
+test('la ficha técnica se guarda al crear y al editar', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'power_hp' => 150, 'transmission' => 'manual', 'doors' => ''])
+        ->assertSessionHasNoErrors();
+
+    $coche = Vehicle::sole();
+    expect($coche->specs->power_hp)->toBe(150)->and($coche->specs->transmission)->toBe('manual');
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $coche->garage_id, 'power_hp' => 160, 'transmission' => ''])
+        ->assertSessionHasNoErrors();
+
+    expect($coche->specs()->count())->toBe(1)
+        ->and($coche->specs()->first()->power_hp)->toBe(160)
+        ->and($coche->specs()->first()->transmission)->toBeNull();
+});
+
+test('la foto del alta queda guardada como principal', function () {
+    Storage::fake('public');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'photo' => UploadedFile::fake()->image('coche.jpg', 40, 30)])
+        ->assertSessionHasNoErrors();
+
+    $foto = Vehicle::sole()->photos()->sole();
+    expect($foto->category)->toBe('principal');
+    Storage::disk('public')->assertExists($foto->file_path);
+    expect($foto->url)->toContain('/storage/'.$foto->file_path);
+});
+
+test('un combustible que la base de datos no admite da un error claro', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'fuel_type' => 'otro'])
+        ->assertSessionHasErrors('fuel_type');
+});
+
+test('todas las marcas del catálogo tienen modelos', function () {
+    $marcas = getJson('/api/vehicles/brands')->assertOk()->json('*.name');
+
+    expect($marcas)->toContain('Citroën', 'Fiat', 'Cupra', 'Tesla');
+
+    foreach ($marcas as $marca) {
+        expect(getJson('/api/vehicles/models/'.rawurlencode($marca))->assertOk()->json())->not->toBeEmpty($marca);
+    }
+});
+
+test('los modelos se encuentran sin importar mayúsculas ni acentos, y son texto', function () {
+    expect(getJson('/api/vehicles/models/CITROEN')->json('*.name'))->toContain('C3', 'Xsara')
+        ->and(getJson('/api/vehicles/models/peugeot')->json('*.name'))->toContain('206', '308')
+        ->and(getJson('/api/vehicles/models/MarcaInventada')->assertOk()->json())->toBe([]);
+});

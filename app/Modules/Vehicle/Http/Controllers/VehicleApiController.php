@@ -37,11 +37,4 @@ class VehicleApiController extends Controller
 
         return response()->json($data);
     }
-
-    public function getSpanishSpecs(string $brand, string $model, int $year): JsonResponse
-    {
-        $specs = $this->carDataService->getSpanishSpecs($brand, $model, $year);
-
-        return response()->json($specs);
-    }
 }

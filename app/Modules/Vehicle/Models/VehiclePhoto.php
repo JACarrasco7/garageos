@@ -34,20 +34,26 @@ class VehiclePhoto extends Model
 
     public function getUrlAttribute(): string
     {
-        return asset($this->file_path);
+        return $this->publicUrl($this->file_path);
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        if (! str_starts_with($this->file_path, 'http')) {
-            $path = pathinfo($this->file_path, PATHINFO_DIRNAME);
-            $filename = pathinfo($this->file_path, PATHINFO_FILENAME);
-            $extension = pathinfo($this->file_path, PATHINFO_EXTENSION);
+        $info = pathinfo($this->file_path);
 
-            return asset("{$path}/{$filename}-thumb.{$extension}");
-        }
+        return $this->isExternal()
+            ? $this->file_path
+            : $this->publicUrl("{$info['dirname']}/{$info['filename']}-thumb.".($info['extension'] ?? ''));
+    }
 
-        return $this->file_path;
+    private function publicUrl(string $path): string
+    {
+        return $this->isExternal() ? $path : asset('storage/'.$path);
+    }
+
+    private function isExternal(): bool
+    {
+        return str_starts_with($this->file_path, 'http');
     }
 
     public function scopeByCategory($query, string $category)

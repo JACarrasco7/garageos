@@ -20,7 +20,7 @@ class ApiController extends Controller
 
     public function models(string $brand, int $year)
     {
-        $models = $this->carDataService->getModels($brand, $year);
+        $models = $this->carDataService->getModels($brand);
 
         return response()->json($models);
     }
