@@ -21,6 +21,11 @@ const form = computed({
     get: () => props.modelValue,
     set: (value) => emit('update:modelValue', value),
 });
+
+const fieldError = (field: string): string | undefined => {
+    const errors = props.modelValue.errors as Record<string, string | undefined>;
+    return errors[field] ?? errors[`specs.${field}`];
+};
 </script>
 
 <template>
@@ -39,7 +44,9 @@ const form = computed({
           id="technical_variant"
           v-model="form.technical_variant"
           placeholder="Ej: 1K / ABB XEXO/FM5"
+          :class="{ 'border-destructive': fieldError('technical_variant') }"
         />
+        <p v-if="fieldError('technical_variant')" class="text-sm text-destructive">{{ fieldError('technical_variant') }}</p>
       </div>
 
       <div class="space-y-2">
@@ -51,7 +58,9 @@ const form = computed({
           placeholder="Ej: 2000"
           min="500"
           max="8000"
+          :class="{ 'border-destructive': fieldError('engine_cc') }"
         />
+        <p v-if="fieldError('engine_cc')" class="text-sm text-destructive">{{ fieldError('engine_cc') }}</p>
       </div>
 
       <div class="space-y-2">
@@ -63,7 +72,9 @@ const form = computed({
           placeholder="Ej: 150"
           min="30"
           max="1000"
+          :class="{ 'border-destructive': fieldError('power_hp') }"
         />
+        <p v-if="fieldError('power_hp')" class="text-sm text-destructive">{{ fieldError('power_hp') }}</p>
       </div>
 
       <div class="space-y-2">
@@ -75,13 +86,15 @@ const form = computed({
           placeholder="Ej: 250"
           min="50"
           max="1500"
+          :class="{ 'border-destructive': fieldError('torque_nm') }"
         />
+        <p v-if="fieldError('torque_nm')" class="text-sm text-destructive">{{ fieldError('torque_nm') }}</p>
       </div>
 
       <div class="space-y-2">
         <Label for="transmission">Transmisión</Label>
         <Select v-model="form.transmission">
-          <SelectTrigger>
+          <SelectTrigger :class="{ 'border-destructive': fieldError('transmission') }">
             <SelectValue placeholder="Selecciona transmisión" />
           </SelectTrigger>
           <SelectContent>
@@ -90,12 +103,13 @@ const form = computed({
             <SelectItem value="cvt">CVT</SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="fieldError('transmission')" class="text-sm text-destructive">{{ fieldError('transmission') }}</p>
       </div>
 
       <div class="space-y-2">
         <Label for="drive">Tracción</Label>
         <Select v-model="form.drive">
-          <SelectTrigger>
+          <SelectTrigger :class="{ 'border-destructive': fieldError('drive') }">
             <SelectValue placeholder="Selecciona tracción" />
           </SelectTrigger>
           <SelectContent>
@@ -105,12 +119,13 @@ const form = computed({
             <SelectItem value="awd">AWD</SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="fieldError('drive')" class="text-sm text-destructive">{{ fieldError('drive') }}</p>
       </div>
 
       <div class="space-y-2">
         <Label for="doors">Puertas</Label>
         <Select v-model="form.doors">
-          <SelectTrigger>
+          <SelectTrigger :class="{ 'border-destructive': fieldError('doors') }">
             <SelectValue placeholder="Selecciona puertas" />
           </SelectTrigger>
           <SelectContent>
@@ -120,12 +135,13 @@ const form = computed({
             <SelectItem :value="5">5 puertas</SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="fieldError('doors')" class="text-sm text-destructive">{{ fieldError('doors') }}</p>
       </div>
 
       <div class="space-y-2">
         <Label for="seats">Asientos</Label>
         <Select v-model="form.seats">
-          <SelectTrigger>
+          <SelectTrigger :class="{ 'border-destructive': fieldError('seats') }">
             <SelectValue placeholder="Selecciona asientos" />
           </SelectTrigger>
           <SelectContent>
@@ -136,6 +152,7 @@ const form = computed({
             <SelectItem :value="9">9 asientos</SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="fieldError('seats')" class="text-sm text-destructive">{{ fieldError('seats') }}</p>
       </div>
 
       <div class="col-span-1 md:col-span-2 mt-4 border-t pt-4">
@@ -143,13 +160,15 @@ const form = computed({
       </div>
 
       <div class="space-y-2">
-        <Label for="registration_date">Fecha de matriculación en España *</Label>
+        <Label for="registration_date">Fecha de matriculación en España</Label>
         <Input
           id="registration_date"
           v-model="form.registration_date"
           type="date"
           :max="new Date().toISOString().split('T')[0]"
+          :class="{ 'border-destructive': fieldError('registration_date') }"
         />
+        <p v-if="fieldError('registration_date')" class="text-sm text-destructive">{{ fieldError('registration_date') }}</p>
         <p class="text-xs text-muted-foreground">
           Fecha de primera matriculación en España.
           <span v-if="form.year" class="text-primary">
@@ -161,7 +180,7 @@ const form = computed({
       <div class="space-y-2">
         <Label for="eco_label">Etiqueta medioambiental</Label>
         <Select v-model="form.eco_label">
-          <SelectTrigger>
+          <SelectTrigger :class="{ 'border-destructive': fieldError('eco_label') }">
             <SelectValue placeholder="Selecciona etiqueta" />
           </SelectTrigger>
           <SelectContent>
@@ -171,6 +190,7 @@ const form = computed({
             <SelectItem value="Zero">Zero (Azul oscuro)</SelectItem>
           </SelectContent>
         </Select>
+        <p v-if="fieldError('eco_label')" class="text-sm text-destructive">{{ fieldError('eco_label') }}</p>
         <p class="text-xs text-muted-foreground">Etiqueta de la DGT para restricciones de tráfico</p>
       </div>
 
@@ -183,7 +203,9 @@ const form = computed({
           placeholder="Ej: 120"
           min="0"
           max="500"
+          :class="{ 'border-destructive': fieldError('emissions_co2') }"
         />
+        <p v-if="fieldError('emissions_co2')" class="text-sm text-destructive">{{ fieldError('emissions_co2') }}</p>
         <p class="text-xs text-muted-foreground">Emisiones oficiales (necesario para impuestos)</p>
       </div>
 
@@ -197,7 +219,9 @@ const form = computed({
           min="0"
           max="20"
           step="0.1"
+          :class="{ 'border-destructive': fieldError('official_consumption') }"
         />
+        <p v-if="fieldError('official_consumption')" class="text-sm text-destructive">{{ fieldError('official_consumption') }}</p>
         <p class="text-xs text-muted-foreground">Consumo homologado WLTP</p>
       </div>
 
@@ -209,10 +233,10 @@ const form = computed({
           type="number"
           placeholder="Ej: 50000"
           min="0"
-          :class="{ 'border-destructive': form.errors.current_km }"
+          :class="{ 'border-destructive': fieldError('current_km') }"
         />
-        <p v-if="form.errors.current_km" class="text-sm text-destructive">
-          {{ form.errors.current_km }}
+        <p v-if="fieldError('current_km')" class="text-sm text-destructive">
+          {{ fieldError('current_km') }}
         </p>
       </div>
     </div>

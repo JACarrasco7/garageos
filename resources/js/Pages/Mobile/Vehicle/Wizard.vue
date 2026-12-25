@@ -4,6 +4,7 @@ import { useForm, Head, router } from '@inertiajs/vue3';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import BrandModelFields from '@/Components/BrandModelFields.vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
@@ -22,6 +23,7 @@ const props = defineProps<{
 const currentStep = ref(1);
 const totalSteps = 4;
 const vinDecoding = ref(false);
+const vinDecodeError = ref('');
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const steps = [
@@ -32,7 +34,7 @@ const steps = [
 ];
 
 const form = useForm({
-  garage_id: props.garages[0]?.id || 1,
+  garage_id: (props.garages[0]?.id ?? null) as number | null,
   plate: '',
   brand: '',
   model: '',
@@ -68,63 +70,63 @@ const prevStep = () => {
   if (canGoBack.value) currentStep.value--;
 };
 
+const fieldsByStep: Array<{ step: number; fields: string[] }> = [
+  { step: 1, fields: ['garage_id', 'plate', 'vin', 'brand', 'model', 'year', 'current_km', 'color'] },
+  {
+    step: 2,
+    fields: [
+      'specs', 'technical_variant', 'engine_cc', 'power_hp', 'torque_nm', 'transmission',
+      'fuel_type', 'drive', 'doors', 'seats', 'registration_date', 'eco_label',
+      'emissions_co2', 'official_consumption',
+    ],
+  },
+  { step: 3, fields: ['photo'] },
+];
+
+const firstStepWithErrors = (errors: Record<string, string>): number | null => {
+  const failedFields = Object.keys(errors).map(key => key.replace(/^specs\./, ''));
+  return fieldsByStep.find(({ fields }) => fields.some(field => failedFields.includes(field)))?.step ?? null;
+};
+
 const decodeVin = async () => {
   if (!form.vin || form.vin.length !== 17) return;
 
   vinDecoding.value = true;
+  vinDecodeError.value = '';
   try {
-    const response = await fetch(`/api/vehicles/decode-vin/${form.vin}`);
-    const data = await response.json();
+    const response = await fetch(`/api/vehicles/decode-vin/${encodeURIComponent(form.vin)}`, {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+    const data = response.ok ? await response.json() : null;
 
-    if (data) {
-      form.brand = data.brand || '';
-      form.model = data.model || '';
-      form.year = data.year || new Date().getFullYear();
-      form.engine_cc = data.engine_cc || null;
-      form.power_hp = data.power_hp || null;
-      form.transmission = data.transmission || null;
-      form.drive = data.drive || null;
-      form.doors = data.doors || null;
-      form.seats = data.seats || null;
-
-      if (data.brand && data.model && data.year) {
-        try {
-          const spanishResponse = await fetch(`/api/vehicles/spanish-specs/${data.brand}/${data.model}/${data.year}`);
-          const spanishData = await spanishResponse.json();
-
-          if (spanishData) {
-            form.emissions_co2 = spanishData.emissions_co2 || null;
-            form.official_consumption = spanishData.official_consumption || null;
-            form.eco_label = spanishData.eco_label || null;
-          }
-        } catch (e) {
-          console.error('Spanish specs error:', e);
-        }
-      }
+    if (!data?.brand) {
+      vinDecodeError.value = 'No hemos encontrado ese bastidor; rellena los datos a mano';
+      return;
     }
-  } catch (error) {
-    console.error('VIN decode error:', error);
+
+    form.brand = data.brand;
+    if (data.model != null) form.model = data.model;
+    if (data.year != null) form.year = data.year;
+    if (data.engine_cc != null) form.engine_cc = data.engine_cc;
+    if (data.power_hp != null) form.power_hp = data.power_hp;
+    if (data.transmission != null) form.transmission = data.transmission;
+    if (data.drive != null) form.drive = data.drive;
+    if (data.doors != null) form.doors = data.doors;
+    if (data.seats != null) form.seats = data.seats;
+  } catch {
+    vinDecodeError.value = 'No hemos encontrado ese bastidor; rellena los datos a mano';
   } finally {
     vinDecoding.value = false;
   }
 };
 
 const submit = () => {
-  const formData = new FormData();
-  Object.keys(form).forEach(key => {
-    const value = form[key];
-    if (key === 'photo' && value instanceof File) {
-      formData.append('photo', value);
-    } else if (value !== null && value !== undefined) {
-      formData.append(key, value);
-    }
-  });
-
   form.post(route('vehicles.store'), {
     forceFormData: true,
-    onSuccess: () => {
-      form.reset();
-      currentStep.value = 1;
+    onError: (errors) => {
+      const failedStep = firstStepWithErrors(errors);
+      if (failedStep) currentStep.value = failedStep;
     },
   });
 };
@@ -163,12 +165,25 @@ const submit = () => {
             <div class="space-y-4">
               <div>
                 <Label for="plate">Matrícula</Label>
-                <Input id="plate" v-model="form.plate" placeholder="1234ABC" required />
+                <Input
+                  id="plate"
+                  v-model="form.plate"
+                  placeholder="1234ABC"
+                  required
+                  :class="{ 'border-destructive': form.errors.plate }"
+                />
+                <p v-if="form.errors.plate" class="text-sm text-destructive">{{ form.errors.plate }}</p>
               </div>
               <div>
                 <Label for="vin">VIN (opcional)</Label>
                 <div class="flex gap-2">
-                  <Input id="vin" v-model="form.vin" placeholder="WAUZZZ..." class="flex-1" />
+                  <Input
+                    id="vin"
+                    v-model="form.vin"
+                    placeholder="WAUZZZ..."
+                    class="flex-1"
+                    :class="{ 'border-destructive': form.errors.vin }"
+                  />
                   <Button
                     type="button"
                     variant="outline"
@@ -180,22 +195,38 @@ const submit = () => {
                     <span v-else>Decodificar</span>
                   </Button>
                 </div>
+                <p v-if="form.errors.vin" class="text-sm text-destructive">{{ form.errors.vin }}</p>
+                <p v-if="vinDecodeError" class="text-sm text-destructive">{{ vinDecodeError }}</p>
               </div>
-              <div>
-                <Label for="brand">Marca</Label>
-                <Input id="brand" v-model="form.brand" placeholder="Seat" required />
-              </div>
-              <div>
-                <Label for="model">Modelo</Label>
-                <Input id="model" v-model="form.model" placeholder="León" required />
-              </div>
+              <BrandModelFields
+                v-model:brand="form.brand"
+                v-model:model="form.model"
+                :errors="form.errors"
+              />
               <div>
                 <Label for="year">Año</Label>
-                <Input id="year" v-model.number="form.year" type="number" :min="1900" :max="new Date().getFullYear() + 1" required />
+                <Input
+                  id="year"
+                  v-model.number="form.year"
+                  type="number"
+                  :min="1900"
+                  :max="new Date().getFullYear() + 1"
+                  required
+                  :class="{ 'border-destructive': form.errors.year }"
+                />
+                <p v-if="form.errors.year" class="text-sm text-destructive">{{ form.errors.year }}</p>
               </div>
               <div>
                 <Label for="current_km">Km actuales</Label>
-                <Input id="current_km" v-model.number="form.current_km" type="number" min="0" required />
+                <Input
+                  id="current_km"
+                  v-model.number="form.current_km"
+                  type="number"
+                  min="0"
+                  required
+                  :class="{ 'border-destructive': form.errors.current_km }"
+                />
+                <p v-if="form.errors.current_km" class="text-sm text-destructive">{{ form.errors.current_km }}</p>
               </div>
             </div>
           </MobileCard>
@@ -208,10 +239,16 @@ const submit = () => {
               <div>
                 <Label for="engine_cc">Cilindrada (cc)</Label>
                 <Input id="engine_cc" v-model.number="form.engine_cc" type="number" placeholder="2000" />
+                <p v-if="form.errors.engine_cc || form.errors['specs.engine_cc']" class="text-sm text-destructive">
+                  {{ form.errors.engine_cc || form.errors['specs.engine_cc'] }}
+                </p>
               </div>
               <div>
                 <Label for="power_hp">Potencia (CV)</Label>
                 <Input id="power_hp" v-model.number="form.power_hp" type="number" placeholder="150" />
+                <p v-if="form.errors.power_hp || form.errors['specs.power_hp']" class="text-sm text-destructive">
+                  {{ form.errors.power_hp || form.errors['specs.power_hp'] }}
+                </p>
               </div>
               <div>
                 <Label for="fuel_type">Combustible</Label>
@@ -222,6 +259,7 @@ const submit = () => {
                   <option value="electrico">Eléctrico</option>
                   <option value="glp">GLP</option>
                 </select>
+                <p v-if="form.errors.fuel_type" class="text-sm text-destructive">{{ form.errors.fuel_type }}</p>
               </div>
               <div v-if="form.emissions_co2 || form.eco_label">
                 <Label>Emisiones CO2</Label>
@@ -251,6 +289,7 @@ const submit = () => {
               <p v-if="form.photo" class="text-sm text-muted-foreground">
                 {{ (form.photo as File).name }}
               </p>
+              <p v-if="form.errors.photo" class="text-sm text-destructive">{{ form.errors.photo }}</p>
             </div>
           </MobileCard>
         </div>

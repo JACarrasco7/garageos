@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import BrandModelFields from '@/Components/BrandModelFields.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
@@ -45,7 +46,7 @@ const props = defineProps<{
 }>();
 
 const form = useForm({
-  garage_id: props.vehicle?.garage_id || '',
+  garage_id: (props.vehicle?.garage_id ?? props.garages[0]?.id ?? null) as number | null,
   plate: props.vehicle?.plate || '',
   vin: props.vehicle?.vin || '',
   brand: props.vehicle?.brand || '',
@@ -67,11 +68,11 @@ const isEditing = computed(() => !!props.vehicle?.id);
 
 const submit = () => {
   if (isEditing.value) {
-    router.put(route('vehicles.update', props.vehicle!.id), form.data(), {
+    form.put(route('vehicles.update', props.vehicle!.id), {
       preserveScroll: true,
     });
   } else {
-    router.post(route('vehicles.store'), form.data(), {
+    form.post(route('vehicles.store'), {
       preserveScroll: true,
     });
   }
@@ -94,7 +95,7 @@ const submit = () => {
           <div>
             <Label for="garage_id">Garaje</Label>
             <Select v-model="form.garage_id" required>
-              <SelectTrigger class="w-full mt-1">
+              <SelectTrigger class="w-full mt-1" :class="{ 'border-destructive': form.errors.garage_id }">
                 <SelectValue placeholder="Selecciona un garaje" />
               </SelectTrigger>
               <SelectContent>
@@ -103,39 +104,56 @@ const submit = () => {
                 </SelectItem>
               </SelectContent>
             </Select>
+            <p v-if="form.errors.garage_id" class="text-sm text-destructive">{{ form.errors.garage_id }}</p>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <Label for="plate">Matrícula</Label>
-              <Input id="plate" v-model="form.plate" required class="mt-1" />
+              <Input
+                id="plate"
+                v-model="form.plate"
+                required
+                class="mt-1"
+                :class="{ 'border-destructive': form.errors.plate }"
+              />
+              <p v-if="form.errors.plate" class="text-sm text-destructive">{{ form.errors.plate }}</p>
             </div>
             <div>
               <Label for="vin">VIN</Label>
-              <Input id="vin" v-model="form.vin" class="mt-1" />
+              <Input
+                id="vin"
+                v-model="form.vin"
+                class="mt-1"
+                :class="{ 'border-destructive': form.errors.vin }"
+              />
+              <p v-if="form.errors.vin" class="text-sm text-destructive">{{ form.errors.vin }}</p>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <Label for="brand">Marca</Label>
-              <Input id="brand" v-model="form.brand" required class="mt-1" />
-            </div>
-            <div>
-              <Label for="model">Modelo</Label>
-              <Input id="model" v-model="form.model" required class="mt-1" />
-            </div>
-          </div>
+          <BrandModelFields
+            v-model:brand="form.brand"
+            v-model:model="form.model"
+            :errors="form.errors"
+          />
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <Label for="year">Año</Label>
-              <Input id="year" type="number" v-model="form.year" required class="mt-1" />
+              <Input
+                id="year"
+                type="number"
+                v-model="form.year"
+                required
+                class="mt-1"
+                :class="{ 'border-destructive': form.errors.year }"
+              />
+              <p v-if="form.errors.year" class="text-sm text-destructive">{{ form.errors.year }}</p>
             </div>
             <div>
               <Label for="fuel_type">Combustible</Label>
               <Select v-model="form.fuel_type" required>
-                <SelectTrigger class="w-full mt-1">
+                <SelectTrigger class="w-full mt-1" :class="{ 'border-destructive': form.errors.fuel_type }">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -146,17 +164,32 @@ const submit = () => {
                   <SelectItem value="glp">GLP</SelectItem>
                 </SelectContent>
               </Select>
+              <p v-if="form.errors.fuel_type" class="text-sm text-destructive">{{ form.errors.fuel_type }}</p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-4">
             <div>
               <Label for="current_km">Km actuales</Label>
-              <Input id="current_km" type="number" v-model="form.current_km" required class="mt-1" />
+              <Input
+                id="current_km"
+                type="number"
+                v-model="form.current_km"
+                required
+                class="mt-1"
+                :class="{ 'border-destructive': form.errors.current_km }"
+              />
+              <p v-if="form.errors.current_km" class="text-sm text-destructive">{{ form.errors.current_km }}</p>
             </div>
             <div>
               <Label for="color">Color</Label>
-              <Input id="color" v-model="form.color" class="mt-1" />
+              <Input
+                id="color"
+                v-model="form.color"
+                class="mt-1"
+                :class="{ 'border-destructive': form.errors.color }"
+              />
+              <p v-if="form.errors.color" class="text-sm text-destructive">{{ form.errors.color }}</p>
             </div>
           </div>
 
@@ -166,10 +199,16 @@ const submit = () => {
               <div>
                 <Label for="engine_cc">Cilindrada (cc)</Label>
                 <Input id="engine_cc" type="number" v-model="form.engine_cc" class="mt-1" />
+                <p v-if="form.errors.engine_cc || form.errors['specs.engine_cc']" class="text-sm text-destructive">
+                  {{ form.errors.engine_cc || form.errors['specs.engine_cc'] }}
+                </p>
               </div>
               <div>
                 <Label for="power_hp">Potencia (CV)</Label>
                 <Input id="power_hp" type="number" v-model="form.power_hp" class="mt-1" />
+                <p v-if="form.errors.power_hp || form.errors['specs.power_hp']" class="text-sm text-destructive">
+                  {{ form.errors.power_hp || form.errors['specs.power_hp'] }}
+                </p>
               </div>
             </div>
           </MobileCard>

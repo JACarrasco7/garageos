@@ -23,6 +23,8 @@ const emit = defineEmits<{
 
 const form = computed(() => props.modelValue);
 
+const hasErrors = computed(() => Object.keys(form.value.errors).length > 0);
+
 const fuelTypeLabels: Record<string, string> = {
     gasolina: 'Gasolina',
     diesel: 'Diésel',
@@ -75,6 +77,13 @@ const submit = () => {
       </p>
     </div>
 
+    <div v-if="hasErrors" class="rounded-xl border border-destructive/40 bg-destructive/5 p-4">
+      <p class="text-sm font-medium text-destructive">Revisa estos datos antes de continuar:</p>
+      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-destructive">
+        <li v-for="(message, field) in form.errors" :key="field">{{ message }}</li>
+      </ul>
+    </div>
+
     <div class="grid gap-4">
       <PageCard>
         <template #title>
@@ -109,6 +118,10 @@ const submit = () => {
           <div>
             <p class="text-muted-foreground">Color</p>
             <p class="font-medium text-foreground">{{ form.color || 'No especificado' }}</p>
+          </div>
+          <div>
+            <p class="text-muted-foreground">Combustible</p>
+            <p class="font-medium text-foreground">{{ form.fuel_type ? fuelTypeLabels[form.fuel_type] : 'No especificado' }}</p>
           </div>
           <div>
             <p class="text-muted-foreground">Matriculado</p>

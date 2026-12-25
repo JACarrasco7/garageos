@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import { useForm, Head } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
 import { Button } from '@/Components/ui/button';
@@ -9,23 +9,47 @@ import Wizard from '@/Components/Wizard.vue';
 import BasicData from './WizardSteps/BasicData.vue';
 import TechnicalSpecs from './WizardSteps/TechnicalSpecs.vue';
 import Photos from './WizardSteps/Photos.vue';
-import Documents from './WizardSteps/Documents.vue';
 import PurchaseInfo from './WizardSteps/PurchaseInfo.vue';
 import Review from './WizardSteps/Review.vue';
 
-const wizardRef = ref()
+interface Garage {
+  id: number;
+  name: string;
+}
+
+const props = defineProps<{
+  garages: Garage[];
+}>();
+
+const wizardRef = ref();
 
 const wizardSteps: WizardStep[] = [
   { id: 'basic_data', label: '1. Datos básicos', order: 1, icon: 'Car' },
   { id: 'technical_specs', label: '2. Ficha técnica', order: 2, icon: 'Settings' },
   { id: 'photos', label: '3. Fotos', order: 3, icon: 'Image' },
-  { id: 'documents', label: '4. Documentos', order: 4, icon: 'FileText' },
-  { id: 'purchase_info', label: '5. Datos de compra', order: 5, icon: 'ShoppingBag' },
-  { id: 'review', label: '6. Revisar y crear', order: 6, icon: 'CheckCircle2' },
+  { id: 'purchase_info', label: '4. Datos de compra', order: 4, icon: 'ShoppingBag' },
+  { id: 'review', label: '5. Revisar y crear', order: 5, icon: 'CheckCircle2' },
+];
+
+const fieldsByStep: Array<{ step: string; fields: string[] }> = [
+  {
+    step: 'basic_data',
+    fields: ['garage_id', 'plate', 'vin', 'brand', 'model', 'generation', 'commercial_name', 'year', 'fuel_type', 'color'],
+  },
+  {
+    step: 'technical_specs',
+    fields: [
+      'specs', 'technical_variant', 'engine_cc', 'power_hp', 'torque_nm', 'transmission',
+      'drive', 'doors', 'seats', 'registration_date', 'eco_label', 'emissions_co2',
+      'official_consumption', 'current_km',
+    ],
+  },
+  { step: 'photos', fields: ['photo'] },
+  { step: 'purchase_info', fields: ['purchase_date', 'purchase_price'] },
 ];
 
 const form = useForm({
-    garage_id: 1,
+    garage_id: (props.garages[0]?.id ?? null) as number | null,
     plate: '',
     brand: '',
     model: '',
@@ -33,54 +57,50 @@ const form = useForm({
     commercial_name: '',
     year: new Date().getFullYear(),
     vin: '',
-    registration_date: null,
+    registration_date: null as string | null,
     color: '',
-    engine_cc: null,
-    power_hp: null,
-    torque_nm: null,
-    transmission: null,
-    drive: null,
-    doors: null,
-    seats: null,
+    fuel_type: null as string | null,
+    technical_variant: null as string | null,
+    engine_cc: null as number | null,
+    power_hp: null as number | null,
+    torque_nm: null as number | null,
+    transmission: null as string | null,
+    drive: null as string | null,
+    doors: null as number | null,
+    seats: null as number | null,
     current_km: 0,
-    purchase_date: null,
-    purchase_price: null,
-    photo: null,
-    eco_label: null,
-    emissions_co2: null,
-    official_consumption: null,
+    purchase_date: null as string | null,
+    purchase_price: null as number | null,
+    photo: null as File | null,
+    eco_label: null as string | null,
+    emissions_co2: null as number | null,
+    official_consumption: null as number | null,
 });
 
+const firstStepWithErrors = (errors: Record<string, string>): string | null => {
+    const failedFields = Object.keys(errors).map(key => key.replace(/^specs\./, ''));
+    return fieldsByStep.find(({ fields }) => fields.some(field => failedFields.includes(field)))?.step ?? null;
+};
+
 const submit = () => {
-    const formData = new FormData();
-
-    Object.keys(form).forEach(key => {
-        const value = form[key];
-        if (key === 'photo' && value instanceof File) {
-            formData.append('photo', value);
-        } else if (value !== null && value !== undefined) {
-            formData.append(key, value);
-        }
-    });
-
     form.post(route('vehicles.store'), {
         forceFormData: true,
-        onSuccess: () => {
-            form.reset();
-            wizardRef.value?.goToStep(wizardSteps[0].id);
+        onError: (errors) => {
+            const failedStep = firstStepWithErrors(errors);
+            if (failedStep) wizardRef.value?.goToStep(failedStep);
         },
     });
 };
 
 const loadIcons = async () => {
-  const { Car, Settings, Image, FileText, ShoppingBag, CheckCircle2 } = await import('lucide-vue-next')
+  const { Car, Settings, Image, ShoppingBag, CheckCircle2 } = await import('lucide-vue-next');
+  const icons = { Car, Settings, Image, ShoppingBag, CheckCircle2 };
   wizardSteps.forEach(step => {
-    const icons = { Car, Settings, Image, FileText, ShoppingBag, CheckCircle2 }
-    step.icon = icons[step.icon as keyof typeof icons] || Car
-  })
-}
+    step.icon = icons[step.icon as keyof typeof icons] || Car;
+  });
+};
 
-loadIcons()
+loadIcons();
 </script>
 
 <template>
@@ -115,6 +135,7 @@ loadIcons()
         <template #basic_data="{ nextStep, prevStep }">
           <BasicData
             v-model="form"
+            :garages="garages"
             @next="nextStep"
             @submit="submit"
           />
@@ -130,14 +151,6 @@ loadIcons()
 
         <template #photos="{ nextStep, prevStep }">
           <Photos
-            v-model="form"
-            @next="nextStep"
-            @submit="submit"
-          />
-        </template>
-
-        <template #documents="{ nextStep, prevStep }">
-          <Documents
             v-model="form"
             @next="nextStep"
             @submit="submit"

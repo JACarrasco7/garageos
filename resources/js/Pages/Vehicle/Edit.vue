@@ -1,7 +1,9 @@
 ﻿<script setup lang="ts">
+import { computed } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
+import BrandModelFields from '@/Components/BrandModelFields.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Button } from '@/Components/ui/button'
@@ -53,6 +55,11 @@ const form = useForm({
   transmission: props.vehicle.specs?.transmission || '',
 })
 
+const transmissionError = computed(() => {
+  const errors = form.errors as Record<string, string | undefined>
+  return errors.transmission ?? errors['specs.transmission']
+})
+
 const submit = () => {
   form.put(route('vehicles.update', props.vehicle.id))
 }
@@ -78,29 +85,11 @@ const submit = () => {
 
       <CardContent>
         <form @submit.prevent="submit" class="space-y-4">
-          <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <Label for="brand">Marca</Label>
-              <Input
-                id="brand"
-                v-model="form.brand"
-                type="text"
-                required
-              />
-              <p v-if="form.errors.brand" class="text-sm text-destructive">{{ form.errors.brand }}</p>
-            </div>
-
-            <div class="space-y-2">
-              <Label for="model">Modelo</Label>
-              <Input
-                id="model"
-                v-model="form.model"
-                type="text"
-                required
-              />
-              <p v-if="form.errors.model" class="text-sm text-destructive">{{ form.errors.model }}</p>
-            </div>
-          </div>
+          <BrandModelFields
+            v-model:brand="form.brand"
+            v-model:model="form.model"
+            :errors="form.errors"
+          />
 
           <div class="grid grid-cols-2 gap-4">
             <div class="space-y-2">
@@ -180,15 +169,16 @@ const submit = () => {
               <div class="space-y-2">
                 <Label for="transmission">Transmisión</Label>
                 <Select v-model="form.transmission">
-                  <SelectTrigger>
+                  <SelectTrigger :class="{ 'border-destructive': transmissionError }">
                     <SelectValue placeholder="Seleccionar" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Seleccionar</SelectItem>
                     <SelectItem value="manual">Manual</SelectItem>
-                    <SelectItem value="automatic">Automático</SelectItem>
+                    <SelectItem value="automatico">Automático</SelectItem>
+                    <SelectItem value="cvt">CVT</SelectItem>
                   </SelectContent>
                 </Select>
+                <p v-if="transmissionError" class="text-sm text-destructive">{{ transmissionError }}</p>
               </div>
             </div>
           </div>
