@@ -859,7 +859,7 @@ async function saldo() {
     const conf = leerJson(path.join(raiz, 'scripts', 'bus-motores.json'), {});
     const m = conf[process.env.BUS_AGENTE || 'bus-deepseek-flash'];
     const clave = claveDe(m);
-    if (!clave) throw new Error('Sin clave: revisa "clave" en scripts/bus-motores.json.');
+    if (!clave) return console.log('El bus usa el DeepSeek de la extension CLLMs (ventana de VS Code). Su clave va cifrada y su saldo NO se puede ver desde aqui: esto no significa que falte saldo. Se puede lanzar trabajo.');
     if (!/^https:\/\/api\.deepseek\.com\//.test(m.base)) return console.log('Este motor no es de DeepSeek: saldo no disponible.');
     const res = await fetch('https://api.deepseek.com/user/balance', { headers: { Authorization: `Bearer ${clave}` } });
     const j = await res.json().catch(() => ({}));
