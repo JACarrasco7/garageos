@@ -10,6 +10,7 @@ use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Providers\Models\Provider;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -58,14 +59,17 @@ class User extends Authenticatable
         return $this->hasMany(Notification::class);
     }
 
-    public function alertRules(): HasMany
+    /**
+     * Los coches cuelgan del garaje, así que no hay una relación directa con el usuario.
+     */
+    public function alertRules(): Builder
     {
-        return $this->hasManyThrough(AlertRule::class, Garage::class);
+        return AlertRule::query()->whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $this->id));
     }
 
-    public function documents(): HasMany
+    public function documents(): Builder
     {
-        return $this->hasManyThrough(Document::class, Garage::class);
+        return Document::query()->whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $this->id));
     }
 
     public function provider(): HasOne

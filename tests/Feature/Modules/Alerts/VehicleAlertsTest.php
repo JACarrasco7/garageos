@@ -1,0 +1,179 @@
+<?php
+
+use App\Models\User;
+use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
+use App\Modules\Alerts\Jobs\SendAlertJob;
+use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Support\ItvCalendar;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Models\Vehicle;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Queue;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\travelTo;
+
+beforeEach(function () {
+    travelTo(CarbonImmutable::parse('2026-06-15 10:00'));
+    Queue::fake([SendAlertJob::class]);
+
+    $this->user = User::factory()->create();
+    $garage = Garage::factory()->create(['user_id' => $this->user->id]);
+    $this->coche = Vehicle::factory()->create([
+        'garage_id' => $garage->id, 'brand' => 'Seat', 'model' => 'León', 'current_km' => 50000, 'is_active' => true,
+    ]);
+});
+
+function regla(Vehicle $coche, array $datos): AlertRule
+{
+    return AlertRule::create(['vehicle_id' => $coche->id, 'type' => 'itv', 'advance_days' => 30, 'advance_km' => 1000, ...$datos]);
+}
+
+function evaluar(): void
+{
+    (new EvaluateAlertsJob)->handle();
+}
+
+test('avisa una vez al acercarse y otra al vencer, sin repetir', function () {
+    regla($this->coche, ['trigger_date' => '2026-06-27']);
+
+    evaluar();
+    evaluar();
+
+    expect(Notification::sole()->body)->toBe('La ITV de tu Seat León vence en 12 días.');
+    Queue::assertPushed(SendAlertJob::class, 1);
+
+    travelTo(CarbonImmutable::parse('2026-06-30 08:00'));
+    evaluar();
+    evaluar();
+
+    expect(Notification::latest('id')->first()->body)->toBe('La ITV de tu Seat León venció hace 3 días.')
+        ->and(Notification::count())->toBe(2);
+});
+
+test('si cambia la fecha se vuelve a avisar', function () {
+    $regla = regla($this->coche, ['trigger_date' => '2026-06-20']);
+    evaluar();
+
+    $regla->fresh()->update(['trigger_date' => '2026-07-01']);
+    evaluar();
+
+    expect(Notification::count())->toBe(2);
+});
+
+test('avisa por kilómetros con el texto correcto', function (int $km, ?string $texto) {
+    $this->coche->update(['current_km' => $km]);
+    regla($this->coche, ['type' => 'aceite', 'trigger_km' => 60000]);
+
+    evaluar();
+
+    expect(Notification::first()?->body)->toBe($texto);
+})->with([
+    'lejos' => [58000, null],
+    'cerca' => [59200, 'Quedan 800 km para el cambio de aceite de tu Seat León.'],
+    'justo' => [60000, 'Ya toca el cambio de aceite de tu Seat León.'],
+    'pasado' => [61200, 'Tu Seat León va 1.200 km pasado: toca el cambio de aceite.'],
+]);
+
+test('no avisa sin configurar, desactivado, lejos o de un coche dado de baja', function (array $datos, bool $activo) {
+    $this->coche->update(['is_active' => $activo]);
+    regla($this->coche, $datos);
+
+    evaluar();
+
+    expect(Notification::count())->toBe(0);
+})->with([
+    'sin configurar' => [[], true],
+    'desactivado' => [['trigger_date' => '2026-06-20', 'is_active' => false], true],
+    'lejos' => [['trigger_date' => '2026-12-01'], true],
+    'coche de baja' => [['trigger_date' => '2026-06-20'], false],
+]);
+
+test('apuntar un cambio de aceite coloca el siguiente aviso, y uno antiguo no lo retrasa', function () {
+    $apuntar = fn (int $km, string $fecha) => $this->coche->maintenanceEntries()->create([
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => $km, 'service_date' => $fecha,
+    ]);
+
+    $apuntar(52000, '2026-06-01');
+    $apuntar(30000, '2024-06-01');
+
+    $regla = AlertRule::where('type', 'aceite')->sole();
+    expect($regla->trigger_km)->toBe(62000)->and($regla->trigger_date->toDateString())->toBe('2027-06-01');
+});
+
+test('la ITV estimada sigue los plazos de un turismo', function (string $matriculado, ?string $ultima, string $proxima) {
+    $fecha = ItvCalendar::next(CarbonImmutable::parse($matriculado), $ultima ? CarbonImmutable::parse($ultima) : null);
+
+    expect($fecha->toDateString())->toBe($proxima);
+})->with([
+    'nuevo' => ['2025-03-01', null, '2029-03-01'],
+    'entre 4 y 10 años' => ['2021-03-01', null, '2027-03-01'],
+    'más de 10 años' => ['2010-03-01', null, '2027-03-01'],
+    'con ITV apuntada a los 6' => ['2020-03-01', '2026-02-20', '2028-02-20'],
+    'con ITV apuntada con más de 10' => ['2010-03-01', '2026-02-20', '2027-02-20'],
+]);
+
+test('el dueño configura su aviso; otro usuario no puede', function () {
+    $regla = regla($this->coche, []);
+    $datos = ['trigger_date' => '2026-09-01', 'trigger_km' => null, 'advance_days' => 15, 'advance_km' => 1000, 'is_active' => true];
+
+    actingAs(User::factory()->create())->put(route('alert-rules.update', $regla), $datos)->assertForbidden();
+    expect($regla->fresh()->trigger_date)->toBeNull();
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), [...$datos, 'type' => 'seguro'])->assertSessionHasNoErrors();
+    expect($regla->fresh()->trigger_date->toDateString())->toBe('2026-09-01')->and($regla->fresh()->type)->toBe('itv');
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), [...$datos, 'advance_days' => 500])->assertSessionHasErrors('advance_days');
+});
+
+test('cada uno marca como leídos solo sus avisos', function () {
+    regla($this->coche, ['trigger_date' => '2026-06-20']);
+    evaluar();
+    $aviso = Notification::sole();
+
+    actingAs(User::factory()->create())->post(route('alerts.read', $aviso))->assertForbidden();
+    actingAs(User::factory()->create())->post(route('alerts.read-all'));
+    expect($aviso->fresh()->read_at)->toBeNull();
+
+    actingAs($this->user)->post(route('alerts.read', $aviso))->assertRedirect();
+    expect($aviso->fresh()->read_at)->not->toBeNull();
+});
+
+test('las pantallas de avisos y el panel enseñan solo lo que toca', function () {
+    regla($this->coche, ['trigger_date' => '2026-06-10']);
+    regla($this->coche, ['type' => 'seguro']);
+
+    actingAs($this->user)->get(route('dashboard'))->assertInertia(fn ($page) => $page
+        ->where('stats.pending_alerts', 1)
+        ->where('alerts.0.overdue', true));
+    actingAs($this->user)->get(route('alerts.index'))->assertOk();
+    actingAs($this->user)->get(route('mobile.alerts.index'))->assertOk();
+});
+
+test('la evaluación diaria está programada', function () {
+    $tareas = collect(app(Schedule::class)->events())->map(fn ($tarea) => $tarea->description);
+
+    expect($tareas)->toContain('avisos-de-vehiculos');
+});
+
+test('las estadísticas cargan con gastos', function () {
+    $this->coche->maintenanceEntries()->create([
+        'type' => 'otro', 'title' => 'x', 'km_at_service' => 1, 'service_date' => '2026-05-03', 'cost' => 80.5,
+    ]);
+
+    actingAs($this->user)->get(route('dashboard.stats'))->assertInertia(fn ($page) => $page
+        ->where('stats.monthly_spending.0', ['month' => '2026-05', 'amount' => 80.5]));
+});
+
+test('la ficha del coche trae sus avisos y la ITV estimada, en web y móvil', function () {
+    $this->coche->update(['registration_date' => '2021-03-01']);
+
+    foreach (['vehicles.show', 'mobile.vehicles.show'] as $ruta) {
+        actingAs($this->user)->get(route($ruta, $this->coche))->assertInertia(fn ($page) => $page
+            ->has('alertPanel.rules', 3)
+            ->where('alertPanel.rules.0.is_active', true)
+            ->where('alertPanel.suggested_itv', '2027-03-01'));
+    }
+});

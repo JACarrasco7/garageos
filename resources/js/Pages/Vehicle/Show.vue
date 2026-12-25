@@ -4,6 +4,7 @@ import { Head, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -19,6 +20,7 @@ import {
   Car,
   Image as ImageIcon,
   Share2,
+  Bell,
 } from 'lucide-vue-next'
 import { cn } from '@/lib/utils'
 
@@ -52,6 +54,7 @@ interface Vehicle {
 const props = defineProps<{
   vehicle: Vehicle
   shareUrl: string
+  alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
 }>()
 
 const copied = ref(false)
@@ -92,6 +95,7 @@ const tabs = [
   { id: 'photos', label: 'Fotos', icon: ImageIcon },
   { id: 'documents', label: 'Documentos', icon: FileText },
   { id: 'maintenance', label: 'Mantenimiento', icon: Wrench },
+  { id: 'alerts', label: 'Avisos', icon: Bell },
   { id: 'share', label: 'Compartir', icon: Share2 },
 ]
 
@@ -297,6 +301,11 @@ const ecoLabelColors: Record<string, string> = {
             </Button>
           </div>
         </CardContent>
+      </PageCard>
+
+      <!-- Tab: Avisos -->
+      <PageCard v-show="activeTab === 'alerts'" class="alerts-tab" title="Avisos">
+        <VehicleAlerts :panel="props.alertPanel" />
       </PageCard>
 
       <!-- Tab: Compartir -->

@@ -3,6 +3,7 @@
 namespace App\Modules\Alerts\Listeners;
 
 use App\Modules\Alerts\Events\AlertTriggered;
+use App\Modules\Alerts\Jobs\SendAlertJob;
 use App\Modules\Alerts\Jobs\SendPushJob;
 use App\Modules\Alerts\Models\Notification;
 
@@ -11,37 +12,22 @@ class SendNotification
     public function handle(AlertTriggered $event): void
     {
         $rule = $event->rule;
-        $vehicle = $rule->vehicle;
-        $user = $vehicle->garage->user;
+        $user = $rule->vehicle->garage->user;
 
-        // Crear notificación in-app
-        Notification::create([
+        $notification = Notification::create([
             'user_id' => $user->id,
-            'vehicle_id' => $vehicle->id,
+            'vehicle_id' => $rule->vehicle_id,
             'type' => $rule->type,
-            'title' => ucfirst($rule->type).' - '.$vehicle->brand.' '.$vehicle->model,
-            'body' => $this->getMessage($rule, $vehicle),
+            'title' => $rule->title(),
+            'body' => $rule->message(),
             'channel' => 'in_app',
+            'data' => ['rule_id' => $rule->id, 'target' => $rule->target(), 'stage' => $event->stage],
         ]);
 
-        // Enviar push notification (queued)
-        SendPushJob::dispatch($user, $rule);
-    }
+        SendAlertJob::dispatch($notification);
 
-    private function getMessage($rule, $vehicle): string
-    {
-        if ($rule->trigger_date) {
-            $days = now()->diffInDays($rule->trigger_date, false);
-
-            return "El {$rule->type} del {$vehicle->brand} {$vehicle->model} vence en {$days} días";
+        if ($user->fcm_token) {
+            SendPushJob::dispatch($user, $rule);
         }
-
-        if ($rule->trigger_km) {
-            $remaining = $rule->trigger_km - $vehicle->current_km;
-
-            return "El {$vehicle->brand} {$vehicle->model} necesita {$rule->type} en {$remaining} km";
-        }
-
-        return "Mantenimiento pendiente: {$rule->type}";
     }
 }

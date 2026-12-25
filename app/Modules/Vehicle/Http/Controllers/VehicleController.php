@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Actions\RecommendServicePackAction;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
@@ -98,7 +99,6 @@ class VehicleController extends Controller
             'photos' => fn ($q) => $q->orderBy('sort_order'),
             'documents' => fn ($q) => $q->latest()->limit(10),
             'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
-            'alertRules' => fn ($q) => $q->where('is_active', true),
         ]);
 
         $recommendedPack = app(RecommendServicePackAction::class)->execute($vehicle);
@@ -107,6 +107,7 @@ class VehicleController extends Controller
             'vehicle' => array_merge($vehicle->toArray(), [
                 'recommended_service_pack' => $recommendedPack?->load('affiliateLinks'),
             ]),
+            'alertPanel' => VehicleAlertPanel::for($vehicle),
         ]);
     }
 
@@ -130,12 +131,12 @@ class VehicleController extends Controller
             'photos',
             'documents' => fn ($q) => $q->latest()->limit(10),
             'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
-            'alertRules' => fn ($q) => $q->where('is_active', true),
         ]);
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
+            'alertPanel' => VehicleAlertPanel::for($vehicle),
         ]);
     }
 

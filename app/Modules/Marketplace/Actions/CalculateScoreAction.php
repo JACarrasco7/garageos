@@ -2,6 +2,7 @@
 
 namespace App\Modules\Marketplace\Actions;
 
+use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Vehicle\Models\Vehicle;
 
 class CalculateScoreAction
@@ -33,12 +34,11 @@ class CalculateScoreAction
             $score += 5;
         }
 
-        // -10 si tiene alertas activas sin resolver
-        $pendingAlerts = $vehicle->alertRules()
-            ->where('is_active', true)
-            ->whereNull('last_triggered')
-            ->count();
-        if ($pendingAlerts > 0) {
+        // -10 si tiene algún aviso vencido
+        $hasOverdue = $vehicle->alertRules()->active()->configured()->get()
+            ->contains(fn (AlertRule $rule) => $rule->setRelation('vehicle', $vehicle)->stage() === AlertRule::STAGE_OVERDUE);
+
+        if ($hasOverdue) {
             $score -= 10;
         }
 

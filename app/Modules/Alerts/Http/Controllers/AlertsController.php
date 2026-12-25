@@ -2,29 +2,53 @@
 
 namespace App\Modules\Alerts\Http\Controllers;
 
+use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Http\Requests\UpdateAlertRuleRequest;
+use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class AlertsController
+class AlertsController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response
     {
-        $user = $request->user();
-
         return Inertia::render('Alerts/Index', [
-            'alerts' => $user?->notifications()->latest()->paginate(10),
+            'alerts' => $request->user()->notifications()->latest()->paginate(10),
+            'unread' => $request->user()->notifications()->unread()->count(),
         ]);
     }
 
     public function mobileIndex(Request $request): Response
     {
-        $user = $request->user();
-
-        $alerts = $user?->alertRules()->with('vehicle')->where('is_active', true)->get();
-
         return Inertia::render('Mobile/Alerts/Index', [
-            'alerts' => $alerts,
+            'alerts' => $request->user()->notifications()->latest()->limit(50)->get(),
+            'unread' => $request->user()->notifications()->unread()->count(),
         ]);
+    }
+
+    public function update(UpdateAlertRuleRequest $request, AlertRule $rule): RedirectResponse
+    {
+        $rule->update($request->validated());
+
+        return back()->with('success', 'Aviso guardado.');
+    }
+
+    public function markRead(Request $request, Notification $notification): RedirectResponse
+    {
+        abort_unless($notification->user_id === $request->user()->id, 403);
+
+        $notification->markAsRead();
+
+        return back();
+    }
+
+    public function markAllRead(Request $request): RedirectResponse
+    {
+        $request->user()->notifications()->unread()->update(['read_at' => now()]);
+
+        return back();
     }
 }

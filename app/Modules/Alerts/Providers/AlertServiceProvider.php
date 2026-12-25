@@ -4,6 +4,8 @@ namespace App\Modules\Alerts\Providers;
 
 use App\Modules\Alerts\Events\AlertTriggered;
 use App\Modules\Alerts\Listeners\SendNotification;
+use App\Modules\Alerts\Listeners\UpdateOilAlert;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +23,8 @@ class AlertServiceProvider extends ServiceProvider
             AlertTriggered::class,
             SendNotification::class
         );
+
+        MaintenanceEntry::created(fn (MaintenanceEntry $entry) => app(UpdateOilAlert::class)->handle($entry));
     }
 
     public function register(): void

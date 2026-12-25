@@ -9,6 +9,8 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::job(function () {
-    EvaluateAlertsJob::dispatch();
-})->daily()->description('Evaluate vehicle alert rules');
+// En el servidor hace falta una tarea cada minuto: php artisan schedule:run
+Schedule::job(new EvaluateAlertsJob)->dailyAt('08:00')->name('avisos-de-vehiculos')->withoutOverlapping();
+Schedule::command('import:check-plates-expiry')->dailyAt('08:10');
+Schedule::command('backup:run --only-db')->dailyAt('02:00');
+Schedule::command('backup:clean')->dailyAt('03:00');

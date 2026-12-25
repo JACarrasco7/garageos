@@ -4,57 +4,60 @@ namespace App\Modules\Alerts\Jobs;
 
 use App\Modules\Alerts\Events\AlertTriggered;
 use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
+/**
+ * Avisa una vez al entrar en el margen y otra al vencer, por cada objetivo (fecha o km).
+ */
 class EvaluateAlertsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    private const CHUNK = 200;
+
     public function handle(): void
     {
-        $rules = AlertRule::with('vehicle')
+        AlertRule::query()
             ->active()
-            ->get();
-
-        foreach ($rules as $rule) {
-            $shouldTrigger = false;
-
-            // Evaluar por fecha
-            if ($rule->trigger_date) {
-                $daysUntil = now()->diffInDays($rule->trigger_date, false);
-                if ($daysUntil <= $rule->advance_days && $daysUntil >= 0) {
-                    $shouldTrigger = true;
+            ->configured()
+            ->whereHas('vehicle', fn ($q) => $q->where('is_active', true))
+            ->with('vehicle.garage.user')
+            ->chunkById(self::CHUNK, fn ($rules) => $rules->each(function (AlertRule $rule) {
+                // Una regla con problemas no deja sin aviso a las demás.
+                try {
+                    $this->evaluate($rule);
+                } catch (Throwable $e) {
+                    report($e);
                 }
-            }
+            }));
+    }
 
-            // Evaluar por km
-            if ($rule->trigger_km && $rule->vehicle->current_km >= $rule->trigger_km - $rule->advance_km) {
-                $shouldTrigger = true;
-            }
+    private function evaluate(AlertRule $rule): void
+    {
+        $stage = $rule->stage();
 
-            if ($shouldTrigger) {
-                $lockKey = "alert_rule_lock_{$rule->id}";
-
-                if (\Cache::has($lockKey)) {
-                    continue;
-                }
-
-                \Cache::forever($lockKey, true);
-
-                if ($rule->last_triggered) {
-                    \Cache::forget($lockKey);
-                    continue;
-                }
-
-                $rule->update(['last_triggered' => now()]);
-                \Cache::forget($lockKey);
-
-                event(new AlertTriggered($rule));
-            }
+        if ($stage === null || $this->alreadySent($rule, $stage)) {
+            return;
         }
+
+        event(new AlertTriggered($rule, $stage));
+
+        $rule->update(['last_triggered' => now()]);
+    }
+
+    private function alreadySent(AlertRule $rule, string $stage): bool
+    {
+        return Notification::query()
+            ->where('vehicle_id', $rule->vehicle_id)
+            ->where('data->rule_id', $rule->id)
+            ->where('data->target', $rule->target())
+            ->where('data->stage', $stage)
+            ->exists();
     }
 }

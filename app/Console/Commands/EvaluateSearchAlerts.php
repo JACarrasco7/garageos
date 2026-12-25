@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 
 class EvaluateSearchAlerts extends Command
 {
-    protected $signature = 'alerts:evaluate {--hours=6}';
+    protected $signature = 'alerts:evaluate-searches {--hours=6}';
 
     protected $description = 'Evaluate search alerts and notify users of new listings';
 

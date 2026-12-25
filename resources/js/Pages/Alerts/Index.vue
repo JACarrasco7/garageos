@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Button } from '@/Components/ui/button';
 import WebLayout from '@/layouts/WebLayout.vue';
 import Card from '@/Components/ui/card/Card.vue';
 import CardHeader from '@/Components/ui/card/CardHeader.vue';
@@ -20,33 +20,40 @@ defineProps<{
             created_at: string;
             type: string;
         }>;
-        links: any[];
+        links: Array<{ url: string | null; label: string; active: boolean }>;
     };
+    unread: number;
 }>();
+
+const markRead = (id: number) => router.post(route('alerts.read', id), {}, { preserveScroll: true });
+const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveScroll: true });
 </script>
 
 <template>
-  <Head title="Alertas" />
+  <Head title="Avisos" />
 
   <WebLayout>
     <template #header>
-      Alertas
+      Avisos
     </template>
 
     <Card class="border backdrop-blur-xl bg-card/80">
       <CardHeader>
         <CardTitle class="text-lg font-semibold tracking-tight text-foreground">
-          Alertas y Notificaciones
+          Avisos
         </CardTitle>
+        <Button v-if="unread > 0" size="sm" variant="outline" class="self-start" @click="markAllRead">
+          Marcar todos como leídos
+        </Button>
       </CardHeader>
       <CardContent>
         <div v-if="!alerts?.data?.length" class="py-12 text-center">
           <Bell class="mx-auto h-12 w-12 text-muted-foreground/30" />
           <p class="mt-3 text-sm text-muted-foreground">
-            No tienes alertas pendientes
+            No tienes avisos
           </p>
           <p class="mt-1 text-xs text-muted-foreground/60">
-            Las alertas de mantenimiento y caducidad aparecerán aquí
+            Configura la ITV, el seguro y el aceite en la ficha de cada coche y te avisaremos aquí
           </p>
         </div>
 
@@ -89,9 +96,25 @@ defineProps<{
                   year: 'numeric',
                 }) }}
               </p>
+              <button v-if="!alert.read_at" type="button" class="text-xs text-primary underline" @click="markRead(alert.id)">
+                Marcar como leído
+              </button>
             </div>
           </div>
         </div>
+
+        <nav v-if="(alerts?.links?.length ?? 0) > 3" class="mt-6 flex flex-wrap gap-2" aria-label="Páginas">
+          <template v-for="(link, index) in alerts!.links" :key="index">
+            <Link
+              v-if="link.url"
+              :href="link.url"
+              preserve-scroll
+              class="rounded-md border px-3 py-1 text-sm"
+              :class="link.active ? 'bg-primary text-primary-foreground' : 'text-foreground'"
+              v-html="link.label"
+            />
+          </template>
+        </nav>
       </CardContent>
     </Card>
   </WebLayout>

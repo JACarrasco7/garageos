@@ -22,22 +22,19 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        $alertRules = AlertRule::with('vehicle')
-            ->whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))
-            ->where('is_active', true)
-            ->whereNull('last_triggered')
-            ->limit(5)
-            ->get();
+        // Solo lo que toca ahora: dentro del margen de aviso o ya vencido.
+        $due = $user->alertRules()->with('vehicle')->active()->configured()->get()
+            ->filter(fn (AlertRule $rule) => $rule->stage() !== null)
+            ->sortBy(fn (AlertRule $rule) => $rule->stage() === AlertRule::STAGE_OVERDUE ? 0 : 1);
 
-        $alerts = $alertRules->map(fn ($rule) => [
+        $alerts = $due->take(5)->map(fn (AlertRule $rule) => [
             'id' => $rule->id,
             'type' => $rule->type,
-            'title' => ucfirst($rule->type).' - '.$rule->vehicle->brand.' '.$rule->vehicle->model,
-            'body' => $rule->trigger_date
-                ? 'Vence: '.$rule->trigger_date->format('d/m/Y')
-                : 'Próximo mantenimiento',
+            'title' => $rule->title(),
+            'body' => $rule->message(),
+            'overdue' => $rule->stage() === AlertRule::STAGE_OVERDUE,
             'read_at' => null,
-        ]);
+        ])->values();
 
         $notifications = Notification::where('user_id', $user->id)
             ->orderByDesc('created_at')
@@ -47,10 +44,7 @@ class DashboardController extends Controller
         $stats = [
             'total_vehicles' => Vehicle::whereHas('garage', fn ($q) => $q->where('user_id', $user->id))->count(),
             'total_documents' => Document::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))->count(),
-            'pending_alerts' => AlertRule::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))
-                ->where('is_active', true)
-                ->whereNull('last_triggered')
-                ->count(),
+            'pending_alerts' => $due->count(),
         ];
 
         return Inertia::render('Dashboard', [
@@ -87,20 +81,22 @@ class DashboardController extends Controller
 
     private function getMonthlySpending($user): array
     {
+        // Se agrupa en PHP para no depender de funciones de fecha de cada base de datos.
         return MaintenanceEntry::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))
-            ->selectRaw('DATE_FORMAT(service_date, "%Y-%m") as month, SUM(cost) as amount')
-            ->groupBy('month')
-            ->orderBy('month')
-            ->limit(12)
-            ->get()
-            ->map(fn ($row) => ['month' => $row->month, 'amount' => (float) $row->amount])
+            ->whereNotNull('cost')
+            ->where('service_date', '>=', now()->startOfMonth()->subMonths(11))
+            ->orderBy('service_date')
+            ->get(['service_date', 'cost'])
+            ->groupBy(fn (MaintenanceEntry $entry) => $entry->service_date->format('Y-m'))
+            ->map(fn ($entries, string $month) => ['month' => $month, 'amount' => round((float) $entries->sum('cost'), 2)])
+            ->values()
             ->toArray();
     }
 
     private function calculateAvgCostPerKm($user): float
     {
         $totalCost = MaintenanceEntry::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))->sum('cost');
-        $totalKm = Vehicle::whereHas('garage', fn ($q) => $q->where('user_id', $user->id))->avg('current_km');
+        $totalKm = Vehicle::whereHas('garage', fn ($q) => $q->where('user_id', $user->id))->sum('current_km');
 
         return $totalKm > 0 ? round($totalCost / $totalKm, 4) : 0;
     }
@@ -120,8 +116,8 @@ class DashboardController extends Controller
             ->get();
 
         $documentsCount = Document::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))->count();
-        $alertsCount = AlertRule::whereHas('vehicle.garage', fn ($q) => $q->where('user_id', $user->id))
-            ->where('is_active', true)
+        $alertsCount = $user->alertRules()->with('vehicle')->active()->configured()->get()
+            ->filter(fn (AlertRule $rule) => $rule->stage() !== null)
             ->count();
 
         return Inertia::render('Mobile/Dashboard/Index', [

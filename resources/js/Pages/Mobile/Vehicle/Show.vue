@@ -3,8 +3,9 @@ import { Link, router } from '@inertiajs/vue3';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import VehicleAlerts from '@/Components/VehicleAlerts.vue';
 import { Head } from '@inertiajs/vue3';
-import { Car, Calendar, Fuel, Edit, Trash2, ShieldCheck, Wrench } from 'lucide-vue-next';
+import { Car, Calendar, Fuel, Edit, Trash2, Wrench } from 'lucide-vue-next';
 import { Button } from '@/Components/ui/button';
 
 interface VehicleSpec {
@@ -40,13 +41,6 @@ interface MaintenanceEntry {
   cost?: number;
 }
 
-interface AlertRule {
-  id: number;
-  type: string;
-  trigger_date?: string;
-  trigger_km?: number;
-}
-
 interface Garage {
   id: number;
   name: string;
@@ -74,22 +68,14 @@ interface Vehicle {
   photos?: Photo[];
   documents?: Document[];
   maintenanceEntries?: MaintenanceEntry[];
-  alertRules?: AlertRule[];
   recommendedServicePack?: ServicePack;
 }
 
 defineProps<{
   vehicle: Vehicle;
+  alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel'];
 }>();
 
-const typeLabels: Record<string, string> = {
-  aceite: 'Aceite',
-  filtros: 'Filtros',
-  neumaticos: 'Neumáticos',
-  frenos: 'Frenos',
-  itv: 'ITV',
-  revision_general: 'Revisión General',
-};
 </script>
 
 <template>
@@ -198,25 +184,8 @@ const typeLabels: Record<string, string> = {
       </MobileCard>
 
       <MobileCard class="p-4">
-        <h3 class="font-semibold text-foreground mb-3">Alertas activas</h3>
-        <div v-if="vehicle.alertRules && vehicle.alertRules.length > 0" class="space-y-2">
-          <div
-            v-for="alert in vehicle.alertRules"
-            :key="alert.id"
-            class="flex items-center gap-2 p-2 rounded-lg bg-amber-50 dark:bg-amber-950/20"
-          >
-            <ShieldCheck class="h-4 w-4 text-amber-600" />
-            <div class="flex-1">
-              <p class="text-sm font-medium">
-                {{ typeLabels[alert.type] || alert.type }}
-              </p>
-              <p class="text-xs text-muted-foreground">
-                {{ alert.trigger_date ? 'Caduca: ' + alert.trigger_date : 'Km: ' + alert.trigger_km }}
-              </p>
-            </div>
-          </div>
-        </div>
-        <p v-else class="text-sm text-muted-foreground">No hay alertas activas</p>
+        <h3 class="font-semibold text-foreground mb-3">Avisos</h3>
+        <VehicleAlerts :panel="alertPanel" />
       </MobileCard>
 
       <Link :href="route('mobile.vehicles.photos', vehicle.id)" class="block">
