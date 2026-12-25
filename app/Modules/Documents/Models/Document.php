@@ -7,13 +7,12 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Document extends Model implements HasMedia
+class Document extends Model
 {
     use HasFactory;
-    use InteractsWithMedia;
+
+    protected $hidden = ['file_path'];
 
     protected $fillable = [
         'vehicle_id',

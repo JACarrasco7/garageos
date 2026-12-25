@@ -20,11 +20,13 @@ class ParseDocumentJob implements ShouldQueue
 
     public function handle(): void
     {
-        $path = Storage::path($this->document->file_path);
+        $disk = Storage::disk('local');
 
-        if (! file_exists($path)) {
+        if (! $this->document->file_path || ! $disk->exists($this->document->file_path)) {
             return;
         }
+
+        $path = $disk->path($this->document->file_path);
 
         // OCR básico con Tesseract (si está disponible)
         $text = $this->extractText($path);
@@ -47,7 +49,7 @@ class ParseDocumentJob implements ShouldQueue
             return $this->extractFromPdf($path);
         }
 
-        if (in_array($ext, ['jpg', 'jpeg', 'png'])) {
+        if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
             return $this->extractFromImage($path);
         }
 

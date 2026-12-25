@@ -24,11 +24,11 @@ const handleFile = (event: Event) => {
 </script>
 
 <template>
-  <Head title="Importar Vehículos" />
+  <Head title="Importar coches" />
 
   <WebLayout>
     <template #header>
-      Importar Vehículos
+      Importar coches
     </template>
 
     <div class="max-w-2xl mx-auto space-y-6">
@@ -36,7 +36,7 @@ const handleFile = (event: Event) => {
         <template #title>
           <CardHeader>
             <CardTitle>Importar desde CSV</CardTitle>
-            <CardDescription>Sube un archivo CSV con los datos de los vehículos</CardDescription>
+            <CardDescription>Sube un archivo CSV con los datos de tus coches</CardDescription>
           </CardHeader>
         </template>
         <CardContent>
@@ -52,7 +52,7 @@ const handleFile = (event: Event) => {
                 required
               />
               <p class="text-xs text-muted-foreground mt-1">
-                Columnas: plate, brand, model, year, fuel_type, current_km
+                Columnas: matrícula, marca, modelo, año, combustible y kilómetros. Las filas repetidas o incompletas se saltan.
               </p>
             </div>
 

@@ -26,7 +26,6 @@ export interface Document {
   id: number
   type: 'factura' | 'itv' | 'seguro' | 'impuesto' | 'otro'
   title: string
-  file_path: string
   expiry_date?: string
   amount?: number
 }

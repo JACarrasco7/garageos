@@ -17,7 +17,6 @@ interface Document {
   id: number
   type: string
   title: string
-  file_path: string
   expiry_date: string | null
   amount: number | null
 }
@@ -86,8 +85,9 @@ const documentLabels: Record<string, string> = {
                   </p>
                 </div>
                 <a
-                  :href="`/storage/${doc.file_path}`"
+                  :href="route('documents.file', doc.id)"
                   target="_blank"
+                  rel="noopener"
                   class="flex items-center gap-1 text-sm text-primary hover:underline"
                 >
                   Ver <ExternalLink class="h-3 w-3" />

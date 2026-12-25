@@ -12,7 +12,6 @@ interface Document {
   id: number
   type: string
   title: string
-  file_path: string
   file_size: number
   document_date: string | null
   expiry_date: string | null
@@ -57,7 +56,7 @@ defineProps<{
 
           <div class="flex justify-end space-x-3 pt-4">
             <Button as-child>
-              <a :href="`/storage/${document.file_path}`" target="_blank">
+              <a :href="route('documents.file', document.id)" target="_blank" rel="noopener">
                 <FileText class="w-4 h-4 mr-1" />
                 Ver documento
               </a>

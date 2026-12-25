@@ -3,13 +3,12 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Actions\ImportVehiclesFromCsvAction;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use League\Csv\Reader;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class VehicleImportController extends Controller
@@ -19,31 +18,18 @@ class VehicleImportController extends Controller
         return Inertia::render('Vehicle/Import');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, ImportVehiclesFromCsvAction $action): RedirectResponse
     {
-        $validated = $request->validate([
-            'file' => ['required', 'file', 'mimes:csv,txt'],
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ]);
 
-        $csv = Reader::createFromPath($request->file('file')->getRealPath(), 'r');
-        $csv->setHeaderOffset(0);
+        $result = $action->execute($request->user(), $request->file('file')->getRealPath());
 
-        $garage = Garage::firstOrCreate(['user_id' => auth()->id()]);
-
-        foreach ($csv->getRecords() as $record) {
-            Vehicle::create([
-                'garage_id' => $garage->id,
-                'plate' => $record['plate'] ?? $record['matricula'],
-                'brand' => $record['brand'] ?? $record['marca'],
-                'model' => $record['model'] ?? $record['modelo'],
-                'year' => (int) ($record['year'] ?? $record['año']),
-                'fuel_type' => $record['fuel_type'] ?? $record['combustible'] ?? 'gasolina',
-                'current_km' => (int) ($record['current_km'] ?? $record['km'] ?? 0),
-            ]);
-        }
-
-        return redirect()->route('vehicles.index')
-            ->with('success', 'Vehículos importados correctamente');
+        return redirect()->route('vehicles.index')->with(
+            $result['imported'] > 0 ? 'success' : 'error',
+            "Coches importados: {$result['imported']}. Filas no válidas o repetidas: {$result['skipped']}.",
+        );
     }
 
     public function export(): StreamedResponse

@@ -4,6 +4,7 @@ namespace App\Modules\Documents\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreDocumentRequest extends FormRequest
 {
@@ -25,10 +26,10 @@ class StoreDocumentRequest extends FormRequest
         return [
             'type' => ['required', 'string', 'in:factura,itv,seguro,impuesto,otro'],
             'title' => ['nullable', 'string', 'max:150'],
-            'file' => ['required', 'file', 'max:5120'], // 5MB
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
             'km_at_time' => ['nullable', 'integer', 'min:0'],
             'document_date' => ['nullable', 'date'],
-            'expiry_date' => ['nullable', 'date', 'after_or_equal:document_date'],
+            'expiry_date' => ['nullable', 'date', Rule::when($this->filled('document_date'), 'after_or_equal:document_date')],
             'amount' => ['nullable', 'numeric', 'min:0'],
             'parsed_data' => ['nullable', 'array'],
         ];

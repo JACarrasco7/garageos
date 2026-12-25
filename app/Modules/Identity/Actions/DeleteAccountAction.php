@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Modules\Identity\Actions;
+
+use App\Models\User;
+use App\Modules\Documents\Models\Document;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+
+class DeleteAccountAction
+{
+    public function execute(User $user): void
+    {
+        $vehicleIds = Vehicle::whereHas('garage', fn ($q) => $q->where('user_id', $user->id))
+            ->pluck('id');
+
+        $documentPaths = Document::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
+        $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
+        $exportFiles = $this->exportFilesFor($user->id);
+
+        DB::transaction(function () use ($user, $vehicleIds) {
+            Document::whereIn('vehicle_id', $vehicleIds)->delete();
+            MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)->delete();
+            VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->delete();
+            Vehicle::whereIn('id', $vehicleIds)->delete();
+            $user->garages()->delete();
+            $user->notifications()->delete();
+            $user->subscriptions()->delete();
+            $user->forceDelete();
+        });
+
+        Storage::disk('local')->delete($documentPaths);
+        Storage::disk('local')->delete($exportFiles);
+        Storage::disk('public')->delete($photoPaths);
+        Storage::disk('public')->delete($this->thumbnailPaths($photoPaths));
+    }
+
+    private function exportFilesFor(int $userId): array
+    {
+        $pattern = sprintf('/^user-data-%d-\d{4}-\d{2}-\d{2}\.zip$/', $userId);
+
+        return collect(Storage::disk('local')->files(ExportUserDataAction::DIRECTORY))
+            ->filter(fn (string $path) => preg_match($pattern, basename($path)) === 1)
+            ->values()
+            ->all();
+    }
+
+    private function thumbnailPaths(array $photoPaths): array
+    {
+        return collect($photoPaths)
+            ->map(function (string $path) {
+                $info = pathinfo($path);
+
+                return "{$info['dirname']}/{$info['filename']}-thumb.{$info['extension']}";
+            })
+            ->all();
+    }
+}

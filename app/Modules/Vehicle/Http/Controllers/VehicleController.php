@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -199,13 +200,12 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.index')->with('success', 'Vehículo desactivado');
     }
 
-    public function generateReport(Vehicle $vehicle)
+    public function generateReport(Vehicle $vehicle, GenerateVehicleReportAction $action)
     {
         Gate::authorize('view', $vehicle->garage);
 
-        $action = new GenerateVehicleReportAction;
         $path = $action->execute($vehicle);
 
-        return response()->download(storage_path('app/public/'.$path));
+        return Storage::disk('local')->download($path);
     }
 }

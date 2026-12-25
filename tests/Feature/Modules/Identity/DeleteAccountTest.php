@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature\Modules\Identity;
+
+use App\Models\User;
+use App\Modules\Documents\Models\Document;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
+use Illuminate\Support\Facades\Storage;
+
+use function Pest\Laravel\actingAs;
+
+beforeEach(function () {
+    Storage::fake('local');
+    Storage::fake('public');
+
+    $this->user = User::factory()->create();
+    $this->garage = Garage::factory()->create(['user_id' => $this->user->id]);
+    $this->vehicle = Vehicle::factory()->create(['garage_id' => $this->garage->id]);
+
+    $this->documentPath = "documents/{$this->vehicle->id}/factura.pdf";
+    Storage::disk('local')->put($this->documentPath, 'documento');
+    $this->document = Document::create([
+        'vehicle_id' => $this->vehicle->id,
+        'type' => 'factura',
+        'title' => 'Factura',
+        'file_path' => $this->documentPath,
+        'file_size' => 9,
+        'mime_type' => 'application/pdf',
+    ]);
+    $this->maintenance = MaintenanceEntry::create([
+        'vehicle_id' => $this->vehicle->id,
+        'document_id' => $this->document->id,
+        'type' => 'aceite',
+        'title' => 'Cambio de aceite',
+        'km_at_service' => 1000,
+        'service_date' => now()->toDateString(),
+    ]);
+
+    $this->photoPath = "vehicles/{$this->vehicle->id}/photos/foto.jpg";
+    $this->thumbPath = "vehicles/{$this->vehicle->id}/photos/foto-thumb.jpg";
+    $this->photo = VehiclePhoto::factory()->create([
+        'vehicle_id' => $this->vehicle->id,
+        'file_path' => $this->photoPath,
+    ]);
+    Storage::disk('public')->put($this->photoPath, 'foto');
+    Storage::disk('public')->put($this->thumbPath, 'miniatura');
+
+    $this->exportPath = "exports/user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    Storage::disk('local')->put($this->exportPath, 'excel');
+});
+
+it('no borra nada si la contraseña es incorrecta', function () {
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'incorrecta'])
+        ->assertSessionHasErrors('current_password');
+
+    expect(User::find($this->user->id))->not->toBeNull();
+    expect(Vehicle::find($this->vehicle->id))->not->toBeNull();
+    Storage::disk('local')->assertExists($this->documentPath);
+    Storage::disk('public')->assertExists($this->photoPath);
+});
+
+it('exige la contraseña actual', function () {
+    actingAs($this->user)
+        ->delete(route('account.delete'))
+        ->assertSessionHasErrors('current_password');
+
+    expect(User::find($this->user->id))->not->toBeNull();
+});
+
+it('borra usuario, coches y ficheros sin tocar los de otro usuario', function () {
+    $otherUser = User::factory()->create();
+    $otherGarage = Garage::factory()->create(['user_id' => $otherUser->id]);
+    $otherVehicle = Vehicle::factory()->create(['garage_id' => $otherGarage->id]);
+    $otherDocumentPath = "documents/{$otherVehicle->id}/factura.pdf";
+    Storage::disk('local')->put($otherDocumentPath, 'ajeno');
+    $otherDocument = Document::create([
+        'vehicle_id' => $otherVehicle->id,
+        'type' => 'factura',
+        'title' => 'Ajena',
+        'file_path' => $otherDocumentPath,
+        'file_size' => 5,
+        'mime_type' => 'application/pdf',
+    ]);
+    $otherPhotoPath = "vehicles/{$otherVehicle->id}/photos/ajena.jpg";
+    $otherPhoto = VehiclePhoto::factory()->create([
+        'vehicle_id' => $otherVehicle->id,
+        'file_path' => $otherPhotoPath,
+    ]);
+    Storage::disk('public')->put($otherPhotoPath, 'ajena');
+    $otherExportPath = "exports/user-data-{$otherUser->id}-".now()->format('Y-m-d').'.zip';
+    Storage::disk('local')->put($otherExportPath, 'excel ajeno');
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    $this->assertGuest();
+
+    expect(User::find($this->user->id))->toBeNull();
+    expect(Vehicle::find($this->vehicle->id))->toBeNull();
+    expect(Document::find($this->document->id))->toBeNull();
+    expect(MaintenanceEntry::find($this->maintenance->id))->toBeNull();
+    expect(VehiclePhoto::find($this->photo->id))->toBeNull();
+
+    Storage::disk('local')->assertMissing($this->documentPath);
+    Storage::disk('local')->assertMissing($this->exportPath);
+    Storage::disk('public')->assertMissing($this->photoPath);
+    Storage::disk('public')->assertMissing($this->thumbPath);
+
+    expect(User::find($otherUser->id))->not->toBeNull();
+    expect(Vehicle::find($otherVehicle->id))->not->toBeNull();
+    expect(Document::find($otherDocument->id))->not->toBeNull();
+    expect(VehiclePhoto::find($otherPhoto->id))->not->toBeNull();
+    Storage::disk('local')->assertExists($otherDocumentPath);
+    Storage::disk('local')->assertExists($otherExportPath);
+    Storage::disk('public')->assertExists($otherPhotoPath);
+});
+
+it('no borra la cuenta si tiene una suscripción de pago activa', function () {
+    $this->user->subscriptions()->create([
+        'type' => 'default',
+        'stripe_id' => 'sub_activa',
+        'stripe_status' => 'active',
+        'stripe_price' => 'price_pro',
+    ]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertSessionHasErrors('subscription');
+
+    expect(User::find($this->user->id))->not->toBeNull();
+    expect(Vehicle::find($this->vehicle->id))->not->toBeNull();
+    $this->assertAuthenticatedAs($this->user);
+    Storage::disk('local')->assertExists($this->documentPath);
+});

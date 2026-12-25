@@ -1,0 +1,80 @@
+<?php
+
+namespace Tests\Feature\Modules\Identity;
+
+use App\Models\User;
+use App\Modules\Documents\Models\Document;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Support\Facades\Storage;
+use ZipArchive;
+
+use function Pest\Laravel\actingAs;
+
+beforeEach(function () {
+    Storage::fake('local');
+
+    $this->user = User::factory()->create();
+});
+
+it('genera y descarga una copia con sus datos y ficheros, sin los de otros', function () {
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['plate' => '1234BBB']);
+    Vehicle::factory()->create(['plate' => '9999ZZZ']);
+    Storage::disk('local')->put('documents/factura.pdf', 'contenido');
+    $document = Document::create([
+        'vehicle_id' => $vehicle->id,
+        'type' => 'factura',
+        'title' => '=HYPERLINK("http://malo")',
+        'file_path' => 'documents/factura.pdf',
+    ]);
+
+    actingAs($this->user)
+        ->get(route('data-export.export'))
+        ->assertOk()
+        ->assertJsonStructure(['url', 'expires_at']);
+
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    $path = "exports/{$filename}";
+
+    Storage::disk('local')->assertExists($path);
+
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path($path));
+
+    expect($zip->getFromName('coches.csv'))->toContain('1234BBB')->not->toContain('9999ZZZ')
+        ->and($zip->getFromName('documentos.csv'))->toContain("'=HYPERLINK")
+        ->and($zip->getFromName("documentos/{$document->id}-factura.pdf"))->toBe('contenido');
+
+    $zip->close();
+
+    actingAs($this->user)
+        ->get(route('data-export.download', ['file' => $filename]))
+        ->assertOk()
+        ->assertDownload($filename);
+});
+
+it('no permite descargar la copia de otro usuario', function () {
+    $other = User::factory()->create();
+    $filename = "user-data-{$other->id}-".now()->format('Y-m-d').'.zip';
+    Storage::disk('local')->put("exports/{$filename}", 'contenido');
+
+    actingAs($this->user)
+        ->get(route('data-export.download', ['file' => $filename]))
+        ->assertNotFound();
+});
+
+it('no permite descargar un fichero que no sigue el patrón exacto', function () {
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    Storage::disk('local')->put("exports/{$filename}.bak", 'contenido');
+
+    actingAs($this->user)
+        ->get(route('data-export.download', ['file' => "{$filename}.bak"]))
+        ->assertNotFound();
+});
+
+it('redirige al login si no hay sesión al exportar o descargar', function () {
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+
+    $this->get(route('data-export.export'))->assertRedirect(route('login'));
+    $this->get(route('data-export.download', ['file' => $filename]))->assertRedirect(route('login'));
+});

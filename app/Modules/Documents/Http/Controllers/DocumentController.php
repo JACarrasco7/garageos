@@ -3,8 +3,8 @@
 namespace App\Modules\Documents\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Documents\Actions\ShowDocumentFileAction;
 use App\Modules\Documents\Actions\UploadDocumentAction;
-use App\Modules\Documents\Events\DocumentUploaded;
 use App\Modules\Documents\Http\Requests\StoreDocumentRequest;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class DocumentController extends Controller
 {
@@ -60,17 +61,13 @@ class DocumentController extends Controller
         return Inertia::render('Documents/Upload', ['vehicle' => $vehicle]);
     }
 
-    public function store(StoreDocumentRequest $request, UploadDocumentAction $action): RedirectResponse
+    public function store(StoreDocumentRequest $request, Vehicle $vehicle, UploadDocumentAction $action): RedirectResponse
     {
-        $this->authorize('update', $request->vehicle->garage);
+        $this->authorize('update', $vehicle->garage);
 
-        $document = $action->execute(
-            $request->vehicle,
-            $request->validated(),
-            $request->file('file')
-        );
+        $action->execute($vehicle, $request->validated(), $request->file('file'));
 
-        return redirect()->route('vehicles.show', $request->vehicle->id)
+        return redirect()->route('vehicles.show', $vehicle->id)
             ->with('success', 'Documento subido correctamente.');
     }
 
@@ -81,6 +78,13 @@ class DocumentController extends Controller
         return Inertia::render('Documents/Show', [
             'document' => $document,
         ]);
+    }
+
+    public function file(Document $document, ShowDocumentFileAction $action): SymfonyResponse
+    {
+        $this->authorize('view', $document->vehicle->garage);
+
+        return $action->execute($document);
     }
 
     public function mobileIndex(Vehicle $vehicle): Response
@@ -104,36 +108,11 @@ class DocumentController extends Controller
         return Inertia::render('Mobile/Documents/Upload', ['vehicle' => $vehicle]);
     }
 
-    public function mobileStore(Request $request, Vehicle $vehicle): RedirectResponse
+    public function mobileStore(StoreDocumentRequest $request, Vehicle $vehicle, UploadDocumentAction $action): RedirectResponse
     {
         $this->authorize('update', $vehicle->garage);
 
-        $validated = $request->validate([
-            'type' => ['required', 'in:factura,itv,seguro,impuesto,otro'],
-            'title' => ['nullable', 'string', 'max:255'],
-            'file' => ['required', 'file', 'max:10240'],
-            'document_date' => ['nullable', 'date'],
-            'expiry_date' => ['nullable', 'date'],
-            'amount' => ['nullable', 'numeric'],
-        ]);
-
-        $file = $request->file('file');
-        $path = $file->store('documents/'.$vehicle->id, 'private');
-
-        $document = Document::create([
-            'vehicle_id' => $vehicle->id,
-            'type' => $validated['type'],
-            'title' => $validated['title'] ?? $file->getClientOriginalName(),
-            'file_path' => $path,
-            'file_size' => $file->getSize(),
-            'mime_type' => $file->getMimeType(),
-            'document_date' => $validated['document_date'],
-            'expiry_date' => $validated['expiry_date'],
-            'amount' => $validated['amount'],
-            'km_at_time' => $vehicle->current_km,
-        ]);
-
-        event(new DocumentUploaded($document));
+        $action->execute($vehicle, $request->validated(), $request->file('file'));
 
         return redirect()->route('mobile.vehicles.show', $vehicle->id)
             ->with('success', 'Documento subido correctamente.');

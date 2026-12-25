@@ -3,24 +3,19 @@
 namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Vehicle\Exports\UserDataExport;
+use App\Modules\Identity\Actions\DeleteAccountAction;
+use App\Modules\Identity\Actions\ExportUserDataAction;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Maatwebsite\Excel\Facades\Excel;
 
 class DataExportController extends Controller
 {
-    public function __construct()
+    public function export(Request $request, ExportUserDataAction $action): JsonResponse
     {
-        $this->middleware('auth');
-    }
-
-    public function export(): JsonResponse
-    {
-        $user = auth()->user();
-        $filename = "user-data-{$user->id}-".now()->format('Y-m-d').'.xlsx';
-
-        Excel::store(new UserDataExport($user->id), $filename, 'private');
+        $filename = $action->execute($request->user());
 
         return response()->json([
             'url' => route('data-export.download', ['file' => $filename]),
@@ -31,25 +26,38 @@ class DataExportController extends Controller
     public function download(string $file)
     {
         $user = auth()->user();
-        if (! Storage::disk('private')->exists($file) || ! str_contains($file, "user-data-{$user->id}-")) {
-            abort(404);
-        }
+        $pattern = sprintf('/^user-data-%d-\d{4}-\d{2}-\d{2}\.zip$/', $user->id);
 
-        return Storage::disk('private')->download($file);
+        abort_unless(
+            basename($file) === $file
+                && preg_match($pattern, $file) === 1
+                && Storage::disk('local')->exists(ExportUserDataAction::DIRECTORY.'/'.$file),
+            404
+        );
+
+        return Storage::disk('local')->download(ExportUserDataAction::DIRECTORY.'/'.$file);
     }
 
-    public function deleteAccount(): JsonResponse
+    public function deleteAccount(Request $request, DeleteAccountAction $action): RedirectResponse
     {
-        $user = auth()->user();
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+        ]);
 
-        $user->garages()->each(fn ($garage) => $garage->vehicles()->each(fn ($vehicle) => $vehicle->documents()->delete()));
-        $user->garages()->each(fn ($garage) => $garage->vehicles()->delete());
-        $user->garages()->delete();
-        $user->notifications()->delete();
-        $user->forceDelete();
+        $user = $request->user();
 
-        auth()->logout();
+        if ($user->subscribed('default')) {
+            return back()->withErrors([
+                'subscription' => 'Tienes una suscripción de pago activa. Cancélala antes de eliminar tu cuenta.',
+            ]);
+        }
 
-        return response()->json(['message' => 'Cuenta eliminada correctamente']);
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        $action->execute($user);
+
+        return redirect('/');
     }
 }

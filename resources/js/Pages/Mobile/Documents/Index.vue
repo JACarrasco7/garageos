@@ -62,7 +62,14 @@ const typeColors: Record<string, string> = {
       </div>
 
       <div v-else class="grid grid-cols-2 gap-3">
-        <div v-for="doc in documents" :key="doc.id" class="space-y-2">
+        <a
+          v-for="doc in documents"
+          :key="doc.id"
+          :href="route('documents.file', doc.id)"
+          target="_blank"
+          rel="noopener"
+          class="block space-y-2"
+        >
           <MobileCard class="p-3 relative">
             <div :class="cn('p-2 rounded-lg', typeColors[doc.type] || 'bg-muted')">
               <FileText class="h-6 w-6" />
@@ -72,7 +79,7 @@ const typeColors: Record<string, string> = {
               Vence: {{ doc.expiry_date }}
             </p>
           </MobileCard>
-        </div>
+        </a>
       </div>
     </div>
 

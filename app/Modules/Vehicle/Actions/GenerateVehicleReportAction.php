@@ -31,7 +31,7 @@ class GenerateVehicleReportAction
         ]);
 
         $filename = "reports/vehicle-{$vehicle->id}-".Str::random(8).'.pdf';
-        Storage::disk('public')->put($filename, $pdf->output());
+        Storage::disk('local')->put($filename, $pdf->output());
 
         return $filename;
     }
