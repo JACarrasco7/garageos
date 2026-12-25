@@ -15,6 +15,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Los tests no dependen de que la web este compilada (copias limpias, CI).
+        $this->withoutVite();
+
         // Run permission migrations
         $this->artisan('migrate')->run();
 
