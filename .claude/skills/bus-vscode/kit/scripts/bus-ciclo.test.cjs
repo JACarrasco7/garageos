@@ -328,7 +328,7 @@ test('integrar en una base que no es la rama del repo principal usa una copia te
     assert.match(r.g('rev-parse', '--abbrev-ref', 'HEAD').stdout, /otra/, 'el repo principal no cambia de rama');
 });
 
-test('motor sin ventana: copilot -p con modelo, sin preguntas y con denegaciones; mismo contexto reanuda sesion y copia', (t) => {
+test('motor sin ventana: copilot -p con modelo, sin preguntas y con denegaciones; mismo contexto sigue en la misma copia', (t) => {
     const r = repo(t);
     fs.mkdirSync(path.join(r.raiz, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(r.raiz, '.vscode'), { recursive: true });
@@ -345,18 +345,20 @@ test('motor sin ventana: copilot -p con modelo, sin preguntas y con denegaciones
     assert.match(a, /--allow-all-tools/);
     assert.match(a, /--no-ask-user/);
     assert.match(a, /--deny-tool=shell\(git push\)/);
-    assert.match(a, /--session-id [0-9a-f-]{36}/);
+    assert.match(a, /--trust-folder/, 'sin esto no se cargan los hooks del repo');
+    assert.doesNotMatch(a, /--session-id|--resume/, 'incompatibles con --trust-folder');
     assert.strictEqual(env.COPILOT_PROVIDER_API_KEY, 'SECRETO');
     assert.ok(!JSON.stringify(r.estado('m1')).includes('SECRETO'), 'la clave no se guarda en el bus');
     // la sesion trabaja y termina
-    const uuid = r.estado('m1').uuid;
+    const uuid = 'sesion-m1';
     r.run(['hook', 'prompt'], { session_id: uuid, prompt: 'BUS-PLAN m1: lee' });
     assert.strictEqual(r.run(['nuevo', '--id', 'm2', '--plan', 'p.md', '--en-sitio', '--contexto', 'finanzas']).status, 1, 'no se encola en un contexto ocupado');
     r.run(['hook', 'stop'], { session_id: uuid });
     r.run(['veredicto', 'ok', '--id', 'm1']);
     r.run(['nuevo', '--id', 'm2', '--plan', 'p.md', '--en-sitio', '--contexto', 'finanzas', '--agente', 'bus-deepseek-vision']);
     const [{ o: o2 }] = JSON.parse(spawnSync(process.execPath, ['-e', codigo], { encoding: 'utf8', env: r.env }).stdout);
-    assert.match(o2.args.join(' '), new RegExp(`--resume ${uuid}`), 'reanuda la misma sesion');
+    assert.match(o2.args.join(' '), /BUS-PLAN m2/);
+    assert.strictEqual(r.estado('m2').continua, 'm1');
 });
 
 test('U6: una sesion sin encargo activo no escribe en las copias del bus, pero lee', (t) => {
@@ -638,4 +640,47 @@ test('archivar aparta lo terminado y lista no lo ensena', (t) => {
     r.run(['veredicto', 'ok']);
     assert.match(r.run(['archivar', '--dias', '-1']).stdout, /Archivados 1/);
     assert.ok(fs.existsSync(path.join(r.bus, 'archivo', 'encargos', 'x1', 'encargo.json')));
+});
+
+test('ficheros con claves: bloqueados por comando y por ruta; la plantilla .env.example si se lee', (t) => {
+    const r = asignado(t);
+    const tool = (entrada) => r.run(['hook', 'tool'], { session_id: 'S', ...entrada }).stdout;
+    for (const command of ['Get-Content .env', 'cat .env.local', 'gc .vscode\\settings.json', 'del /s /q src', 'ri node_modules -r', 'rd node_modules /s /q']) {
+        assert.match(tool({ tool_input: { command } }), /"deny"/, command);
+    }
+    assert.match(tool({ tool_name: 'view', tool_input: { path: 'C:/repo/.env' } }), /"deny"/);
+    for (const command of ['Get-Content .env.example', 'npm run test', 'Get-Content src/environment.ts', 'git rm src/viejo.ts', 'rg "process.env.PORT" src']) {
+        assert.match(tool({ tool_input: { command } }), /"allow"/, command);
+    }
+});
+
+test('los ajustes con comentarios y comas finales se leen', (t) => {
+    const r = repo(t);
+    const f = path.join(r.raiz, 'a.json');
+    fs.writeFileSync(f, '\uFEFF{\n // nota "x"\n "u": "https://a/b", /* c */ "k": "v\\"1,}",\n "l": [1,2,],\n}');
+    assert.deepStrictEqual(require(SCRIPT).leerJsonc(f, null), { u: 'https://a/b', k: 'v"1,}', l: [1, 2] });
+});
+
+test('tope del PC: cuenta los encargos en marcha de los proyectos hermanos', (t) => {
+    const r = repo(t);
+    const h = repo(t);
+    fs.mkdirSync(path.join(r.raiz, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(r.raiz, 'scripts', 'bus.config.json'), JSON.stringify({ hermanos: [path.relative(r.raiz, h.raiz)], maxTotal: 1 }));
+    const otro = path.join(h.bus, 'encargos', 'z');
+    fs.mkdirSync(otro, { recursive: true });
+    const poner = (d) => fs.writeFileSync(path.join(otro, 'encargo.json'), JSON.stringify({ id: 'z', lanzado: new Date().toISOString(), ...d }));
+    poner({ fase: 'implementando' });
+    r.run(['nuevo', '--id', 'x1', '--plan', 'p.md', '--en-sitio']);
+    assert.strictEqual(vigilante(r).length, 0, 'espera a que acabe el otro proyecto');
+    poner({ fase: 'esperando' });
+    assert.strictEqual(vigilante(r).length, 1);
+});
+
+test('sin ventana: si copilot se cierra sin entregar, el encargo queda con el motivo a la vista', (t) => {
+    const r = repo(t);
+    r.run(['nuevo', '--id', 'x1', '--plan', 'p.md', '--en-sitio']);
+    fs.writeFileSync(path.join(r.bus, 'encargos', 'x1', 'encargo.json'), JSON.stringify({ ...r.estado(), motor: 'cli', fase: 'lanzado' }));
+    fs.writeFileSync(path.join(r.bus, 'encargos', 'x1', 'salida.log'), 'Error: 402 Insufficient Balance');
+    spawnSync(process.execPath, ['-e', `require(${JSON.stringify(SCRIPT)}).finCli('x1',1)`], { env: r.env });
+    assert.match(r.estado().error, /sin saldo/);
 });

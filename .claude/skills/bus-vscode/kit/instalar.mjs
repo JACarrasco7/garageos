@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const kit = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
 const opcion = (n) => { const i = argv.indexOf(`--${n}`); return i === -1 ? undefined : argv[i + 1]; };
-const destino = path.resolve(argv.find((a, i) => !a.startsWith('--') && !['--nombre', '--base', '--modelos'].includes(argv[i - 1])) || '.');
+const destino = path.resolve(argv.find((a, i) => !a.startsWith('--') && !['--nombre', '--base', '--modelos', '--clave'].includes(argv[i - 1])) || '.');
 const en = (...p) => path.join(destino, ...p);
 const hay = (...p) => fs.existsSync(en(...p));
 const leer = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
@@ -27,7 +27,7 @@ function detectar() {
     const pkg = hay('package.json') ? JSON.parse(leer(en('package.json')) || '{}') : null;
     const guion = (n) => pkg && pkg.scripts && pkg.scripts[n];
     const comp = [];
-    const conf = { copia: { copiar: [], enlazar: [], ficheros: ['.env', '.env.local', '.vscode'] } };
+    const conf = { copia: { copiar: [], enlazar: [], ficheros: ['.env', '.env.local'] } };
     const tipos = [];
     if (pkg) {
         tipos.push('node');
@@ -84,8 +84,19 @@ const base = opcion('base') || ['main', 'master'].find((r) => git('rev-parse', '
 if (!argv.includes('--doctor')) {
     for (const f of fs.readdirSync(path.join(kit, 'scripts')).filter((x) => !x.endsWith('.test.cjs'))) poner(path.join(kit, 'scripts', f), `scripts/${f}`);
     if (!hay('scripts', 'bus.config.json')) {
-        const c = { nombre, base, maxSesiones: 2, diasArchivo: 3, comprobaciones: det.comprobaciones, verificar: det.verificar ?? null, publicar: null, ordenes: {}, copia: det.conf.copia };
+        const c = { nombre, base, maxSesiones: 1, hermanos: 'auto', maxTotal: 2, diasArchivo: 3, comprobaciones: det.comprobaciones, verificar: det.verificar ?? null, publicar: null, ordenes: {}, copia: det.conf.copia };
         poner(null, 'scripts/bus.config.json', { texto: `${JSON.stringify(c, null, 2)}\n` });
+    }
+    if (!hay('scripts', 'bus-motores.json')) {
+        // Motor sin ventana: se hereda del primer proyecto vecino que lo tenga activo (misma ruta relativa a la clave).
+        const padre = path.dirname(destino);
+        const vecino = fs.readdirSync(padre).map((n) => path.join(padre, n, 'scripts', 'bus-motores.json')).find((f) => /"activo":\s*true/.test(leer(f)) && /"clave":\s*"\.\.\//.test(leer(f)));
+        const clave = opcion('clave');
+        const texto = clave || !vecino
+            ? `${JSON.stringify({ 'bus-deepseek-flash': { tipo: 'openai', base: 'https://api.deepseek.com/v1', modelo: 'deepseek-flash', clave: clave || '', activo: !!clave } }, null, 2)}\n`
+            : leer(vecino);
+        poner(null, 'scripts/bus-motores.json', { texto });
+        if (!clave && !vecino) avisos.push('Sin motor: indica --clave "ruta/fichero.json#campo" para trabajar sin ventana (nunca la clave en si).');
     }
     const modelos = opcion('modelos') || "'DeepSeek-V4.1-Flash (CLLMs)', 'DeepSeek-V4.1-Flash', 'deepseek-flash'";
     const agente = leer(path.join(kit, 'plantillas', 'trabajador.agent.md')).replaceAll('{{AGENTE}}', 'bus-deepseek-flash').replace('{{MODELOS}}', modelos).replace('{{NOMBRE}}', nombre);
@@ -113,8 +124,10 @@ for (const [ok, texto] of [
     [hay('.github', 'agents', 'bus-deepseek-flash.agent.md'), 'agente trabajador'],
     [git('check-ignore', '-q', '_tmp/x').status === 0, '_tmp/ ignorado por git'],
     [orden('git') && orden('node'), 'git y node'],
-    [orden('code'), 'comando `code` de VS Code (mirar en tu PC, no en la nube)'],
+    [orden('code'), 'comando `code` de VS Code (solo para el modo con ventana; mirar en tu PC)'],
+    [orden('copilot'), 'Copilot CLI para trabajar sin ventana (mirar en tu PC): npm i -g @github/copilot'],
+    [/"activo":\s*true/.test(leer(en('scripts', 'bus-motores.json'))), 'motor sin ventana activo (scripts/bus-motores.json)'],
 ]) console.log(`${ok ? 'OK  ' : 'FALTA'} ${texto}`);
 if (git('status', '--porcelain').stdout.trim()) avisos.push('Hay cambios sin commitear: commitea el bus antes del primer encargo (las copias parten del último commit).');
 for (const a of avisos) console.log(`AVISO ${a}`);
-console.log('\nFalta en tu PC, una sola vez: doble clic en scripts\\bus-instalar.bat y abrir la carpeta en VS Code (confiar en ella).');
+console.log('\nFalta en tu PC, una sola vez: doble clic en scripts\\bus-instalar.bat. Con el motor activo no hace falta abrir VS Code.');

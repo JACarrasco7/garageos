@@ -16,8 +16,9 @@
     ],
     "ficheros": [
       ".env",
-      ".env.local",
-      ".vscode"
+      ".env.local"
     ]
-  }
+  },
+  "hermanos": "auto",
+  "maxTotal": 2
 }

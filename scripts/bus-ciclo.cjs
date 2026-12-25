@@ -89,6 +89,8 @@ const CONF = (() => {
         ordenes: {},
         verificar: null,
         publicar: null,
+        hermanos: [], // otros proyectos con bus en este PC: rutas relativas o 'auto' (carpetas vecinas); comparten maxTotal
+        maxTotal: 2,
         ...propio,
         copia: { copiar: ['vendor'], enlazar: ['node_modules'], ficheros: ['.env', '.vscode'], ...(propio.copia || {}) },
     };
@@ -248,7 +250,7 @@ function nuevo(argv) {
     const e = {
         id, fase: 'pendiente', destino, agente, aislado, base, rama: aislado ? `bus/${id}` : null, contexto,
         ventana: argv.includes('--ventana'),
-        ...(previo2 ? { reanudar: previo2.sesion, uuid: previo2.sesion } : {}),
+        ...(previo2 ? { continua: previo2.id } : {}),
         ...(previo2 && previo2.aislado && aislado ? { rama: previo2.rama, copiaFija: previo2.copia } : {}),
         // Mismo id con --forzar: se reutiliza su copia y su rama si siguen ahi (no se pierde el trabajo hecho).
         ...(!previo2 && previo && previo.aislado && aislado && !previo.limpiado && (previo.copia || previo.copiaFija) && fs.existsSync(previo.copia || previo.copiaFija)
@@ -484,6 +486,8 @@ const TIPOS = {
         const m = motorDe(process.env.BUS_AGENTE || 'bus-deepseek-flash');
         return m ? ['copilot', ['-p', 'Responde solo: LISTO', '--model', m.modelo, '--no-ask-user', '--log-level', 'error'], m.env] : ['where', ['copilot']];
     } },
+    'guardar-bus': { min: 10, cmd: () => ['node', [path.join(raiz, 'scripts', 'bus-ciclo.cjs'), 'guardar-bus']] },
+    saldo: { min: 1, cmd: () => ['node', [path.join(raiz, 'scripts', 'bus-ciclo.cjs'), 'saldo']] },
     'ayuda-proveedores': { min: 2, cmd: () => ['copilot', ['help', 'providers']] },
     'ayuda-permisos': { min: 2, cmd: () => ['copilot', ['help', 'permissions']] },
     // Mantenimiento de herramientas (7-dic): Boost al dia y diagnostico del Agent Host de VS Code.
@@ -812,16 +816,59 @@ function escribirEstado() {
 const DENIEGOS_CLI = [
     'shell(git push)', 'shell(git rebase)', 'shell(git reset)', 'shell(git clean)', 'shell(git checkout)', 'shell(git switch)',
     'shell(git branch)', 'shell(git worktree)', 'shell(git tag)', 'shell(git filter-branch)', 'shell(rm)', 'shell(Remove-Item)',
-    'write(.env)',
+    'write(.env)', 'read(.env)', 'read(.env.local)',
+    // Alias de borrado de Windows: en una copia, node_modules es un enlace al real. Para borrar, `git rm`.
+    'shell(del)', 'shell(erase)', 'shell(rd)', 'shell(rmdir)', 'shell(ri)',
 ];
+// Herramientas que un encargo no necesita: menos contexto en cada peticion y sin subagentes.
+const SIN_HERRAMIENTAS_CLI = [
+    'task', 'run_dynamic_workflow', 'dynamic_workflows_manage', 'write_agent', 'read_agent', 'list_agents', 'image_generation',
+    'web_fetch', 'web_search', 'fetch_copilot_cli_documentation', 'semantic_code_search', 'session_store_sql', 'sql',
+];
+
+/** Lee JSON con comentarios y comas finales (los ajustes de VS Code los llevan). */
+function leerJsonc(ruta, defecto) {
+    let texto;
+    try {
+        texto = fs.readFileSync(ruta, 'utf8').replace(/^\uFEFF/, '');
+    } catch {
+        return defecto;
+    }
+    const limpio = texto
+        .replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, cadena) => cadena || '')
+        .replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, cadena) => cadena || '');
+    try {
+        return JSON.parse(limpio);
+    } catch {
+        return defecto;
+    }
+}
+
+function claveDe(m) {
+    const [fichero, campo] = String((m && m.clave) || '').split('#');
+    const datos = fichero && campo ? leerJsonc(path.resolve(raiz, fichero), {}) : {};
+    return (campo && datos[campo]) || null;
+}
+
+/** Saldo de la API del motor (solo cifras: la clave no se escribe en ningun sitio). */
+async function saldo() {
+    const conf = leerJson(path.join(raiz, 'scripts', 'bus-motores.json'), {});
+    const m = conf[process.env.BUS_AGENTE || 'bus-deepseek-flash'];
+    const clave = claveDe(m);
+    if (!clave) throw new Error('Sin clave: revisa "clave" en scripts/bus-motores.json.');
+    if (!/^https:\/\/api\.deepseek\.com\//.test(m.base)) return console.log('Este motor no es de DeepSeek: saldo no disponible.');
+    const res = await fetch('https://api.deepseek.com/user/balance', { headers: { Authorization: `Bearer ${clave}` } });
+    const j = await res.json().catch(() => ({}));
+    const cifras = (j.balance_infos || []).map((b) => `${b.total_balance} ${b.currency}`).join(', ') || `HTTP ${res.status}`;
+    console.log(`Saldo DeepSeek: ${cifras}${j.is_available ? '' : ' · NO DISPONIBLE: recarga antes de lanzar encargos'}`);
+    if (!j.is_available) process.exitCode = 1;
+}
 
 function motorDe(agente) {
     const conf = leerJson(path.join(raiz, 'scripts', 'bus-motores.json'), {});
     const m = conf[agente];
     if (!m || m.activo === false || !m.modelo || !/^[A-Za-z0-9._:-]{1,80}$/.test(m.modelo)) return null;
-    const [fichero, campo] = String(m.clave || '').split('#');
-    const datos = fichero ? leerJson(path.join(raiz, fichero), {}) : {};
-    const clave = campo ? datos[campo] : null;
+    const clave = claveDe(m);
     if (!clave) return null;
     return {
         modelo: m.modelo,
@@ -829,12 +876,15 @@ function motorDe(agente) {
     };
 }
 
-/** Argumentos de `copilot -p` para un encargo (solo texto validado: id, ruta del plan, modelo, uuid). */
+/** Argumentos de `copilot -p` para un encargo (solo texto validado: id, ruta del plan, modelo). */
 function argsCopilot(e, modelo) {
-    const args = ['-p', ordenTexto(e), '--model', modelo, '--allow-all-tools', '--no-ask-user', '--name', e.id];
+    const args = ['-p', ordenTexto(e), '--model', modelo, '--allow-all-tools', '--no-ask-user', '--name', e.id,
+        // Sin --trust-folder no se cargan los hooks del repo, y con ellos se pierden las protecciones del bus.
+        '--trust-folder', '--no-auto-update', '--no-color', '--disable-builtin-mcps', '--secret-env-vars=COPILOT_PROVIDER_API_KEY'];
+    for (const h of SIN_HERRAMIENTAS_CLI) args.push(`--excluded-tools=${h}`);
     for (const d of DENIEGOS_CLI) args.push(`--deny-tool=${d}`);
-    if (e.reanudar) args.push('--resume', e.reanudar);
-    else args.push('--session-id', e.uuid);
+    // --trust-folder solo vale en sesiones nuevas (incompatible con --session-id y --resume): la sesion se liga al
+    // encargo por la marca BUS-PLAN (hook prompt). Con --contexto se sigue en la misma copia y rama, sin la charla previa.
     return args;
 }
 
@@ -1122,6 +1172,71 @@ function sesionLibre(agente) {
     return s ? s.id : null;
 }
 
+/** Commit local solo de los ficheros del bus (corre en Windows, con los hooks del repo). Nunca hace push. */
+function guardarBus() {
+    const g = (...a) => spawnSync('git', a, { cwd: raiz, encoding: 'utf8', windowsHide: true });
+    const candidatos = ['scripts', '.claude/skills/bus-vscode', '.github/agents', '.github/hooks', '.ai/rules/calidad-codigo.md'];
+    const esDelBus = (f) => /^scripts\/bus[\w.-]*$|^\.claude\/skills\/bus-vscode\/|^\.github\/(agents|hooks)\/bus-|^\.ai\/rules\/calidad-codigo\.md$/.test(f) && !f.endsWith('.anterior');
+    const estado = g('status', '--porcelain', '--untracked-files=all', '--', ...candidatos.filter((c) => fs.existsSync(path.join(raiz, c)))).stdout || '';
+    const ficheros = estado.split(/\r?\n/).map((l) => l.slice(3).replace(/"/g, '')).filter(esDelBus);
+    if (!ficheros.length) return console.log('El bus ya estaba guardado.');
+    g('add', '--', ...ficheros);
+    const c = g('commit', '-m', 'chore(bus): actualiza el bus', '--', ...ficheros);
+    console.log(`${c.stdout || ''}${c.stderr || ''}`.trim().slice(-2500));
+    process.exitCode = c.status === null ? 1 : c.status;
+}
+
+/** Carpetas de los demas proyectos con bus. */
+function hermanos() {
+    if (CONF.hermanos !== 'auto') return CONF.hermanos.map((h) => path.resolve(raiz, h));
+    const padre = path.dirname(raiz);
+    return fs.readdirSync(padre).map((n) => path.join(padre, n))
+        .filter((d) => d.toLowerCase() !== raiz.toLowerCase() && fs.existsSync(path.join(d, 'scripts', 'bus-ciclo.cjs')));
+}
+
+/** Lo que hay abierto en todos los proyectos, de un vistazo. */
+function todos() {
+    for (const carpeta of [raiz, ...hermanos()]) {
+        const d = path.join(carpeta, '_tmp', 'bus', 'encargos');
+        const lista = (fs.existsSync(d) ? fs.readdirSync(d) : []).map((id) => leerJson(path.join(d, id, 'encargo.json'), null))
+            .filter((x) => x && (ACTIVAS.includes(x.fase) || x.error));
+        console.log(`${path.basename(carpeta)}: ${lista.length ? '' : 'nada pendiente'}`);
+        for (const x of lista) console.log(`  ${x.id.padEnd(26)} ${x.fase.padEnd(13)} ${x.error ? `ERROR: ${String(x.error).slice(0, 90)}` : ''}`);
+    }
+    console.log(`Trabajando ahora en el PC: ${activosEnPc()} (tope ${CONF.maxTotal})`);
+}
+
+/** Encargos trabajando ahora en este proyecto y en sus hermanos (los de mas de 3 h se dan por colgados). */
+function activosEnPc() {
+    let n = 0;
+    for (const carpeta of [raiz, ...hermanos()]) {
+        const d = path.join(carpeta, '_tmp', 'bus', 'encargos');
+        let ids = [];
+        try {
+            ids = fs.readdirSync(d);
+        } catch {
+            continue;
+        }
+        n += ids.map((id) => leerJson(path.join(d, id, 'encargo.json'), null))
+            .filter((x) => x && ['lanzado', 'implementando'].includes(x.fase) && !x.error && Date.now() - Date.parse(x.lanzado || 0) < 3 * 3600000).length;
+    }
+    return n;
+}
+
+/** Copilot CLI se cerro sin entregar (sin saldo, clave mala, fallo de red): error a la vista en vez de esperar 20 min. */
+function finCli(id, codigo) {
+    const e = encargos().find((x) => x.id === id);
+    if (!e || e.motor !== 'cli' || !['lanzado', 'implementando'].includes(e.fase)) return null;
+    const salida = cola(fEnc(id, 'salida.log'), 3000);
+    const motivo = /\b402\b|insufficient balance/i.test(salida) ? 'sin saldo en la API (402): recarga y relanza con --forzar'
+        : /\b401\b|invalid api key|authentication/i.test(salida) ? 'la API rechaza la clave (401)'
+            : `copilot termino sin entregar (codigo ${codigo}); mira salida.log`;
+    e.fase = 'pendiente';
+    e.error = motivo;
+    guardar(e);
+    return motivo;
+}
+
 function pasoVigilante(lanzar, sis = sistema) {
     if (parado()) return false;
     // Integracion: se marca «en curso» en disco antes de empezar, para que ningun otro proceso la
@@ -1240,6 +1355,8 @@ function pasoVigilante(lanzar, sis = sistema) {
     if (max > 0 && encargos().filter((x) => ['lanzado', 'implementando'].includes(x.fase) && !x.error).length >= max) return false;
     const e = encargos().find((x) => x.fase === 'pendiente' && x.destino === 'nueva' && ID_RE.test(x.id) && !x.error && !enCola(x));
     if (!e) return false;
+    // Tope del PC entero: sumando los encargos en marcha de los proyectos hermanos.
+    if (CONF.maxTotal > 0 && CONF.hermanos.length && activosEnPc() >= CONF.maxTotal) return false;
     try {
         // La ruta de la copia la decide la maquina del vigilante (el revisor puede estar en otra).
         if (e.aislado) {
@@ -1266,7 +1383,6 @@ function pasoVigilante(lanzar, sis = sistema) {
     if (m) {
         e.motor = 'cli';
         e.modelo = m.modelo;
-        if (!e.uuid) e.uuid = require('node:crypto').randomUUID();
     } else {
         e.motor = 'ventana';
     }
@@ -1426,9 +1542,13 @@ function vigilar() {
                 const salidaLog = fEnc(path.basename(orden.args[orden.args.indexOf('--name') + 1]), 'salida.log');
                 const linea = [orden.bin, ...orden.args.map(comillas)].join(' ');
                 log(`lanzando sin ventana en ${orden.cwd}: copilot -p ... --model ${orden.args[orden.args.indexOf('--model') + 1]} (${orden.agente})`);
-                const out = fs.openSync(salidaLog, 'a');
-                const hijo = spawn(linea, { cwd: orden.cwd, shell: true, windowsHide: true, detached: true, stdio: ['ignore', out, out], env: { ...process.env, ...envMotor } });
-                hijo.on('exit', (c) => log(`  -> copilot termino con codigo ${c}`));
+                // Redirige la propia shell: con descriptores heredados y detached, en Windows el log quedaba vacio.
+                const hijo = spawn(`${linea} >> "${salidaLog}" 2>&1`, { cwd: orden.cwd, shell: true, windowsHide: true, detached: true, stdio: 'ignore', env: { BUS_ESPERA_MS: '120000', ...process.env, ...envMotor } });
+                const idCli = path.basename(path.dirname(salidaLog));
+                hijo.on('exit', (c) => {
+                    const motivo = finCli(idCli, c);
+                    log(`  -> copilot termino con codigo ${c}${motivo ? `: ${motivo}` : ''}`);
+                });
                 hijo.unref();
                 return;
             }
@@ -1657,9 +1777,12 @@ const PROHIBIDO = [
     [/--force\b|--no-verify\b|\s-f\s+origin\b/, '--force / --no-verify'],
     [/artisan\s+(migrate:(fresh|reset|rollback|refresh)|db:wipe|db:seed)/, 'borrar o resembrar la base de datos'],
     [/\b(forge|envoy)\b|deploy\.sh|git\s+push/i, 'deploy'],
+    [/(^|[\s"'`\\/=(:])\.env(\.(?!example\b)[\w-]+)?(?=$|[\s"'`;|)&,])|\.bus-clave|\.vscode[\\/]+settings\.json|COPILOT_PROVIDER|\b(Get-ChildItem|gci|dir|ls)\s+env:|\bprintenv\b/i, 'leer claves o .env'],
+    [/(^|[;&|(]\s*)(rd|rmdir|del|erase)\b[^\n;&|]*\s\/s\b|\b(del|erase|ri|rm|rd|rmdir)\b[^\n;&|]*\s-r(ecurse)?\b/i, 'borrado masivo'],
     [/Remove-Item[^\n]*-Recurse|\brm\s+-rf?\s+(\/|~|\.\.|[A-Za-z]:)/i, 'borrado masivo'],
 ];
 const SESIONES_RE = /^docs\/SESIONES\.(json|md)$/;
+const FICHEROS_SECRETOS = /(^|[\\/])(\.env(\.(?!example$)[\w-]+)?|\.bus-clave\.json|\.vscode[\\/]settings\.json)$/i;
 const FICHEROS_PROTEGIDOS = /(^|[\\/])(\.env(\.[\w-]+)?|\.githooks[\\/].*|\.github[\\/]hooks[\\/].*|scripts[\\/]bus[\w.-]*\.(cjs|json|ps1|vbs|bat)|scripts[\\/]sesion\.cjs)$/;
 
 function revisarHerramienta(e, entrada) {
@@ -1672,6 +1795,7 @@ function revisarHerramienta(e, entrada) {
     const rutas = typeof input === 'object' && input ? [input.filePath, input.path, input.file_path, input.target_file].filter((r) => typeof r === 'string') : [];
     const lectura = /read|view|grep|search|list|find|fetch/i.test(String(entrada.tool_name || entrada.toolName || ''));
     const prot = rutas.find((r) => FICHEROS_PROTEGIDOS.test(r));
+    if (rutas.some((r) => FICHEROS_SECRETOS.test(r))) return 'leer o editar ficheros con claves';
     if (prot && !lectura) return `editar ${path.basename(prot)}`;
     const norm = (r) => String(r).replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
     const absoluta = (r) => /^([a-z]:)?\//i.test(String(r).replace(/\\/g, '/'));
@@ -1800,6 +1924,14 @@ function main([orden, ...resto]) {
     if (orden === 'esperar') return esperar(resto);
     if (orden === 'asegurar') return console.log(asegurarVigilante('asegurar', resto.includes('--si-hay-trabajo')) ? 'Vigilante arrancado en segundo plano.' : (vigilanteVivo() ? 'El vigilante ya esta vivo.' : 'No se arranco (PARAR o arranque en curso).'));
     if (orden === 'lista') return lista();
+    if (orden === 'todos') return todos();
+    if (orden === 'guardar-bus') return guardarBus();
+    if (orden === 'saldo') {
+        return saldo().catch((err) => {
+            console.error(err.message);
+            process.exitCode = 1;
+        });
+    }
     if (orden === 'limpiar-ramas') return limpiarRamas();
     if (orden === 'quitar-carpetas') return quitarCarpetas();
     if (orden === 'verificar') return verificarRama(resto);
@@ -1843,4 +1975,4 @@ if (require.main === module && !delegarEnPrincipal()) {
     }
 }
 
-module.exports = { motorDe, argsCopilot, pasoVigilante, pasoOrdenes, hayTrabajo, ordenChat, revisarHerramienta, tablon, sesionLibre, revisionPrevia, especialistaDe };
+module.exports = { motorDe, leerJsonc, activosEnPc, finCli, argsCopilot, pasoVigilante, pasoOrdenes, hayTrabajo, ordenChat, revisarHerramienta, tablon, sesionLibre, revisionPrevia, especialistaDe };
