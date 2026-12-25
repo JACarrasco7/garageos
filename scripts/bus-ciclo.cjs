@@ -844,10 +844,14 @@ function leerJsonc(ruta, defecto) {
     }
 }
 
+/** `clave` es una ruta "fichero.json#campo", o varias: vale la primera que tenga valor. */
 function claveDe(m) {
-    const [fichero, campo] = String((m && m.clave) || '').split('#');
-    const datos = fichero && campo ? leerJsonc(path.resolve(raiz, fichero), {}) : {};
-    return (campo && datos[campo]) || null;
+    for (const ruta of [].concat((m && m.clave) || [])) {
+        const [fichero, campo] = String(ruta).split('#');
+        const valor = fichero && campo ? leerJsonc(path.resolve(raiz, fichero), {})[campo] : null;
+        if (valor) return valor;
+    }
+    return null;
 }
 
 /** Saldo de la API del motor (solo cifras: la clave no se escribe en ningun sitio). */

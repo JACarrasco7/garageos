@@ -1,10 +1,10 @@
 {
-  "_nota": "Motor sin ventana (Copilot CLI con la API de DeepSeek). La clave se lee en el PC de la ruta indicada y no se escribe en el bus ni en los logs. activo:false = usar la ventana de VS Code.",
+  "_nota": "Sin ventana: solo si existe C:/laragon/.bus-clave.json con {\"deepseek\":\"...\"}. Mientras no exista, el bus usa la ventana de VS Code con CLLMs. La clave nunca se escribe en el bus ni en los logs.",
   "bus-deepseek-flash": {
     "tipo": "openai",
     "base": "https://api.deepseek.com/v1",
     "modelo": "deepseek-flash",
-    "clave": "../importnexcore/.vscode/settings.json#deepseek-copilot.apiKey",
+    "clave": "../../.bus-clave.json#deepseek",
     "activo": true
   }
 }
