@@ -1224,7 +1224,7 @@ function activosEnPc() {
             continue;
         }
         n += ids.map((id) => leerJson(path.join(d, id, 'encargo.json'), null))
-            .filter((x) => x && ['lanzado', 'implementando'].includes(x.fase) && !x.error && Date.now() - Date.parse(x.lanzado || 0) < 3 * 3600000).length;
+            .filter((x) => x && ['lanzado', 'implementando'].includes(x.fase) && !x.error && Date.now() - Date.parse(x.lanzado || x.creado || 0) < 3 * 3600000).length;
     }
     return n;
 }
@@ -1680,7 +1680,11 @@ function comprobacionesAuto(e, cambiados) {
     }
     const filtro = [...nombres].filter((n) => /^[A-Za-z0-9_]+$/.test(n)).slice(0, 8).join('|');
     if (filtro) ids.push(crearOrden('test', e.id, filtro, null, e.id));
-    if (cambiados.some((f) => /^resources\/js\/.*\.(vue|ts|js)$/.test(f))) ids.push(crearOrden('vue', e.id, null, null, e.id));
+    if (cambiados.some((f) => /^resources\/js\/.*\.(vue|ts|js)$/.test(f))) {
+        // Sin `vue:check` en el proyecto, se compila: es la comprobacion que siempre existe.
+        const guiones = leerJson(path.join(raiz, 'package.json'), {}).scripts || {};
+        ids.push(crearOrden(guiones['vue:check'] ? 'vue' : 'build', e.id, null, null, e.id));
+    }
     return ids;
 }
 
