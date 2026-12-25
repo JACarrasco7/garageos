@@ -14,10 +14,13 @@ defineProps<{
 <template>
     <div :class="['glass-panel-card overflow-hidden transition-all duration-300 hover:shadow-lg h-full', className]">
         <Card :class="['border-0 bg-transparent shadow-none h-full flex flex-col']">
-            <CardHeader v-if="title" class="p-5 pb-3">
-                <CardTitle>{{ title }}</CardTitle>
-            </CardHeader>
-            <CardContent :class="['p-5 pt-0 flex-1']">
+            <!-- Quien usa el slot `title` trae su propio CardHeader y CardContent, con sus márgenes. -->
+            <slot name="title">
+                <CardHeader v-if="title" class="p-5 pb-3">
+                    <CardTitle>{{ title }}</CardTitle>
+                </CardHeader>
+            </slot>
+            <CardContent :class="['flex-1', $slots.title ? 'p-0' : 'p-5 pt-0']">
                 <slot />
             </CardContent>
             <CardFooter v-if="$slots.footer" class="p-5 pt-0">

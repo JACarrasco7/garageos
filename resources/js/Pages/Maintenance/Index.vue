@@ -22,7 +22,7 @@ interface MaintenanceEntry {
   description: string | null
   km_at_service: number
   service_date: string
-  cost: number | null
+  cost: number | string | null
   is_verified: boolean
   document_id: number | null
   workshop?: { name: string } | null
@@ -34,10 +34,13 @@ defineProps<{
   entries: MaintenanceEntry[]
   stats: {
     total_cost: number
-    cost_per_km: number
+    cost_per_km: number | null
     entries_count: number
   }
 }>()
+
+const euros = (amount: number | string) =>
+  Number(amount).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
 
 const typeLabels: Record<string, string> = {
   aceite: 'Aceite',
@@ -83,7 +86,7 @@ const typeLabels: Record<string, string> = {
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-muted-foreground">Coste Total</p>
-                <p class="text-2xl font-bold text-foreground">{{ stats.total_cost?.toLocaleString() ?? 0 }} €</p>
+                <p class="text-2xl font-bold text-foreground">{{ euros(stats.total_cost) }}</p>
               </div>
               <div class="p-2 bg-primary/20 rounded-lg">
                 <Wrench class="h-5 w-5 text-primary" />
@@ -101,7 +104,7 @@ const typeLabels: Record<string, string> = {
             <div class="flex items-center justify-between">
               <div>
                 <p class="text-sm font-medium text-muted-foreground">Coste por Km</p>
-                <p class="text-2xl font-bold text-foreground">{{ stats.cost_per_km?.toFixed(2) ?? 0 }} €/km</p>
+                <p class="text-2xl font-bold text-foreground">{{ stats.cost_per_km === null ? '—' : `${euros(stats.cost_per_km)}/km` }}</p>
               </div>
               <div class="p-2 bg-accent/20 rounded-lg">
                 <Fuel class="h-5 w-5 text-accent" />
@@ -169,13 +172,13 @@ const typeLabels: Record<string, string> = {
                   </div>
                   <div class="text-right">
                     <p class="text-sm text-muted-foreground">{{ new Date(entry.service_date).toLocaleDateString('es-ES') }}</p>
-                    <p v-if="entry.cost" class="font-medium">{{ entry.cost.toLocaleString() }} €</p>
+                    <p v-if="entry.cost" class="font-medium">{{ euros(entry.cost) }}</p>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
                   <span class="flex items-center gap-1">
                     <Calendar class="h-3 w-3" />
-                    {{ entry.km_at_service.toLocaleString() }} km
+                    {{ entry.km_at_service.toLocaleString('es-ES') }} km
                   </span>
                   <a
                     v-if="entry.document_id"

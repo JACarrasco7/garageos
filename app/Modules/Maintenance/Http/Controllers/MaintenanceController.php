@@ -9,6 +9,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -31,17 +32,11 @@ class MaintenanceController extends Controller
             ->orderByDesc('service_date')
             ->get();
 
-        $totalCost = $entries->sum('cost');
-
         return Inertia::render('Maintenance/Index', [
             'vehicle' => $vehicles->first(),
             'vehicles' => $vehicles,
             'entries' => $entries,
-            'stats' => [
-                'total_cost' => $totalCost,
-                'cost_per_km' => 0,
-                'entries_count' => $entries->count(),
-            ],
+            'stats' => $this->stats($entries, $vehicles->sum('current_km')),
         ]);
     }
 
@@ -54,19 +49,23 @@ class MaintenanceController extends Controller
             ->orderByDesc('service_date')
             ->get();
 
-        $totalCost = $entries->sum('cost');
-        $costPerKm = $vehicle->current_km > 0 ? round($totalCost / $vehicle->current_km, 2) : 0;
-
         return Inertia::render('Maintenance/Index', [
             'vehicle' => $vehicle,
             'vehicles' => collect([$vehicle]),
             'entries' => $entries,
-            'stats' => [
-                'total_cost' => $totalCost,
-                'cost_per_km' => $costPerKm,
-                'entries_count' => $entries->count(),
-            ],
+            'stats' => $this->stats($entries, $vehicle->current_km),
         ]);
+    }
+
+    private function stats(Collection $entries, int $km): array
+    {
+        $totalCost = (float) $entries->sum('cost');
+
+        return [
+            'total_cost' => $totalCost,
+            'cost_per_km' => $km > 0 ? round($totalCost / $km, 2) : null,
+            'entries_count' => $entries->count(),
+        ];
     }
 
     public function create(Vehicle $vehicle): Response
