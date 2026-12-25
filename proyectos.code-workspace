@@ -1,8 +1,17 @@
 {
   "folders": [
-    { "path": "." },
-    { "path": "../importnexcore" },
-    { "path": "../app_fitness" }
+    {
+      "name": "GarageOS",
+      "path": "."
+    },
+    {
+      "name": "app_fitness",
+      "path": "../app_fitness"
+    },
+    {
+      "name": "importnexcore",
+      "path": "../importnexcore"
+    }
   ],
   "settings": {
     "files.watcherExclude": {
@@ -10,16 +19,20 @@
       "**/vendor/**": true,
       "**/storage/**": true,
       "**/public/build/**": true,
-      "**/_tmp/**": true
+      "**/_tmp/**": true,
+      "**/.next/**": true,
+      "**/android/**": true
     },
     "search.exclude": {
       "**/node_modules": true,
       "**/vendor": true,
       "**/storage": true,
       "**/public/build": true,
-      "**/_tmp": true
+      "**/_tmp": true,
+      "**/.next": true
     },
     "git.autofetch": false,
-    "extensions.autoUpdate": false
+    "extensions.autoUpdate": false,
+    "chat.defaultModel": "deepseek-flash"
   }
 }

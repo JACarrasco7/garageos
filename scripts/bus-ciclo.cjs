@@ -91,6 +91,7 @@ const CONF = (() => {
         publicar: null,
         hermanos: [], // otros proyectos con bus en este PC: rutas relativas o 'auto' (carpetas vecinas); comparten maxTotal
         maxTotal: 2,
+        ventana: null, // .code-workspace (ruta relativa): una sola ventana de VS Code para todos los proyectos
         ...propio,
         copia: { copiar: ['vendor'], enlazar: ['node_modules'], ficheros: ['.env', '.vscode'], ...(propio.copia || {}) },
     };
@@ -989,7 +990,7 @@ function ordenChat(e) {
     // lanza desde el repo principal (la carpeta de la ventana) y la sesion va a esa misma ventana.
     // Antes se enfoca la ventana que ya tiene importnexcore (`code <carpeta>` no abre otra si ya esta abierta):
     // asi el chat no cae en otra ventana (8-dic: caian en una «Sin titulo» sin carpeta ni autopilot).
-    if (e.aislado && dentroDeRaiz(e.copia)) return { comando: `code chat -r -m ${agente} "${ordenTexto(e)}"`, cwd: raiz, abrir: raiz, enfocar: true };
+    if (e.aislado && dentroDeRaiz(e.copia)) return { comando: `code chat -r -m ${agente} "${ordenTexto(e)}"`, cwd: raiz, abrir: CONF.ventana ? path.resolve(raiz, CONF.ventana) : raiz, enfocar: true };
     return { comando: `code chat -r -m ${agente} "${ordenTexto(e)}"`, cwd, abrir: e.aislado ? e.copia : null };
 }
 
@@ -1709,11 +1710,15 @@ function entregarBuzon(sesion) {
     return bloquear(`Nuevo encargo del revisor. ${ordenTexto(e)}`);
 }
 
+const normRuta = (r) => String(r).replace(/\\/g, '/').toLowerCase();
+
 function hookPrompt(entrada) {
     const sesion = entrada.session_id || entrada.sessionId;
     const prompt = String(entrada.prompt || '');
     if (!sesion) return null;
-    const e = encargos().find((x) => ['pendiente', 'lanzado'].includes(x.fase) && x.destino === 'nueva' && prompt.includes(`${MARCA} ${x.id}:`));
+    const e = encargos().find((x) => ['pendiente', 'lanzado'].includes(x.fase) && x.destino === 'nueva' && prompt.includes(`${MARCA} ${x.id}:`)
+        // En una ventana con varios proyectos corren los hooks de todos: el encargo es de quien tiene esa copia.
+        && (!x.copia || !/[\\/]_tmp[\\/]copias[\\/]/.test(prompt) || normRuta(prompt).includes(normRuta(x.copia))));
     if (e) {
         e.sesion = sesion;
         e.fase = 'implementando';
