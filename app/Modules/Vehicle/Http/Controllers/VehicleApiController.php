@@ -3,13 +3,16 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Vehicle\Http\Requests\EngineSearchRequest;
 use App\Modules\Vehicle\Services\CarDataService;
+use App\Modules\Vehicle\Services\EngineCatalogService;
 use Illuminate\Http\JsonResponse;
 
 class VehicleApiController extends Controller
 {
     public function __construct(
-        private CarDataService $carDataService
+        private CarDataService $carDataService,
+        private EngineCatalogService $engineCatalogService
     ) {}
 
     public function getBrands(): JsonResponse
@@ -20,6 +23,18 @@ class VehicleApiController extends Controller
     public function getModels(string $brand): JsonResponse
     {
         return response()->json($this->carDataService->getModels($brand));
+    }
+
+    public function getEngines(EngineSearchRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        return response()->json($this->engineCatalogService->search(
+            $data['brand'],
+            $data['model'],
+            isset($data['year']) ? (int) $data['year'] : null,
+            $data['fuel'] ?? null,
+        ));
     }
 
     public function getVersions(string $brand, string $model): JsonResponse

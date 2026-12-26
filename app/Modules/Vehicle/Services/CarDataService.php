@@ -2,8 +2,8 @@
 
 namespace App\Modules\Vehicle\Services;
 
+use App\Modules\Vehicle\Support\VehicleNameKey;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 
 class CarDataService
 {
@@ -90,9 +90,9 @@ class CarDataService
     /**
      * Nombre de la marca tal como está en el catálogo, sin importar mayúsculas ni acentos.
      */
-    private function normalizeBrandName(string $brand): string
+    public function normalizeBrandName(string $brand): string
     {
-        $key = fn (string $name) => Str::of($name)->ascii()->lower()->trim()->value();
+        $key = fn (string $name) => VehicleNameKey::of($name);
         $wanted = self::BRAND_ALIASES[$key($brand)] ?? $brand;
 
         return collect($this->getBrands())->pluck('name')->first(fn ($name) => $key($name) === $key($wanted), trim($brand));

@@ -19,6 +19,7 @@ Route::post('/database/{brand}/{model}/validate-engine', [VehicleDatabaseControl
 
 // Vehicle API endpoints (external data)
 Route::get('/vehicles/brands', [VehicleApiController::class, 'getBrands']);
+Route::get('/vehicles/engines', [VehicleApiController::class, 'getEngines'])->name('api.vehicles.engines');
 Route::get('/vehicles/models/{brand}', [VehicleApiController::class, 'getModels']);
 Route::get('/vehicles/versions/{brand}/{model}', [VehicleApiController::class, 'getVersions']);
 Route::get('/vehicles/decode-vin/{vin}', [VehicleApiController::class, 'decodeVin']);
