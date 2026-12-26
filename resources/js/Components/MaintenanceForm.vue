@@ -25,16 +25,9 @@ const props = defineProps<{
     photos: number[]
   }
   workshops?: { id: number; name: string; city: string | null }[]
-  mobile?: boolean
 }>()
 
-const prefix = props.mobile ? 'mobile.' : ''
-
-const cancelUrl = computed(() =>
-  props.mobile
-    ? route('mobile.maintenance.index', props.vehicle.id)
-    : route('maintenance.vehicle.index', props.vehicle.id),
-)
+const cancelUrl = computed(() => route('maintenance.vehicle.index', props.vehicle.id))
 
 // Desde otras pantallas se puede llegar con el tipo elegido: ?type=modificacion
 const asked = new URLSearchParams(window.location.search).get('type')
@@ -94,11 +87,11 @@ const submit = () => {
     // PHP solo lee ficheros en POST, así que el PUT va dentro.
     form
       .transform((data) => ({ ...data, remove_invoice: data.remove_invoice ? 1 : 0, _method: 'put' }))
-      .post(route(`${prefix}maintenance.update`, props.entry.id), options)
+      .post(route(`maintenance.update`, props.entry.id), options)
   } else {
     form
       .transform(({ remove_invoice, ...data }) => data)
-      .post(route(`${prefix}maintenance.store`, props.vehicle.id), options)
+      .post(route(`maintenance.store`, props.vehicle.id), options)
   }
 }
 </script>

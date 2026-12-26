@@ -2,7 +2,6 @@
 
 use App\Http\Middleware\EnforceVehicleLimit;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\MobileAuthenticate;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use App\Http\Middleware\SubscriptionMiddleware;
@@ -29,7 +28,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'vehicle.limit' => EnforceVehicleLimit::class,
-            'mobile' => MobileAuthenticate::class,
             'subscription' => SubscriptionMiddleware::class,
         ]);
     })

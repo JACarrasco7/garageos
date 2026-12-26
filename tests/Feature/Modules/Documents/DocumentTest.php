@@ -58,26 +58,6 @@ it('guarda el documento web en el disco local y no en el público', function () 
     Queue::assertPushed(ParseDocumentJob::class);
 });
 
-it('guarda el documento móvil en el disco local sin fechas ni importe', function () {
-    $file = UploadedFile::fake()->image('itv.jpg');
-
-    actingAs($this->user)
-        ->post(route('mobile.documents.store', $this->vehicle), [
-            'type' => 'itv',
-            'file' => $file,
-        ])
-        ->assertRedirect(route('mobile.documents.index', $this->vehicle));
-
-    $document = Document::firstOrFail();
-
-    expect($document->document_date)->toBeNull()
-        ->and($document->expiry_date)->toBeNull()
-        ->and($document->amount)->toBeNull();
-    Storage::disk('local')->assertExists($document->file_path);
-    expect(Storage::disk('public')->allFiles())->toBeEmpty();
-    Queue::assertPushed(ParseDocumentJob::class);
-});
-
 it('permite al dueño ver el fichero del documento', function () {
     $document = ($this->makeDocument)();
 
@@ -134,19 +114,6 @@ it('rechaza ficheros de más de 10 MB', function () {
 
     actingAs($this->user)
         ->post(route('documents.store', $this->vehicle), [
-            'type' => 'otro',
-            'file' => $file,
-        ])
-        ->assertSessionHasErrors('file');
-
-    expect(Document::count())->toBe(0);
-});
-
-it('rechaza un fichero php también desde el móvil', function () {
-    $file = UploadedFile::fake()->create('shell.php', 10, 'application/x-php');
-
-    actingAs($this->user)
-        ->post(route('mobile.documents.store', $this->vehicle), [
             'type' => 'otro',
             'file' => $file,
         ])

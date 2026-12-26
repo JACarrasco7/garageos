@@ -57,8 +57,8 @@ test('sustituir la factura borra la anterior', function () {
 
 test('borrar un mantenimiento se lleva su factura y devuelve los km', function () {
     actingAs($this->user)
-        ->delete(route('mobile.maintenance.destroy', $this->entry))
-        ->assertRedirect(route('mobile.maintenance.index', $this->vehicle));
+        ->delete(route('maintenance.destroy', $this->entry))
+        ->assertRedirect(route('maintenance.vehicle.index', $this->vehicle));
 
     expect(MaintenanceEntry::count())->toBe(0)
         ->and($this->vehicle->fresh()->current_km)->toBe(50000)

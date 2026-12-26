@@ -4,7 +4,7 @@ import { CalendarPlus } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
 import { formatDate, formatKm, today } from '@/lib/format'
 
-const props = defineProps<{
+defineProps<{
   items: {
     id: number
     vehicle_id: number
@@ -14,10 +14,9 @@ const props = defineProps<{
     km_left: number | null
     stage: 'proxima' | 'vencida' | null
   }[]
-  mobile?: boolean
 }>()
 
-const vehicleUrl = (id: number) => route(props.mobile ? 'mobile.vehicles.show' : 'vehicles.show', id) + '#alerts'
+const vehicleUrl = (id: number) => route('vehicles.show', id) + '#alerts'
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
 const timeLeft = (date: string) => {

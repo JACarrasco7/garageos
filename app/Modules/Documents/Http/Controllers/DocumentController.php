@@ -96,35 +96,4 @@ class DocumentController extends Controller
 
         return redirect()->route('documents.vehicle.index', $vehicle)->with('success', 'Documento borrado.');
     }
-
-    public function mobileIndex(Vehicle $vehicle): Response
-    {
-        $this->authorize('view', $vehicle->garage);
-
-        $documents = $vehicle->documents()
-            ->latest()
-            ->get();
-
-        return Inertia::render('Mobile/Documents/Index', [
-            'vehicle' => $vehicle,
-            'documents' => $documents,
-        ]);
-    }
-
-    public function mobileCreate(Vehicle $vehicle): Response
-    {
-        $this->authorize('update', $vehicle->garage);
-
-        return Inertia::render('Mobile/Documents/Upload', ['vehicle' => $vehicle]);
-    }
-
-    public function mobileStore(StoreDocumentRequest $request, Vehicle $vehicle, UploadDocumentAction $action): RedirectResponse
-    {
-        $this->authorize('update', $vehicle->garage);
-
-        $action->execute($vehicle, $request->validated(), $request->file('file'));
-
-        return redirect()->route('mobile.documents.index', $vehicle)
-            ->with('success', 'Documento subido correctamente.');
-    }
 }

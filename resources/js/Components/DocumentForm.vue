@@ -5,9 +5,8 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 
-const props = defineProps<{ vehicleId: number; mobile?: boolean }>()
+const props = defineProps<{ vehicleId: number }>()
 
-const prefix = props.mobile ? 'mobile.' : ''
 const types = { factura: 'Factura', itv: 'ITV', seguro: 'Seguro', impuesto: 'Impuesto', otro: 'Otro' }
 
 const form = useForm({
@@ -29,7 +28,7 @@ const drop = (event: DragEvent) => {
   dragging.value = false
   pick(event.dataTransfer?.files)
 }
-const submit = () => form.post(route(`${prefix}documents.store`, props.vehicleId))
+const submit = () => form.post(route(`documents.store`, props.vehicleId))
 </script>
 
 <template>
@@ -51,7 +50,7 @@ const submit = () => form.post(route(`${prefix}documents.store`, props.vehicleId
           @change="pick(($event.target as HTMLInputElement).files)"
         />
         <span v-if="form.file" class="break-all font-medium">{{ form.file.name }}</span>
-        <span v-else class="font-medium">{{ mobile ? 'Haz una foto o elige un fichero' : 'Arrastra un fichero o haz clic para elegirlo' }}</span>
+        <span v-else class="font-medium">Elige un fichero o haz una foto</span>
         <span class="mt-1 block text-muted-foreground">{{ form.file ? 'Pulsa para cambiarlo' : 'PDF o foto, hasta 10 MB' }}</span>
       </label>
       <p v-if="form.errors.file" class="text-sm text-destructive">{{ form.errors.file }}</p>
@@ -93,7 +92,7 @@ const submit = () => form.post(route(`${prefix}documents.store`, props.vehicleId
 
     <div class="flex flex-wrap justify-end gap-3">
       <Button as-child variant="ghost">
-        <Link :href="route(`${prefix}vehicles.show`, vehicleId)">Cancelar</Link>
+        <Link :href="route(`vehicles.show`, vehicleId)">Cancelar</Link>
       </Button>
       <Button type="submit" :disabled="form.processing || !form.file">{{ form.processing ? 'Subiendo…' : 'Guardar' }}</Button>
     </div>

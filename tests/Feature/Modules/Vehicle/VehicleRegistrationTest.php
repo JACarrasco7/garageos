@@ -137,6 +137,8 @@ test('al editar se conservan las fechas y la matrícula se guarda siempre igual'
 
 test('las pantallas de alta abren y la dirección antigua lleva a la nueva', function () {
     actingAs($this->user)->get(route('vehicles.create'))->assertOk();
-    $this->get(route('mobile.vehicles.create'))->assertOk();
+    $this->get('/m/vehicles/create')->assertRedirect('/dashboard');
+    $this->get('/m/vehicles/7')->assertRedirect('/vehicles/7');
+    $this->get('/m/dashboard')->assertRedirect('/dashboard');
     $this->get('/vehicles/wizard')->assertRedirect('/vehicles/create');
 });

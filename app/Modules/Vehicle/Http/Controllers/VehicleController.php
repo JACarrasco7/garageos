@@ -59,57 +59,6 @@ class VehicleController extends Controller
             ->with('success', 'Vehículo registrado correctamente.');
     }
 
-    public function mobileIndex(): Response
-    {
-        $vehicles = Vehicle::with('photos')
-            ->whereHas('garage', fn ($q) => $q->where('user_id', auth()->id()))
-            ->orderByDesc('is_active')
-            ->latest()
-            ->get()
-            ->map(fn (Vehicle $vehicle) => [
-                ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km', 'is_active']),
-                'cover' => $vehicle->coverUrl(),
-            ]);
-
-        return Inertia::render('Mobile/Vehicle/Index', [
-            'vehicles' => $vehicles,
-        ]);
-    }
-
-    public function mobileCreate(): Response
-    {
-        $garages = Garage::where('user_id', auth()->id())->get(['id', 'name']);
-
-        return Inertia::render('Mobile/Vehicle/Create', [
-            'garages' => $garages,
-        ]);
-    }
-
-    public function mobileShow(Vehicle $vehicle): Response
-    {
-        Gate::authorize('view', $vehicle->garage);
-
-        $vehicle->load([
-            'specs',
-            'photos' => fn ($q) => $q->orderBy('sort_order'),
-            'documents' => fn ($q) => $q->latest()->limit(10),
-            'maintenanceEntries' => fn ($q) => $q->latest('service_date')->latest('id')->limit(10),
-        ]);
-
-        return Inertia::render('Mobile/Vehicle/Show', [
-            'vehicle' => $vehicle,
-            'alertPanel' => VehicleAlertPanel::for($vehicle),
-            'kmTimeline' => KmTimeline::for($vehicle)->toArray(),
-        ]);
-    }
-
-    public function mobilePhotos(Vehicle $vehicle): Response
-    {
-        Gate::authorize('view', $vehicle->garage);
-
-        return Inertia::render('Mobile/Vehicle/VehiclePhotos', VehiclePhotoController::pageProps($vehicle));
-    }
-
     public function show(Vehicle $vehicle): Response
     {
         Gate::authorize('view', $vehicle->garage);

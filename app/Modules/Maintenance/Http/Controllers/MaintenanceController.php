@@ -82,7 +82,7 @@ class MaintenanceController extends Controller
     {
         $action->execute($vehicle, $request->validated(), $request->file('invoice'));
 
-        return $this->toList($request, $vehicle)->with('success', 'Mantenimiento guardado.');
+        return $this->toList($vehicle)->with('success', 'Mantenimiento guardado.');
     }
 
     public function bulk(Vehicle $vehicle): Response
@@ -103,11 +103,11 @@ class MaintenanceController extends Controller
             ->with('success', $entries->count() === 1 ? 'Trabajo guardado.' : "{$entries->count()} trabajos guardados.");
     }
 
-    public function edit(Request $request, MaintenanceEntry $entry): Response
+    public function edit(MaintenanceEntry $entry): Response
     {
         $this->authorize('update', $entry->vehicle->garage);
 
-        return Inertia::render($request->routeIs('mobile.*') ? 'Mobile/Maintenance/Create' : 'Maintenance/Create', [
+        return Inertia::render('Maintenance/Create', [
             'vehicle' => $entry->vehicle,
             'workshops' => $this->workshops(),
             'entry' => [
@@ -123,7 +123,7 @@ class MaintenanceController extends Controller
     {
         $action->execute($entry->vehicle, $request->validated(), $request->file('invoice'), $entry);
 
-        return $this->toList($request, $entry->vehicle)->with('success', 'Cambios guardados.');
+        return $this->toList($entry->vehicle)->with('success', 'Cambios guardados.');
     }
 
     public function destroy(Request $request, MaintenanceEntry $entry, DeleteMaintenanceEntryAction $action): RedirectResponse
@@ -132,7 +132,7 @@ class MaintenanceController extends Controller
 
         $action->execute($entry);
 
-        return $this->toList($request, $entry->vehicle)->with('success', 'Mantenimiento borrado.');
+        return $this->toList($entry->vehicle)->with('success', 'Mantenimiento borrado.');
     }
 
     private function workshops(): Collection
@@ -140,9 +140,9 @@ class MaintenanceController extends Controller
         return Workshop::where('is_verified', true)->orderBy('name')->limit(500)->get(['id', 'name', 'city']);
     }
 
-    private function toList(Request $request, Vehicle $vehicle): RedirectResponse
+    private function toList(Vehicle $vehicle): RedirectResponse
     {
-        return redirect()->route($request->routeIs('mobile.*') ? 'mobile.maintenance.index' : 'maintenance.vehicle.index', $vehicle);
+        return redirect()->route('maintenance.vehicle.index', $vehicle);
     }
 
     public function photo(MaintenancePhoto $photo): SymfonyResponse
@@ -157,27 +157,5 @@ class MaintenanceController extends Controller
         $this->authorize('view', $entry->vehicle->garage);
 
         return $action->execute($entry);
-    }
-
-    public function mobileIndex(Vehicle $vehicle): Response
-    {
-        $this->authorize('view', $vehicle->garage);
-
-        $entries = $vehicle->maintenanceEntries()
-            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
-            ->orderByDesc('service_date')
-            ->get();
-
-        return Inertia::render('Mobile/Maintenance/Index', [
-            'vehicle' => $vehicle,
-            'entries' => $entries,
-        ]);
-    }
-
-    public function mobileCreate(Vehicle $vehicle): Response
-    {
-        $this->authorize('update', $vehicle->garage);
-
-        return Inertia::render('Mobile/Maintenance/Create', ['vehicle' => $vehicle, 'workshops' => $this->workshops()]);
     }
 }

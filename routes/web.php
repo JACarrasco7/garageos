@@ -60,4 +60,7 @@ require __DIR__.'/help.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/../app/Modules/Providers/Routes/providers.php';
 require base_path('app/Modules/Listings/Routes/web.php');
-require __DIR__.'/mobile.php';
+// La antigua versión móvil (/m): los enlaces y accesos guardados van a la única que queda.
+Route::get('/m/{path?}', fn (?string $path = null) => redirect(
+    preg_match('#^(dashboard|alerts|vehicles(/\d+)?)$#', (string) $path) ? "/{$path}" : '/dashboard'
+))->where('path', '.*');

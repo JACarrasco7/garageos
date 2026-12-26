@@ -43,4 +43,4 @@ test('el dueño descarga el informe en PDF y el QR, y nadie más', function () {
 
 test('sin sesión, la zona privada lleva al inicio de sesión', function (string $route) {
     $this->get(route($route, $this->vehicle))->assertRedirect(route('login'));
-})->with(['vehicles.index', 'vehicles.create', 'vehicles.show', 'mobile.vehicles.show', 'expenses.index', 'data-export.index']);
+})->with(['vehicles.index', 'vehicles.create', 'vehicles.show', 'expenses.index', 'data-export.index']);

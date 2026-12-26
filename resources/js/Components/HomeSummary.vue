@@ -11,25 +11,23 @@ const props = defineProps<{
   vehicles: { id: number; plate: string; brand: string; model: string; year: number; current_km: number; photo: string | null; km_stale: boolean }[]
   due: { id: number; vehicle_id: number; title: string; body: string; overdue: boolean }[]
   firstSteps: { done: Record<'vehicle' | 'maintenance' | 'alert' | 'share', boolean>; vehicle_id: number | null } | null
-  mobile?: boolean
 }>()
 
-const prefix = props.mobile ? 'mobile.' : ''
-const vehicleUrl = (id: number, tab = '') => route(`${prefix}vehicles.show`, id) + tab
+const vehicleUrl = (id: number, tab = '') => route('vehicles.show', id) + tab
 
 const steps = computed(() => {
   if (!props.firstSteps) return []
   const { done, vehicle_id: id } = props.firstSteps
-  // El enlace para compradores solo se configura en la ficha completa.
   return [
-    { key: 'vehicle', action: 'Añadir', title: 'Añade tu coche', text: 'Seis datos y listo. El resto, cuando quieras.', done: done.vehicle, url: route(props.mobile ? 'mobile.vehicles.create' : 'vehicles.create') },
-    { key: 'maintenance', action: 'Apuntar', title: 'Apunta el último trabajo', text: 'Un cambio de aceite, por ejemplo, con la foto de la factura.', done: done.maintenance, url: id && route(`${prefix}maintenance.create`, id) },
+    { key: 'vehicle', action: 'Añadir', title: 'Añade tu coche', text: 'Seis datos y listo. El resto, cuando quieras.', done: done.vehicle, url: route('vehicles.create') },
+    { key: 'maintenance', action: 'Apuntar', title: 'Apunta el último trabajo', text: 'Un cambio de aceite, por ejemplo, con la foto de la factura.', done: done.maintenance, url: id && route('maintenance.create', id) },
     { key: 'alert', action: 'Poner', title: 'Pon la fecha de la ITV o del seguro', text: 'Te avisamos un mes antes.', done: done.alert, url: id && vehicleUrl(id, '#alerts') },
     { key: 'share', action: 'Ver', title: 'Mira lo que vería un comprador', text: 'Un enlace con el historial, sin tus datos.', done: done.share, url: id && route('vehicles.show', id) + '#share' },
   ]
 })
 const next = computed(() => steps.value.find((step) => !step.done)?.key)
 
+const editingKm = ref<number | null>(null)
 const km = reactive<Record<number, string>>({})
 const kmError = ref<{ id: number; text: string } | null>(null)
 const saveKm = (id: number) => {
@@ -37,7 +35,11 @@ const saveKm = (id: number) => {
     preserveScroll: true,
     preserveState: true,
     onError: (errors) => (kmError.value = { id, text: errors.km }),
-    onSuccess: () => (kmError.value = null),
+    onSuccess: () => {
+      kmError.value = null
+      editingKm.value = null
+      delete km[id]
+    },
   })
 }
 </script>
@@ -86,10 +88,10 @@ const saveKm = (id: number) => {
       <div class="mb-3 flex items-center justify-between gap-3">
         <h2 id="cars" class="text-xl font-semibold">Tus coches</h2>
         <Button as-child size="sm" variant="outline">
-          <Link :href="route(mobile ? 'mobile.vehicles.create' : 'vehicles.create')"><Plus class="h-4 w-4" /> Añadir</Link>
+          <Link :href="route('vehicles.create')"><Plus class="h-4 w-4" /> Añadir</Link>
         </Button>
       </div>
-      <ul class="grid gap-4" :class="{ 'md:grid-cols-2': !mobile }">
+      <ul class="grid gap-4 md:grid-cols-2">
         <li v-for="vehicle in vehicles" :key="vehicle.id" class="space-y-4 rounded-xl border border-border bg-card p-5">
           <Link :href="vehicleUrl(vehicle.id)" class="flex items-center gap-4">
             <img v-if="vehicle.photo" :src="vehicle.photo" alt="" class="h-16 w-16 shrink-0 rounded-lg object-cover" />
@@ -102,15 +104,16 @@ const saveKm = (id: number) => {
               </span>
             </span>
           </Link>
-          <form v-if="vehicle.km_stale" class="flex items-end gap-2" @submit.prevent="saveKm(vehicle.id)">
+          <form v-if="vehicle.km_stale || editingKm === vehicle.id" class="flex items-end gap-2" @submit.prevent="saveKm(vehicle.id)">
             <label class="min-w-0 flex-1 space-y-1 text-sm">
               <span>¿Cuántos km tiene ahora?</span>
               <Input v-model="km[vehicle.id]" type="number" inputmode="numeric" :min="vehicle.current_km" :placeholder="String(vehicle.current_km)" required />
             </label>
             <Button type="submit" variant="outline">Guardar</Button>
           </form>
+          <button v-else type="button" class="text-sm font-medium text-primary underline" @click="editingKm = vehicle.id">Actualizar kilómetros</button>
           <p v-if="kmError?.id === vehicle.id" class="text-sm text-destructive">{{ kmError.text }}</p>
-          <Button as-child size="sm" class="w-full"><Link :href="route(`${prefix}maintenance.create`, vehicle.id)">Apuntar un trabajo</Link></Button>
+          <Button as-child size="sm" class="w-full"><Link :href="route('maintenance.create', vehicle.id)">Apuntar un trabajo</Link></Button>
         </li>
       </ul>
     </section>

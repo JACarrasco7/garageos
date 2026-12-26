@@ -17,10 +17,8 @@ test('el inicio guía al usuario nuevo y deja de hacerlo cuando ha dado todos lo
     $vehicle->maintenanceEntries()->create(['type' => 'aceite', 'title' => 'Aceite', 'service_date' => today(), 'km_at_service' => 90000]);
     AlertRule::updateOrCreate(['vehicle_id' => $vehicle->id, 'type' => 'itv'], ['trigger_date' => today()->addDays(10)]);
 
-    foreach (['dashboard', 'mobile.dashboard'] as $name) {
-        $this->get(route($name))->assertOk()->assertInertia(fn ($page) => $page
-            ->where('firstSteps', null)->has('due', 1)->where('vehicles.0.km_stale', false));
-    }
+    $this->get(route('dashboard'))->assertOk()->assertInertia(fn ($page) => $page
+        ->where('firstSteps', null)->has('due', 1)->where('vehicles.0.km_stale', false));
 
     travel(50)->days();
     $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', true));

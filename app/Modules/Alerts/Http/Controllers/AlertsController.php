@@ -26,15 +26,6 @@ class AlertsController extends Controller
         ]);
     }
 
-    public function mobileIndex(Request $request): Response
-    {
-        return Inertia::render('Mobile/Alerts/Index', [
-            'alerts' => $request->user()->notifications()->latest()->limit(50)->get(),
-            'unread' => $request->user()->notifications()->unread()->count(),
-            'upcoming' => UpcomingAlerts::for($request->user()),
-        ]);
-    }
-
     public function calendar(Request $request): HttpResponse
     {
         return response(UpcomingAlerts::calendar($request->user()), 200, [

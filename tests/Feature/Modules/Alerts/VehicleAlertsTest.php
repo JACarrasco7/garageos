@@ -152,7 +152,6 @@ test('las pantallas de avisos y el panel enseñan solo lo que toca', function ()
         ->has('due', 1)
         ->where('due.0.overdue', true));
     actingAs($this->user)->get(route('alerts.index'))->assertOk();
-    actingAs($this->user)->get(route('mobile.alerts.index'))->assertOk();
 });
 
 test('la evaluación diaria está programada', function () {
@@ -161,15 +160,13 @@ test('la evaluación diaria está programada', function () {
     expect($tareas)->toContain('avisos-de-vehiculos');
 });
 
-test('la ficha del coche trae sus avisos y la ITV estimada, en web y móvil', function () {
+test('la ficha del coche trae sus avisos y la ITV estimada', function () {
     $this->coche->update(['registration_date' => '2021-03-01']);
 
-    foreach (['vehicles.show', 'mobile.vehicles.show'] as $ruta) {
-        actingAs($this->user)->get(route($ruta, $this->coche))->assertInertia(fn ($page) => $page
-            ->has('alertPanel.rules', 3)
-            ->where('alertPanel.rules.0.is_active', true)
-            ->where('alertPanel.suggested_itv', '2027-03-01'));
-    }
+    actingAs($this->user)->get(route('vehicles.show', $this->coche))->assertInertia(fn ($page) => $page
+        ->has('alertPanel.rules', 3)
+        ->where('alertPanel.rules.0.is_active', true)
+        ->where('alertPanel.suggested_itv', '2027-03-01'));
 });
 
 test('se añaden avisos propios, se marcan como hechos y se borran', function () {
@@ -224,13 +221,11 @@ test('la pantalla de avisos enseña lo que viene, aunque falte mucho, y solo lo 
     regla($this->coche, ['type' => 'seguro', 'trigger_date' => '2026-06-01']);
     regla(Vehicle::factory()->create(), ['trigger_date' => '2026-07-01']);
 
-    foreach (['alerts.index', 'mobile.alerts.index'] as $ruta) {
-        actingAs($this->user)->get(route($ruta))->assertInertia(fn ($page) => $page
-            ->has('upcoming', 3)
-            ->where('upcoming.0.stage', 'vencida')
-            ->where('upcoming.1.date', '2027-03-01')
-            ->where('upcoming.2.km_left', 8000));
-    }
+    actingAs($this->user)->get(route('alerts.index'))->assertInertia(fn ($page) => $page
+        ->has('upcoming', 3)
+        ->where('upcoming.0.stage', 'vencida')
+        ->where('upcoming.1.date', '2027-03-01')
+        ->where('upcoming.2.km_left', 8000));
 });
 
 test('las fechas se pueden pasar al calendario', function () {
