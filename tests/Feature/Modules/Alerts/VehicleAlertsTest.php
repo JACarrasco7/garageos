@@ -149,8 +149,8 @@ test('las pantallas de avisos y el panel enseñan solo lo que toca', function ()
     regla($this->coche, ['type' => 'seguro']);
 
     actingAs($this->user)->get(route('dashboard'))->assertInertia(fn ($page) => $page
-        ->where('stats.pending_alerts', 1)
-        ->where('alerts.0.overdue', true));
+        ->has('due', 1)
+        ->where('due.0.overdue', true));
     actingAs($this->user)->get(route('alerts.index'))->assertOk();
     actingAs($this->user)->get(route('mobile.alerts.index'))->assertOk();
 });

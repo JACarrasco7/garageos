@@ -66,10 +66,15 @@ try {
         'workshop' => $workshop->id, 'import' => $import->id,
         'vehicle' => $vehicle->id, 'entry' => $entry->id, 'document' => $document->id, 'listing' => $listing->id,
         'conversation' => $conversation->id, 'topic' => $topic->id, 'route' => $route->id, 'meetup' => $meetup->id,
-        'garage' => $vehicle->garage_id, 'slug' => $guide->slug,
+        'garage' => $vehicle->garage_id, 'slug' => $guide->slug, 'guide' => $guide->id,
     ];
-    // Salen a internet, a Stripe o piden un rol que esta prueba no tiene.
-    $skip = '#^(admin|community/reports|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|guias/nueva|imports/documents/|guias/\{guide|marketplace/listings/\{listing\}/checkout)#';
+    $admin = User::create(['name' => 'Admin de humo', 'email' => Str::uuid().'@ejemplo.test', 'password' => Str::random(40)]);
+    $admin->forceFill(['email_verified_at' => now()])->save();
+    $admin->assignRole('superadmin');
+    $asAdmin = '#^(admin|community/reports|guias/nueva|guias/\{guide)#';
+
+    // Salen a internet o a Stripe.
+    $skip = '#^(admin/stripe|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|imports/documents/|marketplace/listings/\{listing\}/checkout)#';
     $failed = $checked = 0;
 
     foreach (Route::getRoutes() as $definition) {
@@ -94,7 +99,7 @@ try {
         }
 
         $path = preg_replace_callback('/\{(\w+)\??\}/', fn ($m) => $values[$m[1]], $uri);
-        Auth::guard('web')->setUser($user);
+        Auth::guard('web')->setUser(preg_match($asAdmin, $uri) ? $admin : $user);
         $request = Request::create('/'.ltrim($path, '/'));
         // Cada pantalla en su propio punto de guardado: en PostgreSQL un error estropea toda la transacción.
         DB::beginTransaction();

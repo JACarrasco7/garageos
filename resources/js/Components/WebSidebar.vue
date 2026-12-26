@@ -45,7 +45,6 @@ type NavItem = {
     route: string;
     icon: typeof Car;
     badge?: string | null;
-    tour?: string;
 };
 
 const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
@@ -53,12 +52,12 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
         label: 'Principal',
         items: [
             { title: 'Inicio', route: 'dashboard', icon: LayoutDashboard },
-            { title: 'Mis coches', route: 'vehicles.index', icon: Car, tour: 'vehicles' },
-            { title: 'Documentos', route: 'documents.index', icon: Upload, tour: 'documents' },
-            { title: 'Mantenimiento', route: 'maintenance.index', icon: Wrench, tour: 'maintenance' },
-            { title: 'Avisos', route: 'alerts.index', icon: Shield, tour: 'alerts' },
-            { title: 'Importar un coche', route: 'imports.index', icon: Truck, tour: 'import' },
-            { title: 'Mercado', route: 'marketplace.index', icon: ShoppingBag, tour: 'marketplace' },
+            { title: 'Mis coches', route: 'vehicles.index', icon: Car },
+            { title: 'Documentos', route: 'documents.index', icon: Upload },
+            { title: 'Mantenimiento', route: 'maintenance.index', icon: Wrench },
+            { title: 'Avisos', route: 'alerts.index', icon: Shield },
+            { title: 'Importar un coche', route: 'imports.index', icon: Truck },
+            { title: 'Mercado', route: 'marketplace.index', icon: ShoppingBag },
         ],
     },
     {
@@ -73,7 +72,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
     {
         label: 'Ayuda',
         items: [
-            { title: 'Ayuda', route: 'help.index', icon: HelpCircle, tour: 'help' },
+            { title: 'Ayuda', route: 'help.index', icon: HelpCircle },
         ],
     },
     {
@@ -140,7 +139,6 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                         <Link
                             :href="route(item.route)"
                             @click="emit('navigate')"
-                            :data-tour="item.tour"
                             :class="cn(
                                 'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
                                 collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-10 gap-3 px-3',

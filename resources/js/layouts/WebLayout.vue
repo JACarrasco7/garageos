@@ -4,7 +4,6 @@ import { useFcm } from '@/Composables/useFcm';
 
 import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
-import OnboardingTour from '@/Components/OnboardingTour.vue';
 import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
