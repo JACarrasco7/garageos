@@ -5,6 +5,7 @@ namespace App\Modules\Community\Models;
 use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ForumTopic extends Model
@@ -24,6 +25,7 @@ class ForumTopic extends Model
 
     protected $casts = [
         'replies_count' => 'integer',
+        'solution_reply_id' => 'integer',
         'last_activity_at' => 'datetime',
         'locked_at' => 'datetime',
         'hidden_at' => 'datetime',
@@ -32,6 +34,44 @@ class ForumTopic extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(ForumReply::class, 'topic_id');
+    }
+
+    public function solutionReply(): BelongsTo
+    {
+        return $this->belongsTo(ForumReply::class, 'solution_reply_id');
+    }
+
+    public function follows(): HasMany
+    {
+        return $this->hasMany(ForumTopicFollow::class, 'topic_id');
+    }
+
+    public function isSolved(): bool
+    {
+        return $this->solution_reply_id !== null;
+    }
+
+    public function markSolvedBy(ForumReply $reply): void
+    {
+        if ($reply->topic_id !== $this->id || $reply->hidden_at !== null) {
+            return;
+        }
+
+        $this->forceFill(['solution_reply_id' => $reply->id])->save();
+    }
+
+    public function clearSolution(): void
+    {
+        if ($this->solution_reply_id !== null) {
+            $this->forceFill(['solution_reply_id' => null])->save();
+        }
+    }
+
+    public function clearSolutionIf(ForumReply $reply): void
+    {
+        if ($this->solution_reply_id === $reply->id) {
+            $this->clearSolution();
+        }
     }
 
     /**

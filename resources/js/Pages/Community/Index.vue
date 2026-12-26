@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -15,6 +16,7 @@ interface Topic {
   brand: string | null
   model: string | null
   replies_count: number
+  solved: boolean
   author: string
   last_activity_at: string
 }
@@ -22,7 +24,7 @@ interface Topic {
 const props = defineProps<{
   topics: { data: Topic[]; prev_page_url: string | null; next_page_url: string | null }
   categories: Record<string, string>
-  filters: { search?: string; category?: string; brand?: string }
+  filters: { search?: string; category?: string; brand?: string; solved?: boolean }
   myBrands: string[]
 }>()
 
@@ -74,6 +76,14 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
         >
           Solo {{ brand }}
         </Button>
+        <Button
+          size="sm"
+          :variant="filters.solved ? 'default' : 'outline'"
+          :aria-pressed="!!filters.solved"
+          @click="filter({ solved: filters.solved ? undefined : true })"
+        >
+          Resueltos
+        </Button>
       </div>
 
       <PageCard>
@@ -84,7 +94,10 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
           <li v-for="topic in topics.data" :key="topic.id">
             <Link :href="route('community.show', topic.id)" class="flex items-start justify-between gap-4 py-4">
               <span class="min-w-0">
-                <span class="block font-medium text-foreground">{{ topic.title }}</span>
+                <span class="flex flex-wrap items-center gap-2">
+                  <span class="font-medium text-foreground">{{ topic.title }}</span>
+                  <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
+                </span>
                 <span class="block text-sm text-muted-foreground">
                   {{ categories[topic.category] }}
                   <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>

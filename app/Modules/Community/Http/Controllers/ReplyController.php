@@ -3,10 +3,11 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Community\Services\ForumFollowService;
+use App\Modules\Community\Services\ForumReplyNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,11 @@ use Illuminate\Support\Facades\Gate;
 
 class ReplyController extends Controller
 {
+    public function __construct(
+        private readonly ForumFollowService $follows,
+        private readonly ForumReplyNotifier $notifier,
+    ) {}
+
     public function store(Request $request, ForumTopic $topic): RedirectResponse
     {
         abort_if($topic->hidden_at, 404);
@@ -24,21 +30,15 @@ class ReplyController extends Controller
 
         $data = $request->validate([...$this->rules(), ...ForumReply::PHOTO_RULES]);
 
-        DB::transaction(fn () => $topic->replies()
-            ->create(['body' => $data['body'], 'user_id' => $request->user()->id])
-            ->addPhotos($data['photos'] ?? []));
-        $topic->refreshActivity();
+        $reply = DB::transaction(function () use ($topic, $data, $request) {
+            $reply = $topic->replies()->create(['body' => $data['body'], 'user_id' => $request->user()->id]);
+            $reply->addPhotos($data['photos'] ?? []);
 
-        if ($topic->user_id && $topic->user_id !== $request->user()->id) {
-            Notification::create([
-                'user_id' => $topic->user_id,
-                'type' => 'comunidad',
-                'title' => "{$request->user()->name} ha respondido a tu tema",
-                'body' => $topic->title,
-                'channel' => 'in_app',
-                'data' => ['url' => route('community.show', $topic, false)],
-            ]);
-        }
+            return $reply;
+        });
+        $topic->refreshActivity();
+        $this->follows->ensureFollowing($topic, $request->user()->id);
+        $this->notifier->notifyFollowers($topic, $request->user());
 
         $lastPage = (int) ceil(max(1, $topic->replies_count) / 50);
 
