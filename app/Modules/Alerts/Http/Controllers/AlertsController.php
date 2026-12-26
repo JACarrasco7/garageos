@@ -7,9 +7,11 @@ use App\Modules\Alerts\Http\Requests\StoreAlertRuleRequest;
 use App\Modules\Alerts\Http\Requests\UpdateAlertRuleRequest;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Support\UpcomingAlerts;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,6 +22,7 @@ class AlertsController extends Controller
         return Inertia::render('Alerts/Index', [
             'alerts' => $request->user()->notifications()->latest()->paginate(10),
             'unread' => $request->user()->notifications()->unread()->count(),
+            'upcoming' => UpcomingAlerts::for($request->user()),
         ]);
     }
 
@@ -28,6 +31,15 @@ class AlertsController extends Controller
         return Inertia::render('Mobile/Alerts/Index', [
             'alerts' => $request->user()->notifications()->latest()->limit(50)->get(),
             'unread' => $request->user()->notifications()->unread()->count(),
+            'upcoming' => UpcomingAlerts::for($request->user()),
+        ]);
+    }
+
+    public function calendar(Request $request): HttpResponse
+    {
+        return response(UpcomingAlerts::calendar($request->user()), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="avisos-garageos.ics"',
         ]);
     }
 

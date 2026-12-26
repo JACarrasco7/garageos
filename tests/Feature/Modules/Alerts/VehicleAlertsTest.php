@@ -217,3 +217,33 @@ test('subir la ITV o el seguro pone la fecha del aviso y un papel antiguo no la 
 
     expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-03-01');
 });
+
+test('la pantalla de avisos enseña lo que viene, aunque falte mucho, y solo lo propio', function () {
+    regla($this->coche, ['type' => 'aceite', 'trigger_km' => 58000]);
+    regla($this->coche, ['type' => 'itv', 'trigger_date' => '2027-03-01']);
+    regla($this->coche, ['type' => 'seguro', 'trigger_date' => '2026-06-01']);
+    regla(Vehicle::factory()->create(), ['trigger_date' => '2026-07-01']);
+
+    foreach (['alerts.index', 'mobile.alerts.index'] as $ruta) {
+        actingAs($this->user)->get(route($ruta))->assertInertia(fn ($page) => $page
+            ->has('upcoming', 3)
+            ->where('upcoming.0.stage', 'vencida')
+            ->where('upcoming.1.date', '2027-03-01')
+            ->where('upcoming.2.km_left', 8000));
+    }
+});
+
+test('las fechas se pueden pasar al calendario', function () {
+    regla($this->coche, ['trigger_date' => '2027-03-01']);
+    regla($this->coche, ['type' => 'custom', 'label' => 'Tensor, polea; y correa con un nombre bastante largo para una sola línea', 'trigger_date' => '2027-04-02']);
+    regla($this->coche, ['type' => 'aceite', 'trigger_km' => 58000]);
+
+    $calendar = actingAs($this->user)->get(route('alerts.calendar'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+        ->getContent();
+
+    expect(substr_count($calendar, 'BEGIN:VEVENT'))->toBe(2)
+        ->and($calendar)->toContain("DTSTART;VALUE=DATE:20270301\r\n", "DTEND;VALUE=DATE:20270302\r\n", 'SUMMARY:ITV · Seat León', 'Tensor\\, polea\\;')
+        ->and(collect(explode("\r\n", $calendar))->max(fn ($line) => strlen($line)))->toBeLessThanOrEqual(75);
+});

@@ -42,6 +42,7 @@ const props = defineProps<{
 
 const car = computed(() => props.import)
 const keep = { preserveScroll: true, preserveState: true }
+const nextStep = computed(() => props.steps.find((step) => !step.done_at)?.id)
 const doneCount = computed(() => props.steps.filter((step) => step.done_at).length)
 const pageErrors = computed(() => usePage().props.errors as Record<string, string>)
 
@@ -123,19 +124,18 @@ const removeImport = () => {
           <li v-for="step in steps" :key="step.id" class="space-y-3 py-5 first:pt-0">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <h3 class="font-medium">{{ step.label }}</h3>
+                <h3 class="flex items-center gap-2 font-medium"><Check v-if="step.done_at" class="h-4 w-4 text-primary" /> {{ step.label }}</h3>
                 <p v-if="step.done_at" class="text-sm text-muted-foreground">Hecho el {{ formatDate(step.done_at) }}</p>
               </div>
               <Button
                 v-if="!car.finished"
                 size="sm"
                 class="shrink-0"
-                :variant="step.done_at ? 'outline' : 'default'"
+                :variant="step.id === nextStep ? 'default' : 'outline'"
                 :aria-pressed="!!step.done_at"
                 @click="toggle(step)"
               >
-                <Check v-if="!step.done_at" class="h-4 w-4" />
-                {{ step.done_at ? 'Desmarcar' : 'Hecho' }}
+                {{ step.done_at ? 'Desmarcar' : 'Marcar como hecho' }}
               </Button>
             </div>
 

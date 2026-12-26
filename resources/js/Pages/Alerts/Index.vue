@@ -9,6 +9,7 @@ import CardContent from '@/Components/ui/card/CardContent.vue';
 import { Bell, CheckCircle, AlertTriangle } from 'lucide-vue-next';
 import Badge from '@/Components/ui/badge/Badge.vue';
 import { cn } from '@/lib/utils';
+import UpcomingAlerts from '@/Components/UpcomingAlerts.vue';
 
 defineProps<{
     alerts?: {
@@ -24,6 +25,7 @@ defineProps<{
         links: Array<{ url: string | null; label: string; active: boolean }>;
     };
     unread: number;
+    upcoming: InstanceType<typeof UpcomingAlerts>['$props']['items'];
 }>();
 
 const markRead = (id: number) => router.post(route('alerts.read', id), {}, { preserveScroll: true });
@@ -38,10 +40,13 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
       Avisos
     </template>
 
-    <Card class="border backdrop-blur-xl bg-card/80">
+    <div class="mx-auto max-w-4xl space-y-6">
+    <UpcomingAlerts :items="upcoming" />
+
+    <Card class="border-border bg-card">
       <CardHeader>
         <CardTitle class="text-lg font-semibold tracking-tight text-foreground">
-          Avisos
+          Avisos recibidos
         </CardTitle>
         <Button v-if="unread > 0" size="sm" variant="outline" class="self-start" @click="markAllRead">
           Marcar todos como leídos
@@ -49,13 +54,8 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
       </CardHeader>
       <CardContent>
         <div v-if="!alerts?.data?.length" class="py-12 text-center">
-          <Bell class="mx-auto h-12 w-12 text-muted-foreground/30" />
-          <p class="mt-3 text-sm text-muted-foreground">
-            No tienes avisos
-          </p>
-          <p class="mt-1 text-xs text-muted-foreground/60">
-            Configura la ITV, el seguro y el aceite en la ficha de cada coche y te avisaremos aquí
-          </p>
+          <Bell class="mx-auto h-10 w-10 text-muted-foreground" />
+          <p class="mt-3 text-sm text-muted-foreground">Ninguno por ahora. Te escribimos cuando se acerque algo de lo de arriba.</p>
         </div>
 
         <div v-else class="space-y-3">
@@ -119,5 +119,6 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
         </nav>
       </CardContent>
     </Card>
+    </div>
   </WebLayout>
 </template>

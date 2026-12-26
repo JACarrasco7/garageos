@@ -48,7 +48,7 @@ it('guarda el documento web en el disco local y no en el público', function () 
             'title' => 'Factura taller',
             'file' => $file,
         ])
-        ->assertRedirect(route('vehicles.show', $this->vehicle));
+        ->assertRedirect(route('documents.vehicle.index', $this->vehicle));
 
     $document = Document::firstOrFail();
 
@@ -66,7 +66,7 @@ it('guarda el documento móvil en el disco local sin fechas ni importe', functio
             'type' => 'itv',
             'file' => $file,
         ])
-        ->assertRedirect(route('mobile.vehicles.show', $this->vehicle));
+        ->assertRedirect(route('mobile.documents.index', $this->vehicle));
 
     $document = Document::firstOrFail();
 

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/alerts', [AlertsController::class, 'index'])->name('alerts.index');
+    Route::get('/alerts/calendar', [AlertsController::class, 'calendar'])->name('alerts.calendar');
     Route::post('/alerts/read', [AlertsController::class, 'markAllRead'])->name('alerts.read-all');
     Route::post('/alerts/{notification}/read', [AlertsController::class, 'markRead'])->name('alerts.read');
     Route::post('/vehicles/{vehicle}/alert-rules', [AlertsController::class, 'store'])->name('alert-rules.store');

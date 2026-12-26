@@ -67,7 +67,7 @@ class DocumentController extends Controller
 
         $action->execute($vehicle, $request->validated(), $request->file('file'));
 
-        return redirect()->route('vehicles.show', $vehicle->id)
+        return redirect()->route('documents.vehicle.index', $vehicle)
             ->with('success', 'Documento subido correctamente.');
     }
 
@@ -124,7 +124,7 @@ class DocumentController extends Controller
 
         $action->execute($vehicle, $request->validated(), $request->file('file'));
 
-        return redirect()->route('mobile.vehicles.show', $vehicle->id)
+        return redirect()->route('mobile.documents.index', $vehicle)
             ->with('success', 'Documento subido correctamente.');
     }
 }

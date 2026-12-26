@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { Bell } from 'lucide-vue-next';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import UpcomingAlerts from '@/Components/UpcomingAlerts.vue';
 import { Button } from '@/Components/ui/button';
 
 interface VehicleNotification {
@@ -18,6 +18,7 @@ interface VehicleNotification {
 defineProps<{
   alerts: VehicleNotification[];
   unread: number;
+  upcoming: InstanceType<typeof UpcomingAlerts>['$props']['items'];
 }>();
 
 const markRead = (id: number) => router.post(route('alerts.read', id), {}, { preserveScroll: true });
@@ -31,16 +32,11 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
     <MobileHeader title="Avisos" />
 
     <div class="space-y-4 p-4">
+      <UpcomingAlerts :items="upcoming" mobile />
+
       <Button v-if="unread > 0" size="sm" variant="outline" @click="markAllRead">Marcar todos como leídos</Button>
 
-      <div v-if="alerts.length === 0" class="py-12 text-center">
-        <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-muted">
-          <Bell class="h-10 w-10 text-muted-foreground" />
-        </div>
-        <h3 class="mb-2 font-medium text-foreground">No tienes avisos</h3>
-        <p class="text-sm text-muted-foreground">Configura la ITV, el seguro y el aceite en la ficha de cada coche.</p>
-      </div>
-
+      <h2 v-if="alerts.length" class="pt-2 text-lg font-semibold">Avisos recibidos</h2>
       <MobileCard v-for="alert in alerts" :key="alert.id" :class="alert.read_at ? 'p-4 opacity-60' : 'p-4'">
         <h4 class="font-medium text-foreground">{{ alert.title }}</h4>
         <p class="text-sm text-muted-foreground">{{ alert.body }}</p>
