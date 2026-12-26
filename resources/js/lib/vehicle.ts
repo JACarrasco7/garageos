@@ -5,3 +5,32 @@ export const fuelTypes: Record<string, string> = {
   electrico: 'Eléctrico',
   glp: 'GLP',
 }
+
+export interface EngineVariant {
+  fuel_type: string
+  engine_cc: number | null
+  power_kw: number
+  power_cv: number
+  co2: number | null
+  year_from: number
+  year_to: number | null
+  commercial_name: string | null
+  sources: string[]
+}
+
+export const fuelLabel = (fuel: string) => (fuelTypes[fuel] ?? fuel).toLowerCase()
+
+export const engineLiters = (cc: number) => (cc / 1000).toFixed(1)
+
+export const engineKey = (engine: EngineVariant) => `${engine.fuel_type}|${engine.engine_cc ?? ''}|${engine.power_kw}`
+
+export const engineLabel = (engine: EngineVariant) => {
+  const fuel = fuelLabel(engine.fuel_type)
+  const size = engine.engine_cc ? `${engineLiters(engine.engine_cc)} ${fuel}` : fuel
+  const years = engine.year_to === null
+    ? `desde ${engine.year_from}`
+    : engine.year_to === engine.year_from
+      ? `${engine.year_from}`
+      : `${engine.year_from}–${engine.year_to}`
+  return `${engine.power_cv} CV · ${size} · ${years}`
+}

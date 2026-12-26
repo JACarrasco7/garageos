@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import { Camera } from 'lucide-vue-next'
 import BrandModelFields from '@/Components/BrandModelFields.vue'
 import { Button } from '@/Components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
-import { fuelTypes } from '@/lib/vehicle'
+import { formatKm } from '@/lib/format'
+import { engineKey, engineLabel, engineLiters, fuelLabel, fuelTypes, type EngineVariant } from '@/lib/vehicle'
 
 type Fields = Record<string, string | number | null | undefined>
+type EngineField = 'fuel_type' | 'power_hp' | 'engine_cc' | 'emissions_co2'
 
 const props = defineProps<{
   garages: { id: number; name: string }[]
@@ -93,6 +96,112 @@ const details: { title: string; fields: { name: Field; label: string; type?: str
   },
 ]
 
+const MAX_VISIBLE_ENGINES = 8
+const ENGINE_SEARCH_DELAY_MS = 250
+const ENGINE_FIELDS: EngineField[] = ['fuel_type', 'power_hp', 'engine_cc', 'emissions_co2']
+
+const engines = ref<EngineVariant[]>([])
+const chosenEngineKey = ref<string | null>(null)
+const enginesDismissed = ref(false)
+const showAllEngines = ref(false)
+const engineApplied = ref<Partial<Record<EngineField, string>> | null>(null)
+let enginesRequest = 0
+let engineTimer: number | undefined
+
+const canSearchEngines = computed(() => form.brand.trim() !== '' && form.model.trim() !== '')
+const visibleEngines = computed(() => (showAllEngines.value ? engines.value : engines.value.slice(0, MAX_VISIBLE_ENGINES)))
+const hasMoreEngines = computed(() => engines.value.length > MAX_VISIBLE_ENGINES)
+const showEnginePicker = computed(() => engines.value.length > 0 && !enginesDismissed.value)
+
+const engineSearchParams = () => {
+  const params: Record<string, string | number> = {
+    brand: form.brand.trim(),
+    model: form.model.trim(),
+  }
+  const year = Number(String(form.year ?? '').trim())
+  if (/^\d{4}$/.test(String(form.year ?? '').trim()) && year >= 1900 && year <= new Date().getFullYear() + 1) {
+    params.year = year
+  }
+  if (form.fuel_type && fuelTypes[form.fuel_type]) params.fuel = form.fuel_type
+  return params
+}
+
+const loadEngines = async (request: number) => {
+  try {
+    const response = await fetch(route('api.vehicles.engines', engineSearchParams()), {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) throw new Error(`Error ${response.status}`)
+    const data = await response.json()
+    if (request !== enginesRequest) return
+    engines.value = Array.isArray(data) ? data : []
+  } catch {
+    if (request === enginesRequest) engines.value = []
+  }
+}
+
+const scheduleEngineSearch = () => {
+  const request = ++enginesRequest
+  window.clearTimeout(engineTimer)
+  if (!canSearchEngines.value) {
+    engines.value = []
+    return
+  }
+  engineTimer = window.setTimeout(() => loadEngines(request), ENGINE_SEARCH_DELAY_MS)
+}
+
+const clearEngineAppliedValues = () => {
+  if (!engineApplied.value) return
+  for (const field of ENGINE_FIELDS) {
+    const applied = engineApplied.value[field]
+    if (applied !== undefined && form[field] === applied) form[field] = ''
+  }
+  engineApplied.value = null
+}
+
+const resetEngineOnCarChange = () => {
+  clearEngineAppliedValues()
+  chosenEngineKey.value = null
+  enginesDismissed.value = false
+  showAllEngines.value = false
+  engines.value = []
+}
+
+const applyEngine = (engine: EngineVariant) => {
+  clearEngineAppliedValues()
+
+  const values: Partial<Record<EngineField, string>> = {
+    fuel_type: engine.fuel_type,
+    power_hp: String(engine.power_cv),
+  }
+  if (engine.engine_cc !== null) values.engine_cc = String(engine.engine_cc)
+  if (engine.co2 !== null) values.emissions_co2 = String(engine.co2)
+
+  for (const [field, value] of Object.entries(values) as [EngineField, string][]) form[field] = value
+
+  engineApplied.value = values
+  chosenEngineKey.value = engineKey(engine)
+  showMore.value = true
+}
+
+const chooseManually = () => {
+  enginesDismissed.value = true
+  showMore.value = true
+}
+
+watch([() => form.brand, () => form.model], () => {
+  resetEngineOnCarChange()
+  scheduleEngineSearch()
+})
+watch([() => form.year, () => form.fuel_type], scheduleEngineSearch)
+
+onMounted(scheduleEngineSearch)
+onUnmounted(() => {
+  window.clearTimeout(engineTimer)
+  enginesRequest++
+})
+
 const selectClass = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm'
 const preview = ref<string | null>(null)
 const pickPhoto = (event: Event) => {
@@ -101,10 +210,43 @@ const pickPhoto = (event: Event) => {
   preview.value = form.photo ? URL.createObjectURL(form.photo) : null
 }
 
-const submit = () => {
-  const options = { onError: () => (showMore.value = showMore.value || hiddenError.value) }
+const confirming = ref(false)
+const engineSummary = computed(() => {
+  const parts: string[] = []
+  const power = String(form.power_hp ?? '').trim()
+  const cc = Number(form.engine_cc)
+  const fuel = form.fuel_type ? fuelLabel(form.fuel_type) : ''
+  if (power) parts.push(`${power} CV`)
+  if (cc > 0) parts.push(fuel ? `${engineLiters(cc)} ${fuel}` : engineLiters(cc))
+  else if (fuel) parts.push(fuel)
+  const co2 = String(form.emissions_co2 ?? '').trim()
+  if (co2) parts.push(`${co2} g/km CO₂`)
+  return parts.length ? parts.join(' · ') : 'Sin indicar'
+})
+const summary = computed(() => [
+  { label: 'Matrícula', value: form.plate ? form.plate.toUpperCase() : '—' },
+  { label: 'Marca', value: form.brand || '—' },
+  { label: 'Modelo', value: form.model || '—' },
+  { label: 'Año', value: text(form.year) || '—' },
+  { label: 'Motor', value: engineSummary.value },
+  { label: 'Kilómetros', value: form.current_km !== '' ? formatKm(Number(form.current_km)) : '—' },
+])
+
+const save = () => {
+  if (form.processing) return
+  const options = {
+    onError: () => {
+      confirming.value = false
+      showMore.value = showMore.value || hiddenError.value
+    },
+  }
   if (car) form.put(route('vehicles.update', car.id), options)
   else form.post(route('vehicles.store'), options)
+}
+
+const submit = () => {
+  if (car) save()
+  else confirming.value = true
 }
 </script>
 
@@ -136,6 +278,29 @@ const submit = () => {
     </div>
 
     <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" />
+
+    <section v-if="showEnginePicker" class="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
+      <div class="space-y-1">
+        <p class="font-semibold">¿Qué motor lleva?</p>
+        <p class="text-sm text-muted-foreground">Elige el más parecido y podrás ajustar los datos.</p>
+      </div>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <Button
+          v-for="engine in visibleEngines"
+          :key="engineKey(engine)"
+          type="button"
+          :variant="chosenEngineKey === engineKey(engine) ? 'default' : 'outline'"
+          class="h-auto justify-start whitespace-normal px-4 py-3 text-left"
+          @click="applyEngine(engine)"
+        >
+          {{ engineLabel(engine) }}
+        </Button>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <Button v-if="hasMoreEngines && !showAllEngines" type="button" variant="secondary" @click="showAllEngines = true">Ver más</Button>
+        <Button type="button" variant="link" class="h-auto px-0" @click="chooseManually">No sé cuál es / no está</Button>
+      </div>
+    </section>
 
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <div class="space-y-2">
@@ -191,5 +356,24 @@ const submit = () => {
       <Button as-child variant="ghost"><Link :href="cancelUrl">Cancelar</Link></Button>
       <Button type="submit" :disabled="form.processing">{{ vehicle ? 'Guardar' : 'Añadir coche' }}</Button>
     </div>
+
+    <Dialog v-if="!vehicle" v-model:open="confirming">
+      <DialogContent class="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>¿Es este tu coche?</DialogTitle>
+          <DialogDescription>Revisa los datos antes de guardarlo.</DialogDescription>
+        </DialogHeader>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <template v-for="row in summary" :key="row.label">
+            <dt class="text-muted-foreground">{{ row.label }}</dt>
+            <dd class="font-medium">{{ row.value }}</dd>
+          </template>
+        </dl>
+        <div class="flex flex-wrap justify-end gap-3">
+          <Button type="button" variant="ghost" @click="confirming = false">Corregir</Button>
+          <Button type="button" :disabled="form.processing" @click="save">Guardar</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   </form>
 </template>
