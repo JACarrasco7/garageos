@@ -25,7 +25,7 @@ class UpdateVehicleRequest extends FormRequest
             'model' => ['required', 'string', 'max:80'],
             'year' => ['required', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
             'fuel_type' => $this->fuelTypeRules(),
-            'color' => ['nullable', 'string', 'max:40'],
+            ...$this->detailRules(),
             'current_km' => ['required', 'integer', 'min:0'],
             ...$this->specRules(),
         ];

@@ -21,7 +21,7 @@ const steps = computed(() => {
   const { done, vehicle_id: id } = props.firstSteps
   // El enlace para compradores solo se configura en la ficha completa.
   return [
-    { key: 'vehicle', action: 'Añadir', title: 'Añade tu coche', text: 'Con marca, modelo y matrícula basta.', done: done.vehicle, url: route(props.mobile ? 'mobile.vehicles.create' : 'vehicles.wizard') },
+    { key: 'vehicle', action: 'Añadir', title: 'Añade tu coche', text: 'Seis datos y listo. El resto, cuando quieras.', done: done.vehicle, url: route(props.mobile ? 'mobile.vehicles.create' : 'vehicles.create') },
     { key: 'maintenance', action: 'Apuntar', title: 'Apunta el último trabajo', text: 'Un cambio de aceite, por ejemplo, con la foto de la factura.', done: done.maintenance, url: id && route(`${prefix}maintenance.create`, id) },
     { key: 'alert', action: 'Poner', title: 'Pon la fecha de la ITV o del seguro', text: 'Te avisamos un mes antes.', done: done.alert, url: id && vehicleUrl(id, '#alerts') },
     { key: 'share', action: 'Ver', title: 'Mira lo que vería un comprador', text: 'Un enlace con el historial, sin tus datos.', done: done.share, url: id && route('vehicles.show', id) + '#share' },
@@ -82,7 +82,7 @@ const saveKm = (id: number) => {
       <div class="mb-3 flex items-center justify-between gap-3">
         <h2 id="cars" class="text-xl font-semibold">Tus coches</h2>
         <Button as-child size="sm" variant="outline">
-          <Link :href="route(mobile ? 'mobile.vehicles.create' : 'vehicles.wizard')"><Plus class="h-4 w-4" /> Añadir</Link>
+          <Link :href="route(mobile ? 'mobile.vehicles.create' : 'vehicles.create')"><Plus class="h-4 w-4" /> Añadir</Link>
         </Button>
       </div>
       <ul class="grid gap-4" :class="{ 'md:grid-cols-2': !mobile }">

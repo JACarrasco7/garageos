@@ -33,7 +33,7 @@ const submit = () => {
         <div class="space-y-6">
             <div class="text-center">
                 <h2 class="text-2xl font-bold text-foreground">Bienvenido</h2>
-                <p class="text-sm text-muted-foreground mt-1">Ingresa a tu cuenta para continuar</p>
+                <p class="text-sm text-muted-foreground mt-1">Entra en tu cuenta</p>
             </div>
 
             <div v-if="status" class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-600 dark:text-green-400">

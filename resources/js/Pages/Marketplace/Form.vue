@@ -63,7 +63,7 @@ const save = () => {
       <PageCard>
         <div v-if="!listing && !vehicles.length" class="space-y-4 pt-5">
           <p>Primero da de alta el coche que quieres vender.</p>
-          <Button as-child><Link :href="route('vehicles.wizard')">Añadir un coche</Link></Button>
+          <Button as-child><Link :href="route('vehicles.create')">Añadir un coche</Link></Button>
         </div>
 
         <form v-else class="space-y-5 pt-5" @submit.prevent="save">

@@ -116,7 +116,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
                     <span class="truncate font-bold text-[#0F172A] dark:text-white">GarageOS</span>
-                    <span class="truncate text-xs text-muted-foreground">Gestión inteligente</span>
+                    <span class="truncate text-xs text-muted-foreground">El historial de tu coche</span>
                 </div>
             </Link>
         </div>

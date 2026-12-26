@@ -19,6 +19,11 @@ trait HandlesVehicleInput
      */
     protected function prepareForValidation(): void
     {
+        if (is_string($this->input('plate'))) {
+            // «1234 bbb» y «1234BBB» son la misma matrícula.
+            $this->merge(['plate' => mb_strtoupper(str_replace([' ', '-'], '', $this->input('plate')))]);
+        }
+
         $sent = $this->only(self::SPEC_FIELDS);
 
         if ($sent !== []) {
@@ -38,6 +43,24 @@ trait HandlesVehicleInput
     {
         // `otro` existe en el enum pero no en la columna de la base de datos.
         return ['required', Rule::enum(FuelType::class)->except(FuelType::Other)];
+    }
+
+    /**
+     * Los datos del coche que no hacen falta para darlo de alta.
+     */
+    protected function detailRules(): array
+    {
+        return [
+            'generation' => ['nullable', 'string', 'max:50'],
+            'commercial_name' => ['nullable', 'string', 'max:100'],
+            'registration_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'eco_label' => ['nullable', 'string', 'in:ECO,C,B,Zero'],
+            'emissions_co2' => ['nullable', 'integer', 'min:0', 'max:500'],
+            'official_consumption' => ['nullable', 'numeric', 'min:0', 'max:50'],
+            'color' => ['nullable', 'string', 'max:40'],
+            'purchase_date' => ['nullable', 'date', 'before_or_equal:today'],
+            'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+        ];
     }
 
     protected function specRules(): array

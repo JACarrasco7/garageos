@@ -87,9 +87,32 @@ const onModelInput = (value: string | number) => {
     emit('update:model', String(value));
 };
 
-onMounted(loadBrands);
+const sameName = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 'base' }) === 0;
 
-watch(() => props.brand, (brand) => loadModels(brand), { immediate: true });
+// «volksw» o «volkswagen» acaban siendo «Volkswagen» si no hay otra marca posible.
+const completeName = (typed: string, options: { name: string }[]) => {
+    const value = typed.trim();
+    if (!value) return value;
+    const exact = options.find((option) => sameName(option.name, value));
+    const partial = options.filter((option) => sameName(option.name.slice(0, value.length), value));
+    return exact?.name ?? (value.length >= 3 && partial.length === 1 ? partial[0].name : value);
+};
+
+const onBrandBlur = () => {
+    const name = completeName(props.brand, brands.value);
+    if (name !== props.brand) emit('update:brand', name);
+};
+
+onMounted(async () => {
+    await loadBrands();
+    if (props.brand) loadModels(props.brand);
+});
+
+// Solo se piden modelos de marcas conocidas: no hay que preguntar en cada letra.
+watch(() => props.brand, (brand) => {
+    if (brands.value.some((option) => sameName(option.name, brand.trim()))) loadModels(brand);
+    else models.value = [];
+});
 </script>
 
 <template>
@@ -103,7 +126,10 @@ watch(() => props.brand, (brand) => loadModels(brand), { immediate: true });
         placeholder="Escribe o elige la marca"
         autocomplete="off"
         :class="{ 'border-destructive': errors?.brand }"
+        required
+        maxlength="50"
         @update:model-value="onBrandInput"
+        @blur="onBrandBlur"
       />
       <datalist :id="brandListId">
         <option v-for="option in brands" :key="option.id" :value="option.name" />
@@ -120,6 +146,8 @@ watch(() => props.brand, (brand) => loadModels(brand), { immediate: true });
         placeholder="Escribe o elige el modelo"
         autocomplete="off"
         :class="{ 'border-destructive': errors?.model }"
+        required
+        maxlength="80"
         @update:model-value="onModelInput"
       />
       <datalist :id="modelListId">

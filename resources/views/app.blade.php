@@ -9,6 +9,13 @@
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        <script>
+            // Antes de pintar, para que no parpadee: el mismo criterio que useTheme.
+            (function (theme) {
+                var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+            })((function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } })());
+        </script>
         {{-- WhatsApp, Wallapop o Google no ejecutan la app: leen esto. --}}
         @php($meta = $page['props']['meta'] ?? [])
         <title inertia>{{ $meta['title'] ?? config('app.name', 'GarageOS') }}</title>

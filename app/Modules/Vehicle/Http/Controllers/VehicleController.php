@@ -36,17 +36,10 @@ class VehicleController extends Controller
         ]);
     }
 
-    public function create(): SymfonyResponse
+    public function create(): Response
     {
-        return redirect()->route('vehicles.wizard');
-    }
-
-    public function wizard(): Response
-    {
-        $garages = Garage::where('user_id', auth()->id())->get(['id', 'name']);
-
-        return Inertia::render('Vehicle/Wizard', [
-            'garages' => $garages,
+        return Inertia::render('Vehicle/Create', [
+            'garages' => Garage::where('user_id', auth()->id())->get(['id', 'name']),
         ]);
     }
 
@@ -78,15 +71,6 @@ class VehicleController extends Controller
         $garages = Garage::where('user_id', auth()->id())->get(['id', 'name']);
 
         return Inertia::render('Mobile/Vehicle/Create', [
-            'garages' => $garages,
-        ]);
-    }
-
-    public function mobileWizard(): Response
-    {
-        $garages = Garage::where('user_id', auth()->id())->get(['id', 'name']);
-
-        return Inertia::render('Mobile/Vehicle/Wizard', [
             'garages' => $garages,
         ]);
     }
@@ -196,7 +180,12 @@ class VehicleController extends Controller
         $garages = Garage::where('user_id', auth()->id())->get(['id', 'name']);
 
         return Inertia::render('Vehicle/Edit', [
-            'vehicle' => $vehicle->load('specs'),
+            // Las fechas, como día: al pasar a JSON irían en UTC y saldría el día anterior.
+            'vehicle' => [
+                ...$vehicle->load('specs')->toArray(),
+                'registration_date' => $vehicle->registration_date?->toDateString(),
+                'purchase_date' => $vehicle->purchase_date?->toDateString(),
+            ],
             'garages' => $garages,
         ]);
     }

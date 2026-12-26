@@ -2,7 +2,6 @@
 
 use App\Modules\Vehicle\Http\Controllers\KmController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
-use App\Modules\Vehicle\Http\Controllers\VehicleDocumentOcrController;
 use App\Modules\Vehicle\Http\Controllers\VehicleImportController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
 use App\Modules\Vehicle\Http\Controllers\VehicleTransferController;
@@ -13,7 +12,8 @@ Route::get('/vehicles/import', [VehicleImportController::class, 'create'])->name
 Route::post('/vehicles/import', [VehicleImportController::class, 'store'])->name('vehicles.import.store');
 Route::get('/vehicles/export', [VehicleImportController::class, 'export'])->name('vehicles.export');
 Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehicles.create');
-Route::get('/vehicles/wizard', [VehicleController::class, 'wizard'])->name('vehicles.wizard');
+// La dirección antigua del alta por pasos.
+Route::redirect('/vehicles/wizard', '/vehicles/create');
 Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicles.store')->middleware('vehicle.limit');
 Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
 Route::get('/vehicles/{vehicle}/photos', [VehiclePhotoController::class, 'index'])->name('vehicles.photos.index');
@@ -37,7 +37,3 @@ Route::delete('/vehicles/{vehicle}/transfer', [VehicleTransferController::class,
 Route::get('/transfers/{token}', [VehicleTransferController::class, 'show'])->name('transfers.show');
 Route::post('/transfers/{token}', [VehicleTransferController::class, 'accept'])->name('transfers.accept')->middleware('throttle:10,1');
 Route::get('/vehicles/{vehicle}/report', [VehicleController::class, 'generateReport'])->name('vehicles.report');
-
-// Vehicle Document OCR
-Route::get('/vehicles/documents/ocr', [VehicleDocumentOcrController::class, 'create'])->name('vehicle.documents.ocr.create');
-Route::post('/vehicles/documents/ocr', [VehicleDocumentOcrController::class, 'store'])->name('vehicle.documents.ocr.store');

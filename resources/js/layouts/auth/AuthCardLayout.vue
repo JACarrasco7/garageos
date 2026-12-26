@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Car, Shield, Calendar, FileText, Wrench } from 'lucide-vue-next';
+import { Car } from 'lucide-vue-next';
 </script>
 
 <template>
@@ -14,7 +14,7 @@ import { Car, Shield, Calendar, FileText, Wrench } from 'lucide-vue-next';
                     </div>
                     <div class="text-left">
                         <span class="text-2xl font-bold tracking-tight text-foreground">GarageOS</span>
-                        <p class="text-xs text-muted-foreground">Gestión inteligente de vehículos</p>
+                        <p class="text-xs text-muted-foreground">El historial de tu coche</p>
                     </div>
                 </Link>
             </div>
@@ -23,31 +23,6 @@ import { Car, Shield, Calendar, FileText, Wrench } from 'lucide-vue-next';
             <div class="bg-card/80 rounded-2xl shadow-xl border border-border/50 p-8 backdrop-blur-md">
                 <slot />
             </div>
-
-            <!-- Features -->
-            <div class="mt-8 grid grid-cols-2 gap-3 text-center text-xs text-muted-foreground">
-                <div class="flex items-center justify-center gap-1.5">
-                    <Shield class="h-3 w-3 text-primary" />
-                    <span>Seguro</span>
-                </div>
-                <div class="flex items-center justify-center gap-1.5">
-                    <Calendar class="h-3 w-3 text-primary" />
-                    <span>Programado</span>
-                </div>
-                <div class="flex items-center justify-center gap-1.5">
-                    <FileText class="h-3 w-3 text-primary" />
-                    <span>Documentos</span>
-                </div>
-                <div class="flex items-center justify-center gap-1.5">
-                    <Wrench class="h-3 w-3 text-primary" />
-                    <span>Mantenimiento</span>
-                </div>
-            </div>
-
-            <!-- Footer -->
-            <p class="mt-8 text-center text-xs text-muted-foreground">
-                &copy; 2026 GarageOS. Todos los derechos reservados.
-            </p>
         </div>
     </div>
 </template>

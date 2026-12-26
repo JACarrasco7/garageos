@@ -32,7 +32,7 @@ const remove = () => {
       <PageCard title="Coches">
         <template v-if="!vehicles.length">
           <p class="mb-4 text-sm text-muted-foreground">Este garaje está vacío.</p>
-          <Button as-child size="sm"><Link :href="route('vehicles.wizard')">Añadir un coche</Link></Button>
+          <Button as-child size="sm"><Link :href="route('vehicles.create')">Añadir un coche</Link></Button>
         </template>
         <ul v-else class="divide-y divide-border">
           <li v-for="vehicle in vehicles" :key="vehicle.id">

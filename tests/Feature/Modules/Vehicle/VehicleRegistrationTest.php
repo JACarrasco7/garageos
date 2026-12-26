@@ -119,3 +119,24 @@ test('los modelos se encuentran sin importar mayúsculas ni acentos, y son texto
         ->and(getJson('/api/vehicles/models/peugeot')->json('*.name'))->toContain('206', '308')
         ->and(getJson('/api/vehicles/models/MarcaInventada')->assertOk()->json())->toBe([]);
 });
+
+test('al editar se conservan las fechas y la matrícula se guarda siempre igual', function () {
+    actingAs($this->user)->post(route('vehicles.store'), [
+        ...$this->payload, 'plate' => '1234 abc', 'registration_date' => '2017-05-12', 'purchase_price' => 9000,
+    ])->assertSessionHasNoErrors();
+    $vehicle = Vehicle::sole();
+    expect($vehicle->plate)->toBe('1234ABC');
+
+    $this->get(route('vehicles.edit', $vehicle))->assertInertia(fn ($page) => $page->where('vehicle.registration_date', '2017-05-12'));
+    $this->put(route('vehicles.update', $vehicle), [
+        ...$this->payload, 'garage_id' => $vehicle->garage_id, 'registration_date' => '2017-05-12', 'eco_label' => 'C', 'power_hp' => 150,
+    ])->assertSessionHasNoErrors();
+
+    expect($vehicle->fresh())->registration_date->toDateString()->toBe('2017-05-12')->eco_label->toBe('C')->specs->power_hp->toBe(150);
+});
+
+test('las pantallas de alta abren y la dirección antigua lleva a la nueva', function () {
+    actingAs($this->user)->get(route('vehicles.create'))->assertOk();
+    $this->get(route('mobile.vehicles.create'))->assertOk();
+    $this->get('/vehicles/wizard')->assertRedirect('/vehicles/create');
+});

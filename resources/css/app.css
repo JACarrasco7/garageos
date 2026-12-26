@@ -124,7 +124,7 @@
 
   /* === Structure === */
   --border: #E4E4E7; /* Zinc 200 - sutil pero visible */
-  --input: #FFFFFF;
+  --input: #C4C4CC; /* Borde de los campos */
   --ring: #059669;
 
   /* === Charts === */
@@ -191,7 +191,7 @@
 
   /* === Structure === */
   --border: #1E293B;
-  --input: #1E293B;
+  --input: #475569;
   --ring: #22C55E;
 
   /* === Charts === */
@@ -769,4 +769,13 @@
   );
   background-size: 1000px 100%;
   animation: shimmer 2s infinite linear;
+}
+
+/* Calendarios, listas y barras del navegador, a juego con el tema. */
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
 }
