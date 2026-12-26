@@ -37,8 +37,8 @@ class VehicleController extends ApiController
             ->with(['specs', 'documents', 'maintenanceEntries'])
             ->firstOrFail();
 
-        // El historial solo sale si el dueño lo ha compartido; los costes, nunca.
-        $documents = $vehicle->share_history ? $vehicle->documents : collect();
+        // El historial solo sale si el dueño lo ha compartido; los costes y los demás papeles, nunca.
+        $documents = $vehicle->share_history ? $vehicle->documents->where('type', 'itv')->values() : collect();
         $maintenance = $vehicle->share_history ? $vehicle->maintenanceEntries : collect();
 
         return response()->json([
