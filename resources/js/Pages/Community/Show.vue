@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import ForumPhotos from '@/Components/ForumPhotos.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate } from '@/lib/format'
 
-interface Reply {
+interface Post {
+  photos: { id: number; url: string }[]
+  car: { id: number; name: string } | null
+}
+
+interface Reply extends Post {
   id: number
   body: string
   author: string
@@ -19,7 +26,7 @@ interface Reply {
 }
 
 const props = defineProps<{
-  topic: {
+  topic: Post & {
     id: number
     title: string
     body: string
@@ -36,7 +43,8 @@ const props = defineProps<{
   canModerate: boolean
 }>()
 
-const form = useForm({ body: '' })
+const form = useForm({ body: '', photos: [] as File[] })
+const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 const editForm = useForm({ body: '' })
 const editing = ref<number | null>(null)
 const keep = { preserveScroll: true, preserveState: true }
@@ -75,9 +83,11 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
             <p class="text-sm text-muted-foreground">
               {{ topic.author }} · {{ formatDate(topic.created_at) }}
               <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>
+              <template v-if="topic.car"> · <Link :href="route('club.show', topic.car.id)" class="underline">su {{ topic.car.name }}</Link></template>
             </p>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
+          <ForumPhotos :photos="topic.photos" :editable="topic.mine" />
           <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
             <template v-if="topic.mine">
               <Link :href="route('community.edit', topic.id)" class="underline">Editar</Link>
@@ -99,6 +109,7 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
           <li v-for="reply in replies.data" :key="reply.id" class="space-y-2 py-4" :class="{ 'opacity-60': reply.hidden }">
             <p class="text-sm text-muted-foreground">
               <strong class="text-foreground">{{ reply.author }}</strong> · {{ formatDate(reply.created_at) }}
+              <template v-if="reply.car"> · <Link :href="route('club.show', reply.car.id)" class="underline">su {{ reply.car.name }}</Link></template>
               <template v-if="reply.hidden"> · oculta</template>
             </p>
             <form v-if="editing === reply.id" class="space-y-2" @submit.prevent="saveEdit">
@@ -112,6 +123,7 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
             </form>
             <template v-else>
               <p class="whitespace-pre-line break-words leading-relaxed">{{ reply.body }}</p>
+              <ForumPhotos :photos="reply.photos" :editable="reply.mine" />
               <div class="flex gap-4 text-sm text-muted-foreground">
                 <template v-if="reply.mine">
                   <button type="button" class="underline" @click="startEdit(reply)">Editar</button>
@@ -136,6 +148,7 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
           <Label for="body" class="sr-only">Tu respuesta</Label>
           <Textarea id="body" v-model="form.body" rows="4" maxlength="10000" required />
           <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
+          <PhotoPicker v-model="form.photos" :error="photoError" />
           <Button type="submit" :disabled="form.processing">Publicar</Button>
         </form>
       </PageCard>

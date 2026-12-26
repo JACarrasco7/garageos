@@ -8,6 +8,7 @@ use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -54,7 +55,7 @@ class TopicController extends Controller
         $userId = $request->user()->id;
         $replies = $topic->replies()
             ->when(! $canModerate, fn ($query) => $query->visible())
-            ->with('author:id,name')
+            ->with(['author:id,name', 'author.clubCar.vehicle', 'photos'])
             ->oldest()
             ->paginate(50);
 
@@ -62,6 +63,8 @@ class TopicController extends Controller
             'topic' => [
                 ...$this->summary($topic),
                 'body' => $topic->body,
+                'photos' => $topic->photoList(),
+                'car' => $this->carOf($topic),
                 'locked' => $topic->locked_at !== null,
                 'hidden' => $topic->hidden_at !== null,
                 'mine' => $topic->user_id === $userId,
@@ -69,6 +72,8 @@ class TopicController extends Controller
             'replies' => $replies->through(fn (ForumReply $reply) => [
                 'id' => $reply->id,
                 'body' => $reply->body,
+                'photos' => $reply->photoList(),
+                'car' => $this->carOf($reply),
                 'author' => $reply->authorName(),
                 'created_at' => $reply->created_at->toIso8601String(),
                 'mine' => $reply->user_id === $userId,
@@ -88,11 +93,15 @@ class TopicController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $topic = ForumTopic::create([
-            ...$this->validated($request),
-            'user_id' => $request->user()->id,
-            'last_activity_at' => now(),
-        ]);
+        $data = $this->validated($request);
+        $photos = $request->validate(ForumTopic::PHOTO_RULES)['photos'] ?? [];
+
+        $topic = DB::transaction(function () use ($request, $data, $photos) {
+            $topic = ForumTopic::create([...$data, 'user_id' => $request->user()->id, 'last_activity_at' => now()]);
+            $topic->addPhotos($photos);
+
+            return $topic;
+        });
 
         return redirect()->route('community.show', $topic)->with('success', 'Tema publicado.');
     }
@@ -149,6 +158,14 @@ class TopicController extends Controller
             'created_at' => $topic->created_at->toIso8601String(),
             'last_activity_at' => $topic->last_activity_at->toIso8601String(),
         ];
+    }
+
+    /** El coche del club de quien escribe, para saber de qué habla. */
+    private function carOf(ForumTopic|ForumReply $content): ?array
+    {
+        $car = $content->author?->clubCar;
+
+        return $car ? ['id' => $car->id, 'name' => $car->name()] : null;
     }
 
     private function ownVehicles(Request $request)

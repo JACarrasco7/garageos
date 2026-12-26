@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Actions\DeleteMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
+use App\Modules\Maintenance\Http\Requests\SaveBulkMaintenanceRequest;
 use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
@@ -14,6 +15,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -81,6 +83,24 @@ class MaintenanceController extends Controller
         $action->execute($vehicle, $request->validated(), $request->file('invoice'));
 
         return $this->toList($request, $vehicle)->with('success', 'Mantenimiento guardado.');
+    }
+
+    public function bulk(Vehicle $vehicle): Response
+    {
+        $this->authorize('update', $vehicle->garage);
+
+        return Inertia::render('Maintenance/Bulk', ['vehicle' => $vehicle->only(['id', 'brand', 'model', 'current_km'])]);
+    }
+
+    public function storeBulk(SaveBulkMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
+    {
+        // De más antiguo a más nuevo: así los km actuales y el aviso del aceite acaban bien.
+        $entries = collect($request->validated('entries'))->sortBy('service_date');
+
+        DB::transaction(fn () => $entries->each(fn (array $entry) => $action->execute($vehicle, $entry, null)));
+
+        return redirect()->route('maintenance.vehicle.index', $vehicle)
+            ->with('success', $entries->count() === 1 ? 'Trabajo guardado.' : "{$entries->count()} trabajos guardados.");
     }
 
     public function edit(Request $request, MaintenanceEntry $entry): Response

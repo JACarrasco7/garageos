@@ -3,6 +3,9 @@
 namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
+use App\Modules\Community\Models\ForumPhoto;
+use App\Modules\Community\Models\ForumReply;
+use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
@@ -23,6 +26,8 @@ class DeleteAccountAction
         $importPaths = ImportDocument::whereHas('vehicleImport', fn ($q) => $q->where('user_id', $user->id))->pluck('file_path')->all();
         $jobPhotoPaths = MaintenancePhoto::whereHas('entry', fn ($q) => $q->whereIn('vehicle_id', $vehicleIds))->pluck('file_path')->all();
         $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
+        // El texto de las conversaciones se queda, sin nombre; las fotos que subió, no.
+        $forumPhotos = ForumPhoto::whereHasMorph('photoable', [ForumTopic::class, ForumReply::class], fn ($q) => $q->where('user_id', $user->id))->get();
         $exportFiles = $this->exportFilesFor($user->id);
 
         DB::transaction(function () use ($user, $vehicleIds) {
@@ -36,6 +41,7 @@ class DeleteAccountAction
             $user->forceDelete();
         });
 
+        $forumPhotos->each->delete();
         Storage::disk('local')->delete([...$documentPaths, ...$importPaths, ...$jobPhotoPaths]);
         Storage::disk('local')->delete($exportFiles);
         Storage::disk('public')->delete($photoPaths);

@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     LayoutDashboard,
     Car,
+    CarFront,
     Wrench,
     Upload,
     Shield,
@@ -63,6 +64,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
     {
         label: 'Comunidad',
         items: [
+            { title: 'Club', route: 'club.index', icon: CarFront },
             { title: 'Foro', route: 'community.index', icon: MessagesSquare },
             { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
             { title: 'Talleres', route: 'workshops.public', icon: Store },

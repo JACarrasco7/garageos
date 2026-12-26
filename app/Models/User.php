@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\Workshop;
@@ -97,6 +98,12 @@ class User extends Authenticatable
     public function isUser(): bool
     {
         return $this->hasRole('user');
+    }
+
+    /** El último coche que ha enseñado en el club. */
+    public function clubCar(): HasOne
+    {
+        return $this->hasOne(ClubCar::class)->ofMany(['id' => 'max'], fn ($query) => $query->whereNull('hidden_at'));
     }
 
     public function isSuperAdmin(): bool

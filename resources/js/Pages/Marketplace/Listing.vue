@@ -8,6 +8,7 @@ import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm } from '@/lib/format'
+import { fuelTypes } from '@/lib/vehicle'
 
 const props = defineProps<{
   listing: ListingCardData & {
@@ -30,7 +31,7 @@ const facts = computed(() =>
   [
     props.listing.year,
     props.listing.current_km && formatKm(props.listing.current_km),
-    props.listing.fuel_type,
+    props.listing.fuel_type && (fuelTypes[props.listing.fuel_type] ?? props.listing.fuel_type),
     props.listing.transmission,
     props.listing.power_hp && `${props.listing.power_hp} CV`,
   ].filter(Boolean),
@@ -94,7 +95,7 @@ const remove = () => {
       <PageCard title="Historial del coche">
         <template v-if="summary && historyUrl">
           <ul class="mb-4 space-y-1 text-sm">
-            <li>{{ summary.entries }} trabajos apuntados, {{ summary.with_invoice }} con factura.</li>
+            <li>{{ summary.entries }} {{ summary.entries === 1 ? 'trabajo apuntado' : 'trabajos apuntados' }}, {{ summary.with_invoice }} con factura.</li>
             <li v-if="summary.first_date">Hay datos desde el {{ formatDate(summary.first_date) }}.</li>
             <li :class="{ 'text-destructive': !summary.km_consistent }">
               {{ summary.km_consistent ? 'Los kilómetros van en orden.' : 'Hay kilómetros que no cuadran entre sí.' }}

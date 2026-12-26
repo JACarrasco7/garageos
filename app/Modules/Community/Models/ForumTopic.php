@@ -2,12 +2,14 @@
 
 namespace App\Modules\Community\Models;
 
+use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ForumTopic extends Model
 {
+    use HasPhotos;
     use Moderated;
 
     public const CATEGORIES = [

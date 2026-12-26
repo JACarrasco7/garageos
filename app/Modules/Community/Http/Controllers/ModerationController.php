@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
@@ -23,6 +24,7 @@ class ModerationController extends Controller
         'reply' => ForumReply::class,
         'route' => TripRoute::class,
         'meetup' => Meetup::class,
+        'car' => ClubCar::class,
     ];
 
     public function report(Request $request): RedirectResponse
@@ -59,7 +61,7 @@ class ModerationController extends Controller
                     'type' => array_search($report->reportable::class, self::TYPES, true),
                     'content_id' => $report->reportable->id,
                     'url' => $this->urlOf($report->reportable),
-                    'title' => $report->reportable->title,
+                    'title' => $report->reportable instanceof ClubCar ? $report->reportable->name() : $report->reportable->title,
                     'body' => $report->reportable->body ?? $report->reportable->description,
                     'author' => $report->reportable->authorName(),
                 ])->values(),
@@ -73,6 +75,7 @@ class ModerationController extends Controller
             ForumReply::class => route('community.show', $content->topic_id),
             TripRoute::class => route('trips.routes.show', $content),
             Meetup::class => route('trips.meetups.show', $content),
+            ClubCar::class => route('club.show', $content),
         };
     }
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -19,7 +21,9 @@ const form = useForm({
   model: props.topic?.model ?? '',
   title: props.topic?.title ?? '',
   body: props.topic?.body ?? '',
+  photos: [] as File[],
 })
+const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 
 const useVehicle = (vehicle: { brand: string; model: string }) => Object.assign(form, { brand: vehicle.brand, model: vehicle.model })
 const save = () => (props.topic ? form.put(route('community.update', props.topic.id)) : form.post(route('community.store')))
@@ -73,6 +77,8 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
             </p>
             <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
           </div>
+
+          <PhotoPicker v-if="!topic" v-model="form.photos" :error="photoError" />
 
           <div class="flex justify-end gap-3">
             <Button as-child variant="ghost">

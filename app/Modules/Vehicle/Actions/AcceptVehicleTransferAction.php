@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Actions;
 
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Vehicle\Models\VehicleTransfer;
@@ -48,6 +49,7 @@ class AcceptVehicleTransferAction
                 ...($transfer->include_invoices ? [] : ['cost' => null]),
             ]);
             $vehicle->expenses()->delete();
+            ClubCar::where('vehicle_id', $vehicle->id)->get()->each->delete();
             $vehicle->alertRules()->where('type', 'seguro')->update(['trigger_date' => null, 'last_triggered' => null]);
             MarketplaceListing::where('vehicle_id', $vehicle->id)->where('status', 'active')->update(['status' => 'sold']);
 

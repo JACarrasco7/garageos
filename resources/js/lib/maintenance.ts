@@ -8,6 +8,7 @@ export const maintenanceTypes: Record<string, string> = {
   bateria: 'Batería',
   itv: 'ITV',
   revision_general: 'Revisión general',
+  modificacion: 'Modificación',
   otro: 'Otro',
 }
 

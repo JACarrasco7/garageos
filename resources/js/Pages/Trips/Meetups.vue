@@ -43,7 +43,7 @@ defineProps<{
                 <span class="block text-sm text-muted-foreground">{{ meetup.place }}, {{ meetup.city }}</span>
               </span>
               <span class="shrink-0 text-right text-sm text-muted-foreground">
-                <span class="block">{{ meetup.attendees_count }}{{ meetup.max_attendees ? ` de ${meetup.max_attendees}` : '' }} apuntados</span>
+                <span class="block">{{ meetup.attendees_count }}{{ meetup.max_attendees ? ` de ${meetup.max_attendees}` : '' }} {{ meetup.attendees_count === 1 ? 'apuntado' : 'apuntados' }}</span>
                 <span v-if="meetup.going" class="block font-medium text-primary">Vas</span>
               </span>
             </Link>

@@ -41,6 +41,7 @@ const remove = (entry: MaintenanceEntry) => {
 
     <div class="space-y-3 p-4">
       <p class="text-sm text-muted-foreground">{{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.plate }}</p>
+      <Link :href="route('maintenance.bulk', vehicle.id)" class="inline-block text-sm text-primary underline">Pasar trabajos antiguos de golpe</Link>
 
       <div v-if="!entries.length" class="py-10 text-center">
         <Wrench class="mx-auto mb-3 h-10 w-10 text-muted-foreground" />

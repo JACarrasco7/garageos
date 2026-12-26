@@ -13,5 +13,6 @@ enum MaintenanceType: string
     case Battery = 'bateria';
     case ITV = 'itv';
     case GeneralRevision = 'revision_general';
+    case Modification = 'modificacion';
     case Other = 'otro';
 }

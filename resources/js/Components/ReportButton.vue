@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 
-const props = defineProps<{ type: 'topic' | 'reply' | 'route' | 'meetup'; id: number }>()
+const props = defineProps<{ type: 'topic' | 'reply' | 'route' | 'meetup' | 'car'; id: number }>()
 
 const report = () => {
   const reason = window.prompt('¿Qué pasa con este contenido?')?.trim()

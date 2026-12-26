@@ -24,6 +24,7 @@ import {
   Share2,
   Bell,
   Camera,
+  CarFront,
   Plus,
 } from 'lucide-vue-next'
 import { euros, formatDate, formatKm } from '@/lib/format'
@@ -269,12 +270,13 @@ const ecoLabelColors: Record<string, string> = {
         </CardContent>
       </PageCard>
 
-      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Link
           v-for="item in [
             { label: 'Fotos', href: route('vehicles.photos.index', props.vehicle.id), icon: ImageIcon },
             { label: 'Documentos', href: route('documents.vehicle.index', props.vehicle.id), icon: FileText },
             { label: 'Gastos', href: route('expenses.index', props.vehicle.id), icon: Wallet },
+            { label: 'Enseñarlo en el club', href: route('club.edit', props.vehicle.id), icon: CarFront },
             { label: `Foro de ${props.vehicle.brand}`, href: route('community.index', { brand: props.vehicle.brand }), icon: MessagesSquare },
           ]"
           :key="item.label"
@@ -312,6 +314,9 @@ const ecoLabelColors: Record<string, string> = {
           </Button>
           <Button as-child size="sm" variant="outline">
             <Link :href="route('maintenance.vehicle.index', props.vehicle.id)">Ver todo</Link>
+          </Button>
+          <Button as-child size="sm" variant="ghost">
+            <Link :href="route('maintenance.bulk', props.vehicle.id)">Pasar trabajos antiguos</Link>
           </Button>
         </div>
       </PageCard>

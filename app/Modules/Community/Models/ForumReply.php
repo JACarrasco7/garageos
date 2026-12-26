@@ -2,12 +2,14 @@
 
 namespace App\Modules\Community\Models;
 
+use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ForumReply extends Model
 {
+    use HasPhotos;
     use Moderated;
 
     protected $fillable = ['topic_id', 'user_id', 'body'];

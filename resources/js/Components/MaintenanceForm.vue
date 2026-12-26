@@ -37,8 +37,12 @@ const cancelUrl = computed(() =>
     : route('maintenance.vehicle.index', props.vehicle.id),
 )
 
+// Desde otras pantallas se puede llegar con el tipo elegido: ?type=modificacion
+const asked = new URLSearchParams(window.location.search).get('type')
+const initialType = asked && asked in maintenanceTypes ? asked : 'aceite'
+
 const form = useForm({
-  type: props.entry?.type ?? 'aceite',
+  type: props.entry?.type ?? initialType,
   title: props.entry?.title ?? '',
   description: props.entry?.description ?? '',
   km_at_service: props.entry?.km_at_service ?? props.vehicle.current_km,

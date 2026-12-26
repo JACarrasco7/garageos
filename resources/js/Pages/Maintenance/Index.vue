@@ -70,6 +70,9 @@ const remove = (entry: MaintenanceEntry) => {
     </template>
 
     <div class="flex flex-wrap justify-end gap-2 mb-4">
+      <Button v-if="vehicle && vehicles.length === 1" as-child size="sm" variant="outline">
+        <Link :href="route('maintenance.bulk', vehicle.id)">Pasar trabajos antiguos</Link>
+      </Button>
       <Button v-for="item in vehicles" :key="item.id" as-child size="sm">
         <Link :href="route('maintenance.create', item.id)">
           <Plus class="w-4 h-4 mr-1" />

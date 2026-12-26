@@ -28,7 +28,7 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
           <li>Tu nombre, tu correo y tu contraseña cifrada.</li>
           <li>Los datos de tus coches: matrícula, bastidor si lo pones, kilómetros, mantenimientos y gastos.</li>
           <li>Los documentos y fotos que subes. Una factura puede llevar tu DNI o tu dirección: tápalos si no hacen falta.</li>
-          <li>Lo que publicas en el foro, las rutas, las quedadas y los anuncios, con tu nombre.</li>
+          <li>Lo que publicas en el club, el foro, las rutas, las quedadas y los anuncios, con tu nombre.</li>
         </ul>
       </section>
 

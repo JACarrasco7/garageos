@@ -3,7 +3,7 @@ import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { User, Download, MapPinned, MessagesSquare, LogOut, Shield, Building } from 'lucide-vue-next';
+import { User, Download, CarFront, MapPinned, MessagesSquare, LogOut, Shield, Building } from 'lucide-vue-next';
 
 interface User {
   id: number;
@@ -59,6 +59,13 @@ const logout = () => {
         >
           <MessagesSquare class="h-5 w-5 text-muted-foreground" />
           <span class="flex-1 text-left">Foro</span>
+        </Link>
+        <Link
+          :href="route('club.index')"
+          class="flex items-center gap-3 p-4 hover:bg-accent/50 transition-colors border-t border-border"
+        >
+          <CarFront class="h-5 w-5 text-muted-foreground" />
+          <span class="flex-1 text-left">Club</span>
         </Link>
         <Link
           :href="route('trips.meetups.index')"

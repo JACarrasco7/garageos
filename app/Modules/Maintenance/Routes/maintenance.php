@@ -11,6 +11,8 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'indexForVehicle'])->name('maintenance.vehicle.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'create'])->name('maintenance.create');
     Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::get('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'bulk'])->name('maintenance.bulk');
+    Route::post('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'storeBulk'])->name('maintenance.bulk.store');
     Route::get('/maintenance/{entry}/edit', [MaintenanceController::class, 'edit'])->name('maintenance.edit');
     Route::put('/maintenance/{entry}', [MaintenanceController::class, 'update'])->name('maintenance.update');
     Route::delete('/maintenance/{entry}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');

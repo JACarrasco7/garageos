@@ -8,6 +8,7 @@
  */
 
 use App\Models\User;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Guides\Models\Guide;
 use App\Modules\Maintenance\Models\Workshop;
@@ -55,6 +56,7 @@ try {
     ]);
     $conversation = Conversation::create(['buyer_id' => $other->id, 'seller_id' => $user->id, 'listing_id' => $listing->id, 'last_message_at' => now()]);
     $topic = ForumTopic::create(['user_id' => $user->id, 'category' => 'general', 'title' => 'Prueba', 'body' => 'Prueba', 'last_activity_at' => now()]);
+    $car = ClubCar::create(['vehicle_id' => $vehicle->id, 'user_id' => $user->id, 'body' => 'Prueba']);
     $route = TripRoute::create(['user_id' => $user->id, 'title' => 'Ruta', 'region' => 'Huelva', 'points' => [[37.8, -6.5], [37.9, -6.6]]]);
     $meetup = Meetup::create(['user_id' => $user->id, 'title' => 'Quedada', 'description' => 'x', 'place' => 'Plaza', 'city' => 'Huelva', 'starts_at' => now()->addWeek()]);
     $guide = Guide::create(['title' => 'Guía', 'slug' => 'humo-'.Str::random(6), 'summary' => 'x', 'body' => '## x', 'published_at' => now()]);
@@ -65,7 +67,7 @@ try {
     $parameters = [
         'workshop' => $workshop->id, 'import' => $import->id,
         'vehicle' => $vehicle->id, 'entry' => $entry->id, 'document' => $document->id, 'listing' => $listing->id,
-        'conversation' => $conversation->id, 'topic' => $topic->id, 'route' => $route->id, 'meetup' => $meetup->id,
+        'conversation' => $conversation->id, 'topic' => $topic->id, 'car' => $car->id, 'route' => $route->id, 'meetup' => $meetup->id,
         'garage' => $vehicle->garage_id, 'slug' => $guide->slug, 'guide' => $guide->id,
     ];
     $admin = User::create(['name' => 'Admin de humo', 'email' => Str::uuid().'@ejemplo.test', 'password' => Str::random(40)]);

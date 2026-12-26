@@ -25,6 +25,10 @@ const groups = [
         answer: 'Se guarda en el historial y se prepara el aviso del siguiente: a los 10.000 km o a los 12 meses, lo que llegue antes. Puedes cambiarlo en la pestaña «Avisos» del coche.',
       },
       {
+        question: '¿Cómo paso los trabajos que hice antes de usar la app?',
+        answer: 'En «Mantenimiento», pulsa «Pasar trabajos antiguos» y rellena una fila por trabajo. Las facturas se añaden después, editando cada uno.',
+      },
+      {
         question: '¿Quién calcula la fecha de la ITV?',
         answer: 'La app la estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.',
       },
@@ -52,6 +56,15 @@ const groups = [
       {
         question: '¿Y cuando lo venda?',
         answer: 'En «Compartir» puedes crear un enlace de traspaso. El comprador lo acepta con su cuenta y recibe el coche con su historial. Tus gastos, notas y seguro se borran.',
+      },
+    ],
+  },
+  {
+    title: 'Club',
+    items: [
+      {
+        question: '¿Qué se ve si enseño mi coche en el club?',
+        answer: 'Tu nombre, la marca, el modelo, el año, la potencia, las fotos que no son privadas, lo que escribas y los trabajos apuntados como «Modificación», sin su coste. Lo ven quienes tienen cuenta y lo puedes quitar cuando quieras.',
       },
     ],
   },

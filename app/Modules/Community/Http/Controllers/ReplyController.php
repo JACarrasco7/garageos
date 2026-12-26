@@ -4,10 +4,12 @@ namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ReplyController extends Controller
@@ -20,7 +22,11 @@ class ReplyController extends Controller
             return back()->with('error', 'Este tema está cerrado.');
         }
 
-        $topic->replies()->create([...$this->validated($request), 'user_id' => $request->user()->id]);
+        $data = $request->validate([...$this->rules(), ...ForumReply::PHOTO_RULES]);
+
+        DB::transaction(fn () => $topic->replies()
+            ->create(['body' => $data['body'], 'user_id' => $request->user()->id])
+            ->addPhotos($data['photos'] ?? []));
         $topic->refreshActivity();
 
         if ($topic->user_id && $topic->user_id !== $request->user()->id) {
@@ -44,7 +50,7 @@ class ReplyController extends Controller
     {
         Gate::authorize('update-content', $reply);
 
-        $reply->update($this->validated($request));
+        $reply->update($request->validate($this->rules()));
 
         return back()->with('success', 'Respuesta guardada.');
     }
@@ -59,8 +65,17 @@ class ReplyController extends Controller
         return back()->with('success', 'Respuesta borrada.');
     }
 
-    private function validated(Request $request): array
+    public function destroyPhoto(ForumPhoto $photo): RedirectResponse
     {
-        return $request->validate(['body' => ['required', 'string', 'min:2', 'max:10000']]);
+        Gate::authorize('update-content', $photo->photoable);
+
+        $photo->delete();
+
+        return back()->with('success', 'Foto borrada.');
+    }
+
+    private function rules(): array
+    {
+        return ['body' => ['required', 'string', 'min:2', 'max:10000']];
     }
 }
