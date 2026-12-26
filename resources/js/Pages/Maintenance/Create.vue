@@ -9,6 +9,7 @@ type FormProps = InstanceType<typeof MaintenanceForm>['$props']
 defineProps<{
   vehicle: FormProps['vehicle'] & { brand: string; model: string }
   entry?: FormProps['entry']
+  workshops?: FormProps['workshops']
 }>()
 </script>
 
@@ -20,7 +21,7 @@ defineProps<{
 
     <div class="mx-auto max-w-2xl">
       <PageCard :title="entry ? 'Editar mantenimiento' : 'Añadir mantenimiento'">
-        <MaintenanceForm :vehicle="vehicle" :entry="entry" />
+        <MaintenanceForm :vehicle="vehicle" :entry="entry" :workshops="workshops" />
       </PageCard>
     </div>
   </WebLayout>

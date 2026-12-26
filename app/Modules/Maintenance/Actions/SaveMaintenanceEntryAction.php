@@ -2,7 +2,9 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -43,7 +45,17 @@ class SaveMaintenanceEntryAction
                 $entry->document_id = null;
             }
 
+            // Lo que confirmó el taller era esto y no otra cosa.
+            if ($entry->isDirty(['type', 'title', 'km_at_service', 'service_date', 'workshop_id'])) {
+                $entry->is_verified = false;
+            }
+
+            $askWorkshop = $entry->workshop_id !== null && $entry->isDirty('workshop_id');
             $entry->save();
+
+            if ($askWorkshop) {
+                $this->askWorkshop($entry);
+            }
 
             if ($oldDocument && $oldDocument->id !== $entry->document_id) {
                 $oldDocument->delete();
@@ -62,5 +74,21 @@ class SaveMaintenanceEntryAction
         }
 
         return $entry->unsetRelation('document');
+    }
+
+    private function askWorkshop(MaintenanceEntry $entry): void
+    {
+        $owner = Workshop::whereKey($entry->workshop_id)->value('user_id');
+
+        if ($owner !== $entry->vehicle->garage->user_id) {
+            Notification::create([
+                'user_id' => $owner,
+                'type' => 'taller',
+                'title' => 'Un cliente te pide confirmar un trabajo',
+                'body' => $entry->title,
+                'channel' => 'in_app',
+                'data' => ['url' => route('workshops.mine', [], false)],
+            ]);
+        }
     }
 }

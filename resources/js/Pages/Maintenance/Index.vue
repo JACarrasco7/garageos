@@ -192,7 +192,7 @@ const remove = (entry: MaintenanceEntry) => {
                   <span v-if="entry.workshop">{{ entry.workshop.name }}</span>
                   <span v-if="entry.is_verified" class="flex items-center gap-1 text-green-600">
                     <CheckCircle2 class="h-3 w-3" />
-                    Verificado
+                    Confirmado por el taller
                   </span>
                   <Link :href="route('maintenance.edit', entry.id)" class="ml-auto underline">Editar</Link>
                   <button type="button" class="underline" @click="remove(entry)">Borrar</button>

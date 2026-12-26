@@ -18,6 +18,7 @@ class HistorySummary
         return [
             'entries' => $entries->count(),
             'with_invoice' => $entries->filter->hasInvoice()->count(),
+            'confirmed' => $entries->where('is_verified', true)->whereNotNull('workshop_id')->count(),
             'first_date' => $entries->min('service_date')?->toDateString(),
             'last_date' => $entries->max('service_date')?->toDateString(),
             'km_readings' => $timeline->readings->count(),

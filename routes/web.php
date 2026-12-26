@@ -4,7 +4,6 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
-use App\Http\Controllers\WorkshopDashboardController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -41,10 +40,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/become-importer', function () {
         return Inertia::render('Subscription/Importer');
     })->name('subscription.importer');
-});
-
-Route::middleware(['auth', 'role:workshop'])->group(function () {
-    Route::get('/workshop/dashboard', [WorkshopDashboardController::class, 'index'])->name('workshop.dashboard');
 });
 
 require __DIR__.'/auth.php';

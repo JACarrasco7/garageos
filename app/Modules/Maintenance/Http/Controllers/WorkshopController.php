@@ -3,6 +3,8 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Models\Notification;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,47 +13,84 @@ use Inertia\Response;
 
 class WorkshopController extends Controller
 {
-    public function index(): Response
+    public function mine(Request $request): Response
     {
-        $workshops = Workshop::where('user_id', auth()->id())
-            ->latest()
-            ->get();
+        $workshop = $request->user()->workshop;
 
-        return Inertia::render('Maintenance/Workshops', [
-            'workshops' => $workshops,
+        return Inertia::render('Workshop/Mine', [
+            'workshop' => $workshop ? [
+                ...$workshop->only(['id', 'name', 'address', 'city', 'province', 'phone', 'email', 'description', 'is_verified']),
+                'services' => implode(', ', $workshop->services ?? []),
+            ] : null,
+            // El taller solo ve lo necesario para reconocer el trabajo: ni costes, ni notas, ni quién es el dueño.
+            'jobs' => $workshop?->is_verified
+                ? $workshop->maintenanceEntries()->with('vehicle:id,plate,brand,model')
+                    ->orderBy('is_verified')->latest('service_date')->limit(100)->get()
+                    ->map(fn (MaintenanceEntry $entry) => [
+                        ...$entry->only(['id', 'title', 'km_at_service', 'is_verified']),
+                        'service_date' => $entry->service_date->toDateString(),
+                        'vehicle' => "{$entry->vehicle->brand} {$entry->vehicle->model}",
+                        'plate' => $entry->vehicle->plate,
+                    ])
+                : [],
         ]);
     }
 
-    public function map(): Response
-    {
-        $workshops = Workshop::where('is_verified', true)
-            ->withAvg('reviews', 'rating')
-            ->get([
-                'id', 'name', 'address', 'city', 'lat', 'lng', 'rating',
-            ]);
-
-        return Inertia::render('Maintenance/WorkshopsMap', [
-            'workshops' => $workshops,
-        ]);
-    }
-
-    public function store(Request $request): RedirectResponse
+    public function save(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
-            'address' => ['nullable', 'string', 'max:200'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:200'],
+            'city' => ['required', 'string', 'max:100'],
+            'province' => ['nullable', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:20'],
             'email' => ['nullable', 'email', 'max:150'],
-            'description' => ['nullable', 'string'],
-            'services' => ['nullable', 'array'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'services' => ['nullable', 'string', 'max:500'],
+        ]);
+        $validated['services'] = str($validated['services'] ?? '')->explode(',')->map(fn ($service) => trim($service))->filter()->values()->all();
+
+        $workshop = Workshop::firstOrNew(['user_id' => $request->user()->id])->fill($validated);
+
+        // Cambiar de nombre o de sitio obliga a comprobarlo otra vez.
+        if ($workshop->exists && $workshop->isDirty(['name', 'address', 'city'])) {
+            $workshop->is_verified = false;
+        }
+
+        $workshop->save();
+
+        return back()->with('success', $workshop->is_verified ? 'Taller guardado.' : 'Taller guardado. Saldrá en el directorio cuando lo comprobemos.');
+    }
+
+    /**
+     * El taller confirma que hizo ese trabajo, o dice que no es suyo.
+     */
+    public function confirm(Request $request, MaintenanceEntry $entry): RedirectResponse
+    {
+        $workshop = $request->user()->workshop;
+        abort_unless($workshop?->is_verified && $entry->workshop_id === $workshop->id, 403);
+        abort_if($entry->vehicle->garage->user_id === $request->user()->id, 403, 'No puedes confirmar trabajos de tu propio coche.');
+
+        $done = $request->validate(['done' => ['required', 'boolean']])['done'];
+        $entry->forceFill($done ? ['is_verified' => true] : ['is_verified' => false, 'workshop_id' => null])->save();
+
+        Notification::create([
+            'user_id' => $entry->vehicle->garage->user_id,
+            'type' => 'taller',
+            'title' => $done ? "{$workshop->name} ha confirmado un trabajo" : "{$workshop->name} no reconoce un trabajo",
+            'body' => $entry->title,
+            'channel' => 'in_app',
+            'data' => ['url' => route('maintenance.vehicle.index', $entry->vehicle_id, false)],
         ]);
 
-        Workshop::create([
-            ...$validated,
-            'user_id' => auth()->id(),
-        ]);
+        return back()->with('success', $done ? 'Trabajo confirmado.' : 'Hecho. Ya no aparece como tuyo.');
+    }
 
-        return back()->with('success', 'Taller creado correctamente');
+    public function verify(Request $request, Workshop $workshop): RedirectResponse
+    {
+        $verified = $request->validate(['verified' => ['required', 'boolean']])['verified'];
+        $workshop->update(['is_verified' => $verified]);
+
+        return back()->with('success', $verified ? 'Taller publicado en el directorio.' : 'Taller retirado del directorio.');
     }
 }

@@ -17,6 +17,7 @@ class Workshop extends Model
         'name',
         'address',
         'city',
+        'province',
         'lat',
         'lng',
         'phone',
@@ -41,6 +42,11 @@ class Workshop extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(WorkshopReview::class);
     }
 
     /**

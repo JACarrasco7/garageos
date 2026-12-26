@@ -50,6 +50,7 @@
 <table class="rows">
     <tr><td>Trabajos apuntados</td><td>{{ $summary['entries'] }}</td></tr>
     <tr><td>Con factura guardada</td><td>{{ $summary['with_invoice'] }}</td></tr>
+    <tr><td>Confirmados por el taller</td><td>{{ $summary['confirmed'] }}</td></tr>
     @if($summary['first_date'])
         <tr><td>Periodo</td><td>{{ \Illuminate\Support\Carbon::parse($summary['first_date'])->format('d/m/Y') }} – {{ \Illuminate\Support\Carbon::parse($summary['last_date'])->format('d/m/Y') }}</td></tr>
     @endif
@@ -74,7 +75,7 @@
                 <td class="nowrap">{{ $entry->service_date->format('d/m/Y') }}</td>
                 <td class="nowrap">{{ $km($entry->km_at_service) }}</td>
                 <td><strong>{{ $entry->title }}</strong>@if($entry->description)<br><span class="muted">{{ $entry->description }}</span>@endif</td>
-                <td class="nowrap">{{ $entry->hasInvoice() ? 'Con factura' : 'Dicho por el dueño' }}</td>
+                <td>{{ collect([$entry->is_verified && $entry->workshop ? 'Confirmado por '.$entry->workshop->name : null, $entry->hasInvoice() ? 'Con factura' : null])->filter()->join(', ') ?: 'Dicho por el dueño' }}</td>
             </tr>
         @endforeach
         </tbody>
@@ -82,7 +83,7 @@
 @endif
 
 <p class="small muted" style="margin-top: 20px;">
-    Los datos los introduce el propietario en GarageOS; ningún tercero los ha verificado. Pide ver las facturas originales antes de comprar.<br>
+    Los datos los introduce el propietario en GarageOS. Solo están comprobados por un tercero los trabajos que confirma un taller. Pide ver las facturas originales antes de comprar.<br>
     {{ $shareUrl }}
 </p>
 </body>

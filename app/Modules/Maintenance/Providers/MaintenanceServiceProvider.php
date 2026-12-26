@@ -2,7 +2,6 @@
 
 namespace App\Modules\Maintenance\Providers;
 
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class MaintenanceServiceProvider extends ServiceProvider
@@ -10,32 +9,11 @@ class MaintenanceServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Migrations are in the root database/migrations directory
-        Route::group($this->routeConfiguration(), function () {
-            $this->loadRoutesFrom(__DIR__.'/../Routes/maintenance.php');
-        });
-
-        // Public routes (no auth)
-        Route::group($this->publicRouteConfiguration(), function () {
-            $this->loadRoutesFrom(__DIR__.'/../Routes/public_workshops.php');
-        });
+        $this->loadRoutesFrom(__DIR__.'/../Routes/maintenance.php');
     }
 
     public function register(): void
     {
         //
-    }
-
-    protected function routeConfiguration(): array
-    {
-        return [
-            'middleware' => ['web', 'auth'],
-        ];
-    }
-
-    protected function publicRouteConfiguration(): array
-    {
-        return [
-            'middleware' => ['web'],
-        ];
     }
 }

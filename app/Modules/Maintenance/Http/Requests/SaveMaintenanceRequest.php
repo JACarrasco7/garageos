@@ -27,6 +27,7 @@ class SaveMaintenanceRequest extends FormRequest
             'cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'workshop_id' => ['nullable', 'integer', Rule::exists('workshops', 'id')->where('is_verified', true)],
             'remove_invoice' => ['sometimes', 'boolean'],
         ];
     }

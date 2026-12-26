@@ -8,6 +8,7 @@ use App\Modules\Billing\Models\StripeConfig;
 use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,6 +26,8 @@ class AdminController extends Controller
                 'topics' => ForumTopic::count(),
                 'pending_reports' => ContentReport::whereNull('resolved_at')->count(),
             ],
+            'pendingWorkshops' => Workshop::where('is_verified', false)->oldest()->limit(50)
+                ->get(['id', 'name', 'address', 'city', 'phone', 'email']),
         ]);
     }
 

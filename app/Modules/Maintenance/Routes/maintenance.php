@@ -15,12 +15,18 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/maintenance/{entry}', [MaintenanceController::class, 'update'])->name('maintenance.update');
     Route::delete('/maintenance/{entry}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
     Route::get('/maintenance/{entry}/invoice', [MaintenanceController::class, 'invoice'])->name('maintenance.invoice');
-    Route::get('/my-workshops', [WorkshopController::class, 'index'])->name('workshops.index');
-    Route::get('/my-workshops/map', [WorkshopController::class, 'map'])->name('workshops.map');
-    Route::post('/my-workshops', [WorkshopController::class, 'store'])->name('workshops.store');
+
+    // El taller propio y los trabajos que sus clientes le atribuyen
+    Route::get('/my-workshop', [WorkshopController::class, 'mine'])->name('workshops.mine');
+    Route::post('/my-workshop', [WorkshopController::class, 'save'])->name('workshops.save');
+    Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm');
+
+    Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('throttle:10,1');
+    Route::put('/workshops/{workshop}/verify', [WorkshopController::class, 'verify'])->name('workshops.verify')->middleware('role:superadmin');
 });
 
-// Public workshop marketplace
-Route::get('/workshops', [PublicWorkshopController::class, 'index'])->name('workshops.public');
-Route::get('/workshops/{workshop}', [PublicWorkshopController::class, 'show'])->name('workshops.public.show');
-Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('auth');
+// Directorio público
+Route::middleware('web')->group(function () {
+    Route::get('/workshops', [PublicWorkshopController::class, 'index'])->name('workshops.public');
+    Route::get('/workshops/{workshop}', [PublicWorkshopController::class, 'show'])->whereNumber('workshop')->name('workshops.public.show');
+});

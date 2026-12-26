@@ -16,6 +16,7 @@ import {
     BookOpen,
     MessagesSquare,
     Route,
+    Store,
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
@@ -65,6 +66,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
         items: [
             { title: 'Foro', route: 'community.index', icon: MessagesSquare },
             { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
+            { title: 'Talleres', route: 'workshops.public', icon: Store },
             { title: 'Guías', route: 'guides.index', icon: BookOpen },
         ],
     },

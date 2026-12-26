@@ -6,38 +6,17 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-
-// Sentry error monitoring (opcional)
-// if (import.meta.env.VITE_SENTRY_DSN && typeof import.meta.env.VITE_SENTRY_DSN === 'string') {
-//     try {
-//         import('@sentry/vue').then(({ init: initSentry }) => {
-//             initSentry({
-//                 appName,
-//                 dsn: import.meta.env.VITE_SENTRY_DSN,
-//                 tracesSampleRate: 1.0,
-//                 replaysSessionSampleRate: 0.1,
-//                 replaysErrorSampleRate: 1.0,
-//             });
-//         }).catch(error => {
-//             console.error('Failed to initialize Sentry:', error);
-//         });
-//     } catch (error) {
-//         console.error('Sentry module not available:', error);
-//     }
-// }
+const appName = import.meta.env.VITE_APP_NAME || 'GarageOS';
 
 // Register Service Worker for PWA
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
-            .then(registration => console.log('SW registered:', registration.scope))
-            .catch(error => console.log('SW registration failed:', error));
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
 }
 
 createInertiaApp({
-    title: (title) => `${title} - ${appName}`,
+    title: (title) => (title ? `${title} · ${appName}` : appName),
     resolve: (name) =>
         resolvePageComponent(
             `./Pages/${name}.vue`,

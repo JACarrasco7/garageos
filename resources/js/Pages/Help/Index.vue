@@ -47,7 +47,7 @@ const groups = [
       },
       {
         question: '¿Está verificado el historial?',
-        answer: 'No por un tercero. Lo introduce el dueño, y por eso el enlace dice qué trabajos tienen factura y si los kilómetros van en orden.',
+        answer: 'Lo introduce el dueño. El enlace dice qué trabajos tienen factura, cuáles ha confirmado el propio taller y si los kilómetros van en orden.',
       },
       {
         question: '¿Y cuando lo venda?',

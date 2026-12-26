@@ -2,7 +2,7 @@
 import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
-import { FileText } from 'lucide-vue-next'
+import { BadgeCheck, FileText } from 'lucide-vue-next'
 import KmChart from '@/Components/KmChart.vue'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, formatKm } from '@/lib/format'
@@ -26,6 +26,7 @@ interface PublicEntry {
   description: string | null
   service_date: string
   km_at_service: number
+  confirmed_by: string | null
   has_invoice: boolean
   invoice_url: string | null
 }
@@ -38,6 +39,7 @@ defineProps<{
   summary: {
     entries: number
     with_invoice: number
+    confirmed: number
     first_date: string | null
     last_date: string | null
     km_readings: number
@@ -113,6 +115,7 @@ defineProps<{
             <li>
               <strong>{{ summary.with_invoice }} de {{ summary.entries }}</strong> trabajos tienen factura guardada.
             </li>
+            <li v-if="summary.confirmed"><strong>{{ summary.confirmed }}</strong> los ha confirmado el propio taller.</li>
             <li v-if="summary.first_date">Hay datos desde el {{ formatDate(summary.first_date) }}.</li>
             <li v-if="summary.km_readings > 1" :class="{ 'text-destructive': !summary.km_consistent }">
               {{
@@ -142,6 +145,9 @@ defineProps<{
             </div>
             <p class="font-medium mt-1">{{ entry.title }}</p>
             <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>
+            <p v-if="entry.confirmed_by" class="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
+              <BadgeCheck class="h-4 w-4" /> Confirmado por {{ entry.confirmed_by }}
+            </p>
             <a
               v-if="entry.invoice_url"
               :href="entry.invoice_url"
@@ -155,11 +161,11 @@ defineProps<{
             <p v-else-if="entry.has_invoice" class="text-xs text-muted-foreground mt-1">
               Con factura (el dueño no la ha hecho pública)
             </p>
-            <p v-else class="text-xs text-muted-foreground mt-1">Sin factura: dato aportado por el dueño</p>
+            <p v-else-if="!entry.confirmed_by" class="text-xs text-muted-foreground mt-1">Sin factura: dato aportado por el dueño</p>
           </div>
 
           <p class="text-xs text-muted-foreground">
-            El historial lo introduce el propietario y no está verificado por un tercero.
+            El historial lo introduce el propietario. Solo están comprobados por un tercero los trabajos que confirma un taller.
           </p>
         </CardContent>
       </Card>

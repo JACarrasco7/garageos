@@ -15,7 +15,7 @@ class GenerateVehicleReportAction
      */
     public function execute(Vehicle $vehicle): string
     {
-        $entries = $vehicle->maintenanceEntries()->with('document')->orderByDesc('service_date')->get();
+        $entries = $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name'])->orderByDesc('service_date')->get();
         $timeline = KmTimeline::for($vehicle);
 
         return Pdf::loadView('pdf.vehicle-report', [

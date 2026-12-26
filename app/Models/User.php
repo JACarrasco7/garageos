@@ -144,7 +144,7 @@ class User extends Authenticatable
     /**
      * Get vehicle limit from current plan (null = unlimited).
      */
-    public function getVehicleLimit(): int|null
+    public function getVehicleLimit(): ?int
     {
         $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
 
@@ -157,7 +157,9 @@ class User extends Authenticatable
     public function canCreateVehicle(): bool
     {
         $limit = $this->getVehicleLimit();
-        if ($limit === null) return true;
+        if ($limit === null) {
+            return true;
+        }
 
         return $this->garages()->withCount('vehicles')->get()->sum('vehicles_count') < $limit;
     }

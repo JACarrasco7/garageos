@@ -21,7 +21,7 @@ class PublicVehicleController extends Controller
             ->firstOrFail();
 
         $entries = $vehicle->share_history
-            ? $vehicle->maintenanceEntries()->with('document')->orderByDesc('service_date')->get()
+            ? $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name'])->orderByDesc('service_date')->get()
             : collect();
 
         $itv = $vehicle->documents()
@@ -62,6 +62,7 @@ class PublicVehicleController extends Controller
                 'description' => $entry->description,
                 'service_date' => $entry->service_date->format('Y-m-d'),
                 'km_at_service' => $entry->km_at_service,
+                'confirmed_by' => $entry->is_verified ? $entry->workshop?->name : null,
                 'has_invoice' => $entry->hasInvoice(),
                 'invoice_url' => $vehicle->share_invoices && $entry->hasInvoice()
                     ? route('public.vehicles.invoice', [$vehicle->qr_token, $entry->id])

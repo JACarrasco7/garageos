@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 
-defineProps<{ stats: Record<'users' | 'vehicles' | 'maintenance' | 'topics' | 'pending_reports', number> }>()
+defineProps<{
+  stats: Record<'users' | 'vehicles' | 'maintenance' | 'topics' | 'pending_reports', number>
+  pendingWorkshops: { id: number; name: string; address: string | null; city: string | null; phone: string | null; email: string | null }[]
+}>()
+
+const verify = (id: number) => router.put(route('workshops.verify', id), { verified: true }, { preserveScroll: true })
 
 const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimientos', topics: 'Temas', pending_reports: 'Denuncias' } as const
 </script>
@@ -31,6 +36,19 @@ const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimie
         <Button as-child variant="outline"><Link :href="route('guides.index')">Guías</Link></Button>
         <Button as-child variant="outline"><Link :href="route('admin.stripe-keys')">Claves de Stripe</Link></Button>
       </div>
+
+      <PageCard v-if="pendingWorkshops.length" title="Talleres por comprobar">
+        <p class="mb-2 text-sm text-muted-foreground">Llama antes de publicarlos: podrán confirmar trabajos en los historiales.</p>
+        <ul class="divide-y divide-border">
+          <li v-for="workshop in pendingWorkshops" :key="workshop.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+            <div>
+              <Link :href="route('workshops.public.show', workshop.id)" class="font-medium underline">{{ workshop.name }}</Link>
+              <p class="text-muted-foreground">{{ [workshop.address, workshop.city, workshop.phone, workshop.email].filter(Boolean).join(' · ') }}</p>
+            </div>
+            <Button size="sm" @click="verify(workshop.id)">Publicar</Button>
+          </li>
+        </ul>
+      </PageCard>
     </div>
   </WebLayout>
 </template>

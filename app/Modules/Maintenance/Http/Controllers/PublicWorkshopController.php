@@ -3,9 +3,9 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,103 +15,88 @@ class PublicWorkshopController extends Controller
 {
     public function index(Request $request): Response
     {
-        $query = Workshop::where('is_verified', true)
-            ->withAvg('reviews', 'rating');
-
-        if ($request->filled(['lat', 'lng'])) {
-            $lat = (float) $request->get('lat');
-            $lng = (float) $request->get('lng');
-            $radius = (int) $request->get('radius', 25);
-            $query->nearby($lat, $lng, $radius);
-        } else {
-            $query->orderByDesc('rating');
-        }
-
-        $workshops = $query->paginate(12)->withQueryString();
+        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
+        $like = '%'.mb_strtolower((string) $search).'%';
 
         return Inertia::render('Workshop/Index', [
-            'workshops' => $workshops,
-            'filters' => $request->only(['lat', 'lng', 'radius']),
+            'workshops' => Workshop::where('is_verified', true)
+                ->when($search, fn ($query) => $query->where(fn ($q) => $q
+                    ->whereRaw('LOWER(name) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(city) LIKE ?', [$like])
+                    ->orWhereRaw('LOWER(province) LIKE ?', [$like])))
+                ->withAvg('reviews', 'rating')
+                ->withCount('reviews')
+                ->orderBy('name')
+                ->paginate(20)
+                ->withQueryString()
+                ->through(fn (Workshop $workshop) => $this->present($workshop)),
+            'search' => $search,
         ]);
     }
 
-    public function nearby(Request $request): JsonResponse
+    public function show(Request $request, Workshop $workshop): Response
     {
-        $validated = $request->validate([
-            'lat' => ['required', 'numeric', 'between:-90,90'],
-            'lng' => ['required', 'numeric', 'between:-180,180'],
-            'radius' => ['nullable', 'integer', 'min:1', 'max:500'],
-        ]);
+        $userId = $request->user()?->id;
+        abort_unless($workshop->is_verified || $workshop->user_id === $userId || $request->user()?->isSuperAdmin(), 404);
 
-        $radius = $validated['radius'] ?? 25;
-
-        $workshops = Workshop::where('is_verified', true)
-            ->nearby($validated['lat'], $validated['lng'], $radius)
-            ->withAvg('reviews', 'rating')
-            ->limit(50)
-            ->get()
-            ->map(fn ($w) => [
-                'id' => $w->id,
-                'name' => $w->name,
-                'address' => $w->address,
-                'city' => $w->city,
-                'lat' => (float) $w->lat,
-                'lng' => (float) $w->lng,
-                'rating' => (float) $w->rating,
-                'reviews_avg' => $w->reviews_avg_rating,
-                'distance_km' => $w->distanceFrom($validated['lat'], $validated['lng']),
-            ]);
-
-        return response()->json([
-            'data' => $workshops,
-            'meta' => [
-                'lat' => $validated['lat'],
-                'lng' => $validated['lng'],
-                'radius_km' => $radius,
-                'count' => $workshops->count(),
-            ],
-        ]);
-    }
-
-    public function show(Workshop $workshop): Response
-    {
-        $workshop->load([
-            'reviews' => fn ($q) => $q->latest()->limit(10),
-            'maintenanceEntries' => fn ($q) => $q->limit(5),
-        ]);
+        $workshop->loadAvg('reviews', 'rating')->loadCount('reviews');
+        $reviews = $workshop->reviews()->with('user:id,name')->latest()->limit(50)->get();
+        $clients = $this->clientsAmong($workshop, $reviews->pluck('user_id')->all());
 
         return Inertia::render('Workshop/Show', [
-            'workshop' => $workshop,
-            'reviews' => $workshop->reviews()->limit(10)->get(),
+            'workshop' => [
+                ...$this->present($workshop),
+                ...$workshop->only(['address', 'phone', 'email', 'description', 'is_verified']),
+                'services' => $workshop->services ?? [],
+            ],
+            'reviews' => $reviews->map(fn (WorkshopReview $review) => [
+                ...$review->only(['id', 'rating', 'comment']),
+                'author' => $review->user->name,
+                'date' => $review->updated_at->toDateString(),
+                'is_client' => in_array($review->user_id, $clients, true),
+            ]),
+            'myReview' => $userId ? $reviews->firstWhere('user_id', $userId)?->only(['rating', 'comment']) : null,
+            'canReview' => $userId !== null && $userId !== $workshop->user_id && $workshop->is_verified,
         ]);
     }
 
-    public function review(Workshop $workshop): RedirectResponse
+    public function review(Request $request, Workshop $workshop): RedirectResponse
     {
-        $validated = request()->validate([
+        abort_if($workshop->user_id === $request->user()->id, 403);
+        abort_unless($workshop->is_verified, 404);
+
+        $validated = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['nullable', 'string', 'max:500'],
         ]);
 
-        // Evitar reseñas duplicadas del mismo usuario
-        $existingReview = WorkshopReview::where('workshop_id', $workshop->id)
-            ->where('user_id', auth()->id())
-            ->first();
+        $workshop->reviews()->updateOrCreate(['user_id' => $request->user()->id], $validated);
 
-        if ($existingReview) {
-            $existingReview->update($validated);
-        } else {
-            WorkshopReview::create([
-                'workshop_id' => $workshop->id,
-                'user_id' => auth()->id(),
-                ...$validated,
-            ]);
-        }
+        return back()->with('success', 'Gracias por tu opinión.');
+    }
 
-        // Actualizar rating promedio
-        $avgRating = $workshop->reviews()->avg('rating');
-        $workshop->update(['rating' => round($avgRating)]);
+    /**
+     * De quienes opinan, los que tienen un trabajo confirmado por ese taller.
+     */
+    private function clientsAmong(Workshop $workshop, array $userIds): array
+    {
+        return MaintenanceEntry::where('workshop_id', $workshop->id)
+            ->where('maintenance_entries.is_verified', true)
+            ->join('vehicles', 'vehicles.id', '=', 'maintenance_entries.vehicle_id')
+            ->join('garages', 'garages.id', '=', 'vehicles.garage_id')
+            ->whereIn('garages.user_id', $userIds)
+            ->distinct()
+            ->pluck('garages.user_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
 
-        return back()->with('success', 'Reseña enviada correctamente');
+    private function present(Workshop $workshop): array
+    {
+        return [
+            ...$workshop->only(['id', 'name', 'city', 'province']),
+            'rating' => $workshop->reviews_avg_rating === null ? null : round((float) $workshop->reviews_avg_rating, 1),
+            'reviews_count' => $workshop->reviews_count,
+        ];
     }
 }

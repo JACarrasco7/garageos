@@ -1,21 +1,17 @@
 {
+  "id": "/",
   "name": "GarageOS",
   "short_name": "GarageOS",
-  "description": "Gestión de vehículos y mantenimientos",
-  "start_url": "/",
+  "description": "El historial y el mantenimiento de tu coche",
+  "lang": "es",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
+  "background_color": "#fafaf9",
+  "theme_color": "#0a3a2f",
   "icons": [
-    {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

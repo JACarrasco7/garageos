@@ -8,6 +8,7 @@ use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class MaintenanceController extends Controller
 
         $vehicles = Vehicle::whereIn('id', $vehicleIds)->get();
         $entries = MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)
-            ->with('workshop')
+            ->with('workshop:id,name')
             ->orderByDesc('service_date')
             ->get();
 
@@ -46,7 +47,7 @@ class MaintenanceController extends Controller
         $this->authorize('view', $vehicle->garage);
 
         $entries = $vehicle->maintenanceEntries()
-            ->with('workshop')
+            ->with('workshop:id,name')
             ->orderByDesc('service_date')
             ->get();
 
@@ -73,7 +74,7 @@ class MaintenanceController extends Controller
     {
         $this->authorize('update', $vehicle->garage);
 
-        return Inertia::render('Maintenance/Create', ['vehicle' => $vehicle]);
+        return Inertia::render('Maintenance/Create', ['vehicle' => $vehicle, 'workshops' => $this->workshops()]);
     }
 
     public function store(SaveMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
@@ -89,8 +90,9 @@ class MaintenanceController extends Controller
 
         return Inertia::render($request->routeIs('mobile.*') ? 'Mobile/Maintenance/Create' : 'Maintenance/Create', [
             'vehicle' => $entry->vehicle,
+            'workshops' => $this->workshops(),
             'entry' => [
-                ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes']),
+                ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes', 'workshop_id']),
                 'service_date' => $entry->service_date->toDateString(),
                 'has_invoice' => $entry->hasInvoice(),
             ],
@@ -113,6 +115,11 @@ class MaintenanceController extends Controller
         return $this->toList($request, $entry->vehicle)->with('success', 'Mantenimiento borrado.');
     }
 
+    private function workshops(): Collection
+    {
+        return Workshop::where('is_verified', true)->orderBy('name')->limit(500)->get(['id', 'name', 'city']);
+    }
+
     private function toList(Request $request, Vehicle $vehicle): RedirectResponse
     {
         return redirect()->route($request->routeIs('mobile.*') ? 'mobile.maintenance.index' : 'maintenance.vehicle.index', $vehicle);
@@ -130,7 +137,7 @@ class MaintenanceController extends Controller
         $this->authorize('view', $vehicle->garage);
 
         $entries = $vehicle->maintenanceEntries()
-            ->with('workshop')
+            ->with('workshop:id,name')
             ->orderByDesc('service_date')
             ->get();
 
@@ -144,6 +151,6 @@ class MaintenanceController extends Controller
     {
         $this->authorize('update', $vehicle->garage);
 
-        return Inertia::render('Mobile/Maintenance/Create', ['vehicle' => $vehicle]);
+        return Inertia::render('Mobile/Maintenance/Create', ['vehicle' => $vehicle, 'workshops' => $this->workshops()]);
     }
 }

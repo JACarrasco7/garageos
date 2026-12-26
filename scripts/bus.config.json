@@ -16,6 +16,13 @@
       ],
       "confirmar": true,
       "min": 10
+    },
+    "humo-local": {
+      "cmd": [
+        "php",
+        "scripts/humo-local.php"
+      ],
+      "min": 8
     }
   },
   "copia": {

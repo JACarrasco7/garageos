@@ -20,8 +20,10 @@ const props = defineProps<{
     service_date: string
     cost: string | null
     notes: string | null
+    workshop_id: number | null
     has_invoice: boolean
   }
+  workshops?: { id: number; name: string; city: string | null }[]
   mobile?: boolean
 }>()
 
@@ -41,6 +43,7 @@ const form = useForm({
   service_date: props.entry?.service_date ?? today(),
   cost: props.entry?.cost ?? '',
   notes: props.entry?.notes ?? '',
+  workshop_id: props.entry?.workshop_id ?? null,
   invoice: null as File | null,
   remove_invoice: false,
 })
@@ -110,6 +113,20 @@ const submit = () => {
           Quitar la factura guardada
         </label>
       </template>
+    </div>
+
+    <div v-if="workshops?.length" class="space-y-2">
+      <Label for="workshop">Taller</Label>
+      <select id="workshop" v-model="form.workshop_id" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+        <option :value="null">No está en la lista o lo hice yo</option>
+        <option v-for="workshop in workshops" :key="workshop.id" :value="workshop.id">
+          {{ workshop.name }}{{ workshop.city ? ` · ${workshop.city}` : '' }}
+        </option>
+      </select>
+      <p class="text-xs text-muted-foreground">
+        Le pediremos que lo confirme. Verá la matrícula, el trabajo, la fecha y los km; ni el coste ni tus notas.
+      </p>
+      <p v-if="form.errors.workshop_id" class="text-sm text-destructive">{{ form.errors.workshop_id }}</p>
     </div>
 
     <div class="space-y-2">
