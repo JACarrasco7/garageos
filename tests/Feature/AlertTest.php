@@ -5,7 +5,6 @@ use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Identity\Models\Garage;
-use App\Modules\Marketplace\Actions\CalculateScoreAction;
 use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Models\Vehicle;
 
@@ -105,10 +104,4 @@ it('marca regla como disparada', function () {
     $job->handle();
 
     expect($rule->fresh()->last_triggered)->not->toBeNull();
-});
-
-it('calcula puntuación del vehículo', function () {
-    $score = app(CalculateScoreAction::class)->execute($this->vehicle);
-
-    expect($score)->toBeInt()->toBeBetween(0, 100);
 });

@@ -19,6 +19,7 @@ defineProps<{
             read_at: string | null;
             created_at: string;
             type: string;
+            data: { url?: string } | null;
         }>;
         links: Array<{ url: string | null; label: string; active: boolean }>;
     };
@@ -96,6 +97,7 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
                   year: 'numeric',
                 }) }}
               </p>
+              <Link v-if="alert.data?.url" :href="alert.data.url" class="mr-3 text-xs text-primary underline">Abrir</Link>
               <button v-if="!alert.read_at" type="button" class="text-xs text-primary underline" @click="markRead(alert.id)">
                 Marcar como leído
               </button>

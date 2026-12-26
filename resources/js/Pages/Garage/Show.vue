@@ -27,7 +27,7 @@ const remove = () => {
     <template #header>{{ garage.name }}</template>
 
     <div class="mx-auto max-w-2xl space-y-6">
-      <Link :href="route('garages.index')" class="text-sm text-primary underline">Todos los garajes</Link>
+      <Link :href="route('garages.index')" class="block w-fit text-sm text-primary underline">Todos los garajes</Link>
 
       <PageCard title="Coches">
         <template v-if="!vehicles.length">

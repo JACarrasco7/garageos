@@ -4,16 +4,16 @@ namespace App\Modules\VehicleImport\Services;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use InvalidArgumentException;
 
 class Km77ScraperService
 {
     private const BASE_URL = 'https://www.km77.com';
+
     private const CACHE_TTL = 86400;
 
     public function scrapeTechnicalSpecs(string $brand, string $model, ?string $generation = null): array
     {
-        $cacheKey = 'km77_specs_' . md5(strtolower($brand . $model . $generation));
+        $cacheKey = 'km77_specs_'.md5(strtolower($brand.$model.$generation));
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand, $model, $generation) {
             return $this->doScrape($brand, $model, $generation);
@@ -44,10 +44,11 @@ class Km77ScraperService
 
         if ($generation) {
             $genSlug = strtolower(str_replace(['Mk', 'B'], ['golf-', 'passat-'], $generation));
-            return self::BASE_URL . "/{$brandSlug}/{$modelSlug}/{$genSlug}/ficha-tecnica.html";
+
+            return self::BASE_URL."/{$brandSlug}/{$modelSlug}/{$genSlug}/ficha-tecnica.html";
         }
 
-        return self::BASE_URL . "/{$brandSlug}/{$modelSlug}/ficha-tecnica.html";
+        return self::BASE_URL."/{$brandSlug}/{$modelSlug}/ficha-tecnica.html";
     }
 
     private function parseSpecs(string $html): array

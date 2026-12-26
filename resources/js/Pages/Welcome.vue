@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { Bell, Car, Check, FileText, Gauge, KeyRound, Link2, Wallet } from 'lucide-vue-next'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
@@ -29,19 +30,7 @@ const steps = [
 <template>
   <Head title="El historial de tu coche, listo para enseñar" />
 
-  <div class="min-h-screen bg-background text-foreground">
-    <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
-      <span class="flex items-center gap-2 text-lg font-bold"><Car class="h-6 w-6 text-primary" /> GarageOS</span>
-      <nav class="flex gap-2">
-        <Button v-if="loggedIn" as-child><Link :href="route('dashboard')">Ir a mi garaje</Link></Button>
-        <template v-else>
-          <Button as-child variant="ghost"><Link :href="route('login')">Entrar</Link></Button>
-          <Button as-child class="hidden sm:inline-flex"><Link :href="route('register')">Crear cuenta</Link></Button>
-        </template>
-      </nav>
-    </header>
-
-    <main>
+  <PublicLayout>
       <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 lg:grid-cols-2 lg:py-20">
         <div class="space-y-6">
           <h1 class="text-4xl font-bold leading-tight sm:text-5xl">El historial de tu coche, listo para enseñar.</h1>
@@ -95,13 +84,5 @@ const steps = [
           </div>
         </dl>
       </section>
-    </main>
-
-    <footer class="border-t border-border">
-      <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
-        <span>GarageOS</span>
-        <Link :href="route('privacy')" class="underline">Privacidad</Link>
-      </div>
-    </footer>
-  </div>
+  </PublicLayout>
 </template>

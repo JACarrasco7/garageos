@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 class DocumentVerificationService
 {
     protected string $googleVisionApiKey;
+
     protected string $ocrEngine;
 
     public function __construct()
@@ -23,7 +24,7 @@ class DocumentVerificationService
     {
         $dni = strtoupper(str_replace(' ', '', $dni));
 
-        if (!preg_match('/^[XYZ]\d{7}[A-Z]$/', $dni)) {
+        if (! preg_match('/^[XYZ]\d{7}[A-Z]$/', $dni)) {
             return ['valid' => false, 'error' => 'Formato inválido. Debe ser DNI (8 dígitos + letra) o NIE (X/Y/Z + 7 dígitos + letra)'];
         }
 
@@ -75,7 +76,7 @@ class DocumentVerificationService
             ],
         ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return ['success' => false, 'error' => 'Error en la API de Google Vision'];
         }
 
@@ -95,12 +96,12 @@ class DocumentVerificationService
     {
         $fullPath = storage_path("app/public/{$filePath}");
 
-        if (!file_exists($fullPath)) {
+        if (! file_exists($fullPath)) {
             return ['success' => false, 'error' => 'Archivo no encontrado'];
         }
 
         // Usar Tesseract vía exec (requiere instalar tesseract)
-        $outputPath = sys_get_temp_dir() . '/ocr_' . uniqid();
+        $outputPath = sys_get_temp_dir().'/ocr_'.uniqid();
         $command = "tesseract \"{$fullPath}\" \"{$outputPath}\" -l spa 2>/dev/null";
 
         exec($command, $output, $returnCode);
@@ -109,7 +110,7 @@ class DocumentVerificationService
             return ['success' => false, 'error' => 'Error al procesar el documento'];
         }
 
-        $text = file_get_contents($outputPath . '.txt');
+        $text = file_get_contents($outputPath.'.txt');
 
         return [
             'success' => true,
@@ -126,17 +127,17 @@ class DocumentVerificationService
         $errors = [];
 
         // Validar DNI comprador
-        if (!empty($contractData['buyer_document_id'])) {
+        if (! empty($contractData['buyer_document_id'])) {
             $dniResult = $this->validateSpanishId($contractData['buyer_document_id']);
-            if (!$dniResult['valid']) {
+            if (! $dniResult['valid']) {
                 $errors[] = "DNI comprador inválido: {$dniResult['error']}";
             }
         }
 
         // Validar DNI vendedor
-        if (!empty($contractData['seller_document_id'])) {
+        if (! empty($contractData['seller_document_id'])) {
             $dniResult = $this->validateSpanishId($contractData['seller_document_id']);
-            if (!$dniResult['valid']) {
+            if (! $dniResult['valid']) {
                 $errors[] = "DNI vendedor inválido: {$dniResult['error']}";
             }
         }
@@ -163,7 +164,7 @@ class DocumentVerificationService
     {
         $result = $this->extractTextFromDocument($filePath);
 
-        if (!$result['success']) {
+        if (! $result['success']) {
             return $result;
         }
 
@@ -188,7 +189,7 @@ class DocumentVerificationService
                 break;
         }
 
-        $verification['passed'] = !in_array(false, $verification['checks'], true);
+        $verification['passed'] = ! in_array(false, $verification['checks'], true);
 
         return $verification;
     }

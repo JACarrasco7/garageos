@@ -2,8 +2,6 @@
 
 namespace App\Modules\Marketplace\Providers;
 
-use App\Modules\Alerts\Listeners\SendNotification;
-use App\Modules\Marketplace\Events\ReportGenerated;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Marketplace\Policies\MarketplaceListingPolicy;
 use Illuminate\Support\Facades\Gate;
@@ -19,12 +17,6 @@ class MarketplaceServiceProvider extends ServiceProvider
         Gate::policy(
             MarketplaceListing::class,
             MarketplaceListingPolicy::class
-        );
-
-        // Listeners
-        $this->app['events']->listen(
-            ReportGenerated::class,
-            SendNotification::class
         );
     }
 }

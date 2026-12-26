@@ -395,9 +395,9 @@ const ecoLabelColors: Record<string, string> = {
           </Link>
         </Button>
         <Button as-child variant="outline" size="sm" class="rounded-lg">
-          <Link :href="route('marketplace.generate', props.vehicle.id)">
+          <Link :href="route('marketplace.create', { vehicle: props.vehicle.id })">
             <TrendingUp class="mr-2 h-4 w-4" />
-            Informe de venta
+            Poner a la venta
           </Link>
         </Button>
         <Button v-if="props.vehicle.is_active" size="sm" variant="ghost" class="rounded-lg" @click="deactivate">Desactivar</Button>

@@ -26,7 +26,7 @@ class GenerateImportSummaryAction
             'documents_total' => $import->importDocuments->count(),
         ]);
 
-        $filename = "summaries/import-{$import->id}-" . Str::random(8) . '.pdf';
+        $filename = "summaries/import-{$import->id}-".Str::random(8).'.pdf';
         Storage::disk('public')->put($filename, $pdf->output());
 
         return $filename;

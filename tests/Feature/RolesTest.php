@@ -52,12 +52,7 @@ test('middleware role permite acceso con rol correcto', function () {
     $user = User::factory()->create();
     $user->assignRole('superadmin');
 
-    // La ruta admin usa middleware role:superadmin + Gate policy.
-    // El 403 puede venir del Gate si no está definido, no del middleware.
-    // Verificamos que NO redirige al login (el middleware pasó).
-    $this->actingAs($user)
-        ->get('/admin')
-        ->assertStatus(403); // Gate no definido → 403, pero middleware role pasó
+    $this->actingAs($user)->get('/admin')->assertOk();
 });
 
 test('middleware role deniega acceso sin rol correcto', function () {

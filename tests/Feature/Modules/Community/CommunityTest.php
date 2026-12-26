@@ -1,0 +1,81 @@
+<?php
+
+use App\Models\User;
+use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ContentReport;
+use App\Modules\Community\Models\ForumReply;
+use App\Modules\Community\Models\ForumTopic;
+use Spatie\Permission\Models\Role;
+
+use function Pest\Laravel\actingAs;
+
+beforeEach(function () {
+    $this->author = User::factory()->create();
+    $this->other = User::factory()->create();
+    $this->moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    $this->data = ['category' => 'averias', 'brand' => 'Seat', 'model' => 'León', 'title' => 'Tirones en frío', 'body' => 'Pasa a 2.000 vueltas.'];
+
+    actingAs($this->author)->post(route('community.store'), $this->data)->assertSessionHasNoErrors();
+    $this->topic = ForumTopic::sole();
+});
+
+test('se busca, se filtra y se responde, y el autor recibe el aviso', function () {
+    actingAs($this->other);
+
+    foreach ([['search' => 'TIRONES'], ['brand' => 'seat'], ['category' => 'averias']] as $filters) {
+        $this->get(route('community.index', $filters))->assertInertia(fn ($page) => $page->has('topics.data', 1));
+    }
+    $this->get(route('community.index', ['category' => 'general']))->assertInertia(fn ($page) => $page->has('topics.data', 0));
+
+    $this->post(route('community.replies.store', $this->topic), ['body' => 'Mira la bobina.'])->assertSessionHasNoErrors();
+
+    $this->get(route('community.show', $this->topic))
+        ->assertInertia(fn ($page) => $page->where('topic.replies_count', 1)->where('replies.data.0.mine', true))
+        ->assertDontSee($this->author->email);
+    expect(Notification::where('user_id', $this->author->id)->where('type', 'comunidad')->count())->toBe(1);
+});
+
+test('cada uno edita solo lo suyo y un tema con respuestas no se borra', function () {
+    $reply = $this->topic->replies()->create(['user_id' => $this->other->id, 'body' => 'Mira la bobina.']);
+
+    actingAs($this->other)->put(route('community.update', $this->topic), $this->data)->assertForbidden();
+    actingAs($this->author)->put(route('community.replies.update', $reply), ['body' => 'Cambiada'])->assertForbidden();
+    $this->delete(route('community.destroy', $this->topic))->assertSessionHas('error');
+
+    actingAs($this->other)->delete(route('community.replies.destroy', $reply))->assertSessionHasNoErrors();
+    actingAs($this->author)->delete(route('community.destroy', $this->topic));
+
+    expect(ForumTopic::count())->toBe(0);
+});
+
+test('una denuncia llega a moderación, y lo oculto desaparece', function () {
+    actingAs($this->other)->post(route('community.reports.store'), ['type' => 'topic', 'id' => $this->topic->id, 'reason' => 'Publicidad']);
+    $this->post(route('community.reports.store'), ['type' => 'topic', 'id' => $this->topic->id, 'reason' => 'Otra vez']);
+    expect(ContentReport::count())->toBe(1);
+
+    $this->get(route('community.reports.index'))->assertForbidden();
+    $this->put(route('community.visibility', ['type' => 'topic', 'id' => $this->topic->id]), ['hidden' => true])->assertForbidden();
+
+    actingAs($this->moderator)->get(route('community.reports.index'))->assertInertia(fn ($page) => $page->has('reports', 1));
+    $this->put(route('community.visibility', ['type' => 'topic', 'id' => $this->topic->id]), ['hidden' => true]);
+
+    actingAs($this->other)->get(route('community.show', $this->topic))->assertNotFound();
+    $this->get(route('community.index'))->assertInertia(fn ($page) => $page->has('topics.data', 0));
+    $this->post(route('community.replies.store', $this->topic), ['body' => 'Hola'])->assertNotFound();
+    actingAs($this->author)->put(route('community.update', $this->topic), $this->data)->assertForbidden();
+    expect(ContentReport::whereNull('resolved_at')->count())->toBe(0);
+});
+
+test('un tema cerrado no admite respuestas', function () {
+    actingAs($this->moderator)->put(route('community.lock', $this->topic), ['locked' => true]);
+    actingAs($this->other)->post(route('community.replies.store', $this->topic), ['body' => 'Hola'])->assertSessionHas('error');
+
+    expect(ForumReply::count())->toBe(0);
+});
+
+test('al borrar una cuenta, sus temas siguen sin su nombre', function () {
+    $this->author->delete();
+
+    actingAs($this->other)->get(route('community.show', $this->topic))
+        ->assertInertia(fn ($page) => $page->where('topic.author', 'Cuenta borrada')->where('topic.mine', false));
+});

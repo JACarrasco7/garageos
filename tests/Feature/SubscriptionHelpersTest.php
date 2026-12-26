@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use App\Helpers\SubscriptionHelper;
+use App\Models\User;
 
 beforeEach(function () {
     $this->artisan('db:seed', ['--class' => 'RoleSeeder']);
@@ -45,13 +45,13 @@ test('middleware subscription redirige si no tiene feature', function () {
 
     // Sin suscripción = free, no tiene marketplace.create
     $this->actingAs($user)
-        ->get(route('listings.create'))
+        ->get(route('marketplace.create'))
         ->assertStatus(302)
         ->assertSessionHas('error');
 });
 
 test('middleware subscription requiere autenticacion', function () {
-    $this->get(route('listings.create'))
+    $this->get(route('marketplace.create'))
         ->assertStatus(302)
         ->assertRedirect(route('login'));
 });

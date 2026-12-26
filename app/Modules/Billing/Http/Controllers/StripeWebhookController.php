@@ -49,7 +49,7 @@ class StripeWebhookController extends Controller
 
     private function handlePaymentCreated($paymentIntent): void
     {
-        if (!PaymentIntent::where('stripe_payment_intent_id', $paymentIntent->id)->exists()) {
+        if (! PaymentIntent::where('stripe_payment_intent_id', $paymentIntent->id)->exists()) {
             PaymentIntent::create([
                 'stripe_payment_intent_id' => $paymentIntent->id,
                 'amount' => $paymentIntent->amount / 100,

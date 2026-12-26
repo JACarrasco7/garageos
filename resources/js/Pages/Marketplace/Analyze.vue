@@ -94,10 +94,6 @@ const submit = () => {
                                 <p>{{ data.power_hp }} CV</p>
                             </div>
                         </div>
-
-                        <Link :href="route('marketplace.create')" class="block mt-4">
-                            <Button class="w-full">Crear Anuncio con estos Datos</Button>
-                        </Link>
                     </div>
                 </CardContent>
             </PageCard>

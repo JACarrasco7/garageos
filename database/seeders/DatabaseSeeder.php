@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             VehicleImportSeeder::class,
             GarageFullSeeder::class,
             SuperAdminSeeder::class,
+            GuideSeeder::class,
         ]);
 
         User::factory()->create([

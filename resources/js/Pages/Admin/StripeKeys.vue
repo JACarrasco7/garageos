@@ -1,48 +1,41 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Input } from '@/Components/ui/input';
-import { Label } from '@/Components/ui/label';
+import { Head, useForm } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
+import PageCard from '@/Components/PageCard.vue'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 
-const props = defineProps<{
-    stripeKey: string;
-    stripeSecret: string;
-}>();
+defineProps<{ configured: { key: boolean; secret: boolean; webhook_secret: boolean } }>()
 
-const form = useForm({
-    stripe_key: props.stripeKey || '',
-    stripe_secret: props.stripeSecret || '',
-});
+const fields = [
+  { name: 'stripe_key', state: 'key', label: 'Clave publicable' },
+  { name: 'stripe_secret', state: 'secret', label: 'Clave secreta' },
+  { name: 'stripe_webhook_secret', state: 'webhook_secret', label: 'Secreto del webhook' },
+] as const
 
-const submit = () => {
-    form.put(route('admin.stripe-keys.update'));
-};
+const form = useForm({ stripe_key: '', stripe_secret: '', stripe_webhook_secret: '' })
+const save = () => form.put(route('admin.stripe-keys.update'), { onSuccess: () => form.reset() })
 </script>
 
 <template>
-    <div class="max-w-2xl mx-auto py-8">
-        <Card>
-            <CardHeader>
-                <CardTitle>Claves de Stripe</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form @submit.prevent="submit" class="space-y-4">
-                    <div>
-                        <Label for="stripe_key">Stripe Publishable Key</Label>
-                        <Input id="stripe_key" v-model="form.stripe_key" type="text" />
-                    </div>
+  <Head title="Claves de Stripe" />
 
-                    <div>
-                        <Label for="stripe_secret">Stripe Secret Key</Label>
-                        <Input id="stripe_secret" v-model="form.stripe_secret" type="password" />
-                    </div>
+  <WebLayout>
+    <template #header>Claves de Stripe</template>
 
-                    <Button type="submit" :disabled="form.processing">
-                        Guardar claves
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
+    <div class="mx-auto max-w-xl">
+      <PageCard>
+        <form class="space-y-5 pt-5" @submit.prevent="save">
+          <p class="text-sm text-muted-foreground">Por seguridad no se muestran. Deja en blanco las que no quieras cambiar.</p>
+          <div v-for="field in fields" :key="field.name" class="space-y-2">
+            <Label :for="field.name">{{ field.label }} ({{ configured[field.state] ? 'puesta' : 'sin poner' }})</Label>
+            <Input :id="field.name" v-model="form[field.name]" type="password" autocomplete="off" />
+            <p v-if="form.errors[field.name]" class="text-sm text-destructive">{{ form.errors[field.name] }}</p>
+          </div>
+          <Button type="submit" :disabled="form.processing">Guardar</Button>
+        </form>
+      </PageCard>
     </div>
+  </WebLayout>
 </template>

@@ -3,6 +3,7 @@
 namespace App\Modules\Messaging\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Models\Notification;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Messaging\Models\Conversation;
 use App\Modules\Messaging\Models\Message;
@@ -12,29 +13,51 @@ use Inertia\Response as InertiaResponse;
 
 class MessagingController extends Controller
 {
-    public function index(): InertiaResponse
+    public function index(Request $request): InertiaResponse
     {
-        $conversations = Conversation::query()
-            ->forUser(auth()->id())
-            ->with(['buyer', 'seller', 'listing', 'lastMessage'])
-            ->orderBy('last_message_at', 'desc')
-            ->paginate(20);
+        $userId = $request->user()->id;
 
-        return Inertia::render('Messaging/Index', [
-            'conversations' => $conversations,
-        ]);
+        $conversations = Conversation::query()
+            ->forUser($userId)
+            ->active()
+            ->with(['buyer:id,name', 'seller:id,name', 'listing:id,title', 'latestMessage'])
+            ->withCount(['messages as unread_count' => fn ($query) => $query->where('is_read', false)->where('sender_id', '!=', $userId)])
+            ->orderByDesc('last_message_at')
+            ->limit(100)
+            ->get()
+            ->map(fn (Conversation $conversation) => [
+                'id' => $conversation->id,
+                'title' => $conversation->listing?->title ?? $conversation->subject,
+                'with' => $conversation->getOtherUser($userId)->name,
+                'last' => $conversation->latestMessage?->content,
+                'last_at' => $conversation->last_message_at?->toIso8601String(),
+                'unread' => $conversation->unread_count,
+            ]);
+
+        return Inertia::render('Messaging/Index', ['conversations' => $conversations]);
     }
 
-    public function show(Conversation $conversation): InertiaResponse
+    public function show(Request $request, Conversation $conversation): InertiaResponse
     {
         $this->authorize('view', $conversation);
 
-        $conversation->load(['buyer', 'seller', 'listing', 'messages.sender']);
-
-        $conversation->markAsRead(auth()->id());
+        $userId = $request->user()->id;
+        $conversation->load(['buyer:id,name', 'seller:id,name', 'listing:id,title', 'messages']);
+        $conversation->markAsRead($userId);
 
         return Inertia::render('Messaging/Show', [
-            'conversation' => $conversation,
+            'conversation' => [
+                'id' => $conversation->id,
+                'title' => $conversation->listing?->title ?? $conversation->subject,
+                'listing_id' => $conversation->listing?->id,
+                'with' => $conversation->getOtherUser($userId)->name,
+            ],
+            'messages' => $conversation->messages->map(fn (Message $message) => [
+                'id' => $message->id,
+                'content' => $message->content,
+                'mine' => $message->sender_id === $userId,
+                'sent_at' => $message->created_at->toIso8601String(),
+            ]),
         ]);
     }
 
@@ -48,8 +71,10 @@ class MessagingController extends Controller
         $listing = MarketplaceListing::findOrFail($validated['listing_id']);
 
         if ($listing->user_id === auth()->id()) {
-            return back()->with('error', 'No puedes enviarte un mensaje a ti mismo');
+            return back()->with('error', 'Este anuncio es tuyo.');
         }
+
+        abort_unless($listing->status === 'active', 404);
 
         $conversation = Conversation::firstOrCreate(
             [
@@ -70,10 +95,11 @@ class MessagingController extends Controller
             'content' => $validated['message'],
         ]);
 
-        $conversation->update(['last_message_at' => now()]);
+        $conversation->update(['last_message_at' => now(), 'status' => 'active']);
+        $this->notify($conversation);
 
         return redirect()->route('messaging.show', $conversation)
-            ->with('success', 'Mensaje enviado correctamente');
+            ->with('success', 'Mensaje enviado.');
     }
 
     public function reply(Request $request, Conversation $conversation)
@@ -90,9 +116,10 @@ class MessagingController extends Controller
             'content' => $validated['message'],
         ]);
 
-        $conversation->update(['last_message_at' => now()]);
+        $conversation->update(['last_message_at' => now(), 'status' => 'active']);
+        $this->notify($conversation);
 
-        return back()->with('success', 'Mensaje enviado');
+        return back();
     }
 
     public function markAsRead(Conversation $conversation)
@@ -112,5 +139,19 @@ class MessagingController extends Controller
 
         return redirect()->route('messaging.index')
             ->with('success', 'Conversación archivada');
+    }
+
+    private function notify(Conversation $conversation): void
+    {
+        $sender = auth()->user();
+
+        Notification::create([
+            'user_id' => $conversation->getOtherUser($sender->id)->id,
+            'type' => 'mensaje',
+            'title' => "Mensaje de {$sender->name}",
+            'body' => $conversation->subject ?? 'Nuevo mensaje',
+            'channel' => 'in_app',
+            'data' => ['url' => route('messaging.show', $conversation, false)],
+        ]);
     }
 }

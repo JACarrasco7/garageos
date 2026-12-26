@@ -13,6 +13,9 @@ class MarketplaceListing extends Model
 {
     use Searchable;
 
+    /** Los estados que puede poner el dueño desde el formulario. */
+    public const OWNER_STATUSES = ['active', 'reserved', 'sold', 'draft'];
+
     protected $table = 'marketplace_listings';
 
     protected $fillable = [

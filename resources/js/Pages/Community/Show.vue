@@ -1,0 +1,145 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
+import PageCard from '@/Components/PageCard.vue'
+import ReportButton from '@/Components/ReportButton.vue'
+import { Button } from '@/Components/ui/button'
+import { Label } from '@/Components/ui/label'
+import { Textarea } from '@/Components/ui/textarea'
+import { formatDate } from '@/lib/format'
+
+interface Reply {
+  id: number
+  body: string
+  author: string
+  created_at: string
+  mine: boolean
+  hidden: boolean
+}
+
+const props = defineProps<{
+  topic: {
+    id: number
+    title: string
+    body: string
+    brand: string | null
+    model: string | null
+    author: string
+    created_at: string
+    locked: boolean
+    hidden: boolean
+    mine: boolean
+    replies_count: number
+  }
+  replies: { data: Reply[]; prev_page_url: string | null; next_page_url: string | null }
+  canModerate: boolean
+}>()
+
+const form = useForm({ body: '' })
+const editForm = useForm({ body: '' })
+const editing = ref<number | null>(null)
+const keep = { preserveScroll: true, preserveState: true }
+
+const send = () => form.post(route('community.replies.store', props.topic.id), { ...keep, onSuccess: () => form.reset() })
+const startEdit = (reply: Reply) => {
+  editing.value = reply.id
+  editForm.clearErrors()
+  editForm.body = reply.body
+}
+const saveEdit = () =>
+  editForm.put(route('community.replies.update', editing.value!), { ...keep, onSuccess: () => (editing.value = null) })
+const removeReply = (id: number) => {
+  if (window.confirm('¿Borrar tu respuesta?')) router.delete(route('community.replies.destroy', id), keep)
+}
+const removeTopic = () => {
+  if (window.confirm('¿Borrar este tema?')) router.delete(route('community.destroy', props.topic.id))
+}
+const setHidden = (type: string, id: number, hidden: boolean) => router.put(route('community.visibility', { type, id }), { hidden }, keep)
+const setLocked = (locked: boolean) => router.put(route('community.lock', props.topic.id), { locked }, keep)
+</script>
+
+<template>
+  <Head :title="topic.title" />
+
+  <WebLayout>
+    <template #header>Comunidad</template>
+
+    <div class="mx-auto max-w-3xl space-y-6">
+      <Link :href="route('community.index')" class="block w-fit text-sm text-primary underline">Todos los temas</Link>
+
+      <PageCard>
+        <article class="space-y-4 pt-5">
+          <div>
+            <h1 class="text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
+            <p class="text-sm text-muted-foreground">
+              {{ topic.author }} · {{ formatDate(topic.created_at) }}
+              <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>
+            </p>
+          </div>
+          <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <template v-if="topic.mine">
+              <Link :href="route('community.edit', topic.id)" class="underline">Editar</Link>
+              <button v-if="!topic.replies_count" type="button" class="underline" @click="removeTopic">Borrar</button>
+            </template>
+            <ReportButton v-else type="topic" :id="topic.id" />
+            <template v-if="canModerate">
+              <button type="button" class="underline" @click="setLocked(!topic.locked)">{{ topic.locked ? 'Abrir' : 'Cerrar' }}</button>
+              <button type="button" class="underline" @click="setHidden('topic', topic.id, !topic.hidden)">
+                {{ topic.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+              </button>
+            </template>
+          </div>
+        </article>
+      </PageCard>
+
+      <PageCard v-if="replies.data.length" :title="`${topic.replies_count} ${topic.replies_count === 1 ? 'respuesta' : 'respuestas'}`">
+        <ol class="divide-y divide-border">
+          <li v-for="reply in replies.data" :key="reply.id" class="space-y-2 py-4" :class="{ 'opacity-60': reply.hidden }">
+            <p class="text-sm text-muted-foreground">
+              <strong class="text-foreground">{{ reply.author }}</strong> · {{ formatDate(reply.created_at) }}
+              <template v-if="reply.hidden"> · oculta</template>
+            </p>
+            <form v-if="editing === reply.id" class="space-y-2" @submit.prevent="saveEdit">
+              <Label :for="`edit-${reply.id}`" class="sr-only">Editar respuesta</Label>
+              <Textarea :id="`edit-${reply.id}`" v-model="editForm.body" rows="4" maxlength="10000" required />
+              <p v-if="editForm.errors.body" class="text-sm text-destructive">{{ editForm.errors.body }}</p>
+              <div class="flex gap-2">
+                <Button type="submit" size="sm" :disabled="editForm.processing">Guardar</Button>
+                <Button type="button" size="sm" variant="ghost" @click="editing = null">Cancelar</Button>
+              </div>
+            </form>
+            <template v-else>
+              <p class="whitespace-pre-line break-words leading-relaxed">{{ reply.body }}</p>
+              <div class="flex gap-4 text-sm text-muted-foreground">
+                <template v-if="reply.mine">
+                  <button type="button" class="underline" @click="startEdit(reply)">Editar</button>
+                  <button type="button" class="underline" @click="removeReply(reply.id)">Borrar</button>
+                </template>
+                <ReportButton v-else type="reply" :id="reply.id" />
+                <button v-if="canModerate" type="button" class="underline" @click="setHidden('reply', reply.id, !reply.hidden)">
+                  {{ reply.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+                </button>
+              </div>
+            </template>
+          </li>
+        </ol>
+        <div v-if="replies.prev_page_url || replies.next_page_url" class="flex justify-between pt-4">
+          <Button v-if="replies.prev_page_url" as-child size="sm" variant="outline"><Link :href="replies.prev_page_url">Anteriores</Link></Button>
+          <Button v-if="replies.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="replies.next_page_url">Siguientes</Link></Button>
+        </div>
+      </PageCard>
+
+      <PageCard v-if="!topic.locked" title="Responder">
+        <form class="space-y-3" @submit.prevent="send">
+          <Label for="body" class="sr-only">Tu respuesta</Label>
+          <Textarea id="body" v-model="form.body" rows="4" maxlength="10000" required />
+          <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
+          <Button type="submit" :disabled="form.processing">Publicar</Button>
+        </form>
+      </PageCard>
+      <p v-else class="text-center text-sm text-muted-foreground">Este tema está cerrado.</p>
+    </div>
+  </WebLayout>
+</template>

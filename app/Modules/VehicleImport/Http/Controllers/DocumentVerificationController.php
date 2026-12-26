@@ -3,7 +3,6 @@
 namespace App\Modules\VehicleImport\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\VehicleImport\Models\ImportDocument;
 use App\Modules\VehicleImport\Services\DocumentVerificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,7 +43,7 @@ class DocumentVerificationController extends Controller
 
         $result = $this->verificationService->verifyImportDocument($path, $validated['type']);
 
-        if (!$result['success']) {
+        if (! $result['success']) {
             Storage::disk('public')->delete($path);
         }
 

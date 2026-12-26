@@ -253,7 +253,7 @@ class VehicleImport extends Model
 
     public function validateVIN(): bool
     {
-        if (!$this->vin) {
+        if (! $this->vin) {
             return false;
         }
 

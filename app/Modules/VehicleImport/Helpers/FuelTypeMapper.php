@@ -38,23 +38,49 @@ class FuelTypeMapper
 
     public static function getEcoLabelFromCo2(float $co2): string
     {
-        if ($co2 <= 25) return 'ECO';
-        if ($co2 <= 50) return 'A';
-        if ($co2 <= 75) return 'B';
-        if ($co2 <= 100) return 'C';
-        if ($co2 <= 125) return 'D';
-        if ($co2 <= 150) return 'E';
+        if ($co2 <= 25) {
+            return 'ECO';
+        }
+        if ($co2 <= 50) {
+            return 'A';
+        }
+        if ($co2 <= 75) {
+            return 'B';
+        }
+        if ($co2 <= 100) {
+            return 'C';
+        }
+        if ($co2 <= 125) {
+            return 'D';
+        }
+        if ($co2 <= 150) {
+            return 'E';
+        }
+
         return 'ECO_LABEL_UNKNOWN';
     }
 
     public static function getEuroStandardFromYear(int $year): string
     {
-        if ($year >= 2020) return 'EURO 6d';
-        if ($year >= 2015) return 'EURO 6';
-        if ($year >= 2010) return 'EURO 5';
-        if ($year >= 2005) return 'EURO 4';
-        if ($year >= 2000) return 'EURO 3';
-        if ($year >= 1995) return 'EURO 2';
+        if ($year >= 2020) {
+            return 'EURO 6d';
+        }
+        if ($year >= 2015) {
+            return 'EURO 6';
+        }
+        if ($year >= 2010) {
+            return 'EURO 5';
+        }
+        if ($year >= 2005) {
+            return 'EURO 4';
+        }
+        if ($year >= 2000) {
+            return 'EURO 3';
+        }
+        if ($year >= 1995) {
+            return 'EURO 2';
+        }
+
         return 'EURO_1';
     }
 }

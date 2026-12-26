@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { Head } from '@inertiajs/vue3'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 
 defineProps<{ controller: { name: string | null; email: string | null } }>()
 </script>
@@ -7,9 +8,8 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
 <template>
   <Head title="Privacidad" />
 
-  <main class="min-h-screen bg-background px-4 py-10">
-    <article class="mx-auto max-w-2xl space-y-6 text-foreground">
-      <Link href="/" class="text-sm text-primary underline">GarageOS</Link>
+  <PublicLayout>
+    <article class="mx-auto max-w-2xl space-y-6 px-4 py-8">
       <h1 class="text-3xl font-bold">Privacidad</h1>
 
       <section class="space-y-2">
@@ -28,7 +28,7 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
           <li>Tu nombre, tu correo y tu contraseña cifrada.</li>
           <li>Los datos de tus coches: matrícula, bastidor si lo pones, kilómetros, mantenimientos y gastos.</li>
           <li>Los documentos y fotos que subes. Una factura puede llevar tu DNI o tu dirección: tápalos si no hacen falta.</li>
-          <li>Lo que publicas en la comunidad, con tu nombre.</li>
+          <li>Lo que publicas en el foro, las rutas, las quedadas y los anuncios, con tu nombre.</li>
         </ul>
       </section>
 
@@ -45,6 +45,7 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
           <li>
             Si escribes al asistente, tu mensaje se envía a Mistral AI, que genera la respuesta. No le mandes datos personales.
           </li>
+          <li>Los mapas de rutas se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
           <li>Los pagos, si contratas un plan, los gestiona Stripe. No guardamos el número de tu tarjeta.</li>
         </ul>
       </section>
@@ -65,5 +66,5 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
         </p>
       </section>
     </article>
-  </main>
+  </PublicLayout>
 </template>

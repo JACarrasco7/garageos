@@ -3,11 +3,11 @@
 namespace App\Modules\Billing\Services;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 
 class InvoiceOcrService
 {
     protected string $apiKey;
+
     protected string $apiUrl = 'https://api.ocr.space/parse/image';
 
     public function __construct()
@@ -17,7 +17,7 @@ class InvoiceOcrService
 
     public function extractInvoiceData(string $imagePath): array
     {
-        if (!$this->apiKey) {
+        if (! $this->apiKey) {
             return $this->extractLocal($imagePath);
         }
 
@@ -28,7 +28,7 @@ class InvoiceOcrService
             'file' => fopen($imagePath, 'r'),
         ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             return $this->extractLocal($imagePath);
         }
 
@@ -41,6 +41,7 @@ class InvoiceOcrService
     protected function extractLocal(string $imagePath): array
     {
         $text = $this->extractTextFromImage($imagePath);
+
         return $this->parseInvoiceText($text);
     }
 
@@ -98,8 +99,10 @@ class InvoiceOcrService
     {
         if (preg_match('/(?:Factura|Factura Nº|FACTURA)\s*[\d\-A-Z]+/i', $text, $matches)) {
             preg_match('/[\d\-A-Z]+/', $matches[0], $num);
+
             return $num[0] ?? null;
         }
+
         return null;
     }
 
@@ -108,6 +111,7 @@ class InvoiceOcrService
         if (preg_match('/(\d{2}\/\d{2}\/\d{4}|\d{2}\-\d{2}\-\d{4})/', $text, $matches)) {
             return $matches[0];
         }
+
         return null;
     }
 
@@ -116,6 +120,7 @@ class InvoiceOcrService
         if (preg_match('/(?:Fecha.*vencimiento|Vencimiento|Due).*?(\d{2}\/\d{2}\/\d{4}|\d{2}\-\d{2}\-\d{4})?/i', $text, $matches)) {
             return $matches[1] ?? $this->extractDate($text);
         }
+
         return $this->extractDate($text);
     }
 
@@ -127,6 +132,7 @@ class InvoiceOcrService
         if (preg_match('/(\d{1,3}(?:\.\d{3})*,\d{2})\s*€/', $text, $matches)) {
             return (float) str_replace(',', '.', $matches[1]);
         }
+
         return null;
     }
 
@@ -135,6 +141,7 @@ class InvoiceOcrService
         if (preg_match('/IVA.*?(\d{1,3}(?:\.\d{3})*,\d{2})/', $text, $matches)) {
             return (float) str_replace(',', '.', $matches[1]);
         }
+
         return null;
     }
 
@@ -143,6 +150,7 @@ class InvoiceOcrService
         if (preg_match('/Emisor:\s*(.+)/i', $text, $matches)) {
             return trim($matches[1]);
         }
+
         return null;
     }
 
@@ -151,6 +159,7 @@ class InvoiceOcrService
         if (preg_match('/NIF:\s*([A-Z\d\-]+)/i', $text, $matches)) {
             return $matches[1];
         }
+
         return null;
     }
 }

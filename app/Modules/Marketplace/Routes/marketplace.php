@@ -2,42 +2,36 @@
 
 use App\Modules\Marketplace\Http\Controllers\ListingAnalysisController;
 use App\Modules\Marketplace\Http\Controllers\MarketplaceController;
-use App\Modules\Marketplace\Http\Controllers\SaleReportController;
+use App\Modules\Marketplace\Models\SaleReport;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->group(function () {
-    // Sale Report Routes (legacy)
-    Route::get('/vehicles/{vehicle}/marketplace/generate', [SaleReportController::class, 'create'])
-        ->name('marketplace.generate');
-    Route::post('/vehicles/{vehicle}/marketplace/generate', [SaleReportController::class, 'store'])
-        ->name('marketplace.store');
-    Route::get('/marketplace/{token}', [SaleReportController::class, 'show'])
-        ->name('marketplace.show');
-    Route::get('/marketplace/{report}/download', [SaleReportController::class, 'download'])
-        ->name('marketplace.download');
+Route::middleware(['web', 'auth'])->prefix('marketplace')->name('marketplace.')->group(function () {
+    Route::get('/', [MarketplaceController::class, 'index'])->name('index');
+    Route::get('/my-listings', [MarketplaceController::class, 'myListings'])->name('my-listings');
 
-    // Marketplace Listings Routes
-    Route::prefix('marketplace')->group(function () {
-        Route::get('/', [MarketplaceController::class, 'index'])->name('marketplace.index');
-        Route::get('/create', [MarketplaceController::class, 'create'])->name('marketplace.create');
-        Route::post('/', [MarketplaceController::class, 'store'])->name('marketplace.store-listing');
-        Route::get('/my-listings', [MarketplaceController::class, 'myListings'])->name('marketplace.my-listings');
+    Route::middleware('subscription:marketplace.create')->group(function () {
+        Route::get('/create', [MarketplaceController::class, 'create'])->name('create');
+        Route::post('/', [MarketplaceController::class, 'store'])->name('store-listing');
+    });
 
-        // URL Analysis
-        Route::get('/analyze', [ListingAnalysisController::class, 'create'])->name('marketplace.analyze.create');
-        Route::post('/analyze', [ListingAnalysisController::class, 'store'])->name('marketplace.analyze.store');
+    Route::get('/analyze', [ListingAnalysisController::class, 'create'])->name('analyze.create');
+    Route::post('/analyze', [ListingAnalysisController::class, 'store'])->name('analyze.store');
 
-        Route::prefix('listings/{listing}')->group(function () {
-            Route::get('/', [MarketplaceController::class, 'show'])->name('marketplace.show-listing');
-            Route::patch('/', [MarketplaceController::class, 'update'])->name('marketplace.update');
-            Route::delete('/', [MarketplaceController::class, 'destroy'])->name('marketplace.destroy');
-            Route::post('/favorite', [MarketplaceController::class, 'toggleFavorite'])->name('marketplace.favorite');
-            Route::post('/payment', [MarketplaceController::class, 'createPayment'])->name('marketplace.payment');
-            Route::get('/checkout', [MarketplaceController::class, 'checkout'])->name('marketplace.checkout');
-        });
+    Route::prefix('listings/{listing}')->group(function () {
+        Route::get('/', [MarketplaceController::class, 'show'])->name('show-listing');
+        Route::get('/edit', [MarketplaceController::class, 'edit'])->name('edit');
+        Route::patch('/', [MarketplaceController::class, 'update'])->name('update');
+        Route::delete('/', [MarketplaceController::class, 'destroy'])->name('destroy');
+        Route::post('/favorite', [MarketplaceController::class, 'toggleFavorite'])->name('favorite');
+        Route::post('/payment', [MarketplaceController::class, 'createPayment'])->name('payment');
+        Route::get('/checkout', [MarketplaceController::class, 'checkout'])->name('checkout');
     });
 });
 
-// Ruta pública para informes
-Route::get('/r/{token}', [SaleReportController::class, 'showPublic'])
-    ->name('marketplace.public');
+// Los informes de venta antiguos ahora son el enlace del historial, que solo enseña lo que el dueño comparte.
+Route::get('/r/{token}', function (string $token) {
+    $report = SaleReport::where('token', $token)->where('is_active', true)->with('vehicle')->firstOrFail();
+    abort_if($report->isExpired(), 404);
+
+    return redirect()->route('public.vehicles.show', $report->vehicle->qr_token);
+})->middleware('web')->name('marketplace.public');

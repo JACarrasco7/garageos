@@ -2,8 +2,6 @@
 
 namespace App\Modules\Maintenance\Providers;
 
-use App\Modules\Maintenance\Events\RevisionCompleted;
-use App\Modules\Maintenance\Listeners\UpdateVehicleScore;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,12 +18,6 @@ class MaintenanceServiceProvider extends ServiceProvider
         Route::group($this->publicRouteConfiguration(), function () {
             $this->loadRoutesFrom(__DIR__.'/../Routes/public_workshops.php');
         });
-
-        // Listeners
-        $this->app['events']->listen(
-            RevisionCompleted::class,
-            UpdateVehicleScore::class
-        );
     }
 
     public function register(): void

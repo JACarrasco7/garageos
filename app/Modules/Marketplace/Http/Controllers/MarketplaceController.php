@@ -4,197 +4,173 @@ namespace App\Modules\Marketplace\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Actions\CreatePaymentIntentAction;
+use App\Modules\Marketplace\Http\Requests\SaveListingRequest;
 use App\Modules\Marketplace\Models\MarketplaceFavorite;
 use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Modules\Marketplace\Support\ListingPresenter;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\HistorySummary;
+use App\Modules\Vehicle\Support\KmTimeline;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Stripe\StripeClient;
 
 class MarketplaceController extends Controller
 {
+    private const DAYS_ACTIVE = 60;
+
     public function index(Request $request): Response
     {
-        $query = MarketplaceListing::query()
-            ->with(['user', 'vehicle'])
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'max_price' => ['nullable', 'numeric', 'min:0'],
+            'max_km' => ['nullable', 'integer', 'min:0'],
+            'year_from' => ['nullable', 'integer', 'min:1900', 'max:2100'],
+            'with_history' => ['nullable', 'boolean'],
+        ]);
+
+        $like = '%'.mb_strtolower($filters['search'] ?? '').'%';
+
+        $listings = MarketplaceListing::query()
             ->active()
-            ->orderBy('created_at', 'desc');
-
-        // Apply filters
-        if ($request->has('search')) {
-            $query->where('title', 'like', "%{$request->search}%")
-                ->orWhere('description', 'like', "%{$request->search}%");
-        }
-
-        if ($request->has('brand')) {
-            $query->whereHas('vehicle', function ($q) use ($request) {
-                $q->where('brand', $request->brand);
-            });
-        }
-
-        if ($request->has('min_price')) {
-            $query->where('price', '>=', $request->min_price);
-        }
-
-        if ($request->has('max_price')) {
-            $query->where('price', '<=', $request->max_price);
-        }
-
-        if ($request->has('year_from')) {
-            $query->whereHas('vehicle', function ($q) use ($request) {
-                $q->where('year', '>=', $request->year_from);
-            });
-        }
-
-        if ($request->has('year_to')) {
-            $query->whereHas('vehicle', function ($q) use ($request) {
-                $q->where('year', '<=', $request->year_to);
-            });
-        }
-
-        if ($request->has('location')) {
-            $query->where('location_city', 'like', "%{$request->location}%")
-                ->orWhere('location_region', 'like', "%{$request->location}%");
-        }
-
-        $listings = $query->paginate(12);
-
-        // Add favorite status for authenticated user
-        if (auth()->check()) {
-            $userFavorites = MarketplaceFavorite::where('user_id', auth()->id())
-                ->pluck('listing_id')
-                ->toArray();
-
-            $listings->getCollection()->transform(function ($listing) use ($userFavorites) {
-                $listing->is_favorite = in_array($listing->id, $userFavorites);
-
-                return $listing;
-            });
-        }
+            ->with('vehicle.photos')
+            ->when($filters['search'] ?? null, fn ($query) => $query->where(fn ($q) => $q
+                ->whereRaw('LOWER(title) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(location_city) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(location_region) LIKE ?', [$like])
+                ->orWhereHas('vehicle', fn ($v) => $v->whereRaw('LOWER(brand) LIKE ?', [$like])->orWhereRaw('LOWER(model) LIKE ?', [$like]))))
+            ->when($filters['max_price'] ?? null, fn ($query, $price) => $query->where('price', '<=', $price))
+            ->when($filters['max_km'] ?? null, fn ($query, $km) => $query->whereHas('vehicle', fn ($v) => $v->where('current_km', '<=', $km)))
+            ->when($filters['year_from'] ?? null, fn ($query, $year) => $query->whereHas('vehicle', fn ($v) => $v->where('year', '>=', $year)))
+            ->when($filters['with_history'] ?? null, fn ($query) => $query->whereHas('vehicle', fn ($v) => $v->where('share_history', true)))
+            ->latest()
+            ->paginate(12)
+            ->withQueryString()
+            ->through(ListingPresenter::card(...));
 
         return Inertia::render('Marketplace/Index', [
             'listings' => $listings,
-            'filters' => $request->only(['search', 'brand', 'min_price', 'max_price', 'year_from', 'year_to', 'location']),
+            'filters' => $filters,
         ]);
     }
 
-    public function show(MarketplaceListing $listing): Response
+    public function show(Request $request, MarketplaceListing $listing): Response
     {
-        $listing->load(['user', 'vehicle']);
-        $listing->increment('views');
+        $isOwner = $listing->user_id === $request->user()->id;
+        $isPublic = $listing->status === 'active' && $listing->expires_at?->isFuture();
+        abort_unless($isOwner || $isPublic, 404);
 
-        $isFavorite = auth()->check() && $listing->isFavoritedBy(auth()->user());
-
-        return Inertia::render('Listings/Show', [
-            'listing' => array_merge($listing->toArray(), ['is_favorite' => $isFavorite]),
-        ]);
-    }
-
-    public function create(): Response
-    {
-        $vehicles = Vehicle::where('user_id', auth()->id())
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return Inertia::render('Listings/Create', [
-            'vehicles' => $vehicles,
-        ]);
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'vehicle_id' => ['required', 'exists:vehicles,id'],
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'phone' => ['required', 'string'],
-        ]);
-
-        $listing = MarketplaceListing::create([
-            ...$validated,
-            'user_id' => auth()->id(),
-            'status' => 'active',
-            'expires_at' => now()->addDays(30),
-        ]);
-
-        // Upload photos
-        $photos = [];
-        if ($request->hasFile('photos')) {
-            foreach ($request->file('photos') as $photo) {
-                $path = $photo->store("marketplace-photos/{$listing->id}", 'public');
-                $photos[] = Storage::url($path);
-            }
-            $listing->photos = $photos;
-            $listing->save();
+        if (! $isOwner) {
+            $listing->increment('views');
         }
 
-        return redirect()->route('marketplace.show', $listing)
-            ->with('success', 'Anuncio publicado correctamente');
+        $vehicle = $listing->vehicle?->load(['photos', 'specs']);
+        $shared = $vehicle?->share_history;
+
+        return Inertia::render('Marketplace/Listing', [
+            'listing' => [
+                ...ListingPresenter::card($listing),
+                'description' => $listing->description,
+                'seller' => $listing->user->name,
+                'photos' => $vehicle?->photos->whereNotIn('category', ['documento'])->pluck('url')->take(12)->values() ?? [],
+                'power_hp' => $vehicle?->specs?->power_hp,
+                'transmission' => $vehicle?->specs?->transmission,
+            ],
+            'isOwner' => $isOwner,
+            'isFavorite' => $listing->isFavoritedBy($request->user()),
+            'historyUrl' => $shared ? route('public.vehicles.show', $vehicle->qr_token) : null,
+            'summary' => $shared ? HistorySummary::from(
+                $vehicle->maintenanceEntries()->with('document')->get(),
+                KmTimeline::for($vehicle),
+            ) : null,
+        ]);
     }
 
-    public function update(Request $request, MarketplaceListing $listing)
+    public function create(Request $request): Response
+    {
+        return Inertia::render('Marketplace/Form', [
+            'vehicles' => Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $request->user()->id))
+                ->withCount('photos')
+                ->orderBy('brand')
+                ->get(['id', 'garage_id', 'brand', 'model', 'year', 'plate', 'share_history']),
+            'selected' => $request->integer('vehicle') ?: null,
+        ]);
+    }
+
+    public function store(SaveListingRequest $request): RedirectResponse
+    {
+        $listing = MarketplaceListing::create([
+            ...$request->validated(),
+            'user_id' => $request->user()->id,
+            'currency' => 'EUR',
+            'status' => 'active',
+            'expires_at' => now()->addDays(self::DAYS_ACTIVE),
+        ]);
+
+        return redirect()->route('marketplace.show-listing', $listing)->with('success', 'Anuncio publicado.');
+    }
+
+    public function edit(MarketplaceListing $listing): Response
     {
         $this->authorize('update', $listing);
 
-        $validated = $request->validate([
-            'title' => ['sometimes', 'string', 'max:150'],
-            'description' => ['sometimes', 'string', 'min:50'],
-            'price' => ['sometimes', 'numeric', 'min:0'],
-            'is_negotiable' => ['sometimes', 'boolean'],
-            'status' => ['sometimes', 'in:draft,active,sold,reserved,expired'],
+        return Inertia::render('Marketplace/Form', [
+            'vehicles' => [],
+            'selected' => null,
+            'listing' => $listing->only([
+                'id', 'title', 'description', 'price', 'is_negotiable', 'location_city', 'location_region', 'status',
+            ]),
         ]);
-
-        $listing->update($validated);
-
-        return back()->with('success', 'Anuncio actualizado correctamente');
     }
 
-    public function destroy(MarketplaceListing $listing)
+    public function update(SaveListingRequest $request, MarketplaceListing $listing): RedirectResponse
+    {
+        $data = $request->validated();
+
+        if (($data['status'] ?? null) === 'active') {
+            $data['expires_at'] = now()->addDays(self::DAYS_ACTIVE);
+        }
+
+        $listing->update($data);
+
+        return redirect()->route('marketplace.show-listing', $listing)->with('success', 'Anuncio guardado.');
+    }
+
+    public function destroy(MarketplaceListing $listing): RedirectResponse
     {
         $this->authorize('delete', $listing);
 
         $listing->delete();
 
-        return redirect()->route('marketplace.index')
-            ->with('success', 'Anuncio eliminado correctamente');
+        return redirect()->route('marketplace.my-listings')->with('success', 'Anuncio borrado.');
     }
 
-    public function toggleFavorite(MarketplaceListing $listing)
+    public function toggleFavorite(Request $request, MarketplaceListing $listing): RedirectResponse
     {
-        if (! auth()->check()) {
-            return back()->with('error', 'Debes iniciar sesión para guardar favoritos');
+        $favorite = ['user_id' => $request->user()->id, 'listing_id' => $listing->id];
+
+        if (MarketplaceFavorite::where($favorite)->delete()) {
+            return back()->with('success', 'Quitado de favoritos.');
         }
 
-        $existing = MarketplaceFavorite::where('user_id', auth()->id())
-            ->where('listing_id', $listing->id)
-            ->first();
+        MarketplaceFavorite::create($favorite);
 
-        if ($existing) {
-            $existing->delete();
-
-            return back()->with('success', 'Eliminado de favoritos');
-        } else {
-            MarketplaceFavorite::create([
-                'user_id' => auth()->id(),
-                'listing_id' => $listing->id,
-            ]);
-
-            return back()->with('success', 'Añadido a favoritos');
-        }
+        return back()->with('success', 'Guardado en favoritos.');
     }
 
-    public function myListings(): Response
+    public function myListings(Request $request): Response
     {
-        $listings = MarketplaceListing::where('user_id', auth()->id())
-            ->with(['vehicle'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+        $userId = $request->user()->id;
 
         return Inertia::render('Marketplace/MyListings', [
-            'listings' => $listings,
+            'listings' => MarketplaceListing::where('user_id', $userId)->with('vehicle.photos')->latest()->get()
+                ->map(fn (MarketplaceListing $listing) => [...ListingPresenter::card($listing), 'views' => $listing->views]),
+            'favorites' => MarketplaceListing::active()
+                ->whereHas('favorites', fn ($query) => $query->where('user_id', $userId))
+                ->with('vehicle.photos')->latest()->get()
+                ->map(ListingPresenter::card(...)),
         ]);
     }
 

@@ -18,7 +18,7 @@ class StripeConfig extends Model
         'updated_at' => 'datetime',
     ];
 
-    public static function getKey(): ?string
+    public static function getPublishableKey(): ?string
     {
         return static::first()?->key ?? config('services.stripe.key');
     }

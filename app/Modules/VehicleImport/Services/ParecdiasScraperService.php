@@ -8,11 +8,12 @@ use Illuminate\Support\Facades\Http;
 class ParecdiasScraperService
 {
     private const BASE_URL = 'https://www.parecdias.com';
+
     private const CACHE_TTL = 86400;
 
     public function getMarketPrice(string $brand, string $model, int $year, int $mileage): array
     {
-        $cacheKey = 'parecdias_price_' . md5(strtolower($brand . $model . $year . $mileage));
+        $cacheKey = 'parecdias_price_'.md5(strtolower($brand.$model.$year.$mileage));
 
         return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($brand, $model, $year, $mileage) {
             return $this->doScrape($brand, $model, $year, $mileage);
@@ -41,7 +42,7 @@ class ParecdiasScraperService
         $brandSlug = strtolower($brand);
         $modelSlug = strtolower($model);
 
-        return self::BASE_URL . "/buscador?marca={$brandSlug}&modelo={$modelSlug}&anio={$year}";
+        return self::BASE_URL."/buscador?marca={$brandSlug}&modelo={$modelSlug}&anio={$year}";
     }
 
     private function parsePrices(string $html, int $mileage): array
@@ -64,7 +65,7 @@ class ParecdiasScraperService
         }
 
         // Rango por año
-        if (preg_match('/Rango\s*' . $year . '.*?(\d+[\d.,]*)\s*€.*?(\d+[\d.,]*)\s*€/si', $html, $m)) {
+        if (preg_match('/Rango\s*'.$year.'.*?(\d+[\d.,]*)\s*€.*?(\d+[\d.,]*)\s*€/si', $html, $m)) {
             $prices['year_avg'] = (float) str_replace(['.', ','], ['', '.'], $m[1]);
         }
 

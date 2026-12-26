@@ -1,0 +1,29 @@
+<?php
+
+use App\Modules\Trips\Http\Controllers\MeetupController;
+use App\Modules\Trips\Http\Controllers\TripRouteController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['web', 'auth'])->prefix('trips')->name('trips.')->group(function () {
+    Route::prefix('routes')->name('routes.')->group(function () {
+        Route::get('/', [TripRouteController::class, 'index'])->name('index');
+        Route::get('/new', [TripRouteController::class, 'create'])->name('create');
+        Route::post('/', [TripRouteController::class, 'store'])->name('store')->middleware('throttle:10,1');
+        Route::get('/{route}', [TripRouteController::class, 'show'])->name('show');
+        Route::get('/{route}/edit', [TripRouteController::class, 'edit'])->name('edit');
+        Route::put('/{route}', [TripRouteController::class, 'update'])->name('update');
+        Route::delete('/{route}', [TripRouteController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('meetups')->name('meetups.')->group(function () {
+        Route::get('/', [MeetupController::class, 'index'])->name('index');
+        Route::get('/new', [MeetupController::class, 'create'])->name('create');
+        Route::post('/', [MeetupController::class, 'store'])->name('store')->middleware('throttle:10,1');
+        Route::get('/{meetup}', [MeetupController::class, 'show'])->name('show');
+        Route::get('/{meetup}/edit', [MeetupController::class, 'edit'])->name('edit');
+        Route::put('/{meetup}', [MeetupController::class, 'update'])->name('update');
+        Route::post('/{meetup}/cancel', [MeetupController::class, 'cancel'])->name('cancel');
+        Route::post('/{meetup}/attend', [MeetupController::class, 'attend'])->name('attend');
+        Route::delete('/{meetup}/attend', [MeetupController::class, 'leave'])->name('leave');
+    });
+});

@@ -95,7 +95,7 @@ const remove = (expense: Expense) => {
 
     <div class="mx-auto max-w-4xl space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <Link :href="route('vehicles.show', vehicle.id)" class="text-sm text-primary underline">Volver a la ficha</Link>
+        <Link :href="route('vehicles.show', vehicle.id)" class="block w-fit text-sm text-primary underline">Volver a la ficha</Link>
         <div class="flex flex-wrap gap-2">
           <Button
             v-for="year in summary.years"

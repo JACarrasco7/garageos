@@ -5,23 +5,25 @@ namespace App\Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Billing\Models\StripeConfig;
+use App\Modules\Community\Models\ContentReport;
+use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 
 class AdminController extends Controller
 {
     public function dashboard(): Response
     {
-        $this->authorize('view', 'admin.dashboard');
-
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'users' => User::count(),
-                'roles' => Role::count(),
-                'permissions' => Permission::count(),
+                'vehicles' => Vehicle::count(),
+                'maintenance' => MaintenanceEntry::count(),
+                'topics' => ForumTopic::count(),
+                'pending_reports' => ContentReport::whereNull('resolved_at')->count(),
             ],
         ]);
     }
@@ -32,10 +34,13 @@ class AdminController extends Controller
 
         $config = StripeConfig::first();
 
+        // Las claves no vuelven nunca al navegador: solo si están puestas o no.
         return Inertia::render('Admin/StripeKeys', [
-            'stripeKey' => $config?->key ?? config('services.stripe.key'),
-            'stripeSecret' => $config?->secret ?? config('services.stripe.secret'),
-            'stripeWebhookSecret' => $config?->webhook_secret ?? config('services.stripe.webhook.secret'),
+            'configured' => [
+                'key' => filled($config?->key ?? config('services.stripe.key')),
+                'secret' => filled($config?->secret ?? config('services.stripe.secret')),
+                'webhook_secret' => filled($config?->webhook_secret ?? config('services.stripe.webhook.secret')),
+            ],
         ]);
     }
 
@@ -44,16 +49,17 @@ class AdminController extends Controller
         $this->authorize('manage stripe keys');
 
         $validated = $request->validate([
-            'stripe_key' => ['required', 'string'],
-            'stripe_secret' => ['required', 'string'],
+            'stripe_key' => ['nullable', 'string'],
+            'stripe_secret' => ['nullable', 'string'],
             'stripe_webhook_secret' => ['nullable', 'string'],
         ]);
 
-        StripeConfig::updateKeys([
-            'key' => $validated['stripe_key'],
-            'secret' => $validated['stripe_secret'],
+        // Lo que se deja en blanco conserva la clave que hubiera.
+        StripeConfig::updateKeys(array_filter([
+            'key' => $validated['stripe_key'] ?? null,
+            'secret' => $validated['stripe_secret'] ?? null,
             'webhook_secret' => $validated['stripe_webhook_secret'] ?? null,
-        ]);
+        ]));
 
         return back()->with('success', 'Claves de Stripe actualizadas correctamente');
     }

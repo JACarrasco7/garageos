@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { Bell } from 'lucide-vue-next';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
@@ -12,6 +12,7 @@ interface VehicleNotification {
   body: string;
   read_at: string | null;
   created_at: string;
+  data: { url?: string } | null;
 }
 
 defineProps<{
@@ -45,6 +46,7 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
         <p class="text-sm text-muted-foreground">{{ alert.body }}</p>
         <div class="mt-1 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span>{{ new Date(alert.created_at).toLocaleDateString('es-ES') }}</span>
+          <Link v-if="alert.data?.url" :href="alert.data.url" class="text-primary underline">Abrir</Link>
           <button v-if="!alert.read_at" type="button" class="text-primary underline" @click="markRead(alert.id)">
             Marcar como leído
           </button>

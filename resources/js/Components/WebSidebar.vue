@@ -13,6 +13,9 @@ import {
     Truck,
     ShoppingBag,
     HelpCircle,
+    BookOpen,
+    MessagesSquare,
+    Route,
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
@@ -54,7 +57,15 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
             { title: 'Mantenimiento', route: 'maintenance.index', icon: Wrench, tour: 'maintenance' },
             { title: 'Avisos', route: 'alerts.index', icon: Shield, tour: 'alerts' },
             { title: 'Importar un coche', route: 'imports.index', icon: Truck, tour: 'import' },
-            { title: 'Mercado', route: 'listings.index', icon: ShoppingBag, tour: 'marketplace' },
+            { title: 'Mercado', route: 'marketplace.index', icon: ShoppingBag, tour: 'marketplace' },
+        ],
+    },
+    {
+        label: 'Comunidad',
+        items: [
+            { title: 'Foro', route: 'community.index', icon: MessagesSquare },
+            { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
+            { title: 'Guías', route: 'guides.index', icon: BookOpen },
         ],
     },
     {

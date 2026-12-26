@@ -1,0 +1,185 @@
+<?php
+
+namespace App\Modules\Trips\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Modules\Alerts\Models\Notification;
+use App\Modules\Trips\Models\Meetup;
+use App\Modules\Trips\Models\TripRoute;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MeetupController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $userId = $request->user()->id;
+        $upcoming = Meetup::visible()->whereNull('cancelled_at')->where('starts_at', '>=', now()->startOfDay())
+            ->withCount('attendees')
+            ->withExists(['attendees as going' => fn ($query) => $query->where('users.id', $userId)])
+            ->orderBy('starts_at')
+            ->limit(100)
+            ->get()
+            ->map(fn (Meetup $meetup) => [...$this->present($meetup), 'going' => $meetup->going]);
+
+        return Inertia::render('Trips/Meetups', ['meetups' => $upcoming]);
+    }
+
+    public function show(Request $request, Meetup $meetup): Response
+    {
+        abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
+
+        $userId = $request->user()->id;
+        $meetup->load(['author:id,name', 'route', 'attendees:id,name'])->loadCount('attendees');
+
+        return Inertia::render('Trips/MeetupShow', [
+            'meetup' => [
+                ...$this->present($meetup),
+                'description' => $meetup->description,
+                'cancelled' => $meetup->cancelled_at !== null,
+                'past' => $meetup->starts_at->isPast(),
+                'mine' => $meetup->user_id === $userId,
+                'going' => $meetup->attendees->contains('id', $userId),
+                'author' => $meetup->authorName(),
+                'attendees' => $meetup->attendees->pluck('name'),
+                'route' => $meetup->route && ! $meetup->route->hidden_at
+                    ? $meetup->route->only(['id', 'title', 'points', 'distance_km'])
+                    : null,
+            ],
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        return Inertia::render('Trips/MeetupForm', [
+            'routes' => $this->availableRoutes(),
+            'selectedRoute' => $request->integer('route') ?: null,
+        ]);
+    }
+
+    public function edit(Meetup $meetup): Response
+    {
+        Gate::authorize('update-content', $meetup);
+
+        return Inertia::render('Trips/MeetupForm', [
+            'routes' => $this->availableRoutes(),
+            'selectedRoute' => $meetup->trip_route_id,
+            'meetup' => [
+                ...$meetup->only(['id', 'title', 'description', 'place', 'city', 'max_attendees']),
+                'starts_at' => $meetup->starts_at->format('Y-m-d\TH:i'),
+            ],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $meetup = Meetup::create([...$this->validated($request), 'user_id' => $request->user()->id]);
+        $meetup->attendees()->attach($request->user()->id);
+
+        return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada publicada.');
+    }
+
+    public function update(Request $request, Meetup $meetup): RedirectResponse
+    {
+        Gate::authorize('update-content', $meetup);
+
+        $meetup->fill($this->validated($request));
+        $moved = $meetup->isDirty(['starts_at', 'place', 'city']);
+        $meetup->save();
+
+        if ($moved) {
+            $this->notifyAttendees($meetup, 'Cambia el sitio o la hora de una quedada');
+        }
+
+        return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada guardada.');
+    }
+
+    public function cancel(Meetup $meetup): RedirectResponse
+    {
+        Gate::authorize('update-content', $meetup);
+
+        if (! $meetup->cancelled_at) {
+            $meetup->update(['cancelled_at' => now()]);
+            $this->notifyAttendees($meetup, 'Quedada cancelada');
+        }
+
+        return back()->with('success', 'Quedada cancelada. Hemos avisado a los apuntados.');
+    }
+
+    public function attend(Request $request, Meetup $meetup): RedirectResponse
+    {
+        $joined = DB::transaction(function () use ($request, $meetup) {
+            $meetup = Meetup::visible()->lockForUpdate()->findOrFail($meetup->id);
+
+            if ($meetup->cancelled_at || $meetup->starts_at->isPast()) {
+                return false;
+            }
+
+            $full = $meetup->max_attendees && $meetup->attendees()->count() >= $meetup->max_attendees;
+
+            if ($full && ! $meetup->attendees()->where('users.id', $request->user()->id)->exists()) {
+                return false;
+            }
+
+            $meetup->attendees()->syncWithoutDetaching([$request->user()->id]);
+
+            return true;
+        });
+
+        return $joined
+            ? back()->with('success', 'Te esperan. Si no puedes ir, bórrate para dejar el sitio.')
+            : back()->with('error', 'Ya no admite más gente.');
+    }
+
+    public function leave(Request $request, Meetup $meetup): RedirectResponse
+    {
+        $meetup->attendees()->detach($request->user()->id);
+
+        return back()->with('success', 'Ya no estás apuntado.');
+    }
+
+    private function validated(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:5000'],
+            'place' => ['required', 'string', 'max:200'],
+            'city' => ['required', 'string', 'max:100'],
+            'starts_at' => ['required', 'date', 'after:now'],
+            'max_attendees' => ['nullable', 'integer', 'min:2', 'max:1000'],
+            'trip_route_id' => ['nullable', 'integer', 'exists:trip_routes,id'],
+        ], ['starts_at.after' => 'La fecha tiene que ser futura.'], [
+            'place' => 'el sitio', 'city' => 'la ciudad', 'starts_at' => 'la fecha', 'max_attendees' => 'el máximo de personas',
+        ]);
+    }
+
+    private function availableRoutes()
+    {
+        return TripRoute::visible()->latest()->limit(200)->get(['id', 'title', 'region']);
+    }
+
+    private function present(Meetup $meetup): array
+    {
+        return [
+            ...$meetup->only(['id', 'title', 'place', 'city', 'max_attendees', 'attendees_count']),
+            'starts_at' => $meetup->starts_at->format('Y-m-d\TH:i'),
+        ];
+    }
+
+    private function notifyAttendees(Meetup $meetup, string $title): void
+    {
+        $meetup->attendees()->where('users.id', '!=', $meetup->user_id)->get()->each(fn (User $user) => Notification::create([
+            'user_id' => $user->id,
+            'type' => 'quedada',
+            'title' => $title,
+            'body' => $meetup->title,
+            'channel' => 'in_app',
+            'data' => ['url' => route('trips.meetups.show', $meetup, false)],
+        ]));
+    }
+}

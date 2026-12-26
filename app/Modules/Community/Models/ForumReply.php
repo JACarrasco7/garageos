@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Modules\Community\Models;
+
+use App\Modules\Community\Models\Concerns\Moderated;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ForumReply extends Model
+{
+    use Moderated;
+
+    protected $fillable = ['topic_id', 'user_id', 'body'];
+
+    protected $casts = ['hidden_at' => 'datetime'];
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(ForumTopic::class, 'topic_id');
+    }
+}

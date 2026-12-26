@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Modules\Community\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Community\Models\ContentReport;
+use App\Modules\Community\Models\ForumReply;
+use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Trips\Models\Meetup;
+use App\Modules\Trips\Models\TripRoute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ModerationController extends Controller
+{
+    private const TYPES = [
+        'topic' => ForumTopic::class,
+        'reply' => ForumReply::class,
+        'route' => TripRoute::class,
+        'meetup' => Meetup::class,
+    ];
+
+    public function report(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', Rule::in(array_keys(self::TYPES))],
+            'id' => ['required', 'integer'],
+            'reason' => ['required', 'string', 'max:500'],
+        ]);
+
+        self::TYPES[$data['type']]::visible()->findOrFail($data['id'])->reports()->firstOrCreate(
+            ['user_id' => $request->user()->id],
+            ['reason' => $data['reason']],
+        );
+
+        return back()->with('success', 'Gracias. Lo revisaremos.');
+    }
+
+    public function index(): Response
+    {
+        Gate::authorize('moderate-community');
+
+        return Inertia::render('Community/Reports', [
+            'reports' => ContentReport::whereNull('resolved_at')
+                ->with(['reporter:id,name', 'reportable'])
+                ->oldest()
+                ->limit(100)
+                ->get()
+                ->filter(fn (ContentReport $report) => $report->reportable !== null)
+                ->map(fn (ContentReport $report) => [
+                    'id' => $report->id,
+                    'reason' => $report->reason,
+                    'reporter' => $report->reporter->name,
+                    'type' => array_search($report->reportable::class, self::TYPES, true),
+                    'content_id' => $report->reportable->id,
+                    'url' => $this->urlOf($report->reportable),
+                    'title' => $report->reportable->title,
+                    'body' => $report->reportable->body ?? $report->reportable->description,
+                    'author' => $report->reportable->authorName(),
+                ])->values(),
+        ]);
+    }
+
+    private function urlOf(Model $content): string
+    {
+        return match ($content::class) {
+            ForumTopic::class => route('community.show', $content),
+            ForumReply::class => route('community.show', $content->topic_id),
+            TripRoute::class => route('trips.routes.show', $content),
+            Meetup::class => route('trips.meetups.show', $content),
+        };
+    }
+
+    public function visibility(Request $request, string $type, int $id): RedirectResponse
+    {
+        Gate::authorize('moderate-community');
+
+        $hidden = $request->validate(['hidden' => ['required', 'boolean']])['hidden'];
+        $content = self::TYPES[$type]::findOrFail($id);
+
+        $content->forceFill(['hidden_at' => $hidden ? now() : null])->save();
+        $content->reports()->whereNull('resolved_at')->update(['resolved_at' => now()]);
+
+        if ($content instanceof ForumReply) {
+            $content->topic->refreshActivity();
+        }
+
+        return back()->with('success', $hidden ? 'Oculto para todos.' : 'Visible.');
+    }
+
+    public function lock(Request $request, ForumTopic $topic): RedirectResponse
+    {
+        Gate::authorize('moderate-community');
+
+        $locked = $request->validate(['locked' => ['required', 'boolean']])['locked'];
+        $topic->forceFill(['locked_at' => $locked ? now() : null])->save();
+
+        return back()->with('success', $locked ? 'Tema cerrado.' : 'Tema abierto.');
+    }
+}
