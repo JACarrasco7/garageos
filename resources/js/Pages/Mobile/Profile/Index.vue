@@ -79,7 +79,7 @@ const logout = () => {
           class="flex items-center gap-3 p-4 hover:bg-accent/50 transition-colors border-t border-border"
         >
           <Shield class="h-5 w-5 text-muted-foreground" />
-          <span class="flex-1 text-left">Suscripción</span>
+          <span class="flex-1 text-left">Planes</span>
         </Link>
         <Link
           :href="route('data-export.index')"

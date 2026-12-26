@@ -116,7 +116,8 @@ defineProps<{
         <CardContent class="space-y-4 text-sm">
           <ul class="space-y-2">
             <li>
-              <strong>{{ summary.with_invoice }} de {{ summary.entries }}</strong> trabajos tienen factura guardada.
+              <template v-if="summary.entries === 1">Un trabajo apuntado, {{ summary.with_invoice ? 'con' : 'sin' }} factura guardada.</template>
+              <template v-else><strong>{{ summary.with_invoice }} de {{ summary.entries }}</strong> trabajos tienen factura guardada.</template>
             </li>
             <li v-if="summary.confirmed"><strong>{{ summary.confirmed }}</strong> los ha confirmado el propio taller.</li>
             <li v-if="summary.first_date">Hay datos desde el {{ formatDate(summary.first_date) }}.</li>

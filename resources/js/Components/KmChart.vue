@@ -30,7 +30,7 @@ const line = computed(() =>
 </script>
 
 <template>
-  <figure v-if="readings.length > 1">
+  <figure v-if="new Set(readings.map((reading) => reading.date)).size > 1">
     <svg :viewBox="`0 0 ${WIDTH} ${HEIGHT}`" class="h-auto w-full" role="img" aria-label="Kilómetros a lo largo del tiempo">
       <line :x1="PAD" :x2="WIDTH - PAD" :y1="HEIGHT - PAD" :y2="HEIGHT - PAD" class="stroke-border" />
       <polyline :points="line" fill="none" class="stroke-primary" stroke-width="2.5" stroke-linejoin="round" />

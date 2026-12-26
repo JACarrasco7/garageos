@@ -10,14 +10,23 @@ class SubscriptionController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $plans = collect(config('subscription.plans'))->map(function ($plan, $key) {
-            return array_merge($plan, ['id' => $key]);
-        })->values()->all();
+        $features = config('subscription.features');
+
+        // Solo lo que de verdad cambia entre planes: el resto de la app es igual para todos.
+        $plans = collect(config('subscription.plans'))->map(fn (array $plan, string $key) => [
+            'id' => $key,
+            'name' => $plan['name'],
+            'price' => $plan['price'],
+            'vehicle_limit' => $features['vehicles.create']['limits'][$key] ?? null,
+            'can_sell' => in_array($key, $features['marketplace.create']['plans'], true),
+            'available' => $plan['stripe_price_id'] && ! str_contains($plan['stripe_price_id'], 'placeholder'),
+        ])->values();
 
         return Inertia::render('Subscription/Index', [
             'plans' => $plans,
+            'current' => $user->getPlanKey(),
             'subscribed' => $user->subscribed('default'),
-            'subscription' => $user->subscription('default'),
+            'onGracePeriod' => (bool) $user->subscription('default')?->onGracePeriod(),
         ]);
     }
 
