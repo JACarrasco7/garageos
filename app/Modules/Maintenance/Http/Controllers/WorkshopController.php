@@ -20,6 +20,8 @@ class WorkshopController extends Controller
         return Inertia::render('Workshop/Mine', [
             'workshop' => $workshop ? [
                 ...$workshop->only(['id', 'name', 'address', 'city', 'province', 'phone', 'email', 'description', 'is_verified']),
+                'lat' => $workshop->lat === null ? null : (float) $workshop->lat,
+                'lng' => $workshop->lng === null ? null : (float) $workshop->lng,
                 'services' => implode(', ', $workshop->services ?? []),
             ] : null,
             // El taller solo ve lo necesario para reconocer el trabajo: ni costes, ni notas, ni quién es el dueño.
@@ -47,13 +49,20 @@ class WorkshopController extends Controller
             'email' => ['nullable', 'email', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
             'services' => ['nullable', 'string', 'max:500'],
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
         ]);
         $validated['services'] = str($validated['services'] ?? '')->explode(',')->map(fn ($service) => trim($service))->filter()->values()->all();
 
         $workshop = Workshop::firstOrNew(['user_id' => $request->user()->id])->fill($validated);
 
-        // Cambiar de nombre o de sitio obliga a comprobarlo otra vez.
-        if ($workshop->exists && $workshop->isDirty(['name', 'address', 'city'])) {
+        // Cambiar de nombre o de sitio obliga a comprobarlo otra vez. Afinar el punto
+        // del mapa (menos de 1 km) o ponerlo por primera vez no cuenta como mudanza.
+        $moved = $workshop->exists && $workshop->getOriginal('lat') !== null && isset($validated['lat'])
+            && (new Workshop(['lat' => $workshop->getOriginal('lat'), 'lng' => $workshop->getOriginal('lng')]))
+                ->distanceFrom((float) $validated['lat'], (float) $validated['lng']) > 1;
+
+        if ($workshop->exists && ($moved || $workshop->isDirty(['name', 'address', 'city']))) {
             $workshop->is_verified = false;
         }
 

@@ -4,6 +4,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
+import WorkshopMap, { type Place } from '@/Components/WorkshopMap.vue'
 import { formatDate } from '@/lib/format'
 
 const props = defineProps<{
@@ -20,6 +21,7 @@ const props = defineProps<{
     rating: number | null
     reviews_count: number
     is_verified: boolean
+    place: Place | null
   }
   reviews: { id: number; rating: number; comment: string | null; author: string; date: string; is_client: boolean }[]
   myReview: { rating: number; comment: string | null } | null
@@ -27,6 +29,8 @@ const props = defineProps<{
 }>()
 
 const place = [props.workshop.address, props.workshop.city, props.workshop.province].filter(Boolean).join(', ')
+// Con el punto marcado se va exacto; sin él, se busca por nombre y dirección.
+const mapQuery = props.workshop.place ? `${props.workshop.place.lat},${props.workshop.place.lng}` : `${props.workshop.name}, ${place}`
 const form = useForm({ rating: props.myReview?.rating ?? 0, comment: props.myReview?.comment ?? '' })
 const save = () => form.post(route('workshops.review', props.workshop.id), { preserveScroll: true })
 </script>
@@ -43,7 +47,7 @@ const save = () => form.post(route('workshops.review', props.workshop.id), { pre
         <h1 class="text-4xl font-bold">{{ workshop.name }}</h1>
         <p>
           <a
-            :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${workshop.name}, ${place}`)}`"
+            :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`"
             target="_blank"
             rel="noopener"
             class="underline"
@@ -54,6 +58,8 @@ const save = () => form.post(route('workshops.review', props.workshop.id), { pre
           <a v-if="workshop.email" :href="`mailto:${workshop.email}`" class="text-primary underline">{{ workshop.email }}</a>
         </p>
       </header>
+
+      <WorkshopMap v-if="workshop.place" :places="[workshop.place]" />
 
       <p v-if="workshop.description" class="whitespace-pre-line leading-relaxed">{{ workshop.description }}</p>
       <p v-if="workshop.services.length"><strong>Servicios:</strong> {{ workshop.services.join(', ') }}</p>

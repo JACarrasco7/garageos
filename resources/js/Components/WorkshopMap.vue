@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { router } from '@inertiajs/vue3'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+
+export type Place = { id?: number; name: string; city?: string | null; lat: number; lng: number }
+
+const props = defineProps<{ places: Place[]; editable?: boolean; linked?: boolean }>()
+const emit = defineEmits<{ pick: [lat: number, lng: number] }>()
+
+const container = ref<HTMLElement | null>(null)
+let map: any = null
+let layer: any = null
+
+const round = (value: number) => Math.round(value * 1e6) / 1e6
+const pin = L.divIcon({
+  className: '',
+  html: '<span style="display:block;height:20px;width:20px;border-radius:9999px;background:#0A3A2F;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>',
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+})
+
+const draw = () => {
+  layer.clearLayers()
+  props.places.forEach((place) => {
+    const marker = L.marker([place.lat, place.lng], { icon: pin, title: place.name, alt: place.name }).addTo(layer)
+    if (props.linked && place.id) {
+      marker.on('click', () => router.visit(route('workshops.public.show', place.id)))
+    }
+  })
+}
+const fit = () => {
+  if (!props.places.length) return
+  map.fitBounds(L.latLngBounds(props.places.map((place) => [place.lat, place.lng])), { padding: [30, 30], maxZoom: 15 })
+}
+
+onMounted(() => {
+  map = L.map(container.value, { scrollWheelZoom: false }).setView([40.2, -3.7], 5)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(map)
+  layer = L.layerGroup().addTo(map)
+  draw()
+  fit()
+  if (props.editable) map.on('click', (event: any) => emit('pick', round(event.latlng.lat), round(event.latlng.lng)))
+})
+
+// Al marcar el sitio no se reencuadra: movería el mapa bajo el dedo.
+watch(
+  () => props.places,
+  () => {
+    draw()
+    if (!props.editable) fit()
+  },
+  { deep: true },
+)
+onBeforeUnmount(() => map?.remove())
+</script>
+
+<template>
+  <!-- z-0 deja el mapa por debajo del menú móvil. -->
+  <div ref="container" class="relative z-0 h-72 w-full rounded-xl" role="application" aria-label="Mapa de talleres" />
+</template>

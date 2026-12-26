@@ -18,12 +18,18 @@ class PublicWorkshopController extends Controller
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
         $like = '%'.mb_strtolower((string) $search).'%';
 
+        $found = fn () => Workshop::where('is_verified', true)
+            ->when($search, fn ($query) => $query->where(fn ($q) => $q
+                ->whereRaw('LOWER(name) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(province) LIKE ?', [$like])));
+
         return Inertia::render('Workshop/Index', [
-            'workshops' => Workshop::where('is_verified', true)
-                ->when($search, fn ($query) => $query->where(fn ($q) => $q
-                    ->whereRaw('LOWER(name) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(city) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(province) LIKE ?', [$like])))
+            // El mapa enseña todos los que salen en la búsqueda, no solo los de esta página.
+            'places' => $found()->whereNotNull('lat')->whereNotNull('lng')->limit(500)
+                ->get(['id', 'name', 'city', 'lat', 'lng'])
+                ->map(fn (Workshop $workshop) => $this->place($workshop)),
+            'workshops' => $found()
                 ->withAvg('reviews', 'rating')
                 ->withCount('reviews')
                 ->orderBy('name')
@@ -48,6 +54,7 @@ class PublicWorkshopController extends Controller
                 ...$this->present($workshop),
                 ...$workshop->only(['address', 'phone', 'email', 'description', 'is_verified']),
                 'services' => $workshop->services ?? [],
+                'place' => $workshop->lat === null ? null : $this->place($workshop),
             ],
             'reviews' => $reviews->map(fn (WorkshopReview $review) => [
                 ...$review->only(['id', 'rating', 'comment']),
@@ -89,6 +96,15 @@ class PublicWorkshopController extends Controller
             ->pluck('garages.user_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    private function place(Workshop $workshop): array
+    {
+        return [
+            ...$workshop->only(['id', 'name', 'city']),
+            'lat' => (float) $workshop->lat,
+            'lng' => (float) $workshop->lng,
+        ];
     }
 
     private function present(Workshop $workshop): array

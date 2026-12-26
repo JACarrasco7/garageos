@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import WorkshopMap from '@/Components/WorkshopMap.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -20,6 +22,8 @@ const props = defineProps<{
     description: string | null
     services: string
     is_verified: boolean
+    lat: number | null
+    lng: number | null
   } | null
   jobs: { id: number; title: string; service_date: string; km_at_service: number; is_verified: boolean; vehicle: string; plate: string }[]
 }>()
@@ -42,7 +46,13 @@ const form = useForm({
   email: props.workshop?.email ?? '',
   description: props.workshop?.description ?? '',
   services: props.workshop?.services ?? '',
+  lat: props.workshop?.lat ?? null,
+  lng: props.workshop?.lng ?? null,
 })
+const places = computed(() =>
+  form.lat === null || form.lng === null ? [] : [{ name: form.name || 'Mi taller', lat: form.lat, lng: form.lng }],
+)
+const pick = (lat: number | null, lng: number | null) => Object.assign(form, { lat, lng })
 const save = () => form.post(route('workshops.save'), { preserveScroll: true })
 const answer = (id: number, done: boolean) => router.put(route('workshops.confirm', id), { done }, { preserveScroll: true })
 </script>
@@ -95,6 +105,12 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
           <div class="space-y-2">
             <Label for="description">Descripción</Label>
             <Textarea id="description" v-model="form.description" rows="4" maxlength="2000" />
+          </div>
+          <div class="space-y-2">
+            <p class="text-sm font-medium">Dónde está (opcional)</p>
+            <p class="text-sm text-muted-foreground">Acerca el mapa y toca encima de tu taller para que salga en el mapa del directorio.</p>
+            <WorkshopMap :places="places" editable @pick="pick" />
+            <Button v-if="places.length" type="button" variant="outline" size="sm" @click="pick(null, null)">Quitar el punto</Button>
           </div>
           <div class="flex flex-wrap gap-3">
             <Button type="submit" :disabled="form.processing">Guardar</Button>

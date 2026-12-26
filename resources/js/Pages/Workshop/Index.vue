@@ -5,6 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
+import WorkshopMap, { type Place } from '@/Components/WorkshopMap.vue'
 
 const props = defineProps<{
   workshops: {
@@ -13,6 +14,7 @@ const props = defineProps<{
     next_page_url: string | null
   }
   search: string | null
+  places: Place[]
 }>()
 
 const query = ref(props.search ?? '')
@@ -36,6 +38,8 @@ const find = () => router.get(route('workshops.public'), query.value ? { search:
         </div>
         <Button type="submit">Buscar</Button>
       </form>
+
+      <WorkshopMap v-if="places.length" :places="places" linked />
 
       <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">Todavía no hay talleres aquí.</p>
       <ul v-else class="divide-y divide-border">
