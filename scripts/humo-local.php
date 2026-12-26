@@ -67,7 +67,7 @@ try {
         'garage' => $vehicle->garage_id, 'slug' => $guide->slug,
     ];
     // Salen a internet, a Stripe o piden un rol que esta prueba no tiene.
-    $skip = '#^(admin|community/reports|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|guias/nueva|guias/\{guide|imports/scrape)#';
+    $skip = '#^(admin|community/reports|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|guias/nueva|guias/\{guide|imports/scrape|marketplace/listings/\{listing\}/checkout)#';
     $failed = $checked = 0;
 
     foreach (Route::getRoutes() as $definition) {

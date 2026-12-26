@@ -11,26 +11,15 @@ class CreateAlertFromDocument
     {
         $document = $event->document;
 
-        // Crear alerta automática para ITV
-        if ($document->type === 'itv' && $document->expiry_date) {
-            AlertRule::firstOrCreate([
-                'vehicle_id' => $document->vehicle_id,
-                'type' => 'itv',
-            ], [
-                'trigger_date' => $document->expiry_date,
-                'advance_days' => 30,
-            ]);
+        if (! in_array($document->type, ['itv', 'seguro'], true) || ! $document->expiry_date) {
+            return;
         }
 
-        // Crear alerta automática para Seguro
-        if ($document->type === 'seguro' && $document->expiry_date) {
-            AlertRule::firstOrCreate([
-                'vehicle_id' => $document->vehicle_id,
-                'type' => 'seguro',
-            ], [
-                'trigger_date' => $document->expiry_date,
-                'advance_days' => 30,
-            ]);
+        $rule = AlertRule::firstOrNew(['vehicle_id' => $document->vehicle_id, 'type' => $document->type]);
+
+        // Subir un papel antiguo no debe atrasar el aviso.
+        if (! $rule->trigger_date || $document->expiry_date->gt($rule->trigger_date)) {
+            $rule->fill(['trigger_date' => $document->expiry_date])->save();
         }
     }
 }

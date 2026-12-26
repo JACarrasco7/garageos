@@ -23,7 +23,7 @@ class ListingsServiceProvider extends ServiceProvider
             ListingService::class,
             function ($app) {
                 return new ListingService(
-                    $app->tagged('listing.parser')
+                    [...$app->tagged('listing.parser')]
                 );
             }
         );

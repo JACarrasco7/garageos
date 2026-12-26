@@ -30,10 +30,8 @@ class SendPushJob implements ShouldQueue
             $messaging->send([
                 'token' => $this->user->fcm_token,
                 'notification' => [
-                    'title' => 'Alerta: '.ucfirst($this->rule->type),
-                    'body' => $this->rule->trigger_date
-                        ? 'Vence: '.$this->rule->trigger_date->format('d/m/Y')
-                        : 'Próximo mantenimiento',
+                    'title' => $this->rule->title(),
+                    'body' => $this->rule->message(),
                 ],
                 'data' => [
                     'vehicle_id' => (string) $this->rule->vehicle_id,

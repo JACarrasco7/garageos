@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AiChatMessage;
 use App\Services\MistralService;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -19,28 +21,22 @@ class AiChatController extends Controller
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:2000'],
-            'session_id' => ['nullable', 'string', 'max:36'],
+            'session_id' => ['nullable', 'string', 'uuid'],
         ]);
 
         $sessionId = $validated['session_id'] ?? (string) Str::uuid();
         $userId = $request->user()->id;
 
-        $history = AiChatMessage::bySession($sessionId)
+        $history = AiChatMessage::where('user_id', $userId)
+            ->bySession($sessionId)
             ->recent(10)
             ->get()
+            ->reverse()
             ->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])
             ->values()
             ->toArray();
 
-        $systemPrompt = config('ai.system_prompt', <<<'PROMPT'
-Eres el asistente de GarageOS. Ayudas con:
-- Importación de vehículos Alemania → España (IEDMT, ITV, DGT)
-- Mantenimiento del coche
-- Suscripciones y planes
-Responde en español, breve (max 4 párrafos), con bullets si listas pasos.
-Si no sabes, di "consulta con un gestor". Nunca inventes cifras legales exactas.
-PROMPT
-        );
+        $systemPrompt = config('ai.system_prompt');
 
         $messages = array_merge(
             [['role' => 'system', 'content' => $systemPrompt]],
@@ -48,7 +44,13 @@ PROMPT
             [['role' => 'user', 'content' => $validated['message']]]
         );
 
-        $response = $this->mistral->chat($messages);
+        try {
+            $response = $this->mistral->chat($messages);
+        } catch (RequestException|ConnectionException $e) {
+            report($e);
+
+            return response()->json(['message' => 'El asistente no responde ahora mismo. Prueba en un rato.'], 503);
+        }
 
         $reply = $response['choices'][0]['message']['content'] ?? '';
         $tokensUsed = $response['usage']['total_tokens'] ?? 0;

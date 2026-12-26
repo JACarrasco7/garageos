@@ -1,127 +1,88 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { nextTick, ref } from 'vue'
+import axios from 'axios'
+import { MessageCircle, X } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Input } from '@/Components/ui/input'
-import { MessageCircle, X, Send, Loader2 } from 'lucide-vue-next'
+import { Label } from '@/Components/ui/label'
+import { Textarea } from '@/Components/ui/textarea'
 
-interface ChatMessage {
-  id?: number
-  role: 'user' | 'assistant'
-  content: string
-}
-
-const isOpen = ref(false)
-const messages = ref<ChatMessage[]>([])
-const input = ref('')
+const open = ref(false)
 const loading = ref(false)
+const text = ref('')
 const sessionId = ref<string | null>(null)
+const list = ref<HTMLElement | null>(null)
+const messages = ref<{ mine: boolean; text: string }[]>([
+  { mine: false, text: 'Pregúntame sobre mantenimiento, ITV, papeles o cómo usar la app. No veo los datos de tu coche.' },
+])
 
-const toggle = () => {
-  isOpen.value = !isOpen.value
-  if (isOpen.value && messages.value.length === 0) {
-    messages.value.push({
-      role: 'assistant',
-      content: '¡Hola! Soy el asistente de GarageOS. Pregúntame sobre importaciones, impuestos (IEDMT, ITP), ITV, o cualquier duda del sistema.',
-    })
-  }
+const add = (mine: boolean, content: string) => {
+  messages.value.push({ mine, text: content })
+  nextTick(() => list.value?.scrollTo({ top: list.value.scrollHeight }))
 }
 
-const send = () => {
-  if (!input.value.trim() || loading.value) return
+const send = async () => {
+  const message = text.value.trim()
+  if (!message || loading.value) return
 
-  const userMsg = input.value.trim()
-  messages.value.push({ role: 'user', content: userMsg })
-  input.value = ''
+  add(true, message)
+  text.value = ''
   loading.value = true
 
-  router.post('/api/chat', {
-    message: userMsg,
-    session_id: sessionId.value,
-  }, {
-    preserveScroll: true,
-    onSuccess: (resp: any) => {
-      sessionId.value = resp.props?.session_id ?? sessionId.value
-      const reply = resp.props?.reply ?? ''
-      if (reply) {
-        messages.value.push({ role: 'assistant', content: reply })
-      }
-    },
-    onError: () => {
-      messages.value.push({ role: 'assistant', content: 'Error de conexión. Inténtalo más tarde.' })
-    },
-    onFinish: () => loading.value = false,
-  })
-}
-
-const handleKey = (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault()
-    send()
+  try {
+    const { data } = await axios.post(route('assistant.chat'), { message, session_id: sessionId.value })
+    sessionId.value = data.session_id
+    add(false, data.reply)
+  } catch (error) {
+    const busy = axios.isAxiosError(error) && error.response?.status === 429
+    add(false, busy ? 'Demasiadas preguntas seguidas. Espera un minuto.' : 'El asistente no responde ahora mismo. Prueba en un rato.')
+  } finally {
+    loading.value = false
   }
 }
 </script>
 
 <template>
-  <div class="fixed bottom-4 right-4 z-50">
-    <transition
-      enter-from-class="scale-95 opacity-0"
-      enter-active-class="transition duration-150"
-      enter-to-class="scale-100 opacity-100"
-      leave-from-class="scale-100 opacity-100"
-      leave-active-class="transition duration-150"
-      leave-to-class="scale-95 opacity-0"
+  <div class="fixed bottom-4 right-4 z-30">
+    <section
+      v-if="open"
+      class="flex h-[min(32rem,calc(100dvh-2rem))] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-2xl border border-border bg-card shadow-xl"
+      aria-label="Asistente"
+      @keydown.esc="open = false"
     >
-      <Card v-if="isOpen" class="w-96 h-[500px] flex flex-col shadow-xl">
-        <CardHeader class="flex flex-row items-center justify-between py-3">
-          <CardTitle class="text-sm">Asistente GarageOS</CardTitle>
-          <Button variant="ghost" size="sm" @click="toggle">
-            <X class="w-4 h-4" />
-          </Button>
-        </CardHeader>
-        <CardContent class="flex-1 overflow-y-auto space-y-3 text-sm">
-          <div
-            v-for="(msg, i) in messages"
-            :key="i"
-            :class="msg.role === 'user' ? 'text-right' : 'text-left'"
-          >
-            <div
-              :class="msg.role === 'user' ? 'inline-block bg-primary text-primary-foreground px-3 py-2 rounded-lg max-w-[80%]' : 'text-foreground'"
-            >
-              {{ msg.content }}
-            </div>
-          </div>
-          <div v-if="loading" class="flex items-center gap-2 text-muted-foreground">
-            <Loader2 class="w-4 h-4 animate-spin" />
-            Pensando...
-          </div>
-        </CardContent>
-        <div class="p-3 border-t">
-          <form @submit.prevent="send" class="flex gap-2">
-            <Input
-              v-model="input"
-              placeholder="Escribe tu pregunta..."
-              @keydown="handleKey"
-              :disabled="loading"
-              class="flex-1"
-            />
-            <Button type="submit" size="sm" :disabled="loading || !input.trim()">
-              <Send class="w-4 h-4" />
-            </Button>
-          </form>
-        </div>
-      </Card>
-    </transition>
+      <header class="flex items-center justify-between border-b border-border px-4 py-2">
+        <h2 class="font-semibold">Asistente</h2>
+        <Button variant="ghost" size="icon" aria-label="Cerrar el asistente" @click="open = false"><X class="h-4 w-4" /></Button>
+      </header>
 
-    <Button
-      v-if="!isOpen"
-      @click="toggle"
-      size="lg"
-      class="rounded-full shadow-lg"
-      aria-label="Abrir chat IA"
-    >
-      <MessageCircle class="w-5 h-5" />
+      <div ref="list" class="flex-1 space-y-3 overflow-y-auto p-4 text-sm" aria-live="polite">
+        <div v-for="(message, index) in messages" :key="index" class="flex" :class="{ 'justify-end': message.mine }">
+          <p
+            class="max-w-[85%] whitespace-pre-line break-words rounded-2xl px-3 py-2"
+            :class="message.mine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'"
+          >{{ message.text }}</p>
+        </div>
+        <p v-if="loading" class="text-muted-foreground">Pensando…</p>
+      </div>
+
+      <form class="space-y-2 border-t border-border p-3" @submit.prevent="send">
+        <Label for="assistant-message" class="sr-only">Tu pregunta</Label>
+        <Textarea
+          id="assistant-message"
+          v-model="text"
+          rows="2"
+          maxlength="2000"
+          placeholder="¿Cada cuánto se cambia el líquido de frenos?"
+          @keydown.enter.exact.prevent="send"
+        />
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-xs text-muted-foreground">Es una IA y se puede equivocar.</p>
+          <Button type="submit" size="sm" :disabled="loading || !text.trim()">Enviar</Button>
+        </div>
+      </form>
+    </section>
+
+    <Button v-else size="icon" class="h-12 w-12 rounded-full shadow-lg" aria-label="Abrir el asistente" @click="open = true">
+      <MessageCircle class="h-5 w-5" />
     </Button>
   </div>
 </template>

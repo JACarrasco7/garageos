@@ -3,9 +3,11 @@
 namespace App\Modules\Alerts\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Http\Requests\StoreAlertRuleRequest;
 use App\Modules\Alerts\Http\Requests\UpdateAlertRuleRequest;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -34,6 +36,41 @@ class AlertsController extends Controller
         $rule->update($request->validated());
 
         return back()->with('success', 'Aviso guardado.');
+    }
+
+    public function store(StoreAlertRuleRequest $request, Vehicle $vehicle): RedirectResponse
+    {
+        $data = $request->validated();
+
+        if ($data['type'] !== 'custom') {
+            $data['label'] = null;
+            $vehicle->alertRules()->where('type', $data['type'])->delete();
+        }
+
+        $vehicle->alertRules()->create($data);
+
+        return back()->with('success', 'Aviso añadido.');
+    }
+
+    public function complete(AlertRule $rule): RedirectResponse
+    {
+        $this->authorize('update', $rule->vehicle->garage);
+
+        $rule->complete();
+
+        return back()->with('success', $rule->trigger_date
+            ? 'Hecho. El siguiente, el '.$rule->trigger_date->format('d/m/Y').'.'
+            : 'Hecho. Cuando sepas la próxima fecha, ponla en el aviso.');
+    }
+
+    public function destroy(AlertRule $rule): RedirectResponse
+    {
+        $this->authorize('update', $rule->vehicle->garage);
+        abort_unless(in_array($rule->type, AlertRule::EXTRA_TYPES, true), 422);
+
+        $rule->delete();
+
+        return back()->with('success', 'Aviso borrado.');
     }
 
     public function markRead(Request $request, Notification $notification): RedirectResponse

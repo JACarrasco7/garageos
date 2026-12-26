@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { router, useForm } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -8,6 +8,7 @@ import { Label } from '@/Components/ui/label'
 interface Rule {
   id: number
   type: string
+  label: string | null
   trigger_date: string | null
   trigger_km: number | null
   advance_days: number
@@ -18,13 +19,36 @@ interface Rule {
 }
 
 const props = defineProps<{
-  panel: { rules: Rule[]; suggested_itv: string | null }
+  panel: { vehicle_id: number; rules: Rule[]; suggested_itv: string | null }
 }>()
 
 const labels: Record<string, string> = {
   itv: 'ITV',
   seguro: 'Seguro',
   aceite: 'Cambio de aceite',
+  impuesto: 'Impuesto de circulación',
+  revision: 'Revisión anual',
+  neumaticos: 'Neumáticos',
+  bateria: 'Batería',
+  custom: 'Otro',
+}
+const extraTypes = ['impuesto', 'revision', 'neumaticos', 'bateria', 'custom']
+const isExtra = (rule: Rule) => extraTypes.includes(rule.type)
+const keep = { preserveScroll: true, preserveState: true }
+
+const adding = ref(false)
+const newRule = useForm({ type: 'impuesto', label: '', trigger_date: '', trigger_km: '' as string | number })
+const add = () =>
+  newRule.post(route('alert-rules.store', props.panel.vehicle_id), {
+    ...keep,
+    onSuccess: () => {
+      newRule.reset()
+      adding.value = false
+    },
+  })
+const complete = (rule: Rule) => router.post(route('alert-rules.complete', rule.id), {}, keep)
+const remove = (rule: Rule) => {
+  if (window.confirm('¿Borrar este aviso?')) router.delete(route('alert-rules.destroy', rule.id), keep)
 }
 
 const editing = ref<number | null>(null)
@@ -79,7 +103,7 @@ const save = (rule: Rule) => {
     <li v-for="rule in props.panel.rules" :key="rule.id" class="py-4 first:pt-0 last:pb-0">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="font-medium text-foreground">{{ labels[rule.type] ?? rule.type }}</p>
+          <p class="font-medium text-foreground">{{ rule.label || labels[rule.type] || rule.type }}</p>
           <p
             class="text-sm"
             :class="rule.is_active && rule.stage === 'vencida' ? 'font-medium text-destructive' : 'text-muted-foreground'"
@@ -87,9 +111,13 @@ const save = (rule: Rule) => {
             {{ summary(rule) }}
           </p>
         </div>
-        <Button v-if="editing !== rule.id" type="button" size="sm" variant="outline" @click="edit(rule)">
-          {{ rule.trigger_date || rule.trigger_km ? 'Cambiar' : 'Configurar' }}
-        </Button>
+        <div v-if="editing !== rule.id" class="flex shrink-0 flex-wrap justify-end gap-2">
+          <!-- El aceite se renueva solo al apuntar el cambio. -->
+          <Button v-if="rule.stage && rule.type !== 'aceite'" type="button" size="sm" @click="complete(rule)">Hecho</Button>
+          <Button type="button" size="sm" variant="outline" @click="edit(rule)">
+            {{ rule.trigger_date || rule.trigger_km ? 'Cambiar' : 'Configurar' }}
+          </Button>
+        </div>
       </div>
 
       <form v-if="editing === rule.id" class="mt-3 space-y-3" @submit.prevent="save(rule)">
@@ -104,7 +132,7 @@ const save = (rule: Rule) => {
             <Input :id="`days-${rule.id}`" v-model="draft.advance_days" type="number" min="0" max="90" />
             <p v-if="errors.advance_days" class="text-sm text-destructive">{{ errors.advance_days }}</p>
           </div>
-          <template v-if="rule.type === 'aceite'">
+          <template v-if="rule.type === 'aceite' || isExtra(rule)">
             <div class="space-y-1">
               <Label :for="`km-${rule.id}`">O al llegar a estos km</Label>
               <Input :id="`km-${rule.id}`" v-model="draft.trigger_km" type="number" min="1" />
@@ -133,8 +161,40 @@ const save = (rule: Rule) => {
         <div class="flex gap-2">
           <Button type="submit" size="sm" :disabled="saving">{{ saving ? 'Guardando…' : 'Guardar' }}</Button>
           <Button type="button" size="sm" variant="ghost" @click="editing = null">Cancelar</Button>
+          <Button v-if="isExtra(rule)" type="button" size="sm" variant="ghost" class="ml-auto" @click="remove(rule)">Borrar</Button>
         </div>
       </form>
     </li>
   </ul>
+
+  <Button v-if="!adding" type="button" size="sm" variant="outline" class="mt-4" @click="adding = true">Añadir otro aviso</Button>
+  <form v-else class="mt-4 space-y-3 border-t border-border pt-4" @submit.prevent="add">
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="space-y-1">
+        <Label for="new-type">De qué</Label>
+        <select id="new-type" v-model="newRule.type" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <option v-for="type in extraTypes" :key="type" :value="type">{{ labels[type] }}</option>
+        </select>
+      </div>
+      <div v-if="newRule.type === 'custom'" class="space-y-1">
+        <Label for="new-label">Nombre</Label>
+        <Input id="new-label" v-model="newRule.label" maxlength="80" placeholder="Correa de distribución" />
+        <p v-if="newRule.errors.label" class="text-sm text-destructive">{{ newRule.errors.label }}</p>
+      </div>
+      <div class="space-y-1">
+        <Label for="new-date">Fecha</Label>
+        <Input id="new-date" v-model="newRule.trigger_date" type="date" />
+        <p v-if="newRule.errors.trigger_date" class="text-sm text-destructive">{{ newRule.errors.trigger_date }}</p>
+      </div>
+      <div class="space-y-1">
+        <Label for="new-km">O al llegar a estos km</Label>
+        <Input id="new-km" v-model="newRule.trigger_km" type="number" inputmode="numeric" min="1" />
+        <p v-if="newRule.errors.trigger_km" class="text-sm text-destructive">{{ newRule.errors.trigger_km }}</p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <Button type="submit" size="sm" :disabled="newRule.processing">Añadir</Button>
+      <Button type="button" size="sm" variant="ghost" @click="adding = false">Cancelar</Button>
+    </div>
+  </form>
 </template>

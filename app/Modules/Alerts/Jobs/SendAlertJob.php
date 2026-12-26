@@ -2,6 +2,7 @@
 
 namespace App\Modules\Alerts\Jobs;
 
+use App\Mail\VehicleAlertMail;
 use App\Modules\Alerts\Models\Notification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,13 +21,7 @@ class SendAlertJob implements ShouldQueue
 
     public function handle(): void
     {
-        $user = $this->notification->user;
-
-        // Enviar email
-        Mail::raw($this->notification->body, function ($message) use ($user) {
-            $message->to($user->email)
-                ->subject($this->notification->title);
-        });
+        Mail::to($this->notification->user)->send(new VehicleAlertMail($this->notification));
 
         $this->notification->update(['sent_at' => now()]);
     }

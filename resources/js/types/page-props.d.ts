@@ -13,4 +13,5 @@ export type PageProps<
     };
     flash?: { success: string | null; error: string | null };
     unreadAlerts?: number;
+    assistant?: boolean;
 };

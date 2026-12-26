@@ -5,7 +5,6 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
-use App\Modules\Maintenance\Actions\RecommendServicePackAction;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
@@ -103,12 +102,8 @@ class VehicleController extends Controller
             'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
         ]);
 
-        $recommendedPack = app(RecommendServicePackAction::class)->execute($vehicle);
-
         return Inertia::render('Mobile/Vehicle/Show', [
-            'vehicle' => array_merge($vehicle->toArray(), [
-                'recommended_service_pack' => $recommendedPack?->load('affiliateLinks'),
-            ]),
+            'vehicle' => $vehicle,
             'alertPanel' => VehicleAlertPanel::for($vehicle),
             'kmTimeline' => KmTimeline::for($vehicle)->toArray(),
         ]);

@@ -15,6 +15,7 @@ class AlertRule extends Model
     protected $fillable = [
         'vehicle_id',
         'type',
+        'label',
         'trigger_km',
         'trigger_date',
         'advance_days',
@@ -29,6 +30,12 @@ class AlertRule extends Model
 
     /** Los avisos que se crean y se configuran en cada coche. */
     public const VEHICLE_TYPES = ['itv', 'seguro', 'aceite'];
+
+    /** Los que el usuario puede añadir además. `custom` lleva el nombre que él ponga. */
+    public const EXTRA_TYPES = ['impuesto', 'revision', 'neumaticos', 'bateria', 'custom'];
+
+    /** Los que se repiten cada año en la misma fecha. */
+    private const YEARLY_TYPES = ['seguro', 'impuesto', 'revision'];
 
     private const LABELS = [
         'itv' => 'la ITV',
@@ -94,12 +101,30 @@ class AlertRule extends Model
 
     public function label(): string
     {
-        return self::LABELS[$this->type] ?? self::LABELS['custom'];
+        return filled($this->attributes['label'] ?? null) ? '«'.$this->attributes['label'].'»' : (self::LABELS[$this->type] ?? self::LABELS['custom']);
+    }
+
+    /**
+     * El usuario ya lo ha hecho: los anuales pasan al año siguiente y el resto queda sin fecha.
+     */
+    public function complete(): void
+    {
+        $next = null;
+
+        if ($this->trigger_date && in_array($this->type, self::YEARLY_TYPES, true)) {
+            $next = $this->trigger_date->copy();
+
+            do {
+                $next->addYearNoOverflow();
+            } while ($next->isPast());
+        }
+
+        $this->update(['trigger_date' => $next, 'trigger_km' => null]);
     }
 
     public function title(): string
     {
-        return Str::ucfirst(Str::after($this->label(), ' ')).' · '.$this->vehicle->brand.' '.$this->vehicle->model;
+        return Str::ucfirst(($this->attributes['label'] ?? null) ?: Str::after($this->label(), ' ')).' · '.$this->vehicle->brand.' '.$this->vehicle->model;
     }
 
     public function message(): string

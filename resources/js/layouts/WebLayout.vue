@@ -69,7 +69,7 @@ onMounted(() => {
         </div>
 
         <!-- IA Chat Widget -->
-        <AiChatWidget />
+        <AiChatWidget v-if="$page.props.assistant" />
         <FlashMessages />
     </div>
 </template>

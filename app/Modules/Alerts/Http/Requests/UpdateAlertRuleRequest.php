@@ -8,7 +8,9 @@ class UpdateAlertRuleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('rule')->vehicle->garage);
+        $vehicle = $this->route('vehicle') ?? $this->route('rule')->vehicle;
+
+        return $this->user()->can('update', $vehicle->garage);
     }
 
     public function rules(): array

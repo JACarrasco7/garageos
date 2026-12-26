@@ -13,25 +13,32 @@ class VehicleAlertPanel
     public static function for(Vehicle $vehicle): array
     {
         return [
-            'rules' => collect(AlertRule::VEHICLE_TYPES)->map(function (string $type) use ($vehicle) {
-                // Los coches importados o antiguos pueden no tener sus reglas creadas.
-                $rule = AlertRule::firstOrCreate(['vehicle_id' => $vehicle->id, 'type' => $type])
-                    ->refresh()
-                    ->setRelation('vehicle', $vehicle);
-
-                return [
-                    'id' => $rule->id,
-                    'type' => $rule->type,
-                    'trigger_date' => $rule->trigger_date?->toDateString(),
-                    'trigger_km' => $rule->trigger_km,
-                    'advance_days' => min($rule->advance_days, 90),
-                    'advance_km' => $rule->advance_km,
-                    'is_active' => $rule->is_active,
-                    'stage' => $rule->stage(),
-                    'message' => $rule->stage() ? $rule->message() : null,
-                ];
-            })->all(),
+            'vehicle_id' => $vehicle->id,
+            // Los coches importados o antiguos pueden no tener sus reglas creadas.
+            'rules' => collect(AlertRule::VEHICLE_TYPES)
+                ->map(fn (string $type) => AlertRule::firstOrCreate(['vehicle_id' => $vehicle->id, 'type' => $type])->refresh())
+                ->concat($vehicle->alertRules()->whereIn('type', AlertRule::EXTRA_TYPES)->oldest('id')->get())
+                ->map(fn (AlertRule $rule) => self::present($rule->setRelation('vehicle', $vehicle)))
+                ->all(),
             'suggested_itv' => self::suggestedItv($vehicle),
+        ];
+    }
+
+    private static function present(AlertRule $rule): array
+    {
+        $stage = $rule->stage();
+
+        return [
+            'id' => $rule->id,
+            'type' => $rule->type,
+            'label' => $rule->label,
+            'trigger_date' => $rule->trigger_date?->toDateString(),
+            'trigger_km' => $rule->trigger_km,
+            'advance_days' => min($rule->advance_days, 90),
+            'advance_km' => $rule->advance_km,
+            'is_active' => $rule->is_active,
+            'stage' => $stage,
+            'message' => $stage ? $rule->message() : null,
         ];
     }
 

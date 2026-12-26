@@ -1,11 +1,14 @@
 <?php
 
+use App\Mail\VehicleAlertMail;
 use App\Models\User;
 use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
 use App\Modules\Alerts\Jobs\SendAlertJob;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Alerts\Support\ItvCalendar;
+use App\Modules\Documents\Events\DocumentProcessed;
+use App\Modules\Documents\Listeners\CreateAlertFromDocument;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
@@ -176,4 +179,50 @@ test('la ficha del coche trae sus avisos y la ITV estimada, en web y móvil', fu
             ->where('alertPanel.rules.0.is_active', true)
             ->where('alertPanel.suggested_itv', '2027-03-01'));
     }
+});
+
+test('se añaden avisos propios, se marcan como hechos y se borran', function () {
+    $this->travelTo('2026-06-15');
+    actingAs($this->user);
+
+    $this->post(route('alert-rules.store', $this->coche), ['type' => 'impuesto', 'trigger_date' => '2026-06-20'])->assertSessionHasNoErrors();
+    $this->post(route('alert-rules.store', $this->coche), ['type' => 'custom', 'label' => 'Correa', 'trigger_km' => $this->coche->current_km + 500]);
+    $this->post(route('alert-rules.store', $this->coche), ['type' => 'custom', 'trigger_km' => 1])->assertSessionHasErrors('label');
+    $this->post(route('alert-rules.store', $this->coche), ['type' => 'bateria'])->assertSessionHasErrors('trigger_date');
+
+    $tax = $this->coche->alertRules()->where('type', 'impuesto')->sole();
+    $belt = $this->coche->alertRules()->where('type', 'custom')->sole();
+    expect($belt->title())->toStartWith('Correa · ')->and($belt->message())->toContain('Quedan 500 km para «Correa»');
+
+    $this->post(route('alert-rules.complete', $tax));
+    $this->post(route('alert-rules.complete', $belt));
+    expect($tax->fresh()->trigger_date->toDateString())->toBe('2027-06-20')
+        ->and($belt->fresh()->trigger_km)->toBeNull();
+
+    $this->delete(route('alert-rules.destroy', $belt))->assertSessionHasNoErrors();
+    $this->delete(route('alert-rules.destroy', $this->coche->alertRules()->where('type', 'itv')->first() ?? AlertRule::create(['vehicle_id' => $this->coche->id, 'type' => 'itv'])))->assertStatus(422);
+
+    actingAs(User::factory()->create());
+    $this->post(route('alert-rules.complete', $tax))->assertForbidden();
+    $this->delete(route('alert-rules.destroy', $tax))->assertForbidden();
+    $this->post(route('alert-rules.store', $this->coche), ['type' => 'impuesto', 'trigger_date' => '2026-06-20'])->assertForbidden();
+});
+
+test('el correo del aviso lleva a la ficha del coche', function () {
+    $notification = Notification::create([
+        'user_id' => $this->user->id, 'vehicle_id' => $this->coche->id, 'type' => 'itv', 'title' => 'ITV', 'body' => 'Vence en 5 días.', 'channel' => 'in_app',
+    ]);
+
+    (new VehicleAlertMail($notification))->assertSeeInHtml('Vence en 5 días.')->assertSeeInHtml(route('vehicles.show', $this->coche));
+});
+
+test('subir la ITV o el seguro pone la fecha del aviso y un papel antiguo no la atrasa', function () {
+    $rule = regla($this->coche, []);
+
+    foreach (['2027-03-01', '2025-03-01'] as $expiry) {
+        $document = $this->coche->documents()->create(['type' => 'itv', 'title' => 'ITV', 'file_path' => 'x.pdf', 'expiry_date' => $expiry]);
+        (new CreateAlertFromDocument)->handle(new DocumentProcessed($document));
+    }
+
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-03-01');
 });
