@@ -11,6 +11,8 @@ class EngineCatalogService
 
     private const MAX_RESULTS = 30;
 
+    private const MIN_REGISTRATIONS = 3;
+
     public function __construct(private CarDataService $carData) {}
 
     /**
@@ -65,6 +67,11 @@ class EngineCatalogService
             $group['sources'][$variant->source] = true;
             unset($group);
         }
+
+        $groups = array_filter(
+            $groups,
+            fn (array $group) => $group['registrations'] >= self::MIN_REGISTRATIONS,
+        );
 
         uasort($groups, fn (array $a, array $b) => $b['registrations'] <=> $a['registrations']);
 
