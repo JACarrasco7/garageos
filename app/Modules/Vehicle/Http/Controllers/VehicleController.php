@@ -12,6 +12,7 @@ use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
+use App\Modules\Vehicle\Support\VehicleDataOrigin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -149,12 +150,20 @@ class VehicleController extends Controller
     public function update(UpdateVehicleRequest $request, Vehicle $vehicle): RedirectResponse
     {
         $data = $request->validated();
+        $origins = $data['data_origin'] ?? [];
+        unset($data['data_origin']);
 
-        DB::transaction(function () use ($vehicle, $data) {
-            $vehicle->update(Arr::except($data, 'specs'));
+        DB::transaction(function () use ($vehicle, $data, $origins) {
+            $vehicle->loadMissing('specs');
+            $resolved = VehicleDataOrigin::forUpdate($vehicle, $data, $origins);
 
-            if (! empty($data['specs'])) {
-                $vehicle->specs()->updateOrCreate([], $data['specs']);
+            $vehicle->update([
+                ...Arr::except($resolved['data'], 'specs'),
+                'data_origin' => $resolved['origins'],
+            ]);
+
+            if (! empty($resolved['data']['specs'])) {
+                $vehicle->specs()->updateOrCreate([], $resolved['data']['specs']);
             }
         });
 

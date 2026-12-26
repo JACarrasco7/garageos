@@ -8,14 +8,24 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatKm } from '@/lib/format'
-import { engineKey, engineLabel, engineLiters, fuelLabel, fuelTypes, type EngineVariant } from '@/lib/vehicle'
+import {
+  dataOriginFields,
+  engineKey,
+  engineLabel,
+  engineLiters,
+  fuelLabel,
+  fuelTypes,
+  type DataOrigin,
+  type DataOriginField,
+  type EngineVariant,
+} from '@/lib/vehicle'
 
 type Fields = Record<string, string | number | null | undefined>
 type EngineField = 'fuel_type' | 'power_hp' | 'engine_cc' | 'emissions_co2'
 
 const props = defineProps<{
   garages: { id: number; name: string }[]
-  vehicle?: Fields & { id: number; specs?: Fields | null }
+  vehicle?: Fields & { id: number; specs?: Fields | null; data_origin?: Partial<Record<DataOriginField, DataOrigin>> | null }
   cancelUrl: string
 }>()
 
@@ -25,7 +35,20 @@ const day = (value: string | number | null | undefined) => text(value).slice(0, 
 const car = props.vehicle
 const specs = car?.specs
 
+// Los coches anteriores a este dato no tienen origen: lo que ya estaba relleno es del usuario.
+const initialOrigins = (): Partial<Record<DataOriginField, DataOrigin>> => {
+  const origins: Partial<Record<DataOriginField, DataOrigin>> = {}
+  for (const field of dataOriginFields) {
+    const saved = car?.data_origin?.[field]
+    const value = field === 'power_hp' || field === 'engine_cc' ? specs?.[field] : car?.[field]
+    if (saved) origins[field] = saved
+    else if (text(value).trim() !== '') origins[field] = 'usuario'
+  }
+  return origins
+}
+
 const form = useForm({
+  data_origin: initialOrigins(),
   garage_id: car?.garage_id ?? props.garages[0]?.id ?? null,
   plate: text(car?.plate),
   brand: text(car?.brand),
@@ -165,11 +188,16 @@ const scheduleEngineSearch = () => {
   engineTimer = window.setTimeout(() => loadEngines(request), ENGINE_SEARCH_DELAY_MS)
 }
 
+const filled = (value: string | number | null | undefined) => text(value).trim() !== ''
+
 const clearEngineAppliedValues = () => {
   if (!engineApplied.value) return
   for (const field of ENGINE_FIELDS) {
     const applied = engineApplied.value[field]
-    if (applied !== undefined && form[field] === applied) form[field] = ''
+    if (applied !== undefined && form[field] === applied) {
+      form[field] = ''
+      delete form.data_origin[field]
+    }
   }
   engineApplied.value = null
 }
@@ -199,11 +227,34 @@ const applyEngine = (engine: EngineVariant) => {
   if (engine.engine_cc !== null) values.engine_cc = String(engine.engine_cc)
   if (engine.co2 !== null) values.emissions_co2 = String(engine.co2)
 
-  for (const [field, value] of Object.entries(values) as [EngineField, string][]) form[field] = value
+  const applied: Partial<Record<EngineField, string>> = {}
+  for (const [field, value] of Object.entries(values) as [EngineField, string][]) {
+    const origin = form.data_origin[field]
+    // Un motor solo rellena lo vacío o lo que ya venía del catálogo.
+    if (filled(form[field]) && origin !== 'catalogo') continue
+    form[field] = value
+    form.data_origin[field] = 'catalogo'
+    applied[field] = value
+  }
 
-  engineApplied.value = values
+  engineApplied.value = applied
   chosenEngineKey.value = engineKey(engine)
   showMore.value = true
+}
+
+const trackOrigin = (field: DataOriginField, value: string | number | null | undefined) => {
+  if (!filled(value)) {
+    delete form.data_origin[field]
+    return
+  }
+  if (form.data_origin[field] === 'usuario') return
+  // Lo que acaba de rellenar el motor elegido sigue siendo del catálogo.
+  if (form.data_origin[field] === 'catalogo' && engineApplied.value?.[field as EngineField] === text(value)) return
+  form.data_origin[field] = 'usuario'
+}
+
+for (const field of dataOriginFields) {
+  watch(() => form[field], (value) => trackOrigin(field, value))
 }
 
 const chooseManually = () => {

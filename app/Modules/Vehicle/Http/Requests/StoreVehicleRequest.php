@@ -37,6 +37,7 @@ class StoreVehicleRequest extends FormRequest
             'photo' => ['nullable', 'image', 'max:20480'],
             ...$this->detailRules(),
             ...$this->specRules(),
+            ...$this->dataOriginRules(),
         ];
     }
 
@@ -58,6 +59,9 @@ class StoreVehicleRequest extends FormRequest
             'registration_date.before_or_equal' => 'La fecha de matriculación no puede ser futura.',
             'specs.transmission.in' => 'La transmisión no es válida.',
             'specs.drive.in' => 'La tracción no es válida.',
+            'data_origin.array' => 'El origen de los datos no es válido.',
+            'data_origin.*.string' => 'El origen de los datos no es válido.',
+            'data_origin.*.in' => 'El origen de los datos no es válido.',
         ];
     }
 }

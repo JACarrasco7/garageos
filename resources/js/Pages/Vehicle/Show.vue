@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { fuelTypes } from '@/lib/vehicle'
+import { fuelTypes, type DataOrigin, type DataOriginField } from '@/lib/vehicle'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
@@ -47,6 +47,7 @@ interface Vehicle {
   current_km: number
   photo: string | null
   is_active: boolean
+  data_origin: Partial<Record<DataOriginField, DataOrigin>> | null
   maintenance_entries: {
     id: number
     type: string
@@ -80,6 +81,9 @@ const props = defineProps<{
 }>()
 
 const copied = ref(false)
+
+// Solo en la ficha del dueño: qué datos se rellenaron al elegir un motor del catálogo.
+const fromCatalog = (field: DataOriginField) => props.vehicle.data_origin?.[field] === 'catalogo'
 
 const lastJob = computed(() => props.vehicle.maintenance_entries[0])
 const due = computed(() => props.alertPanel.rules.filter((rule) => rule.stage))
@@ -240,7 +244,10 @@ const ecoLabelColors: Record<string, string> = {
         <CardContent>
           <dl class="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt class="text-muted-foreground">Año</dt>
+              <dt class="text-muted-foreground">
+                Año
+                <span v-if="fromCatalog('year')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
+              </dt>
               <dd class="font-medium">{{ props.vehicle.year }}</dd>
             </div>
             <div v-if="props.vehicle.registration_date">
@@ -248,7 +255,10 @@ const ecoLabelColors: Record<string, string> = {
               <dd class="font-medium">{{ formatDate(props.vehicle.registration_date) }}</dd>
             </div>
             <div>
-              <dt class="text-muted-foreground">Combustible</dt>
+              <dt class="text-muted-foreground">
+                Combustible
+                <span v-if="fromCatalog('fuel_type')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
+              </dt>
               <dd class="font-medium">{{ fuelTypes[props.vehicle.fuel_type] ?? props.vehicle.fuel_type }}</dd>
             </div>
             <div v-if="props.vehicle.eco_label">
@@ -260,7 +270,10 @@ const ecoLabelColors: Record<string, string> = {
               </dd>
             </div>
             <div v-if="props.vehicle.emissions_co2">
-              <dt class="text-muted-foreground">Emisiones CO2</dt>
+              <dt class="text-muted-foreground">
+                Emisiones CO2
+                <span v-if="fromCatalog('emissions_co2')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
+              </dt>
               <dd class="font-medium">{{ props.vehicle.emissions_co2 }} g/km</dd>
             </div>
             <div v-if="props.vehicle.official_consumption">
@@ -286,11 +299,17 @@ const ecoLabelColors: Record<string, string> = {
         <CardContent>
           <dl v-if="props.vehicle.specs" class="grid grid-cols-3 gap-4 text-sm">
             <div v-if="props.vehicle.specs.engine_cc">
-              <dt class="text-muted-foreground">Cilindrada</dt>
+              <dt class="text-muted-foreground">
+                Cilindrada
+                <span v-if="fromCatalog('engine_cc')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
+              </dt>
               <dd class="font-medium">{{ props.vehicle.specs.engine_cc }} cc</dd>
             </div>
             <div v-if="props.vehicle.specs.power_hp">
-              <dt class="text-muted-foreground">Potencia</dt>
+              <dt class="text-muted-foreground">
+                Potencia
+                <span v-if="fromCatalog('power_hp')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
+              </dt>
               <dd class="font-medium">{{ props.vehicle.specs.power_hp }} CV</dd>
             </div>
             <div v-if="props.vehicle.specs.torque_nm">
