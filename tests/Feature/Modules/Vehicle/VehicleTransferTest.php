@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use Illuminate\Support\Facades\Storage;
@@ -55,6 +56,23 @@ test('el comprador recibe el historial y no lo personal del vendedor', function 
     Storage::disk('local')->assertMissing(['documents/factura.pdf', 'documents/seguro.pdf']);
     Storage::disk('local')->assertExists('documents/itv.pdf');
     actingAs($this->seller)->get(route('vehicles.show', $vehicle))->assertForbidden();
+});
+
+test('el traspaso borra las averías del vendedor y sus fotos', function () {
+    $photoPath = "issues/{$this->vehicle->id}/ruido.jpg";
+    Storage::disk('local')->put($photoPath, 'foto');
+    $this->vehicle->issues()->create([
+        'title' => 'Ruido al frenar',
+        'reported_date' => '2026-01-01',
+        'km' => 1000,
+        'photo_path' => $photoPath,
+    ]);
+
+    $transfer = ($this->offer)(false);
+    actingAs($this->buyer)->post(route('transfers.accept', $transfer->token))->assertRedirect(route('vehicles.show', $this->vehicle));
+
+    expect(VehicleIssue::count())->toBe(0);
+    Storage::disk('local')->assertMissing($photoPath);
 });
 
 test('con las facturas incluidas, las conserva con su coste', function () {

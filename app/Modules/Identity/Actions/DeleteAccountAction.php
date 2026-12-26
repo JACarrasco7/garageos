@@ -9,6 +9,7 @@ use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\VehicleImport\Models\ImportDocument;
@@ -25,6 +26,7 @@ class DeleteAccountAction
         $documentPaths = Document::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
         $importPaths = ImportDocument::whereHas('vehicleImport', fn ($q) => $q->where('user_id', $user->id))->pluck('file_path')->all();
         $jobPhotoPaths = MaintenancePhoto::whereHas('entry', fn ($q) => $q->whereIn('vehicle_id', $vehicleIds))->pluck('file_path')->all();
+        $issuePhotoPaths = VehicleIssue::whereIn('vehicle_id', $vehicleIds)->pluck('photo_path')->filter()->all();
         $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
         // El texto de las conversaciones se queda, sin nombre; las fotos que subió, no.
         $forumPhotos = ForumPhoto::whereHasMorph('photoable', [ForumTopic::class, ForumReply::class], fn ($q) => $q->where('user_id', $user->id))->get();
@@ -33,6 +35,7 @@ class DeleteAccountAction
         DB::transaction(function () use ($user, $vehicleIds) {
             Document::whereIn('vehicle_id', $vehicleIds)->delete();
             MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)->delete();
+            VehicleIssue::whereIn('vehicle_id', $vehicleIds)->delete();
             VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->delete();
             Vehicle::whereIn('id', $vehicleIds)->delete();
             $user->garages()->delete();
@@ -42,7 +45,7 @@ class DeleteAccountAction
         });
 
         $forumPhotos->each->delete();
-        Storage::disk('local')->delete([...$documentPaths, ...$importPaths, ...$jobPhotoPaths]);
+        Storage::disk('local')->delete([...$documentPaths, ...$importPaths, ...$jobPhotoPaths, ...$issuePhotoPaths]);
         Storage::disk('local')->delete($exportFiles);
         Storage::disk('public')->delete($photoPaths);
         Storage::disk('public')->delete($this->thumbnailPaths($photoPaths));

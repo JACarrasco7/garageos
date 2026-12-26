@@ -210,6 +210,6 @@ test('las averías no salen en el enlace público ni en el informe en PDF', func
     expect($public->getContent())->not->toContain('Fuga de aceite confidencial');
 
     $pdf = $this->get(route('vehicles.report', $this->vehicle))->assertOk();
-    $text = (new Parser())->parseContent($pdf->getContent())->getText();
+    $text = (new Parser)->parseContent($pdf->getContent())->getText();
     expect($text)->not->toContain('Fuga de aceite confidencial');
 });
