@@ -6,7 +6,18 @@
   "comprobaciones": null,
   "verificar": null,
   "publicar": null,
-  "ordenes": {},
+  "ordenes": {
+    "migrar-local": {
+      "cmd": [
+        "php",
+        "artisan",
+        "app:migrate-local",
+        "--guides"
+      ],
+      "confirmar": true,
+      "min": 10
+    }
+  },
   "copia": {
     "copiar": [
       "vendor"

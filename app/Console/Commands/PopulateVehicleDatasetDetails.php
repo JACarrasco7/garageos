@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class PopulateVehicleDatasetDetails extends Command
 {
     protected $signature = 'vehicles:populate-details {brand=Volkswagen : Brand to populate} {--model= : Specific model}';
+
     protected $description = 'Populate vehicle dataset with detailed specs (emissions, consumption, colors, prices)';
 
     private EnhancedVehicleDatabase $database;
@@ -23,7 +24,7 @@ class PopulateVehicleDatasetDetails extends Command
         $brand = $this->argument('brand');
         $model = $this->option('model');
 
-        $this->info("📊 Populating detailed vehicle data...");
+        $this->info('📊 Populating detailed vehicle data...');
         $this->info("📋 Brand: {$brand}");
 
         if ($model) {
@@ -33,7 +34,7 @@ class PopulateVehicleDatasetDetails extends Command
             $this->populateAllModels($brand);
         }
 
-        $this->info("✅ Dataset populated successfully!");
+        $this->info('✅ Dataset populated successfully!');
 
         return self::SUCCESS;
     }
@@ -42,8 +43,9 @@ class PopulateVehicleDatasetDetails extends Command
     {
         $db = $this->database->getDatabase();
 
-        if (!isset($db[$brand])) {
+        if (! isset($db[$brand])) {
             $this->error("Brand {$brand} not found in database");
+
             return;
         }
 

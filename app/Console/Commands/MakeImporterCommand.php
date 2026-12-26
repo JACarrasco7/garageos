@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class MakeImporterCommand extends Command
 {
     protected $signature = 'user:make-importer {email} {--force : Sin confirmación}';
+
     protected $description = 'Convertir usuario a importador';
 
     public function handle(): int
@@ -17,6 +18,7 @@ class MakeImporterCommand extends Command
 
         if (! $user) {
             $this->error("Usuario no encontrado: {$email}");
+
             return self::FAILURE;
         }
 
@@ -29,6 +31,7 @@ class MakeImporterCommand extends Command
         $user->syncRoles(['importer']);
 
         $this->info("Usuario {$user->name} convertido a importador.");
+
         return self::SUCCESS;
     }
 }

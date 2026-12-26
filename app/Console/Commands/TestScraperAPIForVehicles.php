@@ -9,9 +9,11 @@ use Illuminate\Console\Command;
 class TestScraperAPIForVehicles extends Command
 {
     protected $signature = 'vehicles:test-scraper-dataset {brand? : Brand to test (default: Volkswagen)} {--model= : Specific model to test}';
+
     protected $description = 'Test ScraperAPI integration for vehicle dataset scraping';
 
     private ScraperAPIService $scraperApi;
+
     private WikipediaVehicleScraper $scraper;
 
     public function __construct(ScraperAPIService $scraperApi, WikipediaVehicleScraper $scraper)
@@ -53,7 +55,7 @@ class TestScraperAPIForVehicles extends Command
                 $this->table(
                     ['Credits Remaining', 'Request Cost', 'Total Requests'],
                     [
-                        [$accountInfo['remaining_requests'] ?? 'N/A', $accountInfo['request_cost'] ?? 'N/A', $accountInfo['total_requests'] ?? 'N/A']
+                        [$accountInfo['remaining_requests'] ?? 'N/A', $accountInfo['request_cost'] ?? 'N/A', $accountInfo['total_requests'] ?? 'N/A'],
                     ]
                 );
             }
@@ -83,20 +85,20 @@ class TestScraperAPIForVehicles extends Command
             $timeElapsed = round(($endTime - $startTime) * 1000, 2);
 
             $this->info("✅ Basic scrape completed in {$timeElapsed}ms");
-            $this->info("📄 HTML size: " . number_format(strlen($html)) . " bytes");
-            $this->info("📝 HTML preview: " . substr(strip_tags($html), 0, 300) . "...");
+            $this->info('📄 HTML size: '.number_format(strlen($html)).' bytes');
+            $this->info('📝 HTML preview: '.substr(strip_tags($html), 0, 300).'...');
 
             // Test with JavaScript
             $this->newLine();
             $this->line('⏳ Testing scrape with JavaScript rendering...');
             $htmlWithJS = $this->scraperApi->scrapeWithJS($wikiUrl);
-            $this->info("✅ JS scrape completed. Size: " . number_format(strlen($htmlWithJS)) . " bytes");
+            $this->info('✅ JS scrape completed. Size: '.number_format(strlen($htmlWithJS)).' bytes');
 
             // Test from Spain
             $this->newLine();
             $this->line('⏳ Testing scrape from Spain...');
             $htmlFromSpain = $this->scraperApi->scrapeFromCountry($wikiUrl, 'es');
-            $this->info("✅ Spanish scrape completed. Size: " . number_format(strlen($htmlFromSpain)) . " bytes");
+            $this->info('✅ Spanish scrape completed. Size: '.number_format(strlen($htmlFromSpain)).' bytes');
 
             $this->newLine();
             $this->info('🎉 All tests passed successfully!');
@@ -106,6 +108,7 @@ class TestScraperAPIForVehicles extends Command
 
         } catch (\Exception $e) {
             $this->error("❌ Error: {$e->getMessage()}");
+
             return self::FAILURE;
         }
     }
@@ -154,9 +157,9 @@ class TestScraperAPIForVehicles extends Command
             $results
         );
 
-        $successful = count(array_filter($results, fn($r) => $r['status'] === '✅'));
+        $successful = count(array_filter($results, fn ($r) => $r['status'] === '✅'));
         $this->newLine();
-        $this->info("📊 Results: {$successful}/" . count($results) . " models scraped successfully");
+        $this->info("📊 Results: {$successful}/".count($results).' models scraped successfully');
 
         if ($successful === count($results)) {
             return self::SUCCESS;
@@ -168,6 +171,7 @@ class TestScraperAPIForVehicles extends Command
     private function buildWikipediaUrl(string $model): string
     {
         $formattedModel = str_replace(' ', '_', $model);
+
         return "https://en.wikipedia.org/wiki/Volkswagen_{$formattedModel}";
     }
 

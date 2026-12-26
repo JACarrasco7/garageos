@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Carpeta de pg_dump para las copias de seguridad, si no está en el PATH.
+            'dump' => ['dump_binary_path' => env('PG_DUMP_DIR', '')],
         ],
 
         'sqlsrv' => [

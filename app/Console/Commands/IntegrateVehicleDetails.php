@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 class IntegrateVehicleDetails extends Command
 {
     protected $signature = 'vehicles:integrate-details {brand=Volkswagen : Brand to integrate} {--file=vehicle_emissions_colors_prices : Details file (without .json)} {--specs= : Technical specs file (optional)} {--force : Force overwrite existing data}';
+
     protected $description = 'Integrate detailed vehicle data (emissions, colors, prices) into main dataset';
 
     private EnhancedVehicleDatabase $database;
@@ -23,29 +24,32 @@ class IntegrateVehicleDetails extends Command
         $brand = $this->argument('brand');
         $force = $this->option('force');
 
-        $this->info("🔄 Integrating detailed vehicle data...");
+        $this->info('🔄 Integrating detailed vehicle data...');
         $this->info("📋 Brand: {$brand}");
 
         $detailsPath = database_path("json/{$this->option('file')}.json");
 
-        if (!file_exists($detailsPath)) {
+        if (! file_exists($detailsPath)) {
             $this->error("❌ Details file not found: {$detailsPath}");
+
             return self::FAILURE;
         }
 
         $details = json_decode(file_get_contents($detailsPath), true);
 
-        if (!isset($details[$brand])) {
+        if (! isset($details[$brand])) {
             $this->error("❌ Brand {$brand} not found in details file");
+
             return self::FAILURE;
         }
 
         // Load database from brand-specific JS file
-        $brandFile = strtolower($brand) . '.js';
+        $brandFile = strtolower($brand).'.js';
         $mainDbPath = database_path("json/{$brandFile}");
 
-        if (!file_exists($mainDbPath)) {
+        if (! file_exists($mainDbPath)) {
             $this->error("❌ Brand file not found: {$mainDbPath}");
+
             return self::FAILURE;
         }
 
@@ -57,8 +61,9 @@ class IntegrateVehicleDetails extends Command
             $mainDb = json_decode($content, true);
         }
 
-        if (!isset($mainDb[$brand])) {
+        if (! isset($mainDb[$brand])) {
             $this->error("❌ Brand {$brand} not found in main database");
+
             return self::FAILURE;
         }
 
@@ -74,8 +79,9 @@ class IntegrateVehicleDetails extends Command
 
         // Integrate per model
         foreach ($details[$brand] as $modelName => $modelDetails) {
-            if (!isset($mainDb[$brand][$modelName])) {
+            if (! isset($mainDb[$brand][$modelName])) {
                 $this->warn("⚠️ Model {$modelName} not found in main database, skipping...");
+
                 continue;
             }
 
@@ -95,9 +101,9 @@ class IntegrateVehicleDetails extends Command
         }
 
         // Save updated database to both JS and JSON files
-        $brandFile = strtolower($brand) . '.js';
+        $brandFile = strtolower($brand).'.js';
         $mainDbPath = database_path("json/{$brandFile}");
-        file_put_contents($mainDbPath, 'export default ' . json_encode($mainDb, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . ';');
+        file_put_contents($mainDbPath, 'export default '.json_encode($mainDb, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE).';');
 
         // Also update main JSON file
         $jsonPath = database_path('json/vehicle_database.json');
@@ -105,14 +111,14 @@ class IntegrateVehicleDetails extends Command
         $jsonContent[$brand] = $mainDb[$brand];
         file_put_contents($jsonPath, json_encode($jsonContent, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        $this->info("✅ Integration completed successfully!");
+        $this->info('✅ Integration completed successfully!');
 
         return self::SUCCESS;
     }
 
     private function integrateTechnicalSpecs(array &$modelData, array $details, bool $force): void
     {
-        $this->info("⚙️ Integrating technical specs...");
+        $this->info('⚙️ Integrating technical specs...');
 
         foreach ($details['technical_specs'] ?? [] as $generation => $specs) {
             foreach ($modelData['generations'] as &$gen) {
@@ -123,7 +129,7 @@ class IntegrateVehicleDetails extends Command
                     foreach ($gen['engines'] as &$engine) {
                         $engineDisplacement = $engine['displacement'];
                         $engineFuel = $engine['fuel_type'];
-                        $engineSpec = $engineDisplacement . str_replace(' ', '', $engineFuel);
+                        $engineSpec = $engineDisplacement.str_replace(' ', '', $engineFuel);
 
                         // Torque - exact match or generic fallback by fuel type
                         if (isset($specs['torque'][$engineSpec])) {
@@ -153,7 +159,7 @@ class IntegrateVehicleDetails extends Command
 
     private function integrateEmissions(array &$modelData, array $details, bool $force): void
     {
-        $this->info("📊 Integrating emissions data...");
+        $this->info('📊 Integrating emissions data...');
 
         foreach ($details['emissions_and_consumption'] ?? [] as $generation => $engines) {
             foreach ($modelData['generations'] as &$gen) {
@@ -167,7 +173,7 @@ class IntegrateVehicleDetails extends Command
                             $detailEngineNormalized = str_replace(' ', '', $detailEngine);
 
                             // Create normalized engine spec from database: "1.4" + "TSI" -> "1.4TSI"
-                            $engineSpec = $engineDisplacement . str_replace(' ', '', $engineFuel);
+                            $engineSpec = $engineDisplacement.str_replace(' ', '', $engineFuel);
 
                             // Exact match: displacement + fuel_type
                             if ($detailEngineNormalized === $engineSpec) {
@@ -175,6 +181,7 @@ class IntegrateVehicleDetails extends Command
                                 $engine['consumption'] = $emissionData['consumption_lp100km'] ?? null;
                                 $engine['eco_label'] = $emissionData['eco_label'] ?? null;
                                 $engine['euro_standard'] = $emissionData['euro_standard'] ?? null;
+
                                 continue; // Skip to next engine once matched
                             }
 
@@ -185,6 +192,7 @@ class IntegrateVehicleDetails extends Command
                                 $engine['consumption'] = $emissionData['consumption_lp100km'] ?? null;
                                 $engine['eco_label'] = $emissionData['eco_label'] ?? null;
                                 $engine['euro_standard'] = $emissionData['euro_standard'] ?? null;
+
                                 continue; // Skip to next engine once matched
                             }
                         }
@@ -196,7 +204,7 @@ class IntegrateVehicleDetails extends Command
 
     private function integrateColors(array &$modelData, array $details, bool $force): void
     {
-        $this->info("🎨 Integrating colors...");
+        $this->info('🎨 Integrating colors...');
 
         foreach ($details['colors'] ?? [] as $generation => $colors) {
             foreach ($modelData['generations'] as &$gen) {
@@ -209,7 +217,7 @@ class IntegrateVehicleDetails extends Command
 
     private function integratePrices(array &$modelData, array $details, bool $force): void
     {
-        $this->info("💰 Integrating prices...");
+        $this->info('💰 Integrating prices...');
 
         foreach ($details['prices'] ?? [] as $generation => $prices) {
             foreach ($modelData['generations'] as &$gen) {
