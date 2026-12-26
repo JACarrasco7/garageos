@@ -2,6 +2,7 @@
 
 namespace App\Modules\Alerts\Models;
 
+use App\Modules\Maintenance\Models\MaintenanceInterval;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ class AlertRule extends Model
 
     protected $fillable = [
         'vehicle_id',
+        'maintenance_interval_id',
         'type',
         'label',
         'trigger_km',
@@ -60,6 +62,11 @@ class AlertRule extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function maintenanceInterval(): BelongsTo
+    {
+        return $this->belongsTo(MaintenanceInterval::class, 'maintenance_interval_id');
     }
 
     public function scopeActive($query)

@@ -2,8 +2,8 @@
 
 namespace App\Modules\Alerts\Listeners;
 
-use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Support\MaintenancePlanAlertSync;
 
 /**
  * Al apuntar un cambio de aceite, el siguiente aviso se coloca solo. El usuario puede cambiarlo.
@@ -36,12 +36,6 @@ class UpdateOilAlert
             return;
         }
 
-        AlertRule::updateOrCreate(
-            ['vehicle_id' => $entry->vehicle_id, 'type' => 'aceite'],
-            [
-                'trigger_km' => $latest ? $latest->km_at_service + self::INTERVAL_KM : null,
-                'trigger_date' => $latest?->service_date->copy()->addMonths(self::INTERVAL_MONTHS),
-            ],
-        );
+        app(MaintenancePlanAlertSync::class)->syncAceite($entry->vehicle, $latest);
     }
 }

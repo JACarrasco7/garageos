@@ -11,6 +11,7 @@ enum MaintenanceType: string
     case Timing = 'distribucion';
     case Clutch = 'embrague';
     case Battery = 'bateria';
+    case Fluids = 'liquidos';
     case ITV = 'itv';
     case GeneralRevision = 'revision_general';
     case Modification = 'modificacion';

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
+use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopController;
 use Illuminate\Support\Facades\Route;
@@ -19,6 +20,13 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/maintenance/{entry}/invoice', [MaintenanceController::class, 'invoice'])->name('maintenance.invoice');
 
     Route::get('/maintenance/photos/{photo}', [MaintenanceController::class, 'photo'])->name('maintenance.photo');
+
+    // Plan de mantenimiento del coche
+    Route::post('/vehicles/{vehicle}/maintenance-plan', [MaintenancePlanController::class, 'store'])->name('maintenance-plan.store');
+    Route::post('/vehicles/{vehicle}/maintenance-plan/propose', [MaintenancePlanController::class, 'propose'])->name('maintenance-plan.propose');
+    Route::put('/vehicles/{vehicle}/maintenance-plan/{interval}', [MaintenancePlanController::class, 'update'])->name('maintenance-plan.update');
+    Route::post('/vehicles/{vehicle}/maintenance-plan/{interval}/confirm', [MaintenancePlanController::class, 'confirm'])->name('maintenance-plan.confirm');
+    Route::delete('/vehicles/{vehicle}/maintenance-plan/{interval}', [MaintenancePlanController::class, 'destroy'])->name('maintenance-plan.destroy');
 
     // El taller propio y los trabajos que sus clientes le atribuyen
     Route::get('/my-workshop', [WorkshopController::class, 'mine'])->name('workshops.mine');

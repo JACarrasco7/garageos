@@ -13,6 +13,8 @@ class KmTimeline
 {
     private const MIN_DAYS_FOR_AVERAGE = 60;
 
+    private const MIN_DAYS_FOR_FORECAST = 30;
+
     /**
      * @param  Collection<int, array{id: ?int, date: string, km: int, source: string, label: string, consistent: bool}>  $readings
      */
@@ -68,6 +70,28 @@ class KmTimeline
         $days = now()->parse($first['date'])->diffInDays($last['date']);
 
         return $days >= self::MIN_DAYS_FOR_AVERAGE ? (int) round(($last['km'] - $first['km']) / $days * 365) : null;
+    }
+
+    /**
+     * Media anual para prever cuándo se llegará a los próximos km: exige dos lecturas separadas un mes.
+     */
+    public function forecastPerYear(): ?int
+    {
+        $readings = $this->consistent()->values();
+
+        if ($readings->count() < 2) {
+            return null;
+        }
+
+        $first = $readings->first();
+        $last = $readings->last();
+        $days = now()->parse($first['date'])->diffInDays($last['date']);
+
+        if ($days < self::MIN_DAYS_FOR_FORECAST) {
+            return null;
+        }
+
+        return (int) round(($last['km'] - $first['km']) / $days * 365);
     }
 
     /**
