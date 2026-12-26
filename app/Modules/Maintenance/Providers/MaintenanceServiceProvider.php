@@ -2,6 +2,9 @@
 
 namespace App\Modules\Maintenance\Providers;
 
+use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Maintenance\Policies\VehicleIssuePolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class MaintenanceServiceProvider extends ServiceProvider
@@ -10,6 +13,8 @@ class MaintenanceServiceProvider extends ServiceProvider
     {
         // Migrations are in the root database/migrations directory
         $this->loadRoutesFrom(__DIR__.'/../Routes/maintenance.php');
+
+        Gate::policy(VehicleIssue::class, VehicleIssuePolicy::class);
     }
 
     public function register(): void

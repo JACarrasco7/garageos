@@ -5,6 +5,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
@@ -88,7 +89,38 @@ class VehicleController extends Controller
             'alertPanel' => VehicleAlertPanel::for($vehicle),
             'kmTimeline' => $timeline->toArray(),
             'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
+            'issues' => $this->issues($vehicle),
         ]);
+    }
+
+    /**
+     * Las averías solo se enseñan al dueño: ni enlace público ni informe.
+     */
+    private function issues(Vehicle $vehicle): array
+    {
+        return $vehicle->issues()
+            ->with('maintenanceEntry:id,title,service_date')
+            ->orderBy('closed_at')
+            ->orderByDesc('reported_date')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (VehicleIssue $issue) => [
+                'id' => $issue->id,
+                'title' => $issue->title,
+                'description' => $issue->description,
+                'reported_date' => $issue->reported_date->toDateString(),
+                'km' => $issue->km,
+                'is_open' => $issue->isOpen(),
+                'closed_at' => $issue->closed_at?->toDateString(),
+                'photo_url' => $issue->photo_path ? route('issues.photo', $issue) : null,
+                'entry' => $issue->maintenanceEntry ? [
+                    'id' => $issue->maintenanceEntry->id,
+                    'title' => $issue->maintenanceEntry->title,
+                    'service_date' => $issue->maintenanceEntry->service_date->toDateString(),
+                ] : null,
+            ])
+            ->values()
+            ->all();
     }
 
     public function updateShare(Request $request, Vehicle $vehicle): RedirectResponse

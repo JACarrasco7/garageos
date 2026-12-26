@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use Illuminate\Support\Facades\Storage;
@@ -37,6 +38,16 @@ beforeEach(function () {
         'title' => 'Cambio de aceite',
         'km_at_service' => 1000,
         'service_date' => now()->toDateString(),
+    ]);
+
+    $this->issuePhotoPath = "issues/{$this->vehicle->id}/ruido.jpg";
+    Storage::disk('local')->put($this->issuePhotoPath, 'foto');
+    $this->issue = VehicleIssue::create([
+        'vehicle_id' => $this->vehicle->id,
+        'title' => 'Ruido al frenar',
+        'reported_date' => '2026-01-01',
+        'km' => 1000,
+        'photo_path' => $this->issuePhotoPath,
     ]);
 
     $this->photoPath = "vehicles/{$this->vehicle->id}/photos/foto.jpg";
@@ -85,6 +96,15 @@ it('borra usuario, coches y ficheros sin tocar los de otro usuario', function ()
         'file_size' => 5,
         'mime_type' => 'application/pdf',
     ]);
+    $otherIssuePhotoPath = "issues/{$otherVehicle->id}/ajena.jpg";
+    Storage::disk('local')->put($otherIssuePhotoPath, 'ajena');
+    $otherIssue = VehicleIssue::create([
+        'vehicle_id' => $otherVehicle->id,
+        'title' => 'Avería ajena',
+        'reported_date' => '2026-01-01',
+        'km' => 1000,
+        'photo_path' => $otherIssuePhotoPath,
+    ]);
     $otherPhotoPath = "vehicles/{$otherVehicle->id}/photos/ajena.jpg";
     $otherPhoto = VehiclePhoto::factory()->create([
         'vehicle_id' => $otherVehicle->id,
@@ -104,15 +124,19 @@ it('borra usuario, coches y ficheros sin tocar los de otro usuario', function ()
     expect(Vehicle::find($this->vehicle->id))->toBeNull();
     expect(Document::find($this->document->id))->toBeNull();
     expect(MaintenanceEntry::find($this->maintenance->id))->toBeNull();
+    expect(VehicleIssue::find($this->issue->id))->toBeNull();
     expect(VehiclePhoto::find($this->photo->id))->toBeNull();
 
     Storage::disk('local')->assertMissing($this->documentPath);
+    Storage::disk('local')->assertMissing($this->issuePhotoPath);
     Storage::disk('local')->assertMissing($this->exportPath);
     Storage::disk('public')->assertMissing($this->photoPath);
     Storage::disk('public')->assertMissing($this->thumbPath);
 
     expect(User::find($otherUser->id))->not->toBeNull();
     expect(Vehicle::find($otherVehicle->id))->not->toBeNull();
+    expect(VehicleIssue::find($otherIssue->id))->not->toBeNull();
+    Storage::disk('local')->assertExists($otherIssuePhotoPath);
     expect(Document::find($otherDocument->id))->not->toBeNull();
     expect(VehiclePhoto::find($otherPhoto->id))->not->toBeNull();
     Storage::disk('local')->assertExists($otherDocumentPath);

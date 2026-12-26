@@ -6,6 +6,7 @@ use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
@@ -34,7 +35,7 @@ class SaveMaintenanceEntryAction
         $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry) {
             $oldDocument = $entry?->document;
             $entry ??= $vehicle->maintenanceEntries()->make();
-            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km', 'photos', 'remove_photos']));
+            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km', 'photos', 'remove_photos', 'issue_id']));
 
             if ($invoice) {
                 $path = PhotoStore::storeDocument($invoice, "documents/{$vehicle->id}");
@@ -65,6 +66,8 @@ class SaveMaintenanceEntryAction
             $this->remindNextTime($entry, $data['next_date'] ?? null, isset($data['next_km']) ? (int) $data['next_km'] : null);
 
             $this->savePhotos($entry, $data['photos'] ?? [], $data['remove_photos'] ?? []);
+
+            $this->syncIssue($entry, isset($data['issue_id']) ? (int) $data['issue_id'] : null);
 
             if ($askWorkshop) {
                 $this->askWorkshop($entry);
@@ -105,6 +108,22 @@ class SaveMaintenanceEntryAction
             $entry->photos()->create([
                 'file_path' => PhotoStore::store($photo, "maintenance/{$entry->vehicle_id}", 'local'),
             ]);
+        }
+    }
+
+    /**
+     * La avería marcada se cierra con este trabajo; si antes había otra, vuelve a abrirse.
+     */
+    private function syncIssue(MaintenanceEntry $entry, ?int $issueId): void
+    {
+        VehicleIssue::where('maintenance_entry_id', $entry->id)
+            ->when($issueId, fn ($query) => $query->whereKeyNot($issueId))
+            ->get()
+            ->each
+            ->reopen();
+
+        if ($issueId) {
+            $entry->vehicle->issues()->findOrFail($issueId)->close($entry);
         }
     }
 

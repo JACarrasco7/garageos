@@ -9,6 +9,7 @@ use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenanceInterval;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -114,6 +115,11 @@ class Vehicle extends Model
     public function maintenancePlanItems(): HasMany
     {
         return $this->hasMany(MaintenanceInterval::class, 'vehicle_id');
+    }
+
+    public function issues(): HasMany
+    {
+        return $this->hasMany(VehicleIssue::class);
     }
 
     public function expenses(): HasMany

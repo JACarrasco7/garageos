@@ -10,6 +10,7 @@ defineProps<{
   vehicle: FormProps['vehicle'] & { brand: string; model: string }
   entry?: FormProps['entry']
   workshops?: FormProps['workshops']
+  issues?: FormProps['issues']
 }>()
 </script>
 
@@ -21,7 +22,7 @@ defineProps<{
 
     <div class="mx-auto max-w-2xl">
       <PageCard :title="entry ? 'Editar el trabajo' : 'Apuntar un trabajo'">
-        <MaintenanceForm :vehicle="vehicle" :entry="entry" :workshops="workshops" />
+        <MaintenanceForm :vehicle="vehicle" :entry="entry" :workshops="workshops" :issues="issues" />
       </PageCard>
     </div>
   </WebLayout>

@@ -39,6 +39,15 @@ class MaintenanceEntry extends Model
         'is_verified' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        // Si se borra el trabajo, la avería que lo cerró vuelve a estar abierta.
+        static::deleting(function (MaintenanceEntry $entry) {
+            VehicleIssue::where('maintenance_entry_id', $entry->id)
+                ->update(['maintenance_entry_id' => null, 'closed_at' => null]);
+        });
+    }
+
     /**
      * Get the vehicle that owns this maintenance entry.
      */
