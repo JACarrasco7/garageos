@@ -24,7 +24,7 @@ class VehicleImportController extends Controller
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ]);
 
-        $result = $action->execute($request->user(), $request->file('file')->getRealPath());
+        $result = $action->execute($request->user(), $request->file('file')->getPathname());
 
         return redirect()->route('vehicles.index')->with(
             $result['imported'] > 0 ? 'success' : 'error',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fuelTypes } from '@/lib/vehicle'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
@@ -22,6 +23,8 @@ import {
   Image as ImageIcon,
   Share2,
   Bell,
+  Camera,
+  Plus,
 } from 'lucide-vue-next'
 import { euros, formatDate, formatKm } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
@@ -65,6 +68,7 @@ interface Vehicle {
 
 const props = defineProps<{
   vehicle: Vehicle
+  cover: string | null
   shareUrl: string
   qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
@@ -140,10 +144,24 @@ const ecoLabelColors: Record<string, string> = {
 
   <WebLayout>
     <template #header>
-      {{ props.vehicle.brand }} {{ props.vehicle.model }}
+      Mis coches
     </template>
 
     <div class="max-w-4xl space-y-6">
+      <div class="flex flex-wrap items-center gap-4">
+        <Link :href="route('vehicles.photos.index', props.vehicle.id)" :aria-label="props.cover ? 'Ver fotos' : 'Añadir fotos'" class="shrink-0">
+          <img v-if="props.cover" :src="props.cover" alt="" class="h-20 w-20 rounded-xl object-cover" />
+          <span v-else class="flex h-20 w-20 items-center justify-center rounded-xl bg-muted"><Camera class="h-7 w-7 text-muted-foreground" /></span>
+        </Link>
+        <div class="min-w-0 flex-1 basis-48">
+          <h1 class="text-2xl font-semibold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h1>
+          <p class="text-muted-foreground">{{ props.vehicle.plate }} · {{ formatKm(props.vehicle.current_km) }}</p>
+        </div>
+        <Button as-child>
+          <Link :href="route('maintenance.create', props.vehicle.id)"><Plus class="h-4 w-4" /> Apuntar un trabajo</Link>
+        </Button>
+      </div>
+
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 border-b border-border pb-2">
         <Button
@@ -165,17 +183,13 @@ const ecoLabelColors: Record<string, string> = {
           <CardHeader class="pb-3">
             <CardTitle class="flex items-center gap-2 text-lg font-semibold">
               <Car class="h-5 w-5" />
-              Datos del vehículo
+              Datos del coche
             </CardTitle>
           </CardHeader>
         </template>
 
         <CardContent>
           <dl class="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt class="text-muted-foreground">Matrícula</dt>
-              <dd class="font-medium">{{ props.vehicle.plate }}</dd>
-            </div>
             <div>
               <dt class="text-muted-foreground">Año</dt>
               <dd class="font-medium">{{ props.vehicle.year }}</dd>
@@ -186,7 +200,7 @@ const ecoLabelColors: Record<string, string> = {
             </div>
             <div>
               <dt class="text-muted-foreground">Combustible</dt>
-              <dd class="font-medium capitalize">{{ props.vehicle.fuel_type }}</dd>
+              <dd class="font-medium">{{ fuelTypes[props.vehicle.fuel_type] ?? props.vehicle.fuel_type }}</dd>
             </div>
             <div v-if="props.vehicle.eco_label">
               <dt class="text-muted-foreground">Etiqueta ambiental</dt>
@@ -204,10 +218,6 @@ const ecoLabelColors: Record<string, string> = {
               <dt class="text-muted-foreground">Consumo oficial</dt>
               <dd class="font-medium">{{ props.vehicle.official_consumption }} l/100km</dd>
             </div>
-            <div>
-              <dt class="text-muted-foreground">Km actuales</dt>
-              <dd class="font-medium">{{ formatKm(props.vehicle.current_km) }}</dd>
-            </div>
             <div v-if="props.vehicle.color">
               <dt class="text-muted-foreground">Color</dt>
               <dd class="font-medium">{{ props.vehicle.color }}</dd>
@@ -220,7 +230,7 @@ const ecoLabelColors: Record<string, string> = {
       <PageCard v-show="activeTab === 'info' && props.vehicle.specs" class="specs-tab">
         <template #title>
           <CardHeader class="pb-3">
-            <CardTitle class="text-lg font-semibold">Especificaciones</CardTitle>
+            <CardTitle class="text-lg font-semibold">Ficha técnica</CardTitle>
           </CardHeader>
         </template>
 
@@ -389,7 +399,7 @@ const ecoLabelColors: Record<string, string> = {
             Volver
           </Link>
         </Button>
-        <Button as-child size="sm" class="rounded-lg">
+        <Button as-child size="sm" variant="outline" class="rounded-lg">
           <Link :href="route('vehicles.edit', props.vehicle.id)">
             <Pencil class="mr-2 h-4 w-4" />
             Editar

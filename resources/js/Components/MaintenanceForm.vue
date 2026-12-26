@@ -7,7 +7,7 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
-import { maintenanceTypes } from '@/lib/maintenance'
+import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { today } from '@/lib/format'
 
 const props = defineProps<{
@@ -69,7 +69,10 @@ const onPhotosChange = (event: Event) => {
 }
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 
+const suggestedTitle = computed(() => maintenanceTitles[form.type])
+
 const submit = () => {
+  form.title ||= suggestedTitle.value ?? ''
   if (props.entry) {
     // PHP solo lee ficheros en POST, así que el PUT va dentro.
     form
@@ -100,7 +103,7 @@ const submit = () => {
 
     <div class="space-y-2">
       <Label for="title">Título</Label>
-      <Input id="title" v-model="form.title" placeholder="Cambio de aceite y filtro" maxlength="150" required />
+      <Input id="title" v-model="form.title" :placeholder="suggestedTitle ?? 'Qué se hizo'" maxlength="150" :required="!suggestedTitle" />
       <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
     </div>
 

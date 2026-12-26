@@ -35,7 +35,17 @@ class PhotoStore
     {
         return str_starts_with((string) $file->getMimeType(), 'image/')
             ? self::store($file, $directory, 'local', self::MAX_SIDE_DOCUMENT, 'file')
-            : ($file->store($directory, 'local') ?: throw new RuntimeException('No se pudo guardar el documento.'));
+            : self::keep($file, $directory);
+    }
+
+    /**
+     * En Windows, PHP no siempre puede resolver la ruta real del fichero temporal y entonces
+     * `$file->store()` falla. Con `getPathname()` se lee en todas partes.
+     */
+    public static function keep(UploadedFile $file, string $directory): string
+    {
+        return Storage::disk('local')->putFileAs($directory, $file->getPathname(), $file->hashName())
+            ?: throw new RuntimeException('No se pudo guardar el documento.');
     }
 
     public static function store(
@@ -57,13 +67,13 @@ class PhotoStore
 
     private static function read(UploadedFile $file, int $maxSide, string $field): \GdImage
     {
-        $size = @getimagesize($file->getRealPath());
+        $size = @getimagesize($file->getPathname());
 
         if (! $size || $size[0] * $size[1] > self::MAX_PIXELS) {
             throw self::unreadable($field);
         }
 
-        $source = @imagecreatefromstring($file->getContent()) ?: throw self::unreadable($field);
+        $source = @imagecreatefromstring((string) file_get_contents($file->getPathname())) ?: throw self::unreadable($field);
         $scale = min(1, $maxSide / max($size[0], $size[1]));
         $width = max(1, (int) round($size[0] * $scale));
         $height = max(1, (int) round($size[1] * $scale));
@@ -82,7 +92,7 @@ class PhotoStore
             return $image;
         }
 
-        $orientation = (@exif_read_data($file->getRealPath()) ?: [])['Orientation'] ?? 1;
+        $orientation = (@exif_read_data($file->getPathname()) ?: [])['Orientation'] ?? 1;
 
         if (isset(self::ROTATION[$orientation])) {
             $image = imagerotate($image, self::ROTATION[$orientation], 0);

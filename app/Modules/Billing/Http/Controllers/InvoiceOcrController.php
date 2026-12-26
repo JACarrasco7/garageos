@@ -4,6 +4,7 @@ namespace App\Modules\Billing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Services\InvoiceOcrService;
+use App\Support\PhotoStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -34,7 +35,7 @@ class InvoiceOcrController extends Controller
 
         return back()->with([
             'extracted_data' => $data,
-            'invoice_path' => $validated['invoice']->store('invoices'),
+            'invoice_path' => PhotoStore::keep($validated['invoice'], 'invoices'),
         ]);
     }
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fuelTypes } from '@/lib/vehicle'
 import { Head } from '@inertiajs/vue3'
 import JobPhotos from '@/Components/JobPhotos.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
@@ -90,7 +91,7 @@ defineProps<{
             </div>
             <div>
               <dt class="text-muted-foreground">Combustible</dt>
-              <dd class="font-medium capitalize">{{ vehicle.fuel_type }}</dd>
+              <dd class="font-medium">{{ fuelTypes[vehicle.fuel_type] ?? vehicle.fuel_type }}</dd>
             </div>
             <div v-if="vehicle.engine_cc">
               <dt class="text-muted-foreground">Cilindrada</dt>

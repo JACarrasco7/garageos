@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fuelTypes } from '@/lib/vehicle'
 import { Head, Link, router } from '@inertiajs/vue3';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
@@ -91,7 +92,7 @@ const links = [
           </div>
           <div>
             <p class="text-xs text-muted-foreground">Combustible</p>
-            <p class="font-medium">{{ vehicle.fuel_type }}</p>
+            <p class="font-medium">{{ fuelTypes[vehicle.fuel_type] ?? vehicle.fuel_type }}</p>
           </div>
           <div>
             <p class="text-xs text-muted-foreground">Km actuales</p>
@@ -127,6 +128,13 @@ const links = [
           </div>
         </div>
       </MobileCard>
+
+      <Link
+        :href="route('mobile.maintenance.create', vehicle.id)"
+        class="flex items-center justify-center rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground"
+      >
+        Apuntar un trabajo
+      </Link>
 
       <div class="grid grid-cols-3 gap-3">
         <Link

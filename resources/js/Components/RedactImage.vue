@@ -98,7 +98,7 @@ const save = () =>
       <template v-else>
         <canvas
           ref="canvas"
-          class="w-full cursor-crosshair touch-none rounded-md border border-border"
+          class="mx-auto block max-h-[65dvh] max-w-full cursor-crosshair touch-none rounded-md border border-border"
           @pointerdown.prevent="begin"
           @pointermove="move"
           @pointerup="end"

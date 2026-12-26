@@ -26,10 +26,15 @@ class VehicleController extends Controller
 {
     public function index(): Response
     {
-        $vehicles = Vehicle::with(['specs', 'garage'])
+        $vehicles = Vehicle::with('photos')
             ->whereHas('garage', fn ($q) => $q->where('user_id', auth()->id()))
+            ->orderByDesc('is_active')
             ->latest()
-            ->get();
+            ->get()
+            ->map(fn (Vehicle $vehicle) => [
+                ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km', 'is_active']),
+                'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+            ]);
 
         return Inertia::render('Vehicle/Index', [
             'vehicles' => $vehicles,
@@ -56,10 +61,15 @@ class VehicleController extends Controller
 
     public function mobileIndex(): Response
     {
-        $vehicles = Vehicle::with(['specs', 'garage'])
+        $vehicles = Vehicle::with('photos')
             ->whereHas('garage', fn ($q) => $q->where('user_id', auth()->id()))
+            ->orderByDesc('is_active')
             ->latest()
-            ->get();
+            ->get()
+            ->map(fn (Vehicle $vehicle) => [
+                ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km', 'is_active']),
+                'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+            ]);
 
         return Inertia::render('Mobile/Vehicle/Index', [
             'vehicles' => $vehicles,
@@ -83,7 +93,7 @@ class VehicleController extends Controller
             'specs',
             'photos' => fn ($q) => $q->orderBy('sort_order'),
             'documents' => fn ($q) => $q->latest()->limit(10),
-            'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
+            'maintenanceEntries' => fn ($q) => $q->latest('service_date')->latest('id')->limit(10),
         ]);
 
         return Inertia::render('Mobile/Vehicle/Show', [
@@ -112,13 +122,14 @@ class VehicleController extends Controller
             'specs',
             'photos',
             'documents' => fn ($q) => $q->latest()->limit(10),
-            'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
+            'maintenanceEntries' => fn ($q) => $q->latest('service_date')->latest('id')->limit(10),
         ]);
 
         $transfer = $vehicle->transfers()->pending()->latest()->first();
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
+            'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
             'qr' => ShareQr::dataUri($vehicle),
             'transfer' => $transfer ? [

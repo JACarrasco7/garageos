@@ -772,6 +772,11 @@
 }
 
 /* Calendarios, listas y barras del navegador, a juego con el tema. */
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--primary);
+}
+
 :root {
   color-scheme: light;
 }
