@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import KmPanel from '@/Components/KmPanel.vue'
+import MaintenancePlan from '@/Components/MaintenancePlan.vue'
 import PlateBadge from '@/Components/PlateBadge.vue'
 import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
@@ -27,6 +28,7 @@ import {
   Bell,
   Camera,
   CarFront,
+  ClipboardList,
   Plus,
 } from 'lucide-vue-next'
 import { euros, formatDate, formatKm } from '@/lib/format'
@@ -77,6 +79,7 @@ const props = defineProps<{
   qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
   kmTimeline: InstanceType<typeof KmPanel>['$props']['timeline']
+  maintenancePlan: InstanceType<typeof MaintenancePlan>['$props']['plan']
   transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
 }>()
 
@@ -126,6 +129,7 @@ const regenerateLink = () => {
 const tabs = [
   { id: 'info', label: 'Ficha', icon: Car },
   { id: 'maintenance', label: 'Historial', icon: Wrench },
+  { id: 'plan', label: 'Plan', icon: ClipboardList },
   { id: 'km', label: 'Km', icon: Gauge },
   { id: 'alerts', label: 'Avisos', icon: Bell },
   { id: 'share', label: 'Compartir', icon: Share2 },
@@ -384,6 +388,11 @@ const ecoLabelColors: Record<string, string> = {
             <Link :href="route('maintenance.bulk', props.vehicle.id)">Pasar trabajos antiguos</Link>
           </Button>
         </div>
+      </PageCard>
+
+      <!-- Tab: Plan de mantenimiento -->
+      <PageCard v-show="activeTab === 'plan'" class="plan-tab" title="Plan de mantenimiento">
+        <MaintenancePlan :vehicle-id="props.vehicle.id" :plan="props.maintenancePlan" />
       </PageCard>
 
       <!-- Tab: Kilómetros -->

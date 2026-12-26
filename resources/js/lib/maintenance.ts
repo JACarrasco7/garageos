@@ -6,6 +6,7 @@ export const maintenanceTypes: Record<string, string> = {
   distribucion: 'Distribución',
   embrague: 'Embrague',
   bateria: 'Batería',
+  liquidos: 'Líquidos',
   itv: 'ITV',
   revision_general: 'Revisión general',
   modificacion: 'Modificación',
@@ -21,6 +22,7 @@ export const maintenanceTitles: Record<string, string> = {
   distribucion: 'Correa de distribución y bomba de agua',
   embrague: 'Cambio de embrague',
   bateria: 'Batería nueva',
+  liquidos: 'Revisión de líquidos',
   itv: 'ITV pasada',
   revision_general: 'Revisión general',
 }

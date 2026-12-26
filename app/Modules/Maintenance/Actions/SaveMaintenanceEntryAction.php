@@ -7,6 +7,7 @@ use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -112,6 +113,11 @@ class SaveMaintenanceEntryAction
      */
     private function remindNextTime(MaintenanceEntry $entry, ?string $date, ?int $km): void
     {
+        // Si el trabajo está en el plan, la próxima vez sale de sus intervalos.
+        if (MaintenancePlan::itemForEntry($entry->vehicle, $entry)) {
+            return;
+        }
+
         $next = ['trigger_date' => $date, 'trigger_km' => $km];
 
         if ($entry->type === 'aceite') {

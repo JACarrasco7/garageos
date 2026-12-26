@@ -15,7 +15,7 @@ class MaintenanceEntry extends Model
 
     public const TYPES = [
         'aceite', 'filtros', 'neumaticos', 'frenos', 'distribucion',
-        'embrague', 'bateria', 'itv', 'revision_general', 'modificacion', 'otro',
+        'embrague', 'bateria', 'liquidos', 'itv', 'revision_general', 'modificacion', 'otro',
     ];
 
     protected $fillable = [

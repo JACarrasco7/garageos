@@ -5,6 +5,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
@@ -72,6 +73,7 @@ class VehicleController extends Controller
         ]);
 
         $transfer = $vehicle->transfers()->pending()->latest()->first();
+        $timeline = KmTimeline::for($vehicle);
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
@@ -84,7 +86,8 @@ class VehicleController extends Controller
                 'expires_at' => $transfer->expires_at->toDateString(),
             ] : null,
             'alertPanel' => VehicleAlertPanel::for($vehicle),
-            'kmTimeline' => KmTimeline::for($vehicle)->toArray(),
+            'kmTimeline' => $timeline->toArray(),
+            'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
         ]);
     }
 
