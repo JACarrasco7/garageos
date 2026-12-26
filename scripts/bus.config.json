@@ -17,6 +17,16 @@
       "confirmar": true,
       "min": 10
     },
+    "importar-motores": {
+      "cmd": [
+        "php",
+        "artisan",
+        "engines:import",
+        "_tmp/datos/motores.csv"
+      ],
+      "confirmar": true,
+      "min": 15
+    },
     "humo-local": {
       "cmd": [
         "php",
