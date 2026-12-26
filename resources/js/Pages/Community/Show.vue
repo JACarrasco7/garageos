@@ -6,6 +6,7 @@ import PageCard from '@/Components/PageCard.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
+import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
@@ -23,6 +24,7 @@ interface Reply extends Post {
   created_at: string
   mine: boolean
   hidden: boolean
+  solution: boolean
 }
 
 const props = defineProps<{
@@ -37,8 +39,12 @@ const props = defineProps<{
     locked: boolean
     hidden: boolean
     mine: boolean
+    solved: boolean
+    following: boolean
+    can_mark_solution: boolean
     replies_count: number
   }
+  solution: Reply | null
   replies: { data: Reply[]; prev_page_url: string | null; next_page_url: string | null }
   canModerate: boolean
 }>()
@@ -65,6 +71,13 @@ const removeTopic = () => {
 }
 const setHidden = (type: string, id: number, hidden: boolean) => router.put(route('community.visibility', { type, id }), { hidden }, keep)
 const setLocked = (locked: boolean) => router.put(route('community.lock', props.topic.id), { locked }, keep)
+const toggleFollow = () =>
+  props.topic.following
+    ? router.delete(route('community.unfollow', props.topic.id), keep)
+    : router.post(route('community.follow', props.topic.id), {}, keep)
+const markSolution = (reply: Reply) =>
+  router.put(route('community.solution.update', props.topic.id), { reply_id: reply.id }, keep)
+const clearSolution = () => router.delete(route('community.solution.destroy', props.topic.id), keep)
 </script>
 
 <template>
@@ -79,7 +92,10 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
       <PageCard>
         <article class="space-y-4 pt-5">
           <div>
-            <h1 class="text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
+              <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
+            </div>
             <p class="text-sm text-muted-foreground">
               {{ topic.author }} · {{ formatDate(topic.created_at) }}
               <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>
@@ -89,6 +105,9 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
           <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
           <ForumPhotos :photos="topic.photos" :editable="topic.mine" />
           <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <button type="button" class="underline" @click="toggleFollow">
+              {{ topic.following ? 'Dejar de seguir' : 'Seguir' }}
+            </button>
             <template v-if="topic.mine">
               <Link :href="route('community.edit', topic.id)" class="underline">Editar</Link>
               <button v-if="!topic.replies_count" type="button" class="underline" @click="removeTopic">Borrar</button>
@@ -104,13 +123,32 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
         </article>
       </PageCard>
 
+      <PageCard v-if="solution" title="Esto lo solucionó" class-name="ring-2 ring-primary">
+        <article class="space-y-2 pt-2">
+          <p class="text-sm text-muted-foreground">
+            <strong class="text-foreground">{{ solution.author }}</strong> · {{ formatDate(solution.created_at) }}
+          </p>
+          <p class="whitespace-pre-line break-words leading-relaxed">{{ solution.body }}</p>
+          <ForumPhotos :photos="solution.photos" :editable="false" />
+          <div v-if="topic.can_mark_solution" class="text-sm">
+            <button type="button" class="underline text-muted-foreground" @click="clearSolution">Quitar solución</button>
+          </div>
+        </article>
+      </PageCard>
+
       <PageCard v-if="replies.data.length" :title="`${topic.replies_count} ${topic.replies_count === 1 ? 'respuesta' : 'respuestas'}`">
         <ol class="divide-y divide-border">
-          <li v-for="reply in replies.data" :key="reply.id" class="space-y-2 py-4" :class="{ 'opacity-60': reply.hidden }">
+          <li
+            v-for="reply in replies.data"
+            :key="reply.id"
+            class="space-y-2 py-4"
+            :class="{ 'opacity-60': reply.hidden, 'rounded-md bg-muted/50 px-3': reply.solution }"
+          >
             <p class="text-sm text-muted-foreground">
               <strong class="text-foreground">{{ reply.author }}</strong> · {{ formatDate(reply.created_at) }}
               <template v-if="reply.car"> · <Link :href="route('club.show', reply.car.id)" class="underline">su {{ reply.car.name }}</Link></template>
               <template v-if="reply.hidden"> · oculta</template>
+              <Badge v-if="reply.solution" variant="secondary" class="ml-1">Esto lo solucionó</Badge>
             </p>
             <form v-if="editing === reply.id" class="space-y-2" @submit.prevent="saveEdit">
               <Label :for="`edit-${reply.id}`" class="sr-only">Editar respuesta</Label>
@@ -130,6 +168,10 @@ const setLocked = (locked: boolean) => router.put(route('community.lock', props.
                   <button type="button" class="underline" @click="removeReply(reply.id)">Borrar</button>
                 </template>
                 <ReportButton v-else type="reply" :id="reply.id" />
+                <template v-if="topic.can_mark_solution && !reply.hidden">
+                  <button v-if="reply.solution" type="button" class="underline" @click="clearSolution">Quitar solución</button>
+                  <button v-else type="button" class="underline" @click="markSolution(reply)">Esto lo solucionó</button>
+                </template>
                 <button v-if="canModerate" type="button" class="underline" @click="setHidden('reply', reply.id, !reply.hidden)">
                   {{ reply.hidden ? 'Volver a mostrar' : 'Ocultar' }}
                 </button>

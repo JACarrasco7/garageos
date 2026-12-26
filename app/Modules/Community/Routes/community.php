@@ -1,8 +1,10 @@
 <?php
 
 use App\Modules\Community\Http\Controllers\ClubController;
+use App\Modules\Community\Http\Controllers\FollowController;
 use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
+use App\Modules\Community\Http\Controllers\SolutionController;
 use App\Modules\Community\Http\Controllers\TopicController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,10 @@ Route::middleware(['web', 'auth'])->prefix('community')->name('community.')->gro
         ->whereIn('type', ['topic', 'reply', 'route', 'meetup', 'car'])->whereNumber('id')->name('visibility');
 
     Route::get('/{topic}', [TopicController::class, 'show'])->name('show');
+    Route::post('/{topic}/follow', [FollowController::class, 'store'])->whereNumber('topic')->name('follow');
+    Route::delete('/{topic}/follow', [FollowController::class, 'destroy'])->whereNumber('topic')->name('unfollow');
+    Route::put('/{topic}/solution', [SolutionController::class, 'update'])->whereNumber('topic')->name('solution.update');
+    Route::delete('/{topic}/solution', [SolutionController::class, 'destroy'])->whereNumber('topic')->name('solution.destroy');
     Route::get('/{topic}/edit', [TopicController::class, 'edit'])->name('edit');
     Route::put('/{topic}', [TopicController::class, 'update'])->name('update');
     Route::delete('/{topic}', [TopicController::class, 'destroy'])->name('destroy');

@@ -20,4 +20,15 @@ class ForumReply extends Model
     {
         return $this->belongsTo(ForumTopic::class, 'topic_id');
     }
+
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $reply) => $reply->topic?->clearSolutionIf($reply));
+
+        static::updated(function (self $reply) {
+            if ($reply->wasChanged('hidden_at') && $reply->hidden_at !== null) {
+                $reply->topic?->clearSolutionIf($reply);
+            }
+        });
+    }
 }
