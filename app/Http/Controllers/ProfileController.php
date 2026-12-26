@@ -3,12 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Modules\Identity\Actions\DeleteAccountAction;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -53,31 +51,5 @@ class ProfileController extends Controller
         ]);
 
         return response()->json(['success' => true]);
-    }
-
-    /**
-     * Delete the user's account.
-     */
-    public function destroy(Request $request, DeleteAccountAction $action): RedirectResponse
-    {
-        $request->validate([
-            'password' => ['required', 'current_password'],
-        ]);
-
-        $user = $request->user();
-
-        if ($user->subscribed('default')) {
-            return back()->withErrors([
-                'password' => 'Tienes una suscripción de pago activa. Cancélala antes de eliminar tu cuenta.',
-            ]);
-        }
-
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        $action->execute($user);
-
-        return Redirect::to('/');
     }
 }

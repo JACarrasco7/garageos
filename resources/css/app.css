@@ -118,7 +118,7 @@
   --secondary: #F4F4F5; /* Zinc 100 */
   --secondary-foreground: #18181B;
   --muted: #F4F4F5;
-  --muted-foreground: #52525B; /* Zinc 600 - legible */
+  --muted-foreground: #36413C; /* legible también sobre los paneles verdes */
 
   /* === Structure === */
   --border: #E4E4E7; /* Zinc 200 - sutil pero visible */
@@ -250,8 +250,10 @@
     border: 2px solid transparent;
     background-clip: content-box;
   }
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--muted-foreground), transparent 60%) transparent;
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground), transparent 60%) transparent;
+  }
 
   /* Eyebrow labels - micro uppercase */
   .eyebrow {

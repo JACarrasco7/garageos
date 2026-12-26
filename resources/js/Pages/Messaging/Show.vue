@@ -53,7 +53,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const page = usePage()
-const auth = computed(() => page.props.auth as { id: number })
+const auth = computed(() => page.props.auth.user)
 const messagesContainer = ref<HTMLElement | null>(null)
 
 const replyForm = useForm({

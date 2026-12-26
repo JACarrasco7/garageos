@@ -46,6 +46,11 @@ class PublicVehicleController extends Controller
                 'power_hp' => $vehicle->specs?->power_hp,
                 'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
             ],
+            'photos' => $vehicle->photos()
+                ->whereNotIn('category', ['documento', 'averia', 'daño', 'antes_reparacion', 'despues_reparacion'])
+                ->limit(12)
+                ->get()
+                ->map(fn ($photo) => ['url' => $photo->url, 'caption' => $photo->caption]),
             'historyShared' => $vehicle->share_history,
             'summary' => $timeline ? HistorySummary::from($entries, $timeline) : null,
             'kmReadings' => $timeline?->readings->map(fn (array $reading) => Arr::only($reading, ['date', 'km', 'consistent']))->values() ?? [],

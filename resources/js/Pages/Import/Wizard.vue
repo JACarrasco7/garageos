@@ -101,17 +101,6 @@ const handleStepCompleted = () => {
   }
 }
 
-const handleInspectionRejected = (reason: string) => {
-  router.patch(route('import.reject', props.vehicleImport.id), {
-    reason
-  }, {
-    preserveScroll: true,
-    onSuccess: () => {
-      router.visit(route('imports.show', props.vehicleImport.id))
-    }
-  })
-}
-
 const handleImportFinished = () => {
   router.visit(route('imports.show', props.vehicleImport.id))
 }
@@ -207,7 +196,6 @@ loadIcons()
             :step-data="vehicleImport.step_data?.inspection"
             :vehicle-details="vehicleImport.vehicle_details"
             @step-completed="handleStepCompleted"
-            @inspection-rejected="handleInspectionRejected"
           />
         </template>
 

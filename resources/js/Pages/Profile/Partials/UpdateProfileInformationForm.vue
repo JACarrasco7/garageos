@@ -19,22 +19,12 @@ const form = useForm({
 
 <template>
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-foreground">
-                Profile Information
-            </h2>
-
-            <p class="mt-1 text-sm text-muted-foreground">
-                Update your account's profile information and email address.
-            </p>
-        </header>
-
         <form
             @submit.prevent="form.patch(route('profile.update'))"
-            class="mt-6 space-y-6"
+            class="space-y-6"
         >
             <div>
-                <Label for="name">Name</Label>
+                <Label for="name">Nombre</Label>
 
                 <Input
                     id="name"
@@ -50,7 +40,7 @@ const form = useForm({
             </div>
 
             <div>
-                <Label for="email">Email</Label>
+                <Label for="email">Correo</Label>
 
                 <Input
                     id="email"
@@ -66,14 +56,14 @@ const form = useForm({
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">
                 <p class="mt-2 text-sm text-muted-foreground">
-                    Your email address is unverified.
+                    Todavía no has confirmado tu correo.
                     <Link
                         :href="route('verification.send')"
                         method="post"
                         as="button"
                         class="rounded-md text-sm text-muted-foreground underline hover:text-foreground focus:outline-none"
                     >
-                        Click here to re-send the verification email.
+                        Volver a mandar el correo de confirmación.
                     </Link>
                 </p>
 
@@ -81,12 +71,12 @@ const form = useForm({
                     v-show="status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-green-600 dark:text-green-400"
                 >
-                    A new verification link has been sent to your email address.
+                    Te hemos mandado otro correo de confirmación.
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="form.processing">Save</Button>
+                <Button :disabled="form.processing">Guardar</Button>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -98,7 +88,7 @@ const form = useForm({
                         v-if="form.recentlySuccessful"
                         class="text-sm text-muted-foreground"
                     >
-                        Saved.
+                        Guardado.
                     </p>
                 </Transition>
             </div>

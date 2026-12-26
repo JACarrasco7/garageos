@@ -15,14 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Vehicle extends Model implements HasMedia
+class Vehicle extends Model
 {
     use HasFactory;
-    use InteractsWithMedia;
     use Searchable;
 
     protected $fillable = [
@@ -119,45 +115,6 @@ class Vehicle extends Model implements HasMedia
     public function alertRules(): HasMany
     {
         return $this->hasMany(AlertRule::class);
-    }
-
-    public function registerMediaCollections(): void
-    {
-        $this->addMediaCollection('photo')
-            ->singleFile()
-            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp'])
-            ->useDisk('public');
-    }
-
-    public function registerMediaConversions(?Media $media = null): void
-    {
-        $this->addMediaConversion('thumb')
-            ->width(200)
-            ->height(200)
-            ->sharpen(10)
-            ->performOnCollections('photo');
-
-        $this->addMediaConversion('medium')
-            ->width(600)
-            ->height(400)
-            ->sharpen(10)
-            ->performOnCollections('photo');
-
-        $this->addMediaConversion('large')
-            ->width(1200)
-            ->height(800)
-            ->sharpen(10)
-            ->performOnCollections('photo');
-    }
-
-    public function getPhotoUrlAttribute(): ?string
-    {
-        return $this->getFirstMediaUrl('photo');
-    }
-
-    public function getPhotoThumbnailUrlAttribute(): ?string
-    {
-        return $this->getFirstMediaUrl('photo', 'thumb');
     }
 
     public function toSearchableArray(): array

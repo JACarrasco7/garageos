@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\Api\VehicleController;
 use App\Http\Controllers\VehicleDatabaseController;
 use App\Modules\Vehicle\Http\Controllers\PublicVehicleController;
@@ -14,9 +15,7 @@ Route::get('/database/{brand}/{model}/{generation}/engines', [VehicleDatabaseCon
 Route::get('/database/{brand}/{model}/{generation}/trims', [VehicleDatabaseController::class, 'getTrims']);
 Route::get('/database/{brand}/{model}/{generation}/type-codes', [VehicleDatabaseController::class, 'getTypeCodes']);
 Route::get('/database/{brand}/{model}/data', [VehicleDatabaseController::class, 'getModelData']);
-Route::get('/database/{brand}/{model}/manuals', [VehicleDatabaseController::class, 'getManuals']);
 Route::get('/database/{brand}/common-trims', [VehicleDatabaseController::class, 'getCommonTrims']);
-Route::get('/database/{brand}/all-engines', [VehicleDatabaseController::class, 'getAllEngines']);
 Route::post('/database/{brand}/{model}/validate-engine', [VehicleDatabaseController::class, 'validateEngine']);
 
 // Vehicle API endpoints (external data)
@@ -34,5 +33,5 @@ Route::middleware('throttle:30,1')->group(function () {
 
 // IA Chat (Mistral)
 Route::middleware('auth:web')->group(function () {
-    Route::post('/chat', [\App\Http\Controllers\Api\AiChatController::class, 'chat']);
+    Route::post('/chat', [AiChatController::class, 'chat']);
 });

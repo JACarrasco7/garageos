@@ -1,115 +1,107 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { Car, Shield, Wrench, FileText, Users, BarChart3 } from 'lucide-vue-next';
-import { Button } from '@/Components/ui/button';
+import { computed } from 'vue'
+import { Head, Link, usePage } from '@inertiajs/vue3'
+import { Bell, Car, Check, FileText, Gauge, KeyRound, Link2, Wallet } from 'lucide-vue-next'
+import { Button } from '@/Components/ui/button'
 
-defineProps<{
-    canLogin?: boolean;
-    canRegister?: boolean;
-}>();
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+
+const example = [
+  { date: '14 mar 2026', km: '118.400 km', title: 'Correa de distribución y bomba de agua' },
+  { date: '2 oct 2025', km: '109.700 km', title: 'Aceite 5W-30 y filtros' },
+  { date: '20 ene 2025', km: '101.250 km', title: 'Discos y pastillas delanteras' },
+]
+
+const features = [
+  { icon: Bell, title: 'Te avisa a tiempo', text: 'ITV, seguro y aceite, por fecha o por kilómetros.' },
+  { icon: FileText, title: 'Todo en su sitio', text: 'Facturas e ITV guardadas en privado, junto a cada trabajo.' },
+  { icon: Gauge, title: 'Kilómetros que cuadran', text: 'Cada lectura se comprueba con las demás y se ve en una gráfica.' },
+  { icon: Wallet, title: 'Lo que cuesta de verdad', text: 'Gastos por año, coste por kilómetro y consumo real.' },
+]
+
+const steps = [
+  { icon: Car, text: 'Apuntas lo que le haces al coche y guardas la factura.' },
+  { icon: Link2, text: 'Cuando lo vendes, pones el enlace o el QR en el anuncio.' },
+  { icon: KeyRound, text: 'Al entregarlo, el nuevo dueño recibe el historial en su cuenta.' },
+]
 </script>
 
 <template>
-    <Head title="GarageOS - Gestión inteligente de tu vehículo" />
-    <div class="min-h-screen bg-gradient-to-b from-white to-slate-50 dark:from-slate-950 dark:to-slate-950/95">
-        <div class="container mx-auto px-4 py-12 max-w-7xl">
-            <!-- Header -->
-            <header class="flex items-center justify-between mb-16">
-                <Link :href="route('dashboard')" class="flex items-center gap-3">
-                    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 transition-all duration-300 backdrop-blur-md dark:bg-[#0A3A2F]/10 dark:text-[#0A3A2F] dark:border dark:border-[#0A3A2F]/20">
-                        <Car class="h-7 w-7" />
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-[#0F172A] dark:text-white">GarageOS</h1>
-                        <p class="text-sm text-[#64748B] dark:text-muted-foreground">Gestión inteligente</p>
-                    </div>
-                </Link>
-                <nav v-if="canLogin" class="flex items-center gap-2">
-                    <template v-if="$page.props.auth.user">
-                        <Button as-child variant="ghost" class="hover:bg-muted text-foreground dark:hover:bg-white/5 dark:text-foreground">
-                            <Link :href="route('dashboard')">Dashboard</Link>
-                        </Button>
-                    </template>
-                    <template v-else>
-                        <Button as-child variant="ghost" class="hover:bg-muted text-foreground dark:hover:bg-white/5 dark:text-foreground">
-                            <Link :href="route('login')">Iniciar sesión</Link>
-                        </Button>
-                        <Button as-child v-if="canRegister" class="bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] border border-[#0A3A2F]/20 backdrop-blur-md transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
-                            <Link :href="route('register')">Registrarse</Link>
-                        </Button>
-                    </template>
-                </nav>
-            </header>
+  <Head title="El historial de tu coche, listo para enseñar" />
 
-            <!-- Hero -->
-            <div class="text-center mb-20 relative">
-                <h2 class="text-5xl md:text-7xl font-bold text-[#0F172A] dark:text-white mb-6 tracking-tight">
-                    Gestión inteligente de tu
-                    <span class="block text-[#0A3A2F] dark:text-[#22C55E]">vehículo</span>
-                </h2>
-                <p class="text-lg max-w-2xl mx-auto mb-10 text-[#64748B] dark:text-muted-foreground">
-                    Controla mantenimientos, documentos, y todo lo relacionado con tu coche desde un solo lugar.
-                </p>
-                <div class="flex items-center justify-center gap-4">
-                    <Button as-child size="lg" class="bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] border border-[#0A3A2F]/20 backdrop-blur-md transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
-                        <Link v-if="canRegister" :href="route('register')">Comenzar gratis</Link>
-                    </Button>
-                        <Button as-child variant="outline" size="lg" class="border-white/40 bg-white/60 hover:bg-white/70 text-foreground dark:border-white/10 dark:bg-white/5 dark:hover:bg-white/10 dark:text-foreground">
-                        <Link v-if="$page.props.auth.user" :href="route('vehicles.index')">Ver mis vehículos</Link>
-                    </Button>
-                </div>
-            </div>
+  <div class="min-h-screen bg-background text-foreground">
+    <header class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
+      <span class="flex items-center gap-2 text-lg font-bold"><Car class="h-6 w-6 text-primary" /> GarageOS</span>
+      <nav class="flex gap-2">
+        <Button v-if="loggedIn" as-child><Link :href="route('dashboard')">Ir a mi garaje</Link></Button>
+        <template v-else>
+          <Button as-child variant="ghost"><Link :href="route('login')">Entrar</Link></Button>
+          <Button as-child class="hidden sm:inline-flex"><Link :href="route('register')">Crear cuenta</Link></Button>
+        </template>
+      </nav>
+    </header>
 
-            <!-- Features - Heritage Glass Cards -->
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
-                        <Car class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Gestión de vehículos</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Registra y gestiona todos tus vehículos con información detallada.</p>
-                </div>
-
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
-                        <Wrench class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Mantenimiento</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Programa y registra todos los mantenimientos de tu vehículo.</p>
-                </div>
-
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
-                        <FileText class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Documentos</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Almacena y organiza todos los documentos de tu vehículo.</p>
-                </div>
-
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#FF8000]/10 text-[#FF8000] border border-[#FF8000]/20 backdrop-blur-md dark:bg-[#FF8000]/15 dark:text-[#FF9233] dark:border-[#FF9233]/20">
-                        <Shield class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Suscripciones</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Planes adaptados a las necesidades de tu taller.</p>
-                </div>
-
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
-                        <Users class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Clientes</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Gestiona clientes y sus vehículos desde el panel de taller.</p>
-                </div>
-
-                <div class="glass-panel-card p-6 transition-all duration-300 hover:bg-white/70 dark:hover:bg-[#0f172a]/50">
-                    <div class="h-12 w-12 rounded-xl flex items-center justify-center mb-4 bg-[#0A3A2F]/10 text-[#0A3A2F] border border-[#0A3A2F]/20 backdrop-blur-md dark:bg-[#0A3A2F]/15 dark:text-[#22C55E] dark:border-[#22C55E]/20">
-                        <BarChart3 class="h-6 w-6" />
-                    </div>
-                    <h3 class="text-lg font-bold text-[#0F172A] dark:text-white mb-2">Reportes</h3>
-                    <p class="text-sm text-[#64748B] dark:text-muted-foreground leading-relaxed">Genera informes detallados de mantenimiento e ingresos.</p>
-                </div>
-            </div>
+    <main>
+      <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 lg:grid-cols-2 lg:py-20">
+        <div class="space-y-6">
+          <h1 class="text-4xl font-bold leading-tight sm:text-5xl">El historial de tu coche, listo para enseñar.</h1>
+          <p class="max-w-prose text-lg text-muted-foreground">
+            Guarda cada revisión con su factura. El día que lo vendas, el comprador abre un enlace y ve qué se le ha hecho, cuándo y con
+            cuántos kilómetros.
+          </p>
+          <Button as-child size="lg">
+            <Link :href="loggedIn ? route('vehicles.index') : route('register')">
+              {{ loggedIn ? 'Ver mis coches' : 'Empezar gratis' }}
+            </Link>
+          </Button>
         </div>
-    </div>
+
+        <figure class="rounded-2xl bg-primary p-3 shadow-xl">
+          <div class="space-y-5 rounded-xl bg-card p-6">
+            <div>
+              <p class="text-xl font-semibold">Seat León 1.4 TSI</p>
+              <p class="text-sm text-muted-foreground">2016 · 121.300 km · ITV hasta mayo de 2028</p>
+            </div>
+            <ol class="space-y-4">
+              <li v-for="item in example" :key="item.title" class="border-l-2 border-primary pl-4">
+                <p class="text-sm text-muted-foreground">{{ item.date }} · {{ item.km }}</p>
+                <p class="font-medium">{{ item.title }}</p>
+                <p class="flex items-center gap-1 text-sm text-primary"><Check class="h-4 w-4" /> Con factura</p>
+              </li>
+            </ol>
+          </div>
+          <figcaption class="px-3 pb-1 pt-3 text-sm text-primary-foreground">Ejemplo de lo que ve un comprador</figcaption>
+        </figure>
+      </section>
+
+      <section class="border-y border-border bg-card">
+        <ol class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
+          <li v-for="step in steps" :key="step.text" class="flex gap-4">
+            <component :is="step.icon" class="h-6 w-6 shrink-0 text-primary" />
+            <p class="text-lg">{{ step.text }}</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="mx-auto max-w-6xl px-4 py-16">
+        <h2 class="mb-8 text-2xl font-bold">Y mientras tanto, te lleva el coche al día</h2>
+        <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          <div v-for="feature in features" :key="feature.title" class="flex gap-4">
+            <component :is="feature.icon" class="mt-1 h-5 w-5 shrink-0 text-primary" />
+            <div>
+              <dt class="font-semibold">{{ feature.title }}</dt>
+              <dd class="text-muted-foreground">{{ feature.text }}</dd>
+            </div>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="border-t border-border">
+      <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
+        <span>GarageOS</span>
+        <Link :href="route('privacy')" class="underline">Privacidad</Link>
+      </div>
+    </footer>
+  </div>
 </template>

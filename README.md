@@ -45,11 +45,9 @@
 | [Identity](docs/modules/IDENTITY.md) | Usuarios y garajes |
 | **[Sistema de Roles y Suscripciones](docs/SYSTEM_ROLES_SUBSCRIPTIONS.md)** | Roles, planes y features |
 
-#### 🔑 Credenciales SuperAdmin
-- **Email:** `jacarrasco@garageos.com`
-- **Password:** `admin`
-- **Rol:** `superadmin`
-- **Acceso:** `/admin`
+#### 🔑 SuperAdmin
+Lo crea `php artisan db:seed --class=SuperAdminSeeder` con `SUPERADMIN_EMAIL` y `SUPERADMIN_PASSWORD` del `.env`.
+Sin contraseña en el `.env`, genera una y la muestra una sola vez. Acceso: `/admin`.
 
 ### 💻 [Desarrollo](docs/development/)
 | Documento | Descripción |

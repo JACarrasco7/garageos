@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Bell } from 'lucide-vue-next';
+import { Bell, Menu } from 'lucide-vue-next';
 import { Button } from '@/Components/ui/button';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 
@@ -10,13 +10,19 @@ defineSlots<{
     'header-actions': [];
 }>();
 
-const page = usePage<{ unreadAlerts?: number }>();
+const page = usePage();
+const mobileOpen = inject('mobileSidebarOpen', ref(false));
+const openMenu = () => (mobileOpen.value = true);
 const unread = computed(() => page.props.unreadAlerts ?? 0);
 </script>
 
 <template>
     <header class="flex items-center justify-between p-3 gap-4 transition-all duration-500 glass-panel-base">
-        <div class="flex items-center gap-6 flex-1">
+        <Button variant="ghost" size="icon" class="h-9 w-9 shrink-0 rounded-full md:hidden" aria-label="Abrir el menú" @click="openMenu">
+            <Menu class="h-5 w-5" />
+        </Button>
+
+        <div class="flex items-center gap-6 flex-1 min-w-0">
             <div class="flex flex-col flex-1 min-w-0">
                 <slot name="header" />
             </div>

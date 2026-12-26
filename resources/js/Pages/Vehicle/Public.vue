@@ -32,6 +32,7 @@ interface PublicEntry {
 
 defineProps<{
   vehicle: PublicVehicle
+  photos: { url: string; caption: string | null }[]
   historyShared: boolean
   entries: PublicEntry[]
   summary: {
@@ -54,6 +55,17 @@ defineProps<{
 
   <div class="min-h-screen bg-background py-8">
     <div class="max-w-2xl mx-auto px-4 space-y-4">
+      <div v-if="photos.length" class="flex snap-x gap-3 overflow-x-auto pb-2">
+        <img
+          v-for="(photo, index) in photos"
+          :key="photo.url"
+          :src="photo.url"
+          :alt="photo.caption || `${vehicle.brand} ${vehicle.model}, foto ${index + 1}`"
+          :loading="index ? 'lazy' : 'eager'"
+          class="h-64 max-w-[85%] shrink-0 snap-start rounded-xl object-cover"
+        />
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle class="text-2xl">{{ vehicle.brand }} {{ vehicle.model }}</CardTitle>

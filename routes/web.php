@@ -5,46 +5,19 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\WorkshopDashboardController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+    return Inertia::render('Welcome');
 });
+
+Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', ['controller' => config('app.controller')]))->name('privacy');
+Route::redirect('/privacy', '/privacidad');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
-
-Route::get('/dashboard/glassmorphism', function () {
-    return Inertia::render('DashboardGlassmorphism', [
-        'vehicles' => [],
-        'alerts' => [],
-        'stats' => [
-            'total_vehicles' => 0,
-            'total_documents' => 0,
-            'pending_alerts' => 0,
-        ],
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard.glassmorphism');
-
-Route::get('/dashboard/minimal', function () {
-    return Inertia::render('DashboardMinimal', [
-        'vehicles' => [],
-        'alerts' => [],
-        'stats' => [
-            'total_vehicles' => 0,
-            'total_documents' => 0,
-            'pending_alerts' => 0,
-        ],
-    ]);
-})->middleware(['auth', 'verified'])->name('dashboard.minimal');
 
 Route::get('/dashboard/stats', [DashboardController::class, 'stats'])
     ->middleware(['auth', 'verified'])
@@ -53,7 +26,6 @@ Route::get('/dashboard/stats', [DashboardController::class, 'stats'])
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
 
     Route::get('/contact', [ContactController::class, 'edit'])->name('contact.edit');

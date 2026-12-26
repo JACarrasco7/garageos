@@ -48,23 +48,23 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
     {
         label: 'Principal',
         items: [
-            { title: 'Dashboard', route: 'dashboard', icon: LayoutDashboard },
-            { title: 'Vehículos', route: 'vehicles.index', icon: Car, tour: 'vehicles' },
+            { title: 'Inicio', route: 'dashboard', icon: LayoutDashboard },
+            { title: 'Mis coches', route: 'vehicles.index', icon: Car, tour: 'vehicles' },
             { title: 'Documentos', route: 'documents.index', icon: Upload, tour: 'documents' },
             { title: 'Mantenimiento', route: 'maintenance.index', icon: Wrench, tour: 'maintenance' },
-            { title: 'Alertas', route: 'alerts.index', icon: Shield, tour: 'alerts' },
-            { title: 'Importar Vehículos', route: 'imports.index', icon: Truck, tour: 'import' },
+            { title: 'Avisos', route: 'alerts.index', icon: Shield, tour: 'alerts' },
+            { title: 'Importar un coche', route: 'imports.index', icon: Truck, tour: 'import' },
             { title: 'Mercado', route: 'listings.index', icon: ShoppingBag, tour: 'marketplace' },
         ],
     },
     {
         label: 'Ayuda',
         items: [
-            { title: 'Preguntas Frecuentes', route: 'help.index', icon: HelpCircle, tour: 'help' },
+            { title: 'Ayuda', route: 'help.index', icon: HelpCircle, tour: 'help' },
         ],
     },
     {
-        label: 'Operación',
+        label: 'Cuenta',
         items: [
             { title: 'Configuración', route: 'profile.edit', icon: Settings },
         ],
@@ -104,7 +104,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
                     <span class="truncate font-bold text-[#0F172A] dark:text-white">GarageOS</span>
-                    <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">Gestión inteligente</span>
+                    <span class="truncate text-xs text-muted-foreground">Gestión inteligente</span>
                 </div>
             </Link>
         </div>
@@ -118,7 +118,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
             >
                 <div
                     v-if="!collapsed"
-                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors text-[#64748B] dark:text-muted-foreground/70"
+                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors text-muted-foreground"
                 >
                     {{ group.label }}
                 </div>
@@ -126,6 +126,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                     <li v-for="item in group.items" :key="item.route">
                         <Link
                             :href="route(item.route)"
+                            @click="emit('navigate')"
                             :data-tour="item.tour"
                             :class="cn(
                                 'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
@@ -195,7 +196,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             <span class="truncate font-semibold text-[#0F172A] dark:text-white">
                                 {{ user?.name || 'Usuario' }}
                             </span>
-                            <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">
+                            <span class="truncate text-xs text-muted-foreground">
                                 {{ user?.email || '' }}
                             </span>
                         </div>
@@ -231,7 +232,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                 <span class="truncate font-semibold text-[#0F172A] dark:text-white">
                                     {{ user?.name || 'Usuario' }}
                                 </span>
-                                <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">
+                                <span class="truncate text-xs text-muted-foreground">
                                     {{ user?.email || '' }}
                                 </span>
                             </div>

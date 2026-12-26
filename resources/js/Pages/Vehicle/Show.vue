@@ -319,7 +319,8 @@ const ecoLabelColors: Record<string, string> = {
       <PageCard v-show="activeTab === 'share'" class="share-tab" title="Enlace para compradores">
         <div class="space-y-4 text-sm">
           <p class="text-muted-foreground">
-            Quien tenga el enlace ve marca, modelo, año, matrícula, km, motor e ITV. Nunca el bastidor,
+            Quien tenga el enlace ve las fotos del coche (no las de averías ni documentos), marca, modelo, año,
+            matrícula, km, motor e ITV. Nunca el bastidor,
             lo que pagaste, los costes ni tus notas.
           </p>
 

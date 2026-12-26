@@ -3,9 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class SuperAdminSeeder extends Seeder
 {
@@ -38,19 +39,19 @@ class SuperAdminSeeder extends Seeder
         // Asignar permisos al SuperAdmin
         $superAdmin->givePermissionTo($stripePermissions);
 
-        // Crear usuario SuperAdmin
-        $user = User::updateOrCreate(
-            ['email' => 'jacararsco@garageos.com'],
-            [
-                'name' => 'Jacar',
-                'email' => 'jacararsco@garageos.com',
-                'password' => bcrypt('admin'),
-                'email_verified_at' => now(),
-            ]
+        // Si ya existe, no se le toca la contraseña.
+        $password = env('SUPERADMIN_PASSWORD') ?: Str::password(20);
+
+        $user = User::firstOrCreate(
+            ['email' => env('SUPERADMIN_EMAIL') ?: 'jacararsco@garageos.com'],
+            ['name' => 'Jacar', 'password' => $password],
         );
 
-        $user->assignRole('superadmin');
+        if ($user->wasRecentlyCreated) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+            $this->command->warn("SuperAdmin creado: {$user->email} / {$password} (apúntala, no se vuelve a mostrar)");
+        }
 
-        $this->command->info('SuperAdmin creado: jacararsco@garageos.com / password: admin');
+        $user->assignRole('superadmin');
     }
 }

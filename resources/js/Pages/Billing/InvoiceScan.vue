@@ -24,7 +24,7 @@ const handleUpload = (event: Event) => {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
         form.invoice = target.files[0];
-        form.post(route('billing.invoices.ocr.store'));
+        form.post(route('billing.invoices.scan.store'));
     }
 };
 </script>

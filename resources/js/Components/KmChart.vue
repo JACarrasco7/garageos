@@ -12,14 +12,15 @@ const PAD = 12
 
 const points = computed(() => {
   const times = props.readings.map((reading) => new Date(reading.date).getTime())
-  const kms = props.readings.map((reading) => reading.km)
+  // La escala la marcan las lecturas buenas; las que no cuadran se quedan en el borde.
+  const kms = props.readings.filter((reading) => reading.consistent).map((reading) => reading.km)
   const [minTime, maxTime] = [Math.min(...times), Math.max(...times)]
   const [minKm, maxKm] = [Math.min(...kms), Math.max(...kms)]
 
   return props.readings.map((reading, index) => ({
     ...reading,
     x: PAD + ((times[index] - minTime) / (maxTime - minTime || 1)) * (WIDTH - PAD * 2),
-    y: HEIGHT - PAD - ((reading.km - minKm) / (maxKm - minKm || 1)) * (HEIGHT - PAD * 2),
+    y: HEIGHT - PAD - Math.min(1, Math.max(0, (reading.km - minKm) / (maxKm - minKm || 1))) * (HEIGHT - PAD * 2),
   }))
 })
 

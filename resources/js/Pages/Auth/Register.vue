@@ -104,7 +104,7 @@ const submit = () => {
                             Acepto la política de privacidad y el tratamiento de mis datos
                         </Label>
                         <p class="text-xs text-muted-foreground">
-                            Consulta nuestra <a href="/privacy" class="text-primary hover:underline">política de privacidad</a>
+                            Consulta nuestra <a href="/privacidad" target="_blank" class="text-primary hover:underline">política de privacidad</a>
                         </p>
                     </div>
                 </div>

@@ -8,8 +8,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-data', [DataExportController::class, 'index'])->name('data-export.index');
     Route::get('/data-export', [DataExportController::class, 'export'])->name('data-export.export');
     Route::get('/data-export/{file}', [DataExportController::class, 'download'])->name('data-export.download');
+    Route::get('/garages', [GarageController::class, 'index'])->name('garages.index');
+    Route::post('/garages', [GarageController::class, 'store'])->name('garages.store');
+    Route::get('/garages/{garage}', [GarageController::class, 'show'])->name('garages.show');
+    Route::put('/garages/{garage}', [GarageController::class, 'update'])->name('garages.update');
+    Route::delete('/garages/{garage}', [GarageController::class, 'destroy'])->name('garages.destroy');
     Route::delete('/account', [DataExportController::class, 'deleteAccount'])->name('account.delete');
 });
-
-Route::get('/garages', [GarageController::class, 'index'])->name('garages.index');
-Route::get('/garages/{garage}', [GarageController::class, 'show'])->name('garages.show');

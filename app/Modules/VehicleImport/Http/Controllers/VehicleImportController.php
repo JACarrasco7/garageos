@@ -4,6 +4,7 @@ namespace App\Modules\VehicleImport\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\VehicleImport\Actions\AdvanceImportStepAction;
+use App\Modules\VehicleImport\Actions\GenerateImportSummaryAction;
 use App\Modules\VehicleImport\Actions\ImportCertificateAction;
 use App\Modules\VehicleImport\Actions\ImportValuationAction;
 use App\Modules\VehicleImport\Actions\UploadImportDocumentAction;
@@ -80,6 +81,13 @@ class VehicleImportController extends Controller
         ]);
 
         return redirect()->route('import.wizard', $import->id);
+    }
+
+    public function show(VehicleImport $import): RedirectResponse
+    {
+        $this->authorize('view', $import);
+
+        return redirect()->route('import.wizard', $import);
     }
 
     public function wizard(VehicleImport $import): Response
@@ -310,7 +318,7 @@ class VehicleImportController extends Controller
     {
         $this->authorize('view', $import);
 
-        $action = new \App\Modules\VehicleImport\Actions\GenerateImportSummaryAction;
+        $action = new GenerateImportSummaryAction;
         $path = $action->execute($import);
 
         return Storage::disk('public')->download(

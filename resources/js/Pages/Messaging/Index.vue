@@ -38,7 +38,7 @@ interface Conversation {
 }
 
 const page = usePage()
-const auth = computed(() => page.props.auth as { id: number })
+const auth = computed(() => page.props.auth.user)
 
 const conversations = ref<Conversation[]>([])
 const searchQuery = ref('')

@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import 'vue-sonner/style.css'
 import { Toaster } from '@/Components/ui/sonner'
 
-const page = usePage<{ flash?: { success: string | null; error: string | null } }>()
+const page = usePage()
 
 // El objeto flash es nuevo en cada visita, así que dos avisos iguales seguidos también se ven.
 watch(

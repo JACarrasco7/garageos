@@ -17,7 +17,7 @@ class SubscriptionMiddleware
 
         if (! $user->hasFeature($feature)) {
             return redirect()->route('subscription.index')
-                ->with('error', "Necesitas un plan superior para acceder a esta funcionalidad.");
+                ->with('error', 'Necesitas un plan superior para acceder a esta funcionalidad.');
         }
 
         return $next($request);

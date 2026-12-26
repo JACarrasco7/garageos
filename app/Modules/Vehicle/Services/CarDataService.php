@@ -27,7 +27,9 @@ class CarDataService
             try {
                 $ctx = stream_context_create(['http' => ['timeout' => 10]]);
                 $body = @file_get_contents(self::NHTSA_BASE_URL."/DecodeVin/{$vin}?format=json", false, $ctx);
-                if (!$body) return null;
+                if (! $body) {
+                    return null;
+                }
 
                 $data = json_decode($body, true);
                 $parsed = $this->parseNhtsaResponse($data);
@@ -217,6 +219,7 @@ class CarDataService
         // Capitalizar primera letra, resto minúscula (pero mantener siglas como ID.)
         $parts = explode(' ', $model);
         $parts = array_map(fn ($p) => strtoupper($p) === $p ? ucfirst(strtolower($p)) : $p, $parts);
+
         return implode(' ', $parts);
     }
 
@@ -237,7 +240,7 @@ class CarDataService
                 'Make' => $parsed['brand'] = $value,
                 'Model' => $parsed['model'] = $value,
                 'Model Year' => $parsed['year'] = (int) $value,
-                'Engine Model' => $parsed['engine'] = !empty($value) ? $value : ($parsed['engine'] ?? ''),
+                'Engine Model' => $parsed['engine'] = ! empty($value) ? $value : ($parsed['engine'] ?? ''),
                 'Engine Cylinders' => $parsed['cylinders'] = (int) $value,
                 'Displacement (CCM)' => $parsed['engine_cc'] = (int) str_replace(' CC', '', $value),
                 'Engine Power (kW)' => $parsed['power_kw'] = (int) $value,

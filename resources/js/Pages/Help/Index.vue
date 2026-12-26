@@ -1,126 +1,91 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import WebLayout from '@/layouts/WebLayout.vue';
-import PageCard from '@/Components/PageCard.vue';
-import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { HelpCircle, Car, FileText, Shield, Truck, Euro } from 'lucide-vue-next';
+import { Head } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
+import PageCard from '@/Components/PageCard.vue'
 
-const faqs = [
-    {
-        category: 'Compras',
-        icon: Car,
-        items: [
-            {
-                question: '¿Cómo funciona el proceso de importación?',
-                answer: 'El proceso consta de 6 pasos: compra en Alemania, transporte, ITV, impuestos, DGT y matrícula. Cada paso se completa con documentos que subes al sistema.',
-            },
-            {
-                question: '¿Qué documentos necesito para importar?',
-                answer: 'Factura original, certificado de importación, ITV, documentación de seguros y papeles del vendedor.',
-            },
-        ],
-    },
-    {
-        category: 'Pagos',
-        icon: Euro,
-        items: [
-            {
-                question: '¿Cuándo se paga cada hito?',
-                answer: '20% al firmar el contrato, 50% al certificar la compra, 30% al entregar el vehículo.',
-            },
-            {
-                question: '¿Cómo funciona la protección de pagos?',
-                answer: 'Los pagos se retienen hasta que se completa cada hito. El último pago se libera solo cuando confirms recepción.',
-            },
-        ],
-    },
-    {
-        category: 'Documentos',
-        icon: FileText,
-        items: [
-            {
-                question: '¿Cómo subo los documentos?',
-                answer: 'Puedes subir fotos de la factura, ITV y otros documentos directamente desde el wizard.',
-            },
-            {
-                question: '¿Los documentos se almacenan de forma segura?',
-                answer: 'Sí, todos los documentos se cifran y almacenan en servidores seguros con acceso restringido.',
-            },
-        ],
-    },
-    {
-        category: 'Seguridad',
-        icon: Shield,
-        items: [
-            {
-                question: '¿Es seguro el sistema?',
-                answer: 'Sí, utilizamos encriptación de nivel bancario y verificación de identidad.',
-            },
-            {
-                question: '¿Qué pasa si hay un problema?',
-                answer: 'Tienes acceso a soporte 24/7 y un sistema de disputas para resolver incidencias.',
-            },
-        ],
-    },
-];
-
-const openItem = ref<string | null>(null);
+const groups = [
+  {
+    title: 'Empezar',
+    items: [
+      {
+        question: '¿Cómo doy de alta un coche?',
+        answer: 'En «Mis coches», pulsa «Añadir». Con marca, modelo, año, matrícula y kilómetros basta. El resto lo puedes completar después.',
+      },
+      {
+        question: '¿Puedo traer varios coches de golpe?',
+        answer: 'Sí, con un fichero CSV con matrícula, marca, modelo, año, combustible y kilómetros. Lo repetido o incompleto se salta.',
+      },
+    ],
+  },
+  {
+    title: 'Mantenimiento y avisos',
+    items: [
+      {
+        question: '¿Qué pasa cuando apunto un cambio de aceite?',
+        answer: 'Se guarda en el historial y se prepara el aviso del siguiente: a los 10.000 km o a los 12 meses, lo que llegue antes. Puedes cambiarlo en la pestaña «Avisos» del coche.',
+      },
+      {
+        question: '¿Quién calcula la fecha de la ITV?',
+        answer: 'La app la estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.',
+      },
+      {
+        question: '¿Por qué dice que unos kilómetros no cuadran?',
+        answer: 'Porque hay una lectura mayor que otra posterior. Suele ser un número mal escrito: corrígelo en el mantenimiento o borra la lectura en «Kilómetros».',
+      },
+    ],
+  },
+  {
+    title: 'Vender el coche',
+    items: [
+      {
+        question: '¿Qué ve quien abre mi enlace?',
+        answer: 'Las fotos del coche (no las de averías ni documentos), marca, modelo, año, matrícula, kilómetros, motor e ITV. Si tú quieres, también el historial y las facturas. Nunca el bastidor, los costes, lo que pagaste, tus gastos ni tus notas.',
+      },
+      {
+        question: '¿Puedo cortar el acceso?',
+        answer: 'Sí. En «Compartir», oculta el historial o crea un enlace nuevo: el anterior deja de funcionar al momento.',
+      },
+      {
+        question: '¿Está verificado el historial?',
+        answer: 'No por un tercero. Lo introduce el dueño, y por eso el enlace dice qué trabajos tienen factura y si los kilómetros van en orden.',
+      },
+      {
+        question: '¿Y cuando lo venda?',
+        answer: 'En «Compartir» puedes crear un enlace de traspaso. El comprador lo acepta con su cuenta y recibe el coche con su historial. Tus gastos, notas y seguro se borran.',
+      },
+    ],
+  },
+  {
+    title: 'Tus datos',
+    items: [
+      {
+        question: '¿Quién puede ver mis documentos?',
+        answer: 'Solo tú, con tu sesión iniciada. Las facturas de mantenimiento también se ven en tu enlace, pero solo si activas esa opción.',
+      },
+      {
+        question: '¿Me puedo llevar mis datos o borrarlos?',
+        answer: 'Sí. En «Configuración», en «Mis datos», descargas un ZIP con todo o borras la cuenta con sus coches y ficheros.',
+      },
+    ],
+  },
+]
 </script>
 
 <template>
-    <WebLayout>
-        <template #header>
-            Ayuda y Preguntas Frecuentes
-        </template>
+  <Head title="Ayuda" />
 
-        <div class="max-w-4xl mx-auto py-8">
-            <div class="flex items-center gap-3 mb-6">
-                <HelpCircle class="w-8 h-8 text-primary" />
-                <h1 class="text-2xl font-bold">Preguntas Frecuentes</h1>
-            </div>
+  <WebLayout>
+    <template #header>Ayuda</template>
 
-            <p class="text-muted-foreground mb-8">
-                Encuentra respuestas a las preguntas más comunes sobre importaciones de vehículos.
-            </p>
-
-            <div class="space-y-6">
-                <PageCard v-for="(category, cIdx) in faqs" :key="cIdx">
-                    <template #title>
-                        <CardHeader class="pb-3">
-                            <CardTitle class="flex items-center gap-3 text-lg">
-                                <component :is="category.icon" class="w-5 h-5 text-primary" />
-                                {{ category.category }}
-                            </CardTitle>
-                        </CardHeader>
-                    </template>
-                    <CardContent>
-                        <div class="space-y-4">
-                            <div v-for="(item, iIdx) in category.items" :key="iIdx" class="border-b last:border-0 pb-4 last:pb-0">
-                                <h3 class="font-medium mb-2">{{ item.question }}</h3>
-                                <p class="text-sm text-muted-foreground">{{ item.answer }}</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </PageCard>
-            </div>
-
-            <PageCard class="mt-8">
-                <template #title>
-                    <CardHeader>
-                        <CardTitle>Contacto</CardTitle>
-                    </CardHeader>
-                </template>
-                <CardContent>
-                    <p class="text-muted-foreground mb-4">
-                        ¿No encuentras lo que buscas? Contáctanos directamente.
-                    </p>
-                    <div class="space-y-2 text-sm">
-                        <p><strong>Email:</strong> soporte@garageos.com</p>
-                        <p><strong>Teléfono:</strong> 600 000 000</p>
-                        <p><strong>Horario:</strong> Lunes-Viernes 9:00-18:00</p>
-                    </div>
-                </CardContent>
-            </PageCard>
+    <div class="mx-auto max-w-3xl space-y-6">
+      <PageCard v-for="group in groups" :key="group.title" :title="group.title">
+        <div class="divide-y divide-border">
+          <details v-for="item in group.items" :key="item.question" class="group py-3">
+            <summary class="cursor-pointer font-medium text-foreground">{{ item.question }}</summary>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{{ item.answer }}</p>
+          </details>
         </div>
-    </WebLayout>
+      </PageCard>
+    </div>
+  </WebLayout>
 </template>

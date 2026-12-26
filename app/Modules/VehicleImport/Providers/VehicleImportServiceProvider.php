@@ -55,6 +55,13 @@ class VehicleImportServiceProvider extends ServiceProvider
         );
 
         Route::middleware(['web', 'auth'])->group(function () {
+            // Calculadora fiscal de importación. Va antes de /imports/{import}, que si no se la come.
+            Route::get('/imports/calculator', [ImportCalculationController::class, 'index'])->name('imports.calculator.index');
+            Route::post('/imports/calculator/preview', [ImportCalculationController::class, 'preview'])->name('imports.calculator.preview');
+            Route::post('/imports/calculator', [ImportCalculationController::class, 'store'])->name('imports.calculator.store');
+            Route::get('/imports/calculator/{calculation}', [ImportCalculationController::class, 'show'])->name('imports.calculator.show');
+            Route::delete('/imports/calculator/{calculation}', [ImportCalculationController::class, 'destroy'])->name('imports.calculator.destroy');
+
             // Rutas existentes del proceso de importación
             Route::get('/imports', [VehicleImportController::class, 'index'])->name('imports.index');
             Route::get('/imports/create', [VehicleImportController::class, 'create'])->name('imports.create');
@@ -63,7 +70,6 @@ class VehicleImportServiceProvider extends ServiceProvider
             Route::get('/imports/{import}/wizard', [VehicleImportController::class, 'wizard'])->name('import.wizard');
             Route::post('/imports/{import}/upload', [VehicleImportController::class, 'uploadDocument'])->name('import.upload');
             Route::patch('/imports/{import}/step', [VehicleImportController::class, 'updateStep'])->name('import.update-step');
-            Route::post('/imports/{import}/process', [VehicleImportController::class, 'process'])->name('imports.process');
             Route::delete('/imports/documents/{document}', [ImportDocumentController::class, 'destroy'])->name('import.documents.destroy');
             Route::get('/imports/{import}/valuation', [VehicleImportController::class, 'valuation'])->name('import.valuation');
             Route::post('/imports/{import}/certificate', [VehicleImportController::class, 'generateCertificate'])->name('import.certificate');
@@ -87,13 +93,6 @@ class VehicleImportServiceProvider extends ServiceProvider
 
             // VIN Decoder API
             Route::post('/vin/decode', [VinDecoderController::class, 'decode'])->name('vin.decode');
-
-            // Calculadora fiscal de importación
-            Route::get('/imports/calculator', [ImportCalculationController::class, 'index'])->name('imports.calculator.index');
-            Route::post('/imports/calculator/preview', [ImportCalculationController::class, 'preview'])->name('imports.calculator.preview');
-            Route::post('/imports/calculator', [ImportCalculationController::class, 'store'])->name('imports.calculator.store');
-            Route::get('/imports/calculator/{calculation}', [ImportCalculationController::class, 'show'])->name('imports.calculator.show');
-            Route::delete('/imports/calculator/{calculation}', [ImportCalculationController::class, 'destroy'])->name('imports.calculator.destroy');
 
             // Scraping Mobile.de
             Route::post('/imports/scrape/mobile-de', [ImportCalculationController::class, 'scrapeMobileDe'])->name('imports.scrape.mobile-de');

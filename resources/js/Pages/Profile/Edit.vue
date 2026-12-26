@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import WebLayout from '@/layouts/WebLayout.vue';
-import DeleteUserForm from './Partials/DeleteUserForm.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import { Button } from '@/Components/ui/button';
 import PageCard from '@/Components/PageCard.vue';
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { User, Lock, Trash2 } from 'lucide-vue-next';
+import { User, Lock, Download } from 'lucide-vue-next';
 
 defineProps<{
     mustVerifyEmail?: boolean;
@@ -64,15 +64,20 @@ defineProps<{
             <PageCard>
                 <template #title>
                     <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold text-destructive">
-                            <Trash2 class="h-5 w-5" />
-                            Eliminar cuenta
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Download class="h-5 w-5" />
+                            Mis datos
                         </CardTitle>
                     </CardHeader>
                 </template>
 
                 <CardContent>
-                    <DeleteUserForm />
+                    <p class="mb-4 text-sm text-muted-foreground">
+                        Descarga una copia de todo lo que has guardado o borra tu cuenta.
+                    </p>
+                    <Button as-child variant="outline">
+                        <Link :href="route('data-export.index')">Ver opciones</Link>
+                    </Button>
                 </CardContent>
             </PageCard>
         </div>

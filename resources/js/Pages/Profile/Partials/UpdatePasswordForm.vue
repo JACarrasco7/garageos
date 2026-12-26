@@ -36,20 +36,9 @@ const updatePassword = () => {
 
 <template>
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-foreground">
-                Update Password
-            </h2>
-
-            <p class="mt-1 text-sm text-muted-foreground">
-                Ensure your account is using a long, random password to stay
-                secure.
-            </p>
-        </header>
-
-        <form @submit.prevent="updatePassword" class="mt-6 space-y-6">
+        <form @submit.prevent="updatePassword" class="space-y-6">
             <div>
-                <Label for="current_password">Current Password</Label>
+                <Label for="current_password">Contraseña actual</Label>
 
                 <Input
                     id="current_password"
@@ -64,7 +53,7 @@ const updatePassword = () => {
             </div>
 
             <div>
-                <Label for="password">New Password</Label>
+                <Label for="password">Contraseña nueva</Label>
 
                 <Input
                     id="password"
@@ -79,7 +68,7 @@ const updatePassword = () => {
             </div>
 
             <div>
-                <Label for="password_confirmation">Confirm Password</Label>
+                <Label for="password_confirmation">Repite la contraseña nueva</Label>
 
                 <Input
                     id="password_confirmation"
@@ -93,7 +82,7 @@ const updatePassword = () => {
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="form.processing">Save</Button>
+                <Button :disabled="form.processing">Guardar</Button>
 
                 <Transition
                     enter-active-class="transition ease-in-out"
@@ -105,7 +94,7 @@ const updatePassword = () => {
                         v-if="form.recentlySuccessful"
                         class="text-sm text-muted-foreground"
                     >
-                        Saved.
+                        Guardado.
                     </p>
                 </Transition>
             </div>

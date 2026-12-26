@@ -4,7 +4,8 @@ import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import MobileFab from '@/Components/mobile/MobileFab.vue';
 import { Head, Link } from '@inertiajs/vue3';
-import { Car, Wrench, FileText, Bell, TrendingUp } from 'lucide-vue-next';
+import { Car, Wrench, FileText, Bell } from 'lucide-vue-next';
+import { formatKm } from '@/lib/format';
 
 interface Vehicle {
   id: number;
@@ -53,13 +54,13 @@ defineProps<{
             <Car class="h-6 w-6 text-primary" />
           </div>
           <div class="flex-1">
-            <p class="text-sm text-muted-foreground">Vehículos registrados</p>
+            <p class="text-sm text-muted-foreground">Mis coches</p>
             <p class="text-2xl font-bold text-foreground">{{ vehicles.length }}</p>
           </div>
         </div>
       </MobileCard>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-3 gap-3">
         <MobileCard class="p-3 text-center">
           <Wrench class="h-5 w-5 text-muted-foreground mx-auto mb-1" />
           <p class="text-xs text-muted-foreground">Mantenimiento</p>
@@ -74,21 +75,15 @@ defineProps<{
 
         <MobileCard class="p-3 text-center">
           <Bell class="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-          <p class="text-xs text-muted-foreground">Alertas</p>
+          <p class="text-xs text-muted-foreground">Avisos</p>
           <p class="text-lg font-bold text-foreground">{{ alertsCount }}</p>
-        </MobileCard>
-
-        <MobileCard class="p-3 text-center">
-          <TrendingUp class="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-          <p class="text-xs text-muted-foreground">Coste/Km</p>
-          <p class="text-lg font-bold text-foreground">-- €</p>
         </MobileCard>
       </div>
 
       <MobileCard class="p-4">
-        <h3 class="font-semibold text-foreground mb-3">Vehículos recientes</h3>
+        <h3 class="font-semibold text-foreground mb-3">Tus coches</h3>
         <div v-if="vehicles.length === 0" class="text-center py-4">
-          <p class="text-sm text-muted-foreground">No tienes vehículos registrados</p>
+          <p class="text-sm text-muted-foreground">Todavía no has añadido ningún coche</p>
         </div>
         <div v-else class="space-y-2">
           <Link
@@ -99,7 +94,7 @@ defineProps<{
           >
             <div>
               <p class="font-medium text-foreground">{{ vehicle.brand }} {{ vehicle.model }}</p>
-              <p class="text-xs text-muted-foreground">{{ vehicle.plate }} · {{ vehicle.current_km.toLocaleString() }} km</p>
+              <p class="text-xs text-muted-foreground">{{ vehicle.plate }} · {{ formatKm(vehicle.current_km) }}</p>
             </div>
           </Link>
         </div>

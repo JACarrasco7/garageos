@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Modules;
 
-use App\Models\User;
 use App\Modules\VehicleImport\Models\VehicleImportOffer;
 use App\Modules\VehicleImport\Models\VehicleImportRequest;
 use Tests\TestCase;

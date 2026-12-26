@@ -80,7 +80,7 @@ class VehicleDatabaseController extends Controller
     {
         $db = $this->datasetService->getDatabase();
 
-        if (!isset($db[$brand][$model])) {
+        if (! isset($db[$brand][$model])) {
             return response()->json(['error' => 'Model not found'], 404);
         }
 
@@ -114,20 +114,6 @@ class VehicleDatabaseController extends Controller
         }
 
         return response()->json($modelData);
-    }
-
-    /**
-     * Get manuals and maintenance data for a model
-     */
-    public function getManuals(string $brand, string $model): JsonResponse
-    {
-        $manuals = $this->datasetService->getManuals($brand, $model);
-
-        if (empty($manuals)) {
-            return response()->json(['error' => 'Manuals not found'], 404);
-        }
-
-        return response()->json($manuals);
     }
 
     /**

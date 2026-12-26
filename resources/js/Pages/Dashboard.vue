@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { Link, usePage } from "@inertiajs/vue3";
 import WebLayout from "@/layouts/WebLayout.vue";
 import { Head } from "@inertiajs/vue3";
 import { Badge } from "@/Components/ui/badge";
@@ -43,6 +44,8 @@ defineProps<{
         pending_alerts: number;
     };
 }>();
+
+const firstName = computed(() => usePage().props.auth.user?.name.split(" ")[0] ?? "");
 </script>
 
 <template>
@@ -52,7 +55,7 @@ defineProps<{
         <template #header>
             <div class="flex items-center gap-3">
                 <div class="h-8 w-1 rounded-full bg-[#22C55E] shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
-                <h1 class="text-xl font-bold text-[#0F172A] dark:text-white tracking-tight">Dashboard</h1>
+                <h1 class="text-xl font-bold text-[#0F172A] dark:text-white tracking-tight">Inicio</h1>
             </div>
         </template>
 
@@ -65,18 +68,17 @@ defineProps<{
                     Panel Principal
                 </p>
                 <h1 class="mt-1 text-3xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-                    Hola, conductor
+                    Hola, {{ firstName }}
                 </h1>
-                <p class="text-[#64748B] dark:text-muted-foreground text-sm mt-1">
+                <p class="text-muted-foreground text-sm mt-1">
                     {{ vehicles?.length ?? 0 }}
                     {{ (vehicles?.length ?? 0) === 1 ? "vehículo registrado" : "vehículos registrados" }}
-                    · vista general de tu flota
                 </p>
             </div>
             <Button as-child class="inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold bg-[#0A3A2F] text-white hover:bg-[#0A3A2F]/90 border border-[#0A3A2F]/20 backdrop-blur-md shadow-[0_8px_32px_0_rgba(10,58,47,0.15)] hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.2)] transition-all duration-300 dark:bg-[#0A3A2F] dark:text-white dark:hover:bg-[#0A3A2F]/90 dark:shadow-[0_8px_32px_0_rgba(10,58,47,0.3)] dark:hover:shadow-[0_8px_32px_0_rgba(10,58,47,0.4)] dark:border dark:border-[#0A3A2F]/20 dark:backdrop-blur-md dark:transition-all dark:duration-300">
                 <Link :href="route('vehicles.wizard')">
                     <Plus class="h-5 w-5" />
-                    Añadir vehículo
+                    Añadir coche
                 </Link>
             </Button>
         </div>
@@ -84,7 +86,7 @@ defineProps<{
         <!-- KPI Glass Grid - Heritage Glass Cards -->
         <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
             <StatCard
-                title="Vehículos"
+                title="Coches"
                 :value="stats?.total_vehicles ?? 0"
                 :icon="Car"
                 accent="primary"
@@ -99,7 +101,7 @@ defineProps<{
                 description="ITV, seguro, permiso de circulación"
             />
             <StatCard
-                title="Alertas pendientes"
+                title="Avisos pendientes"
                 :value="stats?.pending_alerts ?? 0"
                 :icon="Bell"
                 accent="destructive"
@@ -116,7 +118,7 @@ defineProps<{
                 <div class="p-6 flex flex-col h-full">
                     <div class="flex flex-row items-center justify-between pb-4">
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-                            Mis Vehículos
+                            Mis coches
                         </h3>
                         <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-muted dark:hover:bg-white/5 text-foreground dark:text-foreground">
                             <Link :href="route('vehicles.index')" class="flex items-center gap-1.5">
@@ -129,7 +131,7 @@ defineProps<{
                         <EmptyState
                             v-if="!vehicles?.length"
                             :icon="Car"
-                            title="Aún no tienes vehículos"
+                            title="Aún no tienes coches"
                             description="Registra tu primer vehículo para empezar a llevar el control de mantenimiento, alertas y documentos."
                             action-label="Añadir primer vehículo"
                             :action-href="route('vehicles.create')"
@@ -150,7 +152,7 @@ defineProps<{
                                         <p class="font-bold text-lg text-[#0F172A] dark:text-white group-hover:text-[#0A3A2F] dark:group-hover:text-[#22C55E] transition-colors">
                                             {{ vehicle.brand }} {{ vehicle.model }}
                                         </p>
-                                        <p class="text-sm text-[#64748B] dark:text-muted-foreground">
+                                        <p class="text-sm text-muted-foreground">
                                             {{ vehicle.year }} · {{ vehicle.plate }}
                                         </p>
                                     </div>
@@ -158,9 +160,9 @@ defineProps<{
                                 <div class="flex items-center gap-4">
                                     <div class="text-right">
                                         <p class="text-lg font-bold tabular-nums text-[#0F172A] dark:text-white">
-                                            {{ vehicle.current_km.toLocaleString() }}
+                                            {{ vehicle.current_km.toLocaleString('es-ES') }}
                                         </p>
-                                        <p class="text-xs uppercase tracking-wider text-[#64748B] dark:text-muted-foreground">km</p>
+                                        <p class="text-xs uppercase tracking-wider text-muted-foreground">km</p>
                                     </div>
                                     <Badge :variant="vehicle.is_active ? 'default' : 'secondary'" class="bg-[#22C55E]/10 text-[#0A3A2F] dark:text-[#22C55E] border-[#22C55E]/20">
                                         {{ vehicle.is_active ? 'Activo' : 'Inactivo' }}
@@ -178,7 +180,7 @@ defineProps<{
                 <div class="p-6 flex flex-col h-full">
                     <div class="flex flex-row items-center justify-between pb-4">
                         <h3 class="text-xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-                            Alertas recientes
+                            Lo que toca ahora
                         </h3>
                         <Button as-child variant="ghost" size="sm" class="rounded-xl hover:bg-muted dark:hover:bg-white/5 text-foreground dark:text-foreground">
                             <Link :href="route('alerts.index' as any)" class="flex items-center gap-1.5">
@@ -192,7 +194,7 @@ defineProps<{
                             v-if="!alerts?.length"
                             :icon="Calendar"
                             title="¡Todo al día!"
-                            description="No tienes alertas pendientes. Tu flota está en perfecto estado."
+                            description="Ningún aviso toca todavía."
                             compact
                         />
                         <div v-else class="space-y-3">
@@ -213,7 +215,7 @@ defineProps<{
                                             {{ alert.type }}
                                         </Badge>
                                     </div>
-                                    <p class="text-sm text-[#64748B] dark:text-muted-foreground">
+                                    <p class="text-sm text-muted-foreground">
                                         {{ alert.body }}
                                     </p>
                                 </div>

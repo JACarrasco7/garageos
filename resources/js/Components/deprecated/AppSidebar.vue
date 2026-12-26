@@ -113,7 +113,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
                     <span class="truncate font-bold text-[#0F172A] dark:text-white">GarageOS</span>
-                    <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">Gestión inteligente</span>
+                    <span class="truncate text-xs text-muted-foreground">Gestión inteligente</span>
                 </div>
             </Link>
         </div>
@@ -126,7 +126,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 :class="gi > 0 ? 'mt-6' : ''">
                 <div
                     v-if="!collapsed"
-                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors text-[#64748B] dark:text-muted-foreground/70">
+                    class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider transition-colors text-muted-foreground">
                     {{ group.label }}
                 </div>
                 <ul class="flex flex-col gap-1">
@@ -201,7 +201,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             <span class="truncate font-semibold text-[#0F172A] dark:text-white">
                                 {{ user?.name || 'Usuario' }}
                             </span>
-                            <span class="truncate text-xs text-[#64748B] dark:text-muted-foreground">
+                            <span class="truncate text-xs text-muted-foreground">
                                 {{ user?.email || '' }}
                             </span>
                         </div>

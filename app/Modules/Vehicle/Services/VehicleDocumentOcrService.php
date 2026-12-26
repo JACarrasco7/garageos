@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 class VehicleDocumentOcrService
 {
     protected ?string $apiKey;
+
     protected string $apiUrl = 'https://api.ocr.space/parse/image';
 
     public function __construct()
@@ -17,7 +18,7 @@ class VehicleDocumentOcrService
 
     public function extractVehicleData(string $imagePath): array
     {
-        if (!$this->apiKey) {
+        if (! $this->apiKey) {
             return $this->extractLocal($imagePath);
         }
 
@@ -34,8 +35,9 @@ class VehicleDocumentOcrService
                 'OCREngine' => '2',
             ]);
 
-            if (!$response->successful()) {
+            if (! $response->successful()) {
                 Log::warning('OCR.space error: '.$response->body());
+
                 return $this->extractLocal($imagePath);
             }
 
@@ -55,6 +57,7 @@ class VehicleDocumentOcrService
             return $this->parseVehicleText($text);
         } catch (\Exception $e) {
             Log::error('OCR.space exception: '.$e->getMessage());
+
             return $this->extractLocal($imagePath);
         }
     }
@@ -62,6 +65,7 @@ class VehicleDocumentOcrService
     protected function extractLocal(string $imagePath): array
     {
         $text = $this->extractTextFromImage($imagePath);
+
         return $this->parseVehicleText($text);
     }
 
@@ -138,6 +142,7 @@ class VehicleDocumentOcrService
         if (preg_match('/([A-Z][a-z]+\s*\d+[A-Z]?)/i', $text, $matches)) {
             return $matches[1];
         }
+
         return null;
     }
 
@@ -146,6 +151,7 @@ class VehicleDocumentOcrService
         if (preg_match('/\b(19|20)\d{2}\b/', $text, $matches)) {
             return (int) $matches[0];
         }
+
         return null;
     }
 
@@ -154,6 +160,7 @@ class VehicleDocumentOcrService
         if (preg_match('/(\d{1,3}(?:\.\d{3})*\s*(?:km|kilómetros))/i', $text, $matches)) {
             return (int) str_replace('.', '', str_replace('km', '', $matches[0]));
         }
+
         return null;
     }
 
@@ -167,6 +174,7 @@ class VehicleDocumentOcrService
                 return "{$matches[3]}-{$matches[2]}-{$matches[1]}";
             }
         }
+
         return null;
     }
 
@@ -178,6 +186,7 @@ class VehicleDocumentOcrService
                 return $fuel;
             }
         }
+
         return null;
     }
 
@@ -186,13 +195,19 @@ class VehicleDocumentOcrService
         if (preg_match('/(\d+)\s*(?:CV|HP|kW)/i', $text, $matches)) {
             return (int) $matches[1];
         }
+
         return null;
     }
 
     protected function extractGearbox(string $text): ?string
     {
-        if (str_contains($text, 'manual')) return 'manual';
-        if (str_contains($text, 'automático') || str_contains($text, 'automatic')) return 'automatico';
+        if (str_contains($text, 'manual')) {
+            return 'manual';
+        }
+        if (str_contains($text, 'automático') || str_contains($text, 'automatic')) {
+            return 'automatico';
+        }
+
         return null;
     }
 
@@ -201,6 +216,7 @@ class VehicleDocumentOcrService
         if (preg_match('/(\d+)\s*g\/km.*CO2/i', $text, $matches)) {
             return (int) $matches[1];
         }
+
         return null;
     }
 
@@ -221,6 +237,7 @@ class VehicleDocumentOcrService
         if (preg_match('/total\s*[:\-]?\s*(\d+[,\.]\d{2})/i', $text, $matches)) {
             return (float) str_replace(',', '.', $matches[1]);
         }
+
         return null;
     }
 
@@ -231,8 +248,10 @@ class VehicleDocumentOcrService
         }
         if (preg_match('/(\d{2}\/\d{2}\/\d{4})/i', $text, $matches)) {
             $parts = explode('/', $matches[1]);
+
             return "{$parts[2]}-{$parts[1]}-{$parts[0]}";
         }
+
         return null;
     }
 
@@ -244,6 +263,7 @@ class VehicleDocumentOcrService
         if (preg_match('/VAT\s*[:\-]?\s*([A-Z]{2}\d{9,10})/i', $text, $matches)) {
             return $matches[1];
         }
+
         return null;
     }
 
@@ -252,6 +272,7 @@ class VehicleDocumentOcrService
         if (preg_match('/vendedor\s*[:\-]?\s*(.+)/i', $text, $matches)) {
             return trim($matches[1]);
         }
+
         return null;
     }
 }

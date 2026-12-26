@@ -78,9 +78,16 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Responsable de los datos personales. Se muestra en la página de privacidad.
+    'controller' => [
+        'name' => env('LEGAL_CONTROLLER_NAME'),
+        'email' => env('LEGAL_CONTROLLER_EMAIL'),
+    ],
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    // Todos los textos de la app están en español: no depende del entorno.
+    'locale' => 'es',
+
+    'fallback_locale' => 'es',
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

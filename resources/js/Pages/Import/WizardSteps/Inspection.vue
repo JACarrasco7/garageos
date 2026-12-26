@@ -26,11 +26,9 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const emit = defineEmits(['step-completed', 'inspection-rejected'])
+const emit = defineEmits(['step-completed'])
 
 const fileInput = ref<HTMLInputElement | null>(null)
-const showRejectModal = ref(false)
-const rejectReason = ref('')
 const activeTab = ref('general')
 
 const openLink = (url: string) => {
@@ -151,15 +149,6 @@ const handleFileUpload = (category: string, event: Event) => {
 
 const removePhoto = (category: string, index: number) => {
   form.photos[category as keyof typeof form.photos] = form.photos[category as keyof typeof form.photos].filter((_, i) => i !== index)
-}
-
-const handleReject = () => {
-  if (!canReject.value) return
-  emit('inspection-rejected', {
-    reason: rejectReason.value,
-    notes: form.inspection_notes
-  })
-  showRejectModal.value = false
 }
 
 const submit = () => {
@@ -489,15 +478,6 @@ const submit = () => {
       >
         {{ uploading ? 'Procesando...' : 'Aprobar Inspección y Continuar' }}
       </Button>
-
-      <!-- Reject Button -->
-      <Button
-        variant="destructive"
-        :disabled="!canReject"
-        @click="showRejectModal = true"
-      >
-        Rechazar Inspección
-      </Button>
     </div>
 
     <!-- Validation Summary -->
@@ -535,51 +515,5 @@ const submit = () => {
         </div>
       </CardContent>
     </Card>
-
-    <!-- Reject Modal -->
-    <div v-if="showRejectModal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <Card class="w-full max-w-md">
-        <CardHeader>
-          <CardTitle class="text-red-600">Rechazar Inspección</CardTitle>
-          <CardDescription>
-            Esta acción procesará el reembolso según la política vigente
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <Alert class="bg-amber-50 border-amber-200 dark:bg-amber-950 dark:border-amber-800">
-            <AlertTriangle class="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            <AlertTitle class="text-amber-900 dark:text-amber-100 text-sm">Política de Reembolso</AlertTitle>
-            <AlertDescription class="text-amber-800 dark:text-amber-200 text-xs">
-              Si rechazas después de la visita física, se devolverá el 80% de la reserva. El 20% restante se queda como compensación por los gastos del importador.
-            </AlertDescription>
-          </Alert>
-
-          <div class="space-y-2">
-            <Label for="reject_reason">Motivo del rechazo</Label>
-            <Select v-model="rejectReason">
-              <SelectTrigger>
-                <SelectValue placeholder="Seleccionar motivo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="not_as_expected">No es lo que esperaba</SelectItem>
-                <SelectItem value="major_damage">Daños graves encontrados</SelectItem>
-                <SelectItem value="price_too_high">Precio muy alto tras inspección</SelectItem>
-                <SelectItem value="mechanical_issues">Problemas mecánicos importantes</SelectItem>
-                <SelectItem value="other">Otro motivo</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="flex gap-3 pt-4">
-            <Button variant="outline" class="flex-1" @click="showRejectModal = false">
-              Cancelar
-            </Button>
-            <Button variant="destructive" class="flex-1" :disabled="!rejectReason" @click="handleReject">
-              Confirmar Rechazo
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
   </div>
 </template>
