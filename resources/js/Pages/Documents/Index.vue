@@ -1,102 +1,105 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import { ExternalLink, FileText } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
-import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Button } from '@/Components/ui/button'
-import { FileText, Calendar, Plus, ExternalLink } from 'lucide-vue-next'
-
-interface Vehicle {
-  id: number
-  plate: string
-  brand: string
-  model: string
-}
+import { euros, formatDate } from '@/lib/format'
 
 interface Document {
   id: number
+  vehicle_id: number
   type: string
   title: string
+  document_date: string | null
   expiry_date: string | null
-  amount: number | null
+  amount: number | string | null
 }
 
-defineProps<{
+interface Vehicle {
+  id: number
+  brand: string
+  model: string
+  plate: string
+}
+
+const props = defineProps<{
   vehicle?: Vehicle
+  vehicles: Vehicle[]
   documents: Record<string, Document[]>
 }>()
 
 const documentLabels: Record<string, string> = {
   factura: 'Facturas',
   itv: 'ITV',
-  seguro: 'Seguros',
+  seguro: 'Seguro',
   impuesto: 'Impuestos',
   otro: 'Otros',
+}
+
+const groups = computed(() => Object.entries(props.documents))
+const single = computed(() => (props.vehicles.length === 1 ? props.vehicles[0] : null))
+const vehicleName = (id: number) => {
+  const vehicle = props.vehicles.find((item) => item.id === id)
+  return vehicle ? `${vehicle.brand} ${vehicle.model}` : ''
+}
+
+const remove = (document: Document) => {
+  if (window.confirm(`¿Borrar «${document.title}»? El fichero no se puede recuperar.`)) {
+    router.delete(route('documents.destroy', document.id), { preserveScroll: true })
+  }
 }
 </script>
 
 <template>
+  <Head title="Documentos" />
+
   <WebLayout>
-    <template #header>
-      <span v-if="vehicle">
-        Documentos - {{ vehicle.brand }} {{ vehicle.model }}
-      </span>
-      <span v-else>
-        Documentos
-      </span>
-    </template>
+    <template #header>Documentos{{ single ? ` · ${single.brand} ${single.model}` : '' }}</template>
 
-    <PageCard>
-      <template #title>
-        <CardHeader class="flex flex-row items-center justify-between pb-3">
-          <CardTitle class="text-lg font-semibold">Documentos del vehículo</CardTitle>
-          <Button variant="ghost" size="sm" class="rounded-lg glass-tab" @click="$emit('open-upload')">
-            <Plus class="mr-2 h-4 w-4" />
-            Subir documento
-          </Button>
-        </CardHeader>
-      </template>
+    <div class="mx-auto max-w-4xl space-y-6">
+      <div class="flex flex-wrap gap-2">
+        <Button v-for="item in vehicles" :key="item.id" as-child size="sm">
+          <Link :href="route('documents.create', item.id)">
+            Subir documento{{ single ? '' : ` a ${item.brand} ${item.model}` }}
+          </Link>
+        </Button>
+      </div>
 
-      <CardContent>
-        <div v-if="Object.keys(documents).length === 0" class="text-center py-12">
-          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-4">
-            <FileText class="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h3 class="font-medium text-foreground mb-1">No hay documentos</h3>
-          <p class="text-sm text-muted-foreground">Sube tu primer documento</p>
+      <PageCard v-if="!groups.length">
+        <div class="py-10 text-center">
+          <FileText class="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+          <h3 class="font-medium text-foreground">No hay documentos</h3>
+          <p class="text-sm text-muted-foreground">
+            {{ vehicles.length ? 'Guarda aquí la ITV, el seguro y las facturas. Solo los ves tú.' : 'Primero da de alta un coche.' }}
+          </p>
         </div>
+      </PageCard>
 
-        <div v-else class="space-y-6">
-          <div v-for="(group, type) in documents" :key="type">
-            <h4 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-3">
-              {{ documentLabels[type] || type }}
-            </h4>
-            <div class="space-y-2">
-              <div
-                v-for="doc in group"
-                :key="doc.id"
-                class="flex justify-between items-center p-3 rounded-lg glass-panel-card bg-white/50 dark:bg-[#0f172a]/20 hover:bg-accent/5 transition-colors"
-              >
-                <div>
-                  <p class="font-medium text-foreground">{{ doc.title }}</p>
-                  <p v-if="doc.expiry_date" class="text-sm text-muted-foreground flex items-center gap-1 mt-1">
-                    <Calendar class="h-3 w-3" />
-                    Vence: {{ doc.expiry_date }}
-                  </p>
-                </div>
-                <a
-                  :href="route('documents.file', doc.id)"
-                  target="_blank"
-                  rel="noopener"
-                  class="flex items-center gap-1 text-sm text-primary hover:underline"
-                >
-                  Ver <ExternalLink class="h-3 w-3" />
-                </a>
-              </div>
+      <PageCard v-for="[type, group] in groups" :key="type" :title="documentLabels[type] ?? type">
+        <ul class="divide-y divide-border">
+          <li v-for="document in group" :key="document.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+            <div class="min-w-0">
+              <p class="font-medium text-foreground">{{ document.title }}</p>
+              <p class="text-muted-foreground">
+                <template v-if="!single">{{ vehicleName(document.vehicle_id) }}</template>
+                <template v-if="document.document_date"> {{ formatDate(document.document_date) }}</template>
+                <template v-if="document.expiry_date"> · vence el {{ formatDate(document.expiry_date) }}</template>
+                <template v-if="document.amount"> · {{ euros(document.amount) }}</template>
+              </p>
             </div>
-          </div>
-        </div>
-      </CardContent>
-    </PageCard>
+            <div class="flex items-center gap-1">
+              <Button as-child size="sm" variant="ghost">
+                <a :href="route('documents.file', document.id)" target="_blank" rel="noopener">
+                  Ver <ExternalLink class="ml-1 h-3 w-3" />
+                </a>
+              </Button>
+              <Button type="button" size="sm" variant="ghost" @click="remove(document)">Borrar</Button>
+            </div>
+          </li>
+        </ul>
+      </PageCard>
+    </div>
   </WebLayout>
 </template>

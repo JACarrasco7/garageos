@@ -24,7 +24,8 @@ class AlertServiceProvider extends ServiceProvider
             SendNotification::class
         );
 
-        MaintenanceEntry::created(fn (MaintenanceEntry $entry) => app(UpdateOilAlert::class)->handle($entry));
+        MaintenanceEntry::saved(fn (MaintenanceEntry $entry) => app(UpdateOilAlert::class)->handle($entry));
+        MaintenanceEntry::deleted(fn (MaintenanceEntry $entry) => app(UpdateOilAlert::class)->handle($entry));
     }
 
     public function register(): void

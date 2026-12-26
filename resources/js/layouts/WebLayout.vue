@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, provide, ref } from 'vue';
 import { useFcm } from '@/Composables/useFcm';
-import { Toaster } from 'vue-sonner';
 
+import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
 import OnboardingTour from '@/Components/OnboardingTour.vue';
 import WebHeader from '@/Components/WebHeader.vue';
@@ -79,5 +79,6 @@ onMounted(() => {
 
         <!-- IA Chat Widget -->
         <AiChatWidget />
+        <FlashMessages />
     </div>
 </template>

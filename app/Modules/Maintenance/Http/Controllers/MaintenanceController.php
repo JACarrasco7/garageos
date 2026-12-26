@@ -3,14 +3,15 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Actions\DeleteMaintenanceEntryAction;
+use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
+use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -75,47 +76,46 @@ class MaintenanceController extends Controller
         return Inertia::render('Maintenance/Create', ['vehicle' => $vehicle]);
     }
 
-    public function store(Request $request, Vehicle $vehicle): RedirectResponse
+    public function store(SaveMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
     {
-        $this->authorize('update', $vehicle->garage);
+        $action->execute($vehicle, $request->validated(), $request->file('invoice'));
 
-        $validated = $request->validate([
-            'type' => ['required', 'in:aceite,filtros,neumaticos,frenos,distribucion,embrague,bateria,itv,revision_general,otro'],
-            'title' => ['required', 'string', 'max:150'],
-            'description' => ['nullable', 'string'],
-            'km_at_service' => ['required', 'integer', 'min:0'],
-            'service_date' => ['required', 'date'],
-            'cost' => ['nullable', 'numeric', 'min:0'],
-            'notes' => ['nullable', 'string'],
-            'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+        return $this->toList($request, $vehicle)->with('success', 'Mantenimiento guardado.');
+    }
+
+    public function edit(Request $request, MaintenanceEntry $entry): Response
+    {
+        $this->authorize('update', $entry->vehicle->garage);
+
+        return Inertia::render($request->routeIs('mobile.*') ? 'Mobile/Maintenance/Create' : 'Maintenance/Create', [
+            'vehicle' => $entry->vehicle,
+            'entry' => [
+                ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes']),
+                'service_date' => $entry->service_date->toDateString(),
+                'has_invoice' => $entry->hasInvoice(),
+            ],
         ]);
+    }
 
-        DB::transaction(function () use ($request, $vehicle, $validated) {
-            $data = Arr::except($validated, 'invoice');
+    public function update(SaveMaintenanceRequest $request, MaintenanceEntry $entry, SaveMaintenanceEntryAction $action): RedirectResponse
+    {
+        $action->execute($entry->vehicle, $request->validated(), $request->file('invoice'), $entry);
 
-            if ($file = $request->file('invoice')) {
-                // Disco privado. No se lanza DocumentUploaded para que el OCR
-                // no cree una segunda entrada con la misma factura.
-                $data['document_id'] = $vehicle->documents()->create([
-                    'type' => 'factura',
-                    'title' => $validated['title'],
-                    'file_path' => $file->store('documents/'.$vehicle->id, 'local'),
-                    'file_size' => $file->getSize(),
-                    'mime_type' => $file->getMimeType(),
-                    'km_at_time' => $validated['km_at_service'],
-                    'document_date' => $validated['service_date'],
-                    'amount' => $validated['cost'] ?? null,
-                ])->id;
-            }
+        return $this->toList($request, $entry->vehicle)->with('success', 'Cambios guardados.');
+    }
 
-            $vehicle->maintenanceEntries()->create($data);
-        });
+    public function destroy(Request $request, MaintenanceEntry $entry, DeleteMaintenanceEntryAction $action): RedirectResponse
+    {
+        $this->authorize('update', $entry->vehicle->garage);
 
-        if ($validated['km_at_service'] > $vehicle->current_km) {
-            $vehicle->update(['current_km' => $validated['km_at_service']]);
-        }
+        $action->execute($entry);
 
-        return back()->with('success', 'Entrada de mantenimiento añadida');
+        return $this->toList($request, $entry->vehicle)->with('success', 'Mantenimiento borrado.');
+    }
+
+    private function toList(Request $request, Vehicle $vehicle): RedirectResponse
+    {
+        return redirect()->route($request->routeIs('mobile.*') ? 'mobile.maintenance.index' : 'maintenance.vehicle.index', $vehicle);
     }
 
     public function invoice(MaintenanceEntry $entry, ShowInvoiceAction $action): SymfonyResponse

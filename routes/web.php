@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
@@ -7,7 +8,6 @@ use App\Http\Controllers\WorkshopDashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
-use Laravel\Cashier\Http\Controllers\WebhookController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -56,8 +56,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
 
-    Route::get('/contact', [\App\Http\Controllers\ContactController::class, 'edit'])->name('contact.edit');
-    Route::patch('/contact', [\App\Http\Controllers\ContactController::class, 'update'])->name('contact.update');
+    Route::get('/contact', [ContactController::class, 'edit'])->name('contact.edit');
+    Route::patch('/contact', [ContactController::class, 'update'])->name('contact.update');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -79,7 +79,5 @@ require __DIR__.'/auth.php';
 require __DIR__.'/help.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/../app/Modules/Providers/Routes/providers.php';
-require base_path('app/Modules/Vehicle/Routes/vehicle.php');
-require base_path('app/Modules/Maintenance/Routes/mobile_maintenance.php');
 require base_path('app/Modules/Listings/Routes/web.php');
 require __DIR__.'/mobile.php';

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
+import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
-import { Head } from '@inertiajs/vue3'
 import PageCard from '@/Components/PageCard.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { maintenanceTypes } from '@/lib/maintenance'
+import { euros, formatDate, formatKm } from '@/lib/format'
 import { Wrench, Calendar, Fuel, CheckCircle2, FileText, Plus } from 'lucide-vue-next'
 
 interface Vehicle {
@@ -17,6 +18,7 @@ interface Vehicle {
 
 interface MaintenanceEntry {
   id: number
+  vehicle_id: number
   type: string
   title: string
   description: string | null
@@ -28,7 +30,7 @@ interface MaintenanceEntry {
   workshop?: { name: string } | null
 }
 
-defineProps<{
+const props = defineProps<{
   vehicle?: Vehicle
   vehicles: Vehicle[]
   entries: MaintenanceEntry[]
@@ -39,20 +41,16 @@ defineProps<{
   }
 }>()
 
-const euros = (amount: number | string) =>
-  Number(amount).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })
+const vehicleName = (id: number) => {
+  const vehicle = props.vehicles.find((item) => item.id === id)
+  return vehicle ? `${vehicle.brand} ${vehicle.model}` : ''
+}
 
-const typeLabels: Record<string, string> = {
-  aceite: 'Aceite',
-  filtros: 'Filtros',
-  neumaticos: 'Neumáticos',
-  frenos: 'Frenos',
-  distribucion: 'Distribución',
-  embrague: 'Embrague',
-  bateria: 'Batería',
-  itv: 'ITV',
-  revision_general: 'Revisión General',
-  otro: 'Otro',
+const remove = (entry: MaintenanceEntry) => {
+  const invoice = entry.document_id ? ' También se borra su factura.' : ''
+  if (window.confirm(`¿Borrar «${entry.title}»?${invoice}`)) {
+    router.delete(route('maintenance.destroy', entry.id), { preserveScroll: true })
+  }
 }
 </script>
 
@@ -61,19 +59,19 @@ const typeLabels: Record<string, string> = {
 
   <WebLayout>
     <template #header>
-      <span v-if="vehicle">
-        Mantenimiento - {{ vehicle.brand }} {{ vehicle.model }}
+      <span v-if="vehicle && vehicles.length === 1">
+        Mantenimiento · {{ vehicle.brand }} {{ vehicle.model }}
       </span>
       <span v-else>
         Mantenimiento
       </span>
     </template>
 
-    <div v-if="vehicle" class="flex justify-end mb-4">
-      <Button as-child size="sm">
-        <Link :href="route('maintenance.create', vehicle.id)">
+    <div class="flex flex-wrap justify-end gap-2 mb-4">
+      <Button v-for="item in vehicles" :key="item.id" as-child size="sm">
+        <Link :href="route('maintenance.create', item.id)">
           <Plus class="w-4 h-4 mr-1" />
-          Añadir entrada
+          Añadir{{ vehicles.length > 1 ? ` a ${item.brand} ${item.model}` : '' }}
         </Link>
       </Button>
     </div>
@@ -164,21 +162,22 @@ const typeLabels: Record<string, string> = {
               <div class="glass-panel-card p-4">
                 <div class="flex justify-between items-start">
                   <div>
+                    <p v-if="vehicles.length > 1" class="text-xs text-muted-foreground">{{ vehicleName(entry.vehicle_id) }}</p>
                     <Badge variant="outline" class="text-xs uppercase">
-                      {{ typeLabels[entry.type] }}
+                      {{ maintenanceTypes[entry.type] }}
                     </Badge>
                     <h4 class="font-medium mt-1">{{ entry.title }}</h4>
                     <p v-if="entry.description" class="text-sm text-muted-foreground mt-1">{{ entry.description }}</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm text-muted-foreground">{{ new Date(entry.service_date).toLocaleDateString('es-ES') }}</p>
+                    <p class="text-sm text-muted-foreground">{{ formatDate(entry.service_date) }}</p>
                     <p v-if="entry.cost" class="font-medium">{{ euros(entry.cost) }}</p>
                   </div>
                 </div>
                 <div class="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
                   <span class="flex items-center gap-1">
                     <Calendar class="h-3 w-3" />
-                    {{ entry.km_at_service.toLocaleString('es-ES') }} km
+                    {{ formatKm(entry.km_at_service) }}
                   </span>
                   <a
                     v-if="entry.document_id"
@@ -195,6 +194,8 @@ const typeLabels: Record<string, string> = {
                     <CheckCircle2 class="h-3 w-3" />
                     Verificado
                   </span>
+                  <Link :href="route('maintenance.edit', entry.id)" class="ml-auto underline">Editar</Link>
+                  <button type="button" class="underline" @click="remove(entry)">Borrar</button>
                 </div>
               </div>
             </div>

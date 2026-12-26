@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Modules\Vehicle\Support;
+
+use App\Modules\Vehicle\Models\Vehicle;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
+
+/**
+ * Une todas las lecturas de kilómetros del coche y detecta las que no cuadran.
+ */
+class KmTimeline
+{
+    private const MIN_DAYS_FOR_AVERAGE = 60;
+
+    /**
+     * @param  Collection<int, array{id: ?int, date: string, km: int, source: string, label: string, consistent: bool}>  $readings
+     */
+    private function __construct(public readonly Collection $readings) {}
+
+    public static function for(Vehicle $vehicle): self
+    {
+        $manual = $vehicle->kmHistory()->get()->map(fn ($reading) => [
+            'id' => $reading->id,
+            'date' => $reading->recorded_at->toDateString(),
+            'km' => $reading->km,
+            'source' => 'manual',
+            'label' => $reading->notes ?: 'Lectura del cuentakilómetros',
+        ]);
+
+        $services = $vehicle->maintenanceEntries()->with('document')->get()->map(fn ($entry) => [
+            'id' => null,
+            'date' => $entry->service_date->toDateString(),
+            'km' => $entry->km_at_service,
+            'source' => $entry->hasInvoice() ? 'factura' : 'mantenimiento',
+            'label' => $entry->title,
+        ]);
+
+        $sorted = $manual->concat($services)
+            ->filter(fn (array $reading) => $reading['km'] > 0)
+            ->sortBy([['date', 'asc'], ['km', 'asc']])
+            ->values();
+
+        $good = self::longestRisingRun($sorted->pluck('km')->all());
+
+        return new self($sorted->map(fn (array $reading, int $index) => [...$reading, 'consistent' => isset($good[$index])]));
+    }
+
+    public function isConsistent(): bool
+    {
+        return $this->readings->every('consistent', true);
+    }
+
+    public function latestKm(): ?int
+    {
+        return $this->consistent()->last()['km'] ?? null;
+    }
+
+    public function perYear(): ?int
+    {
+        $first = $this->consistent()->first();
+        $last = $this->consistent()->last();
+
+        if (! $first) {
+            return null;
+        }
+
+        $days = now()->parse($first['date'])->diffInDays($last['date']);
+
+        return $days >= self::MIN_DAYS_FOR_AVERAGE ? (int) round(($last['km'] - $first['km']) / $days * 365) : null;
+    }
+
+    /**
+     * Entre qué kilómetros tiene que estar una lectura de esa fecha para cuadrar con las demás.
+     *
+     * @return array{min: ?int, max: ?int}
+     */
+    public function boundsAt(CarbonInterface $date): array
+    {
+        $day = $date->toDateString();
+
+        return [
+            'min' => $this->consistent()->where('date', '<', $day)->max('km'),
+            'max' => $this->consistent()->where('date', '>', $day)->min('km'),
+        ];
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'readings' => $this->readings->all(),
+            'consistent' => $this->isConsistent(),
+            'per_year' => $this->perYear(),
+        ];
+    }
+
+    private function consistent(): Collection
+    {
+        return $this->readings->where('consistent', true)->values();
+    }
+
+    /**
+     * La serie creciente más larga: un solo dato mal escrito no estropea a todos los demás.
+     *
+     * @param  array<int, int>  $values
+     * @return array<int, true>
+     */
+    private static function longestRisingRun(array $values): array
+    {
+        $length = $previous = [];
+        $best = null;
+
+        foreach ($values as $i => $value) {
+            $length[$i] = 1;
+            $previous[$i] = null;
+
+            for ($j = 0; $j < $i; $j++) {
+                if ($values[$j] <= $value && $length[$i] < $length[$j] + 1) {
+                    $length[$i] = $length[$j] + 1;
+                    $previous[$i] = $j;
+                }
+            }
+
+            if ($best === null || $length[$i] > $length[$best]) {
+                $best = $i;
+            }
+        }
+
+        $kept = [];
+
+        for ($i = $best; $i !== null; $i = $previous[$i]) {
+            $kept[$i] = true;
+        }
+
+        return $kept;
+    }
+}

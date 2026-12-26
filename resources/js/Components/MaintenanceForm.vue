@@ -1,0 +1,141 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Link, useForm } from '@inertiajs/vue3'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { Textarea } from '@/Components/ui/textarea'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
+import { maintenanceTypes } from '@/lib/maintenance'
+import { today } from '@/lib/format'
+
+const props = defineProps<{
+  vehicle: { id: number; current_km: number }
+  entry?: {
+    id: number
+    type: string
+    title: string
+    description: string | null
+    km_at_service: number
+    service_date: string
+    cost: string | null
+    notes: string | null
+    has_invoice: boolean
+  }
+  mobile?: boolean
+}>()
+
+const prefix = props.mobile ? 'mobile.' : ''
+
+const cancelUrl = computed(() =>
+  props.mobile
+    ? route('mobile.maintenance.index', props.vehicle.id)
+    : route('maintenance.vehicle.index', props.vehicle.id),
+)
+
+const form = useForm({
+  type: props.entry?.type ?? 'aceite',
+  title: props.entry?.title ?? '',
+  description: props.entry?.description ?? '',
+  km_at_service: props.entry?.km_at_service ?? props.vehicle.current_km,
+  service_date: props.entry?.service_date ?? today(),
+  cost: props.entry?.cost ?? '',
+  notes: props.entry?.notes ?? '',
+  invoice: null as File | null,
+  remove_invoice: false,
+})
+
+const onInvoiceChange = (event: Event) => {
+  form.invoice = (event.target as HTMLInputElement).files?.[0] ?? null
+}
+
+const submit = () => {
+  if (props.entry) {
+    // PHP solo lee ficheros en POST, así que el PUT va dentro.
+    form
+      .transform((data) => ({ ...data, remove_invoice: data.remove_invoice ? 1 : 0, _method: 'put' }))
+      .post(route(`${prefix}maintenance.update`, props.entry.id))
+  } else {
+    form
+      .transform(({ remove_invoice, ...data }) => data)
+      .post(route(`${prefix}maintenance.store`, props.vehicle.id))
+  }
+}
+</script>
+
+<template>
+  <form class="space-y-5" @submit.prevent="submit">
+    <div class="space-y-2">
+      <Label for="type">Qué se ha hecho</Label>
+      <Select v-model="form.type">
+        <SelectTrigger id="type" class="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="(label, value) in maintenanceTypes" :key="value" :value="value">{{ label }}</SelectItem>
+        </SelectContent>
+      </Select>
+      <p v-if="form.errors.type" class="text-sm text-destructive">{{ form.errors.type }}</p>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="title">Título</Label>
+      <Input id="title" v-model="form.title" placeholder="Cambio de aceite y filtro" maxlength="150" required />
+      <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <Label for="service_date">Fecha</Label>
+        <Input id="service_date" v-model="form.service_date" type="date" :max="today()" required />
+        <p v-if="form.errors.service_date" class="text-sm text-destructive">{{ form.errors.service_date }}</p>
+      </div>
+      <div class="space-y-2">
+        <Label for="km_at_service">Kilómetros ese día</Label>
+        <Input id="km_at_service" v-model="form.km_at_service" type="number" inputmode="numeric" min="0" required />
+        <p v-if="form.errors.km_at_service" class="text-sm text-destructive">{{ form.errors.km_at_service }}</p>
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="invoice">Factura</Label>
+      <Input id="invoice" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="onInvoiceChange" />
+      <p class="text-xs text-muted-foreground">
+        PDF o foto, hasta 10 MB. Es lo que más valor da al historial cuando vendas el coche.
+      </p>
+      <p v-if="form.errors.invoice" class="text-sm text-destructive">{{ form.errors.invoice }}</p>
+      <template v-if="entry?.has_invoice && !form.invoice">
+        <label class="flex items-center gap-2 text-sm">
+          <input v-model="form.remove_invoice" type="checkbox" />
+          Quitar la factura guardada
+        </label>
+      </template>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="description">Detalles</Label>
+      <Textarea id="description" v-model="form.description" rows="3" placeholder="Aceite 5W-30, filtro Mann…" />
+      <p class="text-xs text-muted-foreground">Se ve en el enlace para compradores.</p>
+      <p v-if="form.errors.description" class="text-sm text-destructive">{{ form.errors.description }}</p>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="cost">Coste (€)</Label>
+      <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
+      <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="notes">Notas solo para ti</Label>
+      <Textarea id="notes" v-model="form.notes" rows="2" />
+      <p v-if="form.errors.notes" class="text-sm text-destructive">{{ form.errors.notes }}</p>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3">
+      <Button as-child variant="ghost">
+        <Link :href="cancelUrl">Cancelar</Link>
+      </Button>
+      <Button type="submit" :disabled="form.processing">{{ form.processing ? 'Guardando…' : 'Guardar' }}</Button>
+    </div>
+  </form>
+</template>

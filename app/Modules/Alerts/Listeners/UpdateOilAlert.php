@@ -16,26 +16,31 @@ class UpdateOilAlert
 
     public function handle(MaintenanceEntry $entry): void
     {
-        if ($entry->type !== 'aceite') {
+        if ($entry->type !== 'aceite' && $entry->getOriginal('type') !== 'aceite') {
             return;
         }
 
-        $hasNewer = MaintenanceEntry::query()
+        // Cambiar el título o la factura no debe pisar un aviso que el usuario haya ajustado.
+        if ($entry->exists && ! $entry->wasRecentlyCreated && ! $entry->wasChanged(['type', 'km_at_service', 'service_date'])) {
+            return;
+        }
+
+        $latest = MaintenanceEntry::query()
             ->where('vehicle_id', $entry->vehicle_id)
             ->where('type', 'aceite')
-            ->whereKeyNot($entry->id)
-            ->whereDate('service_date', '>', $entry->service_date)
-            ->exists();
+            ->orderByDesc('service_date')
+            ->orderByDesc('km_at_service')
+            ->first();
 
-        if ($hasNewer) {
+        if ($entry->wasRecentlyCreated && $entry->exists && ! $latest?->is($entry)) {
             return;
         }
 
         AlertRule::updateOrCreate(
             ['vehicle_id' => $entry->vehicle_id, 'type' => 'aceite'],
             [
-                'trigger_km' => $entry->km_at_service + self::INTERVAL_KM,
-                'trigger_date' => $entry->service_date->copy()->addMonths(self::INTERVAL_MONTHS),
+                'trigger_km' => $latest ? $latest->km_at_service + self::INTERVAL_KM : null,
+                'trigger_date' => $latest?->service_date->copy()->addMonths(self::INTERVAL_MONTHS),
             ],
         );
     }

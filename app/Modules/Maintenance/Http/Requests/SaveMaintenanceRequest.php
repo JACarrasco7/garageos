@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Modules\Maintenance\Http\Requests;
+
+use App\Modules\Maintenance\Models\MaintenanceEntry;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+
+class SaveMaintenanceRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $vehicle = $this->route('vehicle') ?? $this->route('entry')->vehicle;
+
+        return Gate::allows('update', $vehicle->garage);
+    }
+
+    public function rules(): array
+    {
+        return [
+            'type' => ['required', Rule::in(MaintenanceEntry::TYPES)],
+            'title' => ['required', 'string', 'max:150'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'km_at_service' => ['required', 'integer', 'min:0', 'max:9999999'],
+            'service_date' => ['required', 'date', 'before_or_equal:today'],
+            'cost' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+            'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'remove_invoice' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'service_date.before_or_equal' => 'La fecha no puede ser futura.',
+        ];
+    }
+}

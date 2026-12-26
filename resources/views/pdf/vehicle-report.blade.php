@@ -2,127 +2,88 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Informe de Vehículo - {{ $vehicle->brand }} {{ $vehicle->model }}</title>
+    <title>Historial de {{ $vehicle->brand }} {{ $vehicle->model }}</title>
     <style>
-        body { font-family: system-ui, sans-serif; margin: 0; padding: 20px; }
-        .header { border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; margin-bottom: 30px; }
-        .title { font-size: 24px; font-weight: bold; color: #1f2937; }
-        .subtitle { color: #6b7280; margin-top: 5px; }
-        .section { margin-bottom: 25px; }
-        .section-title { font-size: 18px; font-weight: 600; color: #374151; margin-bottom: 15px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .label { color: #6b7280; font-size: 12px; }
-        .value { font-weight: 500; margin-top: 3px; }
-        .badge { display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 12px; }
-        .badge-success { background: #d1fae5; color: #065f46; }
-        .badge-warning { background: #fef3c7; color: #92400e; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; }
-        th { background: #f9fafb; font-weight: 600; }
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .stat-card { background: #f9fafb; padding: 15px; border-radius: 8px; text-align: center; }
-        .stat-value { font-size: 24px; font-weight: bold; color: #1f2937; }
-        .stat-label { font-size: 12px; color: #6b7280; margin-top: 5px; }
+        @page { margin: 36px 40px; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 11px; color: #1f2937; }
+        h1 { font-size: 21px; margin: 0; color: #0a3a2f; }
+        h2 { font-size: 14px; margin: 22px 0 8px; color: #0a3a2f; }
+        table { width: 100%; border-collapse: collapse; }
+        td, th { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
+        .rows th { border-bottom: 1px solid #0a3a2f; font-size: 10px; }
+        .rows td { border-bottom: 1px solid #e5e7eb; }
+        .muted { color: #6b7280; }
+        .small { font-size: 9px; }
+        .label { color: #6b7280; font-size: 9px; }
+        .value { font-size: 12px; font-weight: bold; }
+        .nowrap { white-space: nowrap; }
+        tr { page-break-inside: avoid; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="title">{{ $vehicle->brand }} {{ $vehicle->model }} ({{ $vehicle->year }})</div>
-        <div class="subtitle">Matrícula: {{ $vehicle->plate }} | Informe generado: {{ now()->format('d/m/Y') }}</div>
-    </div>
+@php($km = fn ($value) => number_format($value, 0, ',', '.').' km')
+<table>
+    <tr>
+        <td>
+            <h1>{{ $vehicle->brand }} {{ $vehicle->model }}</h1>
+            <p class="muted">{{ $vehicle->year }} · {{ $vehicle->plate }} · Informe del {{ now()->format('d/m/Y') }}</p>
+        </td>
+        <td style="width: 110px; text-align: center; padding-right: 0;">
+            <img src="{{ $qr }}" width="96" height="96" alt="">
+            <div class="small muted">Historial al día</div>
+        </td>
+    </tr>
+</table>
 
-    <div class="section">
-        <div class="section-title">Estadísticas</div>
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-value">{{ number_format($stats['total_maintenance_cost'] ?? 0) }} €</div>
-                <div class="stat-label">Gasto total mantenimiento</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ number_format($stats['avg_monthly_km'] ?? 0) }} km</div>
-                <div class="stat-label">Media mensual</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-value">{{ $stats['maintenance_count'] ?? 0 }}</div>
-                <div class="stat-label">Intervenciones</div>
-            </div>
-        </div>
-    </div>
+<h2>El coche</h2>
+<table>
+    <tr>
+        <td><div class="label">Kilómetros</div><div class="value">{{ $km($vehicle->current_km) }}</div></td>
+        <td><div class="label">Combustible</div><div class="value">{{ ucfirst($vehicle->fuel_type?->value ?? '—') }}</div></td>
+        <td><div class="label">Motor</div><div class="value">{{ $vehicle->specs?->engine_cc ? $vehicle->specs->engine_cc.' cc' : '—' }}</div></td>
+        <td><div class="label">Potencia</div><div class="value">{{ $vehicle->specs?->power_hp ? $vehicle->specs->power_hp.' CV' : '—' }}</div></td>
+        <td><div class="label">ITV hasta</div><div class="value">{{ $itvExpiry ? \Illuminate\Support\Carbon::parse($itvExpiry)->format('d/m/Y') : '—' }}</div></td>
+    </tr>
+</table>
 
-    <div class="section">
-        <div class="section-title">Especificaciones técnicas</div>
-        <div class="grid">
-            <div>
-                <div class="label">Motor</div>
-                <div class="value">{{ $vehicle->specs->engine_displacement ?? '-' }} cc</div>
-            </div>
-            <div>
-                <div class="label">Potencia</div>
-                <div class="value">{{ $vehicle->specs->power_hp ?? '-' }} CV</div>
-            </div>
-            <div>
-                <div class="label">Cambio</div>
-                <div class="value">{{ $vehicle->specs->transmission ?? '-' }}</div>
-            </div>
-            <div>
-                <div class="label">Tracción</div>
-                <div class="value">{{ $vehicle->specs->drive ?? '-' }}</div>
-            </div>
-        </div>
-    </div>
+<h2>Qué respalda este historial</h2>
+<table class="rows">
+    <tr><td>Trabajos apuntados</td><td>{{ $summary['entries'] }}</td></tr>
+    <tr><td>Con factura guardada</td><td>{{ $summary['with_invoice'] }}</td></tr>
+    @if($summary['first_date'])
+        <tr><td>Periodo</td><td>{{ \Illuminate\Support\Carbon::parse($summary['first_date'])->format('d/m/Y') }} – {{ \Illuminate\Support\Carbon::parse($summary['last_date'])->format('d/m/Y') }}</td></tr>
+    @endif
+    <tr>
+        <td>Kilómetros</td>
+        <td>{{ $summary['km_consistent'] ? 'Todas las lecturas ('.$summary['km_readings'].') van en orden' : 'Hay lecturas que no cuadran entre sí' }}</td>
+    </tr>
+    @if($perYear)
+        <tr><td>Uso medio</td><td>{{ $km($perYear) }} al año</td></tr>
+    @endif
+</table>
 
-    <div class="section">
-        <div class="section-title">Documentos ({{ $stats['document_count'] ?? 0 }})</div>
-        @if($vehicle->documents->isNotEmpty())
-        <table>
-            <thead>
-                <tr>
-                    <th>Tipo</th>
-                    <th>Fecha</th>
-                    <th>Importe</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($vehicle->documents as $doc)
-                <tr>
-                    <td>{{ $doc->type }}</td>
-                    <td>{{ $doc->date?->format('d/m/Y') ?? '-' }}</td>
-                    <td>{{ $doc->amount ? number_format($doc->amount, 2).' €' : '-' }}</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-        @else
-        <p style="color: #6b7280;">Sin documentos registrados</p>
-        @endif
-    </div>
+<h2>Mantenimiento</h2>
+@if($entries->isEmpty())
+    <p class="muted">Todavía no hay trabajos apuntados.</p>
+@else
+    <table class="rows">
+        <thead><tr><th>Fecha</th><th>Kilómetros</th><th>Trabajo</th><th>Respaldo</th></tr></thead>
+        <tbody>
+        @foreach($entries as $entry)
+            <tr>
+                <td class="nowrap">{{ $entry->service_date->format('d/m/Y') }}</td>
+                <td class="nowrap">{{ $km($entry->km_at_service) }}</td>
+                <td><strong>{{ $entry->title }}</strong>@if($entry->description)<br><span class="muted">{{ $entry->description }}</span>@endif</td>
+                <td class="nowrap">{{ $entry->hasInvoice() ? 'Con factura' : 'Dicho por el dueño' }}</td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+@endif
 
-    <div class="section">
-        <div class="section-title">Últimas revisiones</div>
-        @if($vehicle->maintenanceEntries->isNotEmpty())
-        <table>
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Kilometraje</th>
-                    <th>Coste</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($vehicle->maintenanceEntries as $entry)
-                <tr>
-                    <td>{{ $entry->date->format('d/m/Y') }}</td>
-                    <td>{{ $entry->type }}</td>
-                    <td>{{ number_format($entry->km) }} km</td>
-                    <td>{{ number_format($entry->cost, 2) }} €</td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-        @else
-        <p style="color: #6b7280;">Sin revisiones registradas</p>
-        @endif
-    </div>
+<p class="small muted" style="margin-top: 20px;">
+    Los datos los introduce el propietario en GarageOS; ningún tercero los ha verificado. Pide ver las facturas originales antes de comprar.<br>
+    {{ $shareUrl }}
+</p>
 </body>
 </html>

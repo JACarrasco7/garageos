@@ -3,7 +3,7 @@ import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import MobileFab from '@/Components/mobile/MobileFab.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { Car, Wrench, FileText, Bell, TrendingUp } from 'lucide-vue-next';
 
 interface Vehicle {

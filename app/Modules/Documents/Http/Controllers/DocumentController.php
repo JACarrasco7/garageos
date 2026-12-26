@@ -87,6 +87,16 @@ class DocumentController extends Controller
         return $action->execute($document);
     }
 
+    public function destroy(Document $document): RedirectResponse
+    {
+        $vehicle = $document->vehicle;
+        $this->authorize('update', $vehicle->garage);
+
+        $document->delete();
+
+        return redirect()->route('documents.vehicle.index', $vehicle)->with('success', 'Documento borrado.');
+    }
+
     public function mobileIndex(Vehicle $vehicle): Response
     {
         $this->authorize('view', $vehicle->garage);

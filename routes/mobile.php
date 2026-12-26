@@ -15,6 +15,10 @@ Route::middleware(['auth', 'verified'])->prefix('m')->name('mobile.')->group(fun
     Route::get('/vehicles/{vehicle}', [VehicleController::class, 'mobileShow'])->name('vehicles.show');
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'mobileIndex'])->name('maintenance.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'mobileCreate'])->name('maintenance.create');
+    Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::get('/maintenance/{entry}/edit', [MaintenanceController::class, 'edit'])->name('maintenance.edit');
+    Route::put('/maintenance/{entry}', [MaintenanceController::class, 'update'])->name('maintenance.update');
+    Route::delete('/maintenance/{entry}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
     Route::get('/alerts', [AlertsController::class, 'mobileIndex'])->name('alerts.index');
     Route::get('/profile', [DashboardController::class, 'mobileProfile'])->name('profile');
     Route::get('/vehicles/{vehicle}/documents', [DocumentController::class, 'mobileIndex'])->name('documents.index');

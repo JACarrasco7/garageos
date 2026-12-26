@@ -1,9 +1,11 @@
 <?php
 
+use App\Modules\Vehicle\Http\Controllers\KmController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
+use App\Modules\Vehicle\Http\Controllers\VehicleDocumentOcrController;
 use App\Modules\Vehicle\Http\Controllers\VehicleImportController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
-use App\Modules\Vehicle\Http\Controllers\VehicleDocumentOcrController;
+use App\Modules\Vehicle\Http\Controllers\VehicleTransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
@@ -26,6 +28,14 @@ Route::put('/vehicles/{vehicle}', [VehicleController::class, 'update'])->name('v
 Route::delete('/vehicles/{vehicle}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
 Route::put('/vehicles/{vehicle}/share', [VehicleController::class, 'updateShare'])->name('vehicles.share.update');
 Route::post('/vehicles/{vehicle}/share/regenerate', [VehicleController::class, 'regenerateShareLink'])->name('vehicles.share.regenerate');
+Route::get('/vehicles/{vehicle}/share/qr', [VehicleController::class, 'shareQr'])->name('vehicles.share.qr');
+Route::put('/vehicles/{vehicle}/activate', [VehicleController::class, 'activate'])->name('vehicles.activate');
+Route::post('/vehicles/{vehicle}/km', [KmController::class, 'store'])->name('vehicles.km.store');
+Route::delete('/km/{reading}', [KmController::class, 'destroy'])->name('vehicles.km.destroy');
+Route::post('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'store'])->name('vehicles.transfer.store');
+Route::delete('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'destroy'])->name('vehicles.transfer.destroy');
+Route::get('/transfers/{token}', [VehicleTransferController::class, 'show'])->name('transfers.show');
+Route::post('/transfers/{token}', [VehicleTransferController::class, 'accept'])->name('transfers.accept')->middleware('throttle:10,1');
 Route::get('/vehicles/{vehicle}/report', [VehicleController::class, 'generateReport'])->name('vehicles.report');
 
 // Vehicle Document OCR

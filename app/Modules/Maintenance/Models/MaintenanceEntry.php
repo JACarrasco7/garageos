@@ -12,6 +12,11 @@ class MaintenanceEntry extends Model
 {
     use HasFactory;
 
+    public const TYPES = [
+        'aceite', 'filtros', 'neumaticos', 'frenos', 'distribucion',
+        'embrague', 'bateria', 'itv', 'revision_general', 'otro',
+    ];
+
     protected $fillable = [
         'vehicle_id',
         'document_id',

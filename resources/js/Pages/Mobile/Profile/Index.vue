@@ -3,7 +3,7 @@ import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { User, LogOut, Shield, Building } from 'lucide-vue-next';
+import { User, Download, LogOut, Shield, Building } from 'lucide-vue-next';
 
 interface User {
   id: number;
@@ -66,6 +66,13 @@ const logout = () => {
         >
           <Shield class="h-5 w-5 text-muted-foreground" />
           <span class="flex-1 text-left">Suscripción</span>
+        </Link>
+        <Link
+          :href="route('data-export.index')"
+          class="flex items-center gap-3 p-4 hover:bg-accent/50 transition-colors border-t border-border"
+        >
+          <Download class="h-5 w-5 text-muted-foreground" />
+          <span class="flex-1 text-left">Mis datos y borrar cuenta</span>
         </Link>
       </MobileCard>
 

@@ -1,11 +1,12 @@
-﻿<script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
-import { Head, router } from '@inertiajs/vue3'
+<script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import KmPanel from '@/Components/KmPanel.vue'
+import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
+import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Separator } from '@/Components/ui/separator'
@@ -15,14 +16,15 @@ import {
   FileText,
   Wrench,
   TrendingUp,
-  Calendar,
-  Fuel,
   Car,
+  Gauge,
+  Wallet,
   Image as ImageIcon,
   Share2,
   Bell,
 } from 'lucide-vue-next'
-import { cn } from '@/lib/utils'
+import { euros, formatDate, formatKm } from '@/lib/format'
+import { maintenanceTypes } from '@/lib/maintenance'
 
 interface Vehicle {
   id: number
@@ -38,6 +40,16 @@ interface Vehicle {
   color: string
   current_km: number
   photo: string | null
+  is_active: boolean
+  maintenance_entries: {
+    id: number
+    type: string
+    title: string
+    service_date: string
+    km_at_service: number
+    cost: string | null
+    document_id: number | null
+  }[]
   share_history: boolean
   share_invoices: boolean
   specs?: {
@@ -54,7 +66,10 @@ interface Vehicle {
 const props = defineProps<{
   vehicle: Vehicle
   shareUrl: string
+  qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
+  kmTimeline: InstanceType<typeof KmPanel>['$props']['timeline']
+  transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
 }>()
 
 const copied = ref(false)
@@ -87,17 +102,30 @@ const regenerateLink = () => {
   }
 }
 
-const activeTab = ref('info')
-
 const tabs = [
   { id: 'info', label: 'Información', icon: Car },
-  { id: 'specs', label: 'Ficha técnica', icon: Wrench },
-  { id: 'photos', label: 'Fotos', icon: ImageIcon },
-  { id: 'documents', label: 'Documentos', icon: FileText },
   { id: 'maintenance', label: 'Mantenimiento', icon: Wrench },
+  { id: 'km', label: 'Kilómetros', icon: Gauge },
   { id: 'alerts', label: 'Avisos', icon: Bell },
   { id: 'share', label: 'Compartir', icon: Share2 },
 ]
+
+// La pestaña va en la dirección (#km) para volver a ella al recargar o enlazarla.
+const fromHash = window.location.hash.slice(1)
+const activeTab = ref(tabs.some((tab) => tab.id === fromHash) ? fromHash : 'info')
+
+const openTab = (id: string) => {
+  activeTab.value = id
+  window.history.replaceState(window.history.state, '', `#${id}`)
+}
+
+const activate = () => router.put(route('vehicles.activate', props.vehicle.id), {}, { preserveScroll: true })
+
+const deactivate = () => {
+  if (window.confirm('El coche dejará de aparecer como activo. No se borra nada y puedes volver a activarlo.')) {
+    router.delete(route('vehicles.destroy', props.vehicle.id))
+  }
+}
 
 const ecoLabelColors: Record<string, string> = {
   ECO: 'bg-green-500 text-white',
@@ -123,7 +151,7 @@ const ecoLabelColors: Record<string, string> = {
           :key="tab.id"
           :variant="activeTab === tab.id ? 'default' : 'ghost'"
           size="sm"
-          @click="activeTab = tab.id"
+          @click="openTab(tab.id)"
           class="rounded-lg"
         >
           <component :is="tab.icon" class="mr-2 h-4 w-4" />
@@ -154,7 +182,7 @@ const ecoLabelColors: Record<string, string> = {
             </div>
             <div v-if="props.vehicle.registration_date">
               <dt class="text-muted-foreground">Matriculación</dt>
-              <dd class="font-medium">{{ props.vehicle.registration_date }}</dd>
+              <dd class="font-medium">{{ formatDate(props.vehicle.registration_date) }}</dd>
             </div>
             <div>
               <dt class="text-muted-foreground">Combustible</dt>
@@ -178,7 +206,7 @@ const ecoLabelColors: Record<string, string> = {
             </div>
             <div>
               <dt class="text-muted-foreground">Km actuales</dt>
-              <dd class="font-medium">{{ props.vehicle.current_km.toLocaleString() }} km</dd>
+              <dd class="font-medium">{{ formatKm(props.vehicle.current_km) }}</dd>
             </div>
             <div v-if="props.vehicle.color">
               <dt class="text-muted-foreground">Color</dt>
@@ -189,7 +217,7 @@ const ecoLabelColors: Record<string, string> = {
       </PageCard>
 
       <!-- Tab: Ficha técnica -->
-      <PageCard v-show="activeTab === 'specs'" class="specs-tab">
+      <PageCard v-show="activeTab === 'info' && props.vehicle.specs" class="specs-tab">
         <template #title>
           <CardHeader class="pb-3">
             <CardTitle class="text-lg font-semibold">Especificaciones</CardTitle>
@@ -231,76 +259,55 @@ const ecoLabelColors: Record<string, string> = {
         </CardContent>
       </PageCard>
 
-      <!-- Tab: Fotos -->
-      <PageCard v-show="activeTab === 'photos'" class="photos-tab">
-        <template #title>
-          <CardHeader class="pb-3">
-            <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-              <ImageIcon class="h-5 w-5" />
-              Fotos del vehículo
-            </CardTitle>
-          </CardHeader>
-        </template>
-
-        <CardContent>
-          <div class="flex flex-col items-center justify-center py-8">
-            <ImageIcon class="h-16 w-16 text-muted-foreground/50 mb-4" />
-            <p class="text-muted-foreground mb-4">Gestiona las fotos de tu vehículo</p>
-            <Button as-child>
-              <Link :href="route('vehicles.photos.index', props.vehicle.id)">
-                Ver galería de fotos
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </PageCard>
-
-      <!-- Tab: Documentos -->
-      <PageCard v-show="activeTab === 'documents'" class="documents-tab">
-        <template #title>
-          <CardHeader class="pb-3">
-            <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-              <FileText class="h-5 w-5" />
-              Documentos
-            </CardTitle>
-          </CardHeader>
-        </template>
-
-        <CardContent>
-          <div class="flex flex-col items-center justify-center py-8">
-            <FileText class="h-16 w-16 text-muted-foreground/50 mb-4" />
-            <p class="text-muted-foreground mb-4">Gestiona los documentos de tu vehículo</p>
-            <Button as-child>
-              <Link :href="route('documents.index', { vehicle: props.vehicle.id })">
-                Ver documentos
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </PageCard>
+      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-3">
+        <Link
+          v-for="item in [
+            { label: 'Fotos', href: route('vehicles.photos.index', props.vehicle.id), icon: ImageIcon },
+            { label: 'Documentos', href: route('documents.vehicle.index', props.vehicle.id), icon: FileText },
+            { label: 'Gastos', href: route('expenses.index', props.vehicle.id), icon: Wallet },
+          ]"
+          :key="item.label"
+          :href="item.href"
+          class="glass-panel-card flex items-center gap-3 p-4 font-medium"
+        >
+          <component :is="item.icon" class="h-5 w-5 text-primary" />
+          {{ item.label }}
+        </Link>
+      </div>
 
       <!-- Tab: Mantenimiento -->
-      <PageCard v-show="activeTab === 'maintenance'" class="maintenance-tab">
-        <template #title>
-          <CardHeader class="pb-3">
-            <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-              <Wrench class="h-5 w-5" />
-              Mantenimiento
-            </CardTitle>
-          </CardHeader>
-        </template>
+      <PageCard v-show="activeTab === 'maintenance'" title="Últimos trabajos">
+        <p v-if="!props.vehicle.maintenance_entries.length" class="text-sm text-muted-foreground">
+          Todavía no hay nada apuntado. Empieza por el último cambio de aceite: te avisaremos del siguiente.
+        </p>
+        <ul v-else class="divide-y divide-border">
+          <li v-for="entry in props.vehicle.maintenance_entries" :key="entry.id" class="flex justify-between gap-3 py-3 text-sm">
+            <div class="min-w-0">
+              <p class="font-medium text-foreground">{{ entry.title }}</p>
+              <p class="text-muted-foreground">
+                {{ maintenanceTypes[entry.type] ?? entry.type }} · {{ formatDate(entry.service_date) }} ·
+                {{ formatKm(entry.km_at_service) }}
+              </p>
+            </div>
+            <div class="shrink-0 text-right">
+              <p v-if="entry.cost" class="tabular-nums">{{ euros(entry.cost) }}</p>
+              <p class="text-muted-foreground">{{ entry.document_id ? 'Con factura' : 'Sin factura' }}</p>
+            </div>
+          </li>
+        </ul>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <Button as-child size="sm">
+            <Link :href="route('maintenance.create', props.vehicle.id)">Añadir</Link>
+          </Button>
+          <Button as-child size="sm" variant="outline">
+            <Link :href="route('maintenance.vehicle.index', props.vehicle.id)">Ver todo</Link>
+          </Button>
+        </div>
+      </PageCard>
 
-        <CardContent>
-          <div class="flex flex-col items-center justify-center py-8">
-            <Wrench class="h-16 w-16 text-muted-foreground/50 mb-4" />
-            <p class="text-muted-foreground mb-4">Historial de mantenimiento</p>
-            <Button as-child>
-              <Link :href="route('maintenance.vehicle.index', props.vehicle.id)">
-                Ver mantenimiento
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
+      <!-- Tab: Kilómetros -->
+      <PageCard v-show="activeTab === 'km'" title="Kilómetros">
+        <KmPanel :vehicle-id="props.vehicle.id" :timeline="props.kmTimeline" />
       </PageCard>
 
       <!-- Tab: Avisos -->
@@ -310,7 +317,7 @@ const ecoLabelColors: Record<string, string> = {
 
       <!-- Tab: Compartir -->
       <PageCard v-show="activeTab === 'share'" class="share-tab" title="Enlace para compradores">
-        <CardContent class="space-y-4 text-sm">
+        <div class="space-y-4 text-sm">
           <p class="text-muted-foreground">
             Quien tenga el enlace ve marca, modelo, año, matrícula, km, motor e ITV. Nunca el bastidor,
             lo que pagaste, los costes ni tus notas.
@@ -342,16 +349,33 @@ const ecoLabelColors: Record<string, string> = {
             </span>
           </label>
 
-          <p class="break-all rounded-lg bg-muted p-3">{{ props.shareUrl }}</p>
+          <div class="flex flex-wrap items-center gap-4">
+            <!-- Fondo blanco también en modo oscuro: si no, muchos móviles no leen el código. -->
+            <img :src="props.qr" alt="Código QR del enlace" class="h-32 w-32 rounded-lg bg-white" />
+            <p class="min-w-0 flex-1 basis-60 break-all rounded-lg bg-muted p-3">{{ props.shareUrl }}</p>
+          </div>
 
           <div class="flex flex-wrap gap-2">
             <Button size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
             <Button as-child size="sm" variant="outline">
               <a :href="props.shareUrl" target="_blank" rel="noopener">Ver como comprador</a>
             </Button>
+            <Button as-child size="sm" variant="outline">
+              <a :href="route('vehicles.report', props.vehicle.id)">Informe en PDF</a>
+            </Button>
+            <Button as-child size="sm" variant="outline">
+              <a :href="route('vehicles.share.qr', props.vehicle.id)">Descargar QR</a>
+            </Button>
             <Button size="sm" variant="ghost" @click="regenerateLink">Crear enlace nuevo</Button>
           </div>
-        </CardContent>
+          <p class="text-muted-foreground">
+            El informe en PDF lleva siempre el historial y los km, aunque el enlace los oculte.
+          </p>
+        </div>
+      </PageCard>
+
+      <PageCard v-show="activeTab === 'share'" title="He vendido el coche">
+        <TransferPanel :vehicle-id="props.vehicle.id" :transfer="props.transfer" />
       </PageCard>
 
       <Separator />
@@ -375,6 +399,8 @@ const ecoLabelColors: Record<string, string> = {
             Informe de venta
           </Link>
         </Button>
+        <Button v-if="props.vehicle.is_active" size="sm" variant="ghost" class="rounded-lg" @click="deactivate">Desactivar</Button>
+        <Button v-else size="sm" variant="outline" class="rounded-lg" @click="activate">Volver a activar</Button>
       </div>
     </div>
   </WebLayout>

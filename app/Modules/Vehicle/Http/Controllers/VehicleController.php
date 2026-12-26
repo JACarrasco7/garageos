@@ -11,12 +11,13 @@ use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\KmTimeline;
+use App\Modules\Vehicle\Support\ShareQr;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -109,6 +110,7 @@ class VehicleController extends Controller
                 'recommended_service_pack' => $recommendedPack?->load('affiliateLinks'),
             ]),
             'alertPanel' => VehicleAlertPanel::for($vehicle),
+            'kmTimeline' => KmTimeline::for($vehicle)->toArray(),
         ]);
     }
 
@@ -134,10 +136,19 @@ class VehicleController extends Controller
             'maintenanceEntries' => fn ($q) => $q->latest()->limit(10),
         ]);
 
+        $transfer = $vehicle->transfers()->pending()->latest()->first();
+
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
+            'qr' => ShareQr::dataUri($vehicle),
+            'transfer' => $transfer ? [
+                'url' => route('transfers.show', $transfer->token),
+                'include_invoices' => $transfer->include_invoices,
+                'expires_at' => $transfer->expires_at->toDateString(),
+            ] : null,
             'alertPanel' => VehicleAlertPanel::for($vehicle),
+            'kmTimeline' => KmTimeline::for($vehicle)->toArray(),
         ]);
     }
 
@@ -162,6 +173,25 @@ class VehicleController extends Controller
         $vehicle->update(['qr_token' => Str::random(64)]);
 
         return back()->with('success', 'Enlace nuevo creado. El anterior ya no funciona.');
+    }
+
+    public function shareQr(Vehicle $vehicle): SymfonyResponse
+    {
+        Gate::authorize('view', $vehicle->garage);
+
+        return response(ShareQr::svg($vehicle), 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Content-Disposition' => 'attachment; filename="qr-'.Str::slug("{$vehicle->brand} {$vehicle->model}").'.svg"',
+        ]);
+    }
+
+    public function activate(Vehicle $vehicle): RedirectResponse
+    {
+        Gate::authorize('update', $vehicle->garage);
+
+        $vehicle->update(['is_active' => true]);
+
+        return back()->with('success', 'Coche activado de nuevo.');
     }
 
     public function edit(Vehicle $vehicle): Response
@@ -200,12 +230,13 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.index')->with('success', 'Vehículo desactivado');
     }
 
-    public function generateReport(Vehicle $vehicle, GenerateVehicleReportAction $action)
+    public function generateReport(Vehicle $vehicle, GenerateVehicleReportAction $action): SymfonyResponse
     {
         Gate::authorize('view', $vehicle->garage);
 
-        $path = $action->execute($vehicle);
-
-        return Storage::disk('local')->download($path);
+        return response($action->execute($vehicle), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="historial-'.Str::slug("{$vehicle->brand} {$vehicle->model}").'.pdf"',
+        ]);
     }
 }

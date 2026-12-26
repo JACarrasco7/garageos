@@ -10,9 +10,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DataExportController extends Controller
 {
+    public function index(): Response
+    {
+        return Inertia::render('Settings/DataExport');
+    }
+
     public function export(Request $request, ExportUserDataAction $action): JsonResponse
     {
         $filename = $action->execute($request->user());

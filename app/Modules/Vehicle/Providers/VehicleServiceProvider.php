@@ -8,6 +8,7 @@ use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Listeners\EvaluateMaintenanceAlerts;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\Vehicle\Observers\VehicleKmObserver;
 use App\Modules\Vehicle\Observers\VehiclePhotoObserver;
 use App\Modules\Vehicle\Policies\VehiclePolicy;
 use Illuminate\Support\Facades\Gate;
@@ -33,6 +34,7 @@ class VehicleServiceProvider extends ServiceProvider
 
         // Register Observer
         VehiclePhoto::observe(VehiclePhotoObserver::class);
+        Vehicle::observe(VehicleKmObserver::class);
 
         // Listeners de eventos
         $this->app['events']->listen(

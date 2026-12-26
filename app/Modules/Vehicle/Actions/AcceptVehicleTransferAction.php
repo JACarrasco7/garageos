@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Modules\Vehicle\Actions;
+
+use App\Models\User;
+use App\Modules\Alerts\Models\Notification;
+use App\Modules\Documents\Models\Document;
+use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Modules\Vehicle\Models\VehicleTransfer;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class AcceptVehicleTransferAction
+{
+    /**
+     * El coche cambia de dueño con su historial. Lo personal del anterior se borra, no se entrega.
+     */
+    public function execute(VehicleTransfer $transfer, User $newOwner): void
+    {
+        DB::transaction(function () use ($transfer, $newOwner) {
+            $transfer = VehicleTransfer::pending()->lockForUpdate()->find($transfer->id);
+            $vehicle = $transfer?->vehicle;
+
+            if (! $transfer || $vehicle->garage->user_id !== $transfer->from_user_id) {
+                throw ValidationException::withMessages(['transfer' => 'Este traspaso ya no está disponible.']);
+            }
+
+            if ($newOwner->id === $transfer->from_user_id) {
+                throw ValidationException::withMessages(['transfer' => 'El coche ya es tuyo.']);
+            }
+
+            if (! $newOwner->canCreateVehicle()) {
+                throw ValidationException::withMessages(['transfer' => 'Has llegado al límite de coches de tu plan.']);
+            }
+
+            $vehicle->documents()
+                ->when(
+                    $transfer->include_invoices,
+                    fn ($query) => $query->whereNotIn('type', ['itv', 'factura']),
+                    fn ($query) => $query->where('type', '!=', 'itv'),
+                )
+                ->get()
+                ->each(fn (Document $document) => $document->delete());
+
+            $vehicle->maintenanceEntries()->update([
+                'notes' => null,
+                ...($transfer->include_invoices ? [] : ['cost' => null]),
+            ]);
+            $vehicle->expenses()->delete();
+            $vehicle->alertRules()->where('type', 'seguro')->update(['trigger_date' => null, 'last_triggered' => null]);
+            MarketplaceListing::where('vehicle_id', $vehicle->id)->where('status', 'active')->update(['status' => 'sold']);
+
+            $vehicle->update([
+                'garage_id' => $newOwner->defaultGarage()->id,
+                'qr_token' => Str::random(64),
+                'share_invoices' => false,
+                'purchase_date' => null,
+                'purchase_price' => null,
+                'is_active' => true,
+            ]);
+
+            $transfer->update(['accepted_at' => now(), 'to_user_id' => $newOwner->id]);
+            $vehicle->transfers()->pending()->delete();
+
+            Notification::create([
+                'user_id' => $transfer->from_user_id,
+                'type' => 'traspaso',
+                'title' => 'Traspaso completado',
+                'body' => "{$vehicle->brand} {$vehicle->model} ({$vehicle->plate}) ya está en el garaje de su nuevo dueño.",
+                'channel' => 'in_app',
+            ]);
+        });
+    }
+}

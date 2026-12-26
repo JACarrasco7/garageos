@@ -3,16 +3,30 @@
 namespace App\Modules\Documents\Models;
 
 use App\Models\User;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class Document extends Model
 {
     use HasFactory;
 
     protected $hidden = ['file_path'];
+
+    protected static function booted(): void
+    {
+        static::deleted(function (Document $document) {
+            MaintenanceEntry::where('document_id', $document->id)->update(['document_id' => null]);
+
+            if ($document->file_path) {
+                DB::afterCommit(fn () => Storage::disk('local')->delete($document->file_path));
+            }
+        });
+    }
 
     protected $fillable = [
         'vehicle_id',

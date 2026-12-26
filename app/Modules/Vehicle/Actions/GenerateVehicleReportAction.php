@@ -3,50 +3,29 @@
 namespace App\Modules\Vehicle\Actions;
 
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\HistorySummary;
+use App\Modules\Vehicle\Support\KmTimeline;
+use App\Modules\Vehicle\Support\ShareQr;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class GenerateVehicleReportAction
 {
+    /**
+     * Informe para enseñar a un comprador: sin bastidor, costes, precio de compra ni notas.
+     */
     public function execute(Vehicle $vehicle): string
     {
-        $vehicle->load([
-            'specs',
-            'documents',
-            'maintenanceEntries' => fn ($q) => $q->latest()->limit(50),
-            'kmHistory' => fn ($q) => $q->latest()->limit(20),
-        ]);
+        $entries = $vehicle->maintenanceEntries()->with('document')->orderByDesc('service_date')->get();
+        $timeline = KmTimeline::for($vehicle);
 
-        $stats = [
-            'total_maintenance_cost' => $vehicle->maintenanceEntries()->sum('cost'),
-            'avg_monthly_km' => $this->calculateAvgMonthlyKm($vehicle),
-            'maintenance_count' => $vehicle->maintenanceEntries()->count(),
-            'document_count' => $vehicle->documents()->count(),
-        ];
-
-        $pdf = Pdf::loadView('pdf.vehicle-report', [
-            'vehicle' => $vehicle,
-            'stats' => $stats,
-        ]);
-
-        $filename = "reports/vehicle-{$vehicle->id}-".Str::random(8).'.pdf';
-        Storage::disk('local')->put($filename, $pdf->output());
-
-        return $filename;
-    }
-
-    private function calculateAvgMonthlyKm(Vehicle $vehicle): float
-    {
-        $firstKm = $vehicle->kmHistory()->oldest()->first();
-        $latestKm = $vehicle->kmHistory()->latest()->first();
-
-        if (! $firstKm || ! $latestKm) {
-            return 0;
-        }
-
-        $months = $firstKm->created_at->diffInMonths($latestKm->created_at);
-
-        return $months > 0 ? round(($latestKm->km - $firstKm->km) / $months, 0) : 0;
+        return Pdf::loadView('pdf.vehicle-report', [
+            'vehicle' => $vehicle->loadMissing('specs'),
+            'entries' => $entries,
+            'summary' => HistorySummary::from($entries, $timeline),
+            'perYear' => $timeline->perYear(),
+            'itvExpiry' => $vehicle->documents()->where('type', 'itv')->max('expiry_date'),
+            'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
+            'qr' => ShareQr::dataUri($vehicle),
+        ])->output();
     }
 }

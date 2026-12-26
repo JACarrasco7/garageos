@@ -5,6 +5,9 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\HistorySummary;
+use App\Modules\Vehicle\Support\KmTimeline;
+use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
@@ -27,6 +30,8 @@ class PublicVehicleController extends Controller
             ->orderByDesc('expiry_date')
             ->first();
 
+        $timeline = $vehicle->share_history ? KmTimeline::for($vehicle) : null;
+
         // Solo se envían al navegador los campos pensados para un comprador:
         // nada de bastidor, precio de compra, costes ni notas privadas.
         return Inertia::render('Vehicle/Public', [
@@ -42,6 +47,9 @@ class PublicVehicleController extends Controller
                 'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
             ],
             'historyShared' => $vehicle->share_history,
+            'summary' => $timeline ? HistorySummary::from($entries, $timeline) : null,
+            'kmReadings' => $timeline?->readings->map(fn (array $reading) => Arr::only($reading, ['date', 'km', 'consistent']))->values() ?? [],
+            'kmPerYear' => $timeline?->perYear(),
             'entries' => $entries->map(fn ($entry) => [
                 'id' => $entry->id,
                 'type' => $entry->type,

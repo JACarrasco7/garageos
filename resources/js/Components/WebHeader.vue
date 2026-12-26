@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
-import { Search, Bell } from 'lucide-vue-next';
-import { Avatar, AvatarFallback, AvatarImage } from '@/Components/ui/avatar';
-import { Input } from '@/Components/ui/input';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Bell } from 'lucide-vue-next';
 import { Button } from '@/Components/ui/button';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 
@@ -11,8 +10,8 @@ defineSlots<{
     'header-actions': [];
 }>();
 
-const page = usePage();
-const user = (page.props.auth as any)?.user;
+const page = usePage<{ unreadAlerts?: number }>();
+const unread = computed(() => page.props.unreadAlerts ?? 0);
 </script>
 
 <template>
@@ -21,31 +20,23 @@ const user = (page.props.auth as any)?.user;
             <div class="flex flex-col flex-1 min-w-0">
                 <slot name="header" />
             </div>
-
-            <!-- Global Search - cristal premium -->
-            <!-- <div class="hidden md:flex items-center relative max-w-md w-full">
-                <div class="absolute left-3 h-4 w-4 flex items-center justify-center">
-                    <Search class="h-4 w-4 text-muted-foreground" />
-                </div>
-                <Input
-                    placeholder="Buscar vehículo, documento..."
-                    class="pl-9 h-9 text-sm transition-all duration-300 bg-white/60 border-white/70 focus:bg-white/70 text-foreground placeholder:text-muted-foreground dark:bg-white/5 dark:border-white/10 dark:focus:bg-white/10 dark:text-foreground dark:placeholder:text-muted-foreground/70"
-                />
-            </div> -->
         </div>
 
         <div class="flex items-center gap-3">
             <slot name="header-actions" />
             <ThemeToggle />
-            <Button
-                variant="ghost"
-                size="icon"
-                class="rounded-full h-9 w-9 transition-all duration-200 hover:bg-muted text-foreground dark:hover:bg-white/10 dark:text-foreground"
-            >
-                <div class="relative">
-                    <Bell class="h-4 w-4" />
-                    <span class="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-[#CC0000] shadow-[0_0_8px_rgba(204,0,0,0.6)] dark:bg-[#CC0000] dark:shadow-[0_0_8px_rgba(204,0,0,0.6)] border-2 border-white"></span>
-                </div>
+            <Button as-child variant="ghost" size="icon" class="rounded-full h-9 w-9">
+                <Link :href="route('alerts.index')" :aria-label="unread ? `Avisos: ${unread} sin leer` : 'Avisos'">
+                    <span class="relative">
+                        <Bell class="h-4 w-4" />
+                        <span
+                            v-if="unread"
+                            class="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white"
+                        >
+                            {{ unread > 9 ? '9+' : unread }}
+                        </span>
+                    </span>
+                </Link>
             </Button>
         </div>
     </header>

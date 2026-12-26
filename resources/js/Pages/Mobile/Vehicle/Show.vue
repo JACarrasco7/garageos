@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import KmPanel from '@/Components/KmPanel.vue';
 import VehicleAlerts from '@/Components/VehicleAlerts.vue';
-import { Head } from '@inertiajs/vue3';
-import { Car, Calendar, Fuel, Edit, Trash2, Wrench } from 'lucide-vue-next';
-import { Button } from '@/Components/ui/button';
+import { Edit, FileText, Wallet, Wrench } from 'lucide-vue-next';
+import { formatKm } from '@/lib/format';
 
 interface VehicleSpec {
   engine_cc?: number;
@@ -16,29 +16,6 @@ interface VehicleSpec {
   drive?: string;
   doors?: number;
   seats?: number;
-}
-
-interface ServicePack {
-  id: number;
-  maintenance_type: string;
-  name: string;
-  items: Array<{ name: string; price: number }>;
-}
-
-interface Document {
-  id: number;
-  type: string;
-  title?: string;
-  document_date?: string;
-  expiry_date?: string;
-}
-
-interface MaintenanceEntry {
-  id: number;
-  type: string;
-  title: string;
-  service_date: string;
-  cost?: number;
 }
 
 interface Garage {
@@ -66,23 +43,26 @@ interface Vehicle {
   specs?: VehicleSpec;
   garage: Garage;
   photos?: Photo[];
-  documents?: Document[];
-  maintenanceEntries?: MaintenanceEntry[];
-  recommendedServicePack?: ServicePack;
 }
 
-defineProps<{
+const props = defineProps<{
   vehicle: Vehicle;
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel'];
+  kmTimeline: InstanceType<typeof KmPanel>['$props']['timeline'];
 }>();
 
+const links = [
+  { label: 'Mantenimiento', href: route('mobile.maintenance.index', props.vehicle.id), icon: Wrench },
+  { label: 'Documentos', href: route('mobile.documents.index', props.vehicle.id), icon: FileText },
+  { label: 'Gastos', href: route('expenses.index', props.vehicle.id), icon: Wallet },
+];
 </script>
 
 <template>
   <Head :title="vehicle.brand" />
 
   <AppMobileLayout>
-    <MobileHeader :title="vehicle.brand" :show-back="true" />
+    <MobileHeader :title="vehicle.brand" show-back @back="router.visit(route('mobile.vehicles.index'))" />
 
     <div class="p-4 space-y-4">
       <MobileCard class="p-4">
@@ -101,14 +81,6 @@ defineProps<{
             >
               <Edit class="h-4 w-4" />
             </Link>
-            <Button
-              variant="ghost"
-              size="sm"
-              @click="router.delete(route('vehicles.destroy', vehicle.id))"
-              class="p-2"
-            >
-              <Trash2 class="h-4 w-4 text-destructive" />
-            </Button>
           </div>
         </div>
 
@@ -123,7 +95,7 @@ defineProps<{
           </div>
           <div>
             <p class="text-xs text-muted-foreground">Km actuales</p>
-            <p class="font-medium">{{ vehicle.current_km.toLocaleString() }} km</p>
+            <p class="font-medium">{{ formatKm(vehicle.current_km) }}</p>
           </div>
           <div>
             <p class="text-xs text-muted-foreground">Estado</p>
@@ -156,37 +128,34 @@ defineProps<{
         </div>
       </MobileCard>
 
-      <MobileCard v-if="vehicle.recommendedServicePack" class="p-4">
-        <div class="flex items-center gap-2 mb-3">
-          <Wrench class="h-5 w-5 text-primary" />
-          <h3 class="font-semibold text-foreground">Servicio recomendado</h3>
-        </div>
-        <div class="space-y-2">
-          <p class="font-medium">{{ vehicle.recommendedServicePack.name }}</p>
-          <div class="space-y-1">
-            <div
-              v-for="(item, index) in vehicle.recommendedServicePack.items"
-              :key="index"
-              class="flex justify-between text-sm"
-            >
-              <span class="text-muted-foreground">{{ item.name }}</span>
-              <span class="font-medium">{{ item.price }}€</span>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            class="w-full mt-3"
-            @click="router.visit(route('maintenance.create', vehicle.id))"
-          >
-            Programar servicio
-          </Button>
-        </div>
-      </MobileCard>
+      <div class="grid grid-cols-3 gap-3">
+        <Link
+          v-for="item in links"
+          :key="item.label"
+          :href="item.href"
+          class="flex flex-col items-center gap-2 rounded-2xl border bg-card p-4 text-center text-xs font-medium text-foreground"
+        >
+          <component :is="item.icon" class="h-5 w-5 text-primary" />
+          {{ item.label }}
+        </Link>
+      </div>
 
       <MobileCard class="p-4">
         <h3 class="font-semibold text-foreground mb-3">Avisos</h3>
         <VehicleAlerts :panel="alertPanel" />
       </MobileCard>
+
+      <MobileCard class="p-4">
+        <h3 class="font-semibold text-foreground mb-3">Kilómetros</h3>
+        <KmPanel :vehicle-id="vehicle.id" :timeline="kmTimeline" />
+      </MobileCard>
+
+      <Link :href="`${route('vehicles.show', vehicle.id)}#share`" class="block">
+        <MobileCard class="p-4">
+          <h3 class="font-semibold text-foreground">Compartir o traspasar</h3>
+          <p class="text-sm text-muted-foreground">Enlace y QR para compradores, informe en PDF y cambio de dueño</p>
+        </MobileCard>
+      </Link>
 
       <Link :href="route('mobile.vehicles.photos', vehicle.id)" class="block">
         <MobileCard class="p-4">

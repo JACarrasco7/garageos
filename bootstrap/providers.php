@@ -3,6 +3,7 @@
 use App\Modules\Alerts\Providers\AlertServiceProvider;
 use App\Modules\Billing\Providers\BillingServiceProvider;
 use App\Modules\Documents\Providers\DocumentServiceProvider;
+use App\Modules\Expenses\Providers\ExpensesServiceProvider;
 use App\Modules\Identity\Providers\IdentityServiceProvider;
 use App\Modules\Listings\Providers\ListingsServiceProvider;
 use App\Modules\Maintenance\Providers\MaintenanceServiceProvider;
@@ -19,6 +20,7 @@ return [
     AlertServiceProvider::class,
     BillingServiceProvider::class,
     DocumentServiceProvider::class,
+    ExpensesServiceProvider::class,
     IdentityServiceProvider::class,
     ListingsServiceProvider::class,
     MaintenanceServiceProvider::class,

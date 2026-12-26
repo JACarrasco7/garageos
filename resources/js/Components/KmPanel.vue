@@ -1,0 +1,76 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { router, useForm } from '@inertiajs/vue3'
+import KmChart from '@/Components/KmChart.vue'
+import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
+import { formatDate, formatKm, today } from '@/lib/format'
+
+const props = defineProps<{
+  vehicleId: number
+  timeline: {
+    readings: { id: number | null; date: string; km: number; source: string; label: string; consistent: boolean }[]
+    consistent: boolean
+    per_year: number | null
+  }
+}>()
+
+const form = useForm({ km: '' as string | number, recorded_at: today() })
+
+const newestFirst = computed(() => [...props.timeline.readings].reverse())
+
+const save = () =>
+  form.post(route('vehicles.km.store', props.vehicleId), {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => form.reset('km'),
+  })
+
+const remove = (id: number) => {
+  if (window.confirm('¿Borrar esta lectura?')) {
+    router.delete(route('vehicles.km.destroy', id), { preserveScroll: true, preserveState: true })
+  }
+}
+</script>
+
+<template>
+  <div class="space-y-5">
+    <form class="flex flex-wrap items-end gap-3" @submit.prevent="save">
+      <div class="min-w-36 flex-1 space-y-1">
+        <Label for="km">Kilómetros</Label>
+        <Input id="km" v-model="form.km" type="number" inputmode="numeric" min="1" required />
+      </div>
+      <div class="min-w-36 flex-1 space-y-1">
+        <Label for="recorded_at">Fecha</Label>
+        <Input id="recorded_at" v-model="form.recorded_at" type="date" :max="today()" required />
+      </div>
+      <Button type="submit" :disabled="form.processing">Guardar</Button>
+    </form>
+    <p v-if="form.errors.km || form.errors.recorded_at" class="text-sm text-destructive">
+      {{ form.errors.km || form.errors.recorded_at }}
+    </p>
+
+    <p v-if="!timeline.consistent" class="rounded-lg border border-destructive/40 p-3 text-sm text-foreground">
+      Hay lecturas que no cuadran con las demás. Corrígelas o bórralas: un comprador también lo verá.
+    </p>
+
+    <KmChart :readings="timeline.readings" />
+    <p v-if="timeline.per_year !== null" class="text-sm text-muted-foreground">
+      Media: {{ formatKm(timeline.per_year) }} al año.
+    </p>
+
+    <ul class="divide-y divide-border">
+      <li v-for="(reading, index) in newestFirst" :key="index" class="flex items-center justify-between gap-3 py-3 text-sm">
+        <div class="min-w-0">
+          <p class="font-medium" :class="reading.consistent ? 'text-foreground' : 'text-destructive'">
+            {{ formatKm(reading.km) }}
+            <span v-if="!reading.consistent" class="font-normal">· no cuadra</span>
+          </p>
+          <p class="truncate text-muted-foreground">{{ formatDate(reading.date) }} · {{ reading.label }}</p>
+        </div>
+        <Button v-if="reading.id" type="button" size="sm" variant="ghost" @click="remove(reading.id)">Borrar</Button>
+      </li>
+    </ul>
+  </div>
+</template>

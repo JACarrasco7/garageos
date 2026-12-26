@@ -31,9 +31,15 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
+            // Solo lo que usan las pantallas: nada de identificadores de pago ni del móvil.
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at']),
             ],
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
+            ],
+            'unreadAlerts' => fn () => $request->user()?->notifications()->whereNull('read_at')->count() ?? 0,
         ];
     }
 }

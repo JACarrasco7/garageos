@@ -1,89 +1,68 @@
 <script setup lang="ts">
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Wrench } from 'lucide-vue-next';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import MobileFab from '@/Components/mobile/MobileFab.vue';
-import { Head } from '@inertiajs/vue3';
-import { Wrench, Calendar, Car } from 'lucide-vue-next';
-import { router } from '@inertiajs/vue3';
-
-interface Vehicle {
-  id: number;
-  plate: string;
-  brand: string;
-  model: string;
-}
+import { maintenanceTypes } from '@/lib/maintenance';
+import { euros, formatDate, formatKm } from '@/lib/format';
 
 interface MaintenanceEntry {
   id: number;
   type: string;
   title: string;
   service_date: string;
-  cost?: number;
+  cost: string | null;
   km_at_service: number;
+  document_id: number | null;
 }
 
 defineProps<{
-  vehicle: Vehicle;
+  vehicle: { id: number; plate: string; brand: string; model: string };
   entries: MaintenanceEntry[];
 }>();
 
-const typeLabels: Record<string, string> = {
-  aceite: 'Aceite',
-  filtros: 'Filtros',
-  neumaticos: 'Neumáticos',
-  frenos: 'Frenos',
-  itv: 'ITV',
-  revision_general: 'Revisión General',
+const remove = (entry: MaintenanceEntry) => {
+  const invoice = entry.document_id ? ' También se borra su factura.' : '';
+  if (window.confirm(`¿Borrar «${entry.title}»?${invoice}`)) {
+    router.delete(route('mobile.maintenance.destroy', entry.id), { preserveScroll: true });
+  }
 };
 </script>
 
 <template>
-  <Head :title="`Mantenimiento - ${vehicle.brand}`" />
+  <Head :title="`Mantenimiento de ${vehicle.brand} ${vehicle.model}`" />
 
   <AppMobileLayout>
-    <MobileHeader :title="`Mantenimiento - ${vehicle.brand}`" :show-back="true" @back="router.visit(`/m/vehicles/${vehicle.id}`)" />
+    <MobileHeader title="Mantenimiento" show-back @back="router.visit(route('mobile.vehicles.show', vehicle.id))" />
 
-    <div class="p-4 space-y-4">
-      <MobileCard class="p-4">
-        <div class="flex items-center gap-3">
-          <div class="p-2 bg-blue-100 dark:bg-blue-950/20 rounded-lg">
-            <Car class="h-6 w-6 text-blue-600" />
+    <div class="space-y-3 p-4">
+      <p class="text-sm text-muted-foreground">{{ vehicle.brand }} {{ vehicle.model }} · {{ vehicle.plate }}</p>
+
+      <div v-if="!entries.length" class="py-10 text-center">
+        <Wrench class="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+        <h3 class="font-medium text-foreground">No hay nada apuntado</h3>
+        <p class="text-sm text-muted-foreground">Empieza por el último cambio de aceite.</p>
+      </div>
+
+      <MobileCard v-for="entry in entries" :key="entry.id" class="p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs text-muted-foreground">{{ maintenanceTypes[entry.type] ?? entry.type }}</p>
+            <h4 class="font-medium text-foreground">{{ entry.title }}</h4>
+            <p class="text-sm text-muted-foreground">{{ formatDate(entry.service_date) }} · {{ formatKm(entry.km_at_service) }}</p>
           </div>
-          <div class="flex-1">
-            <p class="text-sm text-muted-foreground">Vehículo</p>
-            <p class="font-semibold text-foreground">{{ vehicle.brand }} {{ vehicle.model }}</p>
-            <p class="text-xs text-muted-foreground">{{ vehicle.plate }}</p>
-          </div>
+          <p v-if="entry.cost" class="font-medium tabular-nums text-foreground">{{ euros(entry.cost) }}</p>
+        </div>
+        <div class="mt-3 flex gap-5 text-sm">
+          <a v-if="entry.document_id" :href="route('maintenance.invoice', entry.id)" target="_blank" rel="noopener" class="text-primary underline">
+            Factura
+          </a>
+          <Link :href="route('mobile.maintenance.edit', entry.id)" class="underline">Editar</Link>
+          <button type="button" class="underline" @click="remove(entry)">Borrar</button>
         </div>
       </MobileCard>
-
-      <div v-if="entries.length === 0" class="text-center py-8">
-        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-3">
-          <Wrench class="h-8 w-8 text-muted-foreground" />
-        </div>
-        <h3 class="font-medium text-foreground mb-1">No hay registros</h3>
-        <p class="text-sm text-muted-foreground">Añade el primer mantenimiento</p>
-      </div>
-
-      <div v-else class="space-y-3">
-        <div v-for="entry in entries" :key="entry.id" class="border-b border-border pb-3 last:border-0">
-          <div class="flex items-center justify-between">
-            <div class="flex-1">
-              <h4 class="font-medium text-foreground">{{ entry.title }}</h4>
-              <p class="text-xs text-muted-foreground">
-                {{ entry.service_date }} · {{ entry.km_at_service.toLocaleString() }} km
-              </p>
-            </div>
-            <div class="text-right">
-              <p class="font-semibold text-foreground" v-if="entry.cost">
-                {{ entry.cost }} €
-              </p>
-              <p class="text-xs text-muted-foreground" v-else>Gratis</p>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <MobileFab :href="route('mobile.maintenance.create', vehicle.id)" />

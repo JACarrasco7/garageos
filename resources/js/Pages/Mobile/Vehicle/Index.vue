@@ -5,8 +5,7 @@ import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
 import MobileFab from '@/Components/mobile/MobileFab.vue';
 import { Head } from '@inertiajs/vue3';
-import { Car } from 'lucide-vue-next';
-import { toast } from 'vue-sonner';
+import { Calendar, Car, ChevronRight, Fuel } from 'lucide-vue-next';
 
 interface Vehicle {
   id: number;

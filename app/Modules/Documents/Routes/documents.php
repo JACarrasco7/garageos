@@ -10,6 +10,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'create'])->name('documents.create');
     Route::post('/vehicles/{vehicle}/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+    Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     Route::get('/documents/{document}/file', [DocumentController::class, 'file'])->name('documents.file');
 
     Route::post('/camera/auth', [CameraCaptureController::class, 'generateAuth'])->name('camera.auth');

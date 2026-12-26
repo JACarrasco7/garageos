@@ -8,10 +8,10 @@ import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
-import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Alert, AlertDescription } from '@/Components/ui/alert'
-import { Upload, X, Plus, MapPin, DollarSign, Calendar, Fuel, Gauge, Info } from 'lucide-vue-next'
+import { ChevronLeft, Upload, X, Plus, MapPin, DollarSign, Calendar, Fuel, Gauge, Info } from 'lucide-vue-next'
 
 interface Vehicle {
   id: number

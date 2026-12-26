@@ -3,6 +3,9 @@ import { Head } from '@inertiajs/vue3'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { FileText } from 'lucide-vue-next'
+import KmChart from '@/Components/KmChart.vue'
+import { maintenanceTypes } from '@/lib/maintenance'
+import { formatDate, formatKm } from '@/lib/format'
 
 interface PublicVehicle {
   plate: string
@@ -31,22 +34,17 @@ defineProps<{
   vehicle: PublicVehicle
   historyShared: boolean
   entries: PublicEntry[]
+  summary: {
+    entries: number
+    with_invoice: number
+    first_date: string | null
+    last_date: string | null
+    km_readings: number
+    km_consistent: boolean
+  } | null
+  kmReadings: { date: string; km: number; consistent: boolean }[]
+  kmPerYear: number | null
 }>()
-
-const typeLabels: Record<string, string> = {
-  aceite: 'Aceite',
-  filtros: 'Filtros',
-  neumaticos: 'Neumáticos',
-  frenos: 'Frenos',
-  distribucion: 'Distribución',
-  embrague: 'Embrague',
-  bateria: 'Batería',
-  itv: 'ITV',
-  revision_general: 'Revisión General',
-  otro: 'Otro',
-}
-
-const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('es-ES')
 </script>
 
 <template>
@@ -72,7 +70,7 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
             </div>
             <div>
               <dt class="text-muted-foreground">Km</dt>
-              <dd class="font-medium">{{ vehicle.current_km.toLocaleString('es-ES') }}</dd>
+              <dd class="font-medium">{{ formatKm(vehicle.current_km) }}</dd>
             </div>
             <div>
               <dt class="text-muted-foreground">Combustible</dt>
@@ -94,6 +92,29 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
         </CardContent>
       </Card>
 
+      <Card v-if="summary">
+        <CardHeader>
+          <CardTitle class="text-lg">Qué respalda este historial</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-4 text-sm">
+          <ul class="space-y-2">
+            <li>
+              <strong>{{ summary.with_invoice }} de {{ summary.entries }}</strong> trabajos tienen factura guardada.
+            </li>
+            <li v-if="summary.first_date">Hay datos desde el {{ formatDate(summary.first_date) }}.</li>
+            <li v-if="summary.km_readings > 1" :class="{ 'text-destructive': !summary.km_consistent }">
+              {{
+                summary.km_consistent
+                  ? `Las ${summary.km_readings} lecturas de kilómetros van en orden.`
+                  : 'Hay lecturas de kilómetros que no cuadran entre sí. Pregunta al dueño.'
+              }}
+            </li>
+            <li v-if="kmPerYear !== null">Hace unos {{ formatKm(kmPerYear) }} al año.</li>
+          </ul>
+          <KmChart :readings="kmReadings" />
+        </CardContent>
+      </Card>
+
       <Card v-if="historyShared">
         <CardHeader>
           <CardTitle class="text-lg">Historial de mantenimiento</CardTitle>
@@ -103,9 +124,9 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
 
           <div v-for="entry in entries" :key="entry.id" class="border-l-2 border-border pl-4">
             <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant="outline">{{ typeLabels[entry.type] ?? entry.type }}</Badge>
+              <Badge variant="outline">{{ maintenanceTypes[entry.type] ?? entry.type }}</Badge>
               <span>{{ formatDate(entry.service_date) }}</span>
-              <span>{{ entry.km_at_service.toLocaleString('es-ES') }} km</span>
+              <span>{{ formatKm(entry.km_at_service) }}</span>
             </div>
             <p class="font-medium mt-1">{{ entry.title }}</p>
             <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>
@@ -133,6 +154,11 @@ const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateSt
 
       <p v-else class="text-sm text-muted-foreground text-center">
         El propietario no ha compartido el historial de mantenimiento.
+      </p>
+
+      <p class="pt-4 text-center text-sm text-muted-foreground">
+        Historial guardado en GarageOS.
+        <a :href="route('register')" class="text-primary underline">Lleva el de tu coche gratis</a>
       </p>
     </div>
   </div>

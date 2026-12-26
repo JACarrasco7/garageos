@@ -5,6 +5,7 @@ namespace App\Modules\Vehicle\Models;
 use App\Enums\FuelType;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Documents\Models\Document;
+use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -103,6 +104,16 @@ class Vehicle extends Model implements HasMedia
     public function maintenanceEntries(): HasMany
     {
         return $this->hasMany(MaintenanceEntry::class);
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(VehicleExpense::class);
+    }
+
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(VehicleTransfer::class);
     }
 
     public function alertRules(): HasMany
