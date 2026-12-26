@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3'
+import JobPhotos from '@/Components/JobPhotos.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { BadgeCheck, FileText } from 'lucide-vue-next'
@@ -28,6 +29,7 @@ interface PublicEntry {
   km_at_service: number
   confirmed_by: string | null
   has_invoice: boolean
+  photos: string[]
   invoice_url: string | null
 }
 
@@ -145,6 +147,7 @@ defineProps<{
             </div>
             <p class="font-medium mt-1">{{ entry.title }}</p>
             <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>
+            <JobPhotos :urls="entry.photos" :title="entry.title" />
             <p v-if="entry.confirmed_by" class="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
               <BadgeCheck class="h-4 w-4" /> Confirmado por {{ entry.confirmed_by }}
             </p>

@@ -4,8 +4,10 @@ namespace App\Modules\Vehicle\Actions;
 
 use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\PhotoStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class RegisterVehicleAction
 {
@@ -56,12 +58,14 @@ class RegisterVehicleAction
 
     private function storeMainPhoto(Vehicle $vehicle, UploadedFile $photo): void
     {
+        $path = PhotoStore::store($photo, "vehicles/{$vehicle->id}/photos", 'public');
+
         $vehicle->photos()->create([
-            'file_path' => $photo->store("vehicles/{$vehicle->id}/photos", 'public'),
+            'file_path' => $path,
             'category' => 'principal',
             'sort_order' => 1,
-            'file_type' => $photo->getClientMimeType(),
-            'file_size' => $photo->getSize(),
+            'file_type' => 'image/jpeg',
+            'file_size' => Storage::disk('public')->size($path),
         ]);
     }
 }

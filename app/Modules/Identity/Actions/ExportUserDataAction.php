@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Actions;
 use App\Models\User;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use Illuminate\Database\Eloquent\Builder;
@@ -64,6 +65,14 @@ class ExportUserDataAction
         foreach ($documents as $document) {
             if ($document->file_path && $disk->exists($document->file_path)) {
                 $zip->addFile($disk->path($document->file_path), $this->nameInZip($document));
+            }
+        }
+
+        $photos = MaintenancePhoto::whereHas('entry.vehicle.garage', $ownedBy)->with('entry.vehicle')->get();
+
+        foreach ($photos as $photo) {
+            if ($disk->exists($photo->file_path)) {
+                $zip->addFile($disk->path($photo->file_path), "fotos-de-trabajos/{$photo->entry->vehicle->plate}-{$photo->entry->service_date->format('Y-m-d')}-{$photo->id}.jpg");
             }
         }
 

@@ -2,12 +2,13 @@
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import JobPhotos from '@/Components/JobPhotos.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { euros, formatDate, formatKm } from '@/lib/format'
-import { Wrench, Calendar, Fuel, CheckCircle2, FileText, Plus } from 'lucide-vue-next'
+import { Wrench, Calendar, CheckCircle2, FileText, Plus } from 'lucide-vue-next'
 
 interface Vehicle {
   id: number
@@ -28,6 +29,7 @@ interface MaintenanceEntry {
   is_verified: boolean
   document_id: number | null
   workshop?: { name: string } | null
+  photos: { id: number }[]
 }
 
 const props = defineProps<{
@@ -47,7 +49,7 @@ const vehicleName = (id: number) => {
 }
 
 const remove = (entry: MaintenanceEntry) => {
-  const invoice = entry.document_id ? ' También se borra su factura.' : ''
+  const invoice = entry.document_id || entry.photos.length ? ' También se borran su factura y sus fotos.' : ''
   if (window.confirm(`¿Borrar «${entry.title}»?${invoice}`)) {
     router.delete(route('maintenance.destroy', entry.id), { preserveScroll: true })
   }
@@ -77,67 +79,26 @@ const remove = (entry: MaintenanceEntry) => {
     </div>
 
     <!-- Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <PageCard>
-        <template #title>
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm font-medium text-muted-foreground">Coste Total</p>
-                <p class="text-2xl font-bold text-foreground">{{ euros(stats.total_cost) }}</p>
-              </div>
-              <div class="p-2 bg-primary/20 rounded-lg">
-                <Wrench class="h-5 w-5 text-primary" />
-              </div>
-            </div>
-          </CardHeader>
-        </template>
-
-        <CardContent class="pt-6" />
-      </PageCard>
-
-      <PageCard>
-        <template #title>
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm font-medium text-muted-foreground">Coste por Km</p>
-                <p class="text-2xl font-bold text-foreground">{{ stats.cost_per_km === null ? '—' : `${euros(stats.cost_per_km)}/km` }}</p>
-              </div>
-              <div class="p-2 bg-accent/20 rounded-lg">
-                <Fuel class="h-5 w-5 text-accent" />
-              </div>
-            </div>
-          </CardHeader>
-        </template>
-
-        <CardContent class="pt-6" />
-      </PageCard>
-
-      <PageCard>
-        <template #title>
-          <CardHeader>
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="text-sm font-medium text-muted-foreground">Entradas</p>
-                <p class="text-2xl font-bold text-foreground">{{ stats.entries_count }}</p>
-              </div>
-              <div class="p-2 bg-destructive/20 rounded-lg">
-                <Calendar class="h-5 w-5 text-destructive" />
-              </div>
-            </div>
-          </CardHeader>
-        </template>
-
-        <CardContent class="pt-6" />
-      </PageCard>
-    </div>
+    <dl class="mb-6 grid grid-cols-3 gap-4">
+      <div>
+        <dt class="text-sm text-muted-foreground">Gastado</dt>
+        <dd class="text-xl font-semibold tabular-nums">{{ euros(stats.total_cost) }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-foreground">Por kilómetro</dt>
+        <dd class="text-xl font-semibold tabular-nums">{{ stats.cost_per_km === null ? '—' : euros(stats.cost_per_km) }}</dd>
+      </div>
+      <div>
+        <dt class="text-sm text-muted-foreground">Trabajos</dt>
+        <dd class="text-xl font-semibold tabular-nums">{{ stats.entries_count }}</dd>
+      </div>
+    </dl>
 
     <!-- Timeline -->
     <PageCard>
       <template #title>
         <CardHeader class="pb-3">
-          <CardTitle class="text-lg font-semibold">Historial de Mantenimiento</CardTitle>
+          <CardTitle class="text-lg font-semibold">Historial</CardTitle>
         </CardHeader>
       </template>
 
@@ -146,8 +107,8 @@ const remove = (entry: MaintenanceEntry) => {
           <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-4">
             <Wrench class="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 class="font-medium text-foreground mb-1">No hay entradas de mantenimiento</h3>
-          <p class="text-sm text-muted-foreground">Añade tu primer registro</p>
+          <h3 class="font-medium text-foreground mb-1">No hay nada apuntado</h3>
+          <p class="text-sm text-muted-foreground">Empieza por el último cambio de aceite.</p>
         </div>
 
         <div v-else class="relative">
@@ -174,6 +135,7 @@ const remove = (entry: MaintenanceEntry) => {
                     <p v-if="entry.cost" class="font-medium">{{ euros(entry.cost) }}</p>
                   </div>
                 </div>
+                <JobPhotos :urls="entry.photos.map((photo) => route('maintenance.photo', photo.id))" :title="entry.title" />
                 <div class="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
                   <span class="flex items-center gap-1">
                     <Calendar class="h-3 w-3" />

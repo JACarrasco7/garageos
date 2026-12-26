@@ -8,6 +8,7 @@ use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ class MaintenanceController extends Controller
 
         $vehicles = Vehicle::whereIn('id', $vehicleIds)->get();
         $entries = MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)
-            ->with('workshop:id,name')
+            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
             ->orderByDesc('service_date')
             ->get();
 
@@ -47,7 +48,7 @@ class MaintenanceController extends Controller
         $this->authorize('view', $vehicle->garage);
 
         $entries = $vehicle->maintenanceEntries()
-            ->with('workshop:id,name')
+            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
             ->orderByDesc('service_date')
             ->get();
 
@@ -95,6 +96,7 @@ class MaintenanceController extends Controller
                 ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes', 'workshop_id']),
                 'service_date' => $entry->service_date->toDateString(),
                 'has_invoice' => $entry->hasInvoice(),
+                'photos' => $entry->photos()->pluck('id'),
             ],
         ]);
     }
@@ -125,6 +127,13 @@ class MaintenanceController extends Controller
         return redirect()->route($request->routeIs('mobile.*') ? 'mobile.maintenance.index' : 'maintenance.vehicle.index', $vehicle);
     }
 
+    public function photo(MaintenancePhoto $photo): SymfonyResponse
+    {
+        $this->authorize('view', $photo->entry->vehicle->garage);
+
+        return $photo->response();
+    }
+
     public function invoice(MaintenanceEntry $entry, ShowInvoiceAction $action): SymfonyResponse
     {
         $this->authorize('view', $entry->vehicle->garage);
@@ -137,7 +146,7 @@ class MaintenanceController extends Controller
         $this->authorize('view', $vehicle->garage);
 
         $entries = $vehicle->maintenanceEntries()
-            ->with('workshop:id,name')
+            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
             ->orderByDesc('service_date')
             ->get();
 

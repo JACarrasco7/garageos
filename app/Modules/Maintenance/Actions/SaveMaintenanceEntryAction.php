@@ -5,14 +5,18 @@ namespace App\Modules\Maintenance\Actions;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\PhotoStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class SaveMaintenanceEntryAction
 {
@@ -29,16 +33,18 @@ class SaveMaintenanceEntryAction
         $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry) {
             $oldDocument = $entry?->document;
             $entry ??= $vehicle->maintenanceEntries()->make();
-            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km']));
+            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km', 'photos', 'remove_photos']));
 
             if ($invoice) {
+                $path = PhotoStore::storeDocument($invoice, "documents/{$vehicle->id}");
+
                 // Sin DocumentUploaded: el OCR crearía otra entrada con la misma factura.
                 $entry->document_id = $vehicle->documents()->create([
                     'type' => 'factura',
                     'title' => $data['title'],
-                    'file_path' => $invoice->store("documents/{$vehicle->id}", 'local'),
-                    'file_size' => $invoice->getSize(),
-                    'mime_type' => $invoice->getMimeType(),
+                    'file_path' => $path,
+                    'file_size' => Storage::disk('local')->size($path),
+                    'mime_type' => Storage::disk('local')->mimeType($path),
                     'km_at_time' => $data['km_at_service'],
                     'document_date' => $data['service_date'],
                     'amount' => $data['cost'] ?? null,
@@ -56,6 +62,8 @@ class SaveMaintenanceEntryAction
             $entry->save();
 
             $this->remindNextTime($entry, $data['next_date'] ?? null, isset($data['next_km']) ? (int) $data['next_km'] : null);
+
+            $this->savePhotos($entry, $data['photos'] ?? [], $data['remove_photos'] ?? []);
 
             if ($askWorkshop) {
                 $this->askWorkshop($entry);
@@ -78,6 +86,25 @@ class SaveMaintenanceEntryAction
         }
 
         return $entry->unsetRelation('document');
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $added
+     * @param  array<int, int>  $removed
+     */
+    private function savePhotos(MaintenanceEntry $entry, array $added, array $removed): void
+    {
+        $entry->photos()->whereKey($removed)->get()->each->delete();
+
+        if ($entry->photos()->count() + count($added) > MaintenancePhoto::MAX_PER_ENTRY) {
+            throw ValidationException::withMessages(['photos' => 'Caben '.MaintenancePhoto::MAX_PER_ENTRY.' fotos por trabajo.']);
+        }
+
+        foreach ($added as $photo) {
+            $entry->photos()->create([
+                'file_path' => PhotoStore::store($photo, "maintenance/{$entry->vehicle_id}", 'local'),
+            ]);
+        }
     }
 
     /**

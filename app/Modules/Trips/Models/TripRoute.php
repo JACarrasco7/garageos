@@ -4,6 +4,7 @@ namespace App\Modules\Trips\Models;
 
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Una ruta para conducir: una lista ordenada de puntos [latitud, longitud].
@@ -19,6 +20,16 @@ class TripRoute extends Model
     protected $fillable = ['user_id', 'title', 'description', 'region', 'points', 'distance_km'];
 
     protected $casts = ['points' => 'array', 'distance_km' => 'float', 'hidden_at' => 'datetime'];
+
+    public function marks(): HasMany
+    {
+        return $this->hasMany(TripRouteMark::class);
+    }
+
+    public function recommendations(): HasMany
+    {
+        return $this->marks()->where('kind', TripRouteMark::RECOMMENDED);
+    }
 
     /**
      * Suma en línea recta entre puntos: por carretera siempre es algo más.

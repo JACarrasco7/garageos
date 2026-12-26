@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Storage;
 
 class VehiclePhotoObserver
 {
+    private const THUMB_SIDE = 300;
+
     public function created(VehiclePhoto $photo): void
     {
         $this->generateThumbnail($photo);
@@ -19,60 +21,34 @@ class VehiclePhotoObserver
         }
     }
 
+    public function deleted(VehiclePhoto $photo): void
+    {
+        Storage::disk('public')->delete([$photo->file_path, $photo->thumbnailPath()]);
+    }
+
+    /**
+     * Cuadrada, recortando por el centro para que el coche no salga estirado.
+     */
     private function generateThumbnail(VehiclePhoto $photo): void
     {
-        if (! Storage::disk('public')->exists($photo->file_path)) {
+        $disk = Storage::disk('public');
+        $source = $disk->exists($photo->file_path) ? @imagecreatefromstring($disk->get($photo->file_path)) : false;
+
+        if (! $source) {
             return;
         }
 
-        $sourcePath = Storage::disk('public')->path($photo->file_path);
-        $info = getimagesize($sourcePath);
-
-        if ($info === false) {
-            return;
-        }
-
-        [$width, $height] = $info;
-        $thumbWidth = 300;
-        $thumbHeight = 300;
-
-        $sourceImage = match ($info['mime']) {
-            'image/jpeg' => imagecreatefromjpeg($sourcePath),
-            'image/png' => imagecreatefrompng($sourcePath),
-            'image/webp' => imagecreatefromwebp($sourcePath),
-            default => null,
-        };
-
-        if ($sourceImage === null) {
-            return;
-        }
-
-        $thumbImage = imagecreatetruecolor($thumbWidth, $thumbHeight);
+        $side = min(imagesx($source), imagesy($source));
+        $thumb = imagecreatetruecolor(self::THUMB_SIDE, self::THUMB_SIDE);
+        imagefill($thumb, 0, 0, imagecolorallocate($thumb, 255, 255, 255));
         imagecopyresampled(
-            $thumbImage,
-            $sourceImage,
-            0, 0, 0, 0,
-            $thumbWidth,
-            $thumbHeight,
-            $width,
-            $height
+            $thumb, $source, 0, 0,
+            intdiv(imagesx($source) - $side, 2), intdiv(imagesy($source) - $side, 2),
+            self::THUMB_SIDE, self::THUMB_SIDE, $side, $side,
         );
 
-        $path = pathinfo($photo->file_path, PATHINFO_DIRNAME);
-        $filename = pathinfo($photo->file_path, PATHINFO_FILENAME);
-        $extension = pathinfo($photo->file_path, PATHINFO_EXTENSION);
-
-        $thumbPath = "{$path}/{$filename}-thumb.{$extension}";
-        $thumbFullPath = Storage::disk('public')->path($thumbPath);
-
-        match ($info['mime']) {
-            'image/jpeg' => imagejpeg($thumbImage, $thumbFullPath, 80),
-            'image/png' => imagepng($thumbImage, $thumbFullPath),
-            'image/webp' => imagewebp($thumbImage, $thumbFullPath, 80),
-            default => null,
-        };
-
-        imagedestroy($sourceImage);
-        imagedestroy($thumbImage);
+        ob_start();
+        imagejpeg($thumb, null, 80);
+        $disk->put($photo->thumbnailPath(), ob_get_clean());
     }
 }

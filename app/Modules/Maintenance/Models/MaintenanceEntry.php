@@ -7,6 +7,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MaintenanceEntry extends Model
 {
@@ -52,6 +53,11 @@ class MaintenanceEntry extends Model
     public function document(): BelongsTo
     {
         return $this->belongsTo(Document::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(MaintenancePhoto::class);
     }
 
     /**

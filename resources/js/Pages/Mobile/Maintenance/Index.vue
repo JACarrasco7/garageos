@@ -4,6 +4,7 @@ import { Wrench } from 'lucide-vue-next';
 import AppMobileLayout from '@/layouts/mobile/AppMobileLayout.vue';
 import MobileHeader from '@/Components/mobile/MobileHeader.vue';
 import MobileCard from '@/Components/mobile/MobileCard.vue';
+import JobPhotos from '@/Components/JobPhotos.vue';
 import MobileFab from '@/Components/mobile/MobileFab.vue';
 import { maintenanceTypes } from '@/lib/maintenance';
 import { euros, formatDate, formatKm } from '@/lib/format';
@@ -16,6 +17,7 @@ interface MaintenanceEntry {
   cost: string | null;
   km_at_service: number;
   document_id: number | null;
+  photos: { id: number }[];
 }
 
 defineProps<{
@@ -24,7 +26,7 @@ defineProps<{
 }>();
 
 const remove = (entry: MaintenanceEntry) => {
-  const invoice = entry.document_id ? ' También se borra su factura.' : '';
+  const invoice = entry.document_id || entry.photos.length ? ' También se borran su factura y sus fotos.' : '';
   if (window.confirm(`¿Borrar «${entry.title}»?${invoice}`)) {
     router.delete(route('mobile.maintenance.destroy', entry.id), { preserveScroll: true });
   }
@@ -55,6 +57,7 @@ const remove = (entry: MaintenanceEntry) => {
           </div>
           <p v-if="entry.cost" class="font-medium tabular-nums text-foreground">{{ euros(entry.cost) }}</p>
         </div>
+        <JobPhotos :urls="entry.photos.map((photo) => route('maintenance.photo', photo.id))" :title="entry.title" />
         <div class="mt-3 flex gap-5 text-sm">
           <a v-if="entry.document_id" :href="route('maintenance.invoice', entry.id)" target="_blank" rel="noopener" class="text-primary underline">
             Factura

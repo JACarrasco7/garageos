@@ -59,7 +59,7 @@ it('guarda el documento web en el disco local y no en el público', function () 
 });
 
 it('guarda el documento móvil en el disco local sin fechas ni importe', function () {
-    $file = UploadedFile::fake()->create('itv.jpg', 100, 'image/jpeg');
+    $file = UploadedFile::fake()->image('itv.jpg');
 
     actingAs($this->user)
         ->post(route('mobile.documents.store', $this->vehicle), [

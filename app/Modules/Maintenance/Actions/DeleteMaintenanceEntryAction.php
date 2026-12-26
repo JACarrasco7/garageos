@@ -11,12 +11,14 @@ class DeleteMaintenanceEntryAction
     public function __construct(private SyncCurrentKmAction $syncKm) {}
 
     /**
-     * Borra la entrada y su factura.
+     * Borra la entrada, su factura y sus fotos.
      */
     public function execute(MaintenanceEntry $entry): void
     {
         DB::transaction(function () use ($entry) {
             $document = $entry->hasInvoice() ? $entry->document : null;
+            // Una a una para que cada foto borre también su fichero.
+            $entry->photos->each->delete();
             $entry->delete();
             $document?->delete();
         });

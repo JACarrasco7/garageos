@@ -10,3 +10,6 @@ Route::get('/public/vehicles/{token}/invoices/{entry}', [PublicVehicleController
     ->middleware('throttle:30,1')
     ->name('public.vehicles.invoice');
 Route::get('/vehicles/qr/{token}', [PublicVehicleController::class, 'showByQr'])->name('vehicles.qr');
+Route::get('/public/vehicles/{token}/photos/{photo}', [PublicVehicleController::class, 'jobPhoto'])
+    ->whereNumber('photo')
+    ->name('public.vehicles.job-photo');

@@ -18,7 +18,7 @@ import {
   TrendingUp,
   Car,
   Gauge,
-  Wallet,
+  MessagesSquare, Wallet,
   Image as ImageIcon,
   Share2,
   Bell,
@@ -259,12 +259,13 @@ const ecoLabelColors: Record<string, string> = {
         </CardContent>
       </PageCard>
 
-      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-3">
+      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Link
           v-for="item in [
             { label: 'Fotos', href: route('vehicles.photos.index', props.vehicle.id), icon: ImageIcon },
             { label: 'Documentos', href: route('documents.vehicle.index', props.vehicle.id), icon: FileText },
             { label: 'Gastos', href: route('expenses.index', props.vehicle.id), icon: Wallet },
+            { label: `Foro de ${props.vehicle.brand}`, href: route('community.index', { brand: props.vehicle.brand }), icon: MessagesSquare },
           ]"
           :key="item.label"
           :href="item.href"
@@ -331,7 +332,7 @@ const ecoLabelColors: Record<string, string> = {
               :checked="props.vehicle.share_history"
               @change="saveShare({ share_history: ($event.target as HTMLInputElement).checked })"
             />
-            <span>Mostrar el historial de mantenimiento</span>
+            <span>Mostrar el historial de mantenimiento, con las fotos de cada trabajo</span>
           </label>
 
           <label class="flex items-start gap-2">
@@ -345,7 +346,7 @@ const ecoLabelColors: Record<string, string> = {
             <span>
               Permitir abrir las facturas
               <span class="block text-muted-foreground">
-                Suelen llevar tu nombre, DNI y dirección: tápalos antes de subirlas.
+                Suelen llevar tu nombre, DNI y dirección. Al subir una foto de la factura puedes taparlos; en un PDF, no.
               </span>
             </span>
           </label>

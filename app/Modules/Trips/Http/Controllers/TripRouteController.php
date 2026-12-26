@@ -4,9 +4,12 @@ namespace App\Modules\Trips\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Trips\Models\TripRoute;
+use App\Modules\Trips\Models\TripRouteMark;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,18 +18,24 @@ class TripRouteController extends Controller
     public function index(Request $request): Response
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
+        $onlySaved = $request->boolean('saved');
         $like = '%'.mb_strtolower((string) $search).'%';
 
         return Inertia::render('Trips/Routes', [
             'routes' => TripRoute::visible()
                 ->with('author:id,name')
+                ->withCount('recommendations')
+                ->when($onlySaved, fn ($query) => $query->whereHas('marks', fn ($q) => $q
+                    ->where('user_id', $request->user()->id)->where('kind', TripRouteMark::SAVED)))
                 ->when($search, fn ($query) => $query->where(fn ($q) => $q
                     ->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(region) LIKE ?', [$like])))
+                ->orderByDesc('recommendations_count')
                 ->latest()
                 ->limit(200)
                 ->get()
                 ->map(fn (TripRoute $route) => $this->present($route)),
             'search' => $search,
+            'onlySaved' => $onlySaved,
         ]);
     }
 
@@ -34,13 +43,38 @@ class TripRouteController extends Controller
     {
         abort_if($route->hidden_at && ! Gate::allows('moderate-community'), 404);
 
+        $user = $request->user();
+        $kinds = $user ? $route->marks()->where('user_id', $user->id)->pluck('kind') : collect();
+
         return Inertia::render('Trips/RouteShow', [
+            'meta' => [
+                'title' => "{$route->title}: ruta en coche por {$route->region}",
+                'description' => Str::limit($route->description ?: 'Mírala en el mapa y ábrela en Google Maps.', 160),
+            ],
             'trip' => [
-                ...$this->present($route),
+                ...$this->present($route->loadCount('recommendations')),
                 'description' => $route->description,
-                'mine' => $route->user_id === $request->user()->id,
+                'mine' => $user !== null && $route->user_id === $user->id,
+                'saved' => $kinds->contains(TripRouteMark::SAVED),
+                'recommended' => $kinds->contains(TripRouteMark::RECOMMENDED),
             ],
         ]);
+    }
+
+    /**
+     * Pone o quita la marca del usuario.
+     */
+    public function mark(Request $request, TripRoute $route): RedirectResponse
+    {
+        abort_if($route->hidden_at, 404);
+
+        $kind = $request->validate(['kind' => ['required', Rule::in([TripRouteMark::SAVED, TripRouteMark::RECOMMENDED])]])['kind'];
+        abort_if($kind === TripRouteMark::RECOMMENDED && $route->user_id === $request->user()->id, 403);
+
+        $mark = $route->marks()->where('user_id', $request->user()->id)->where('kind', $kind)->first();
+        $mark ? $mark->delete() : $route->marks()->create(['user_id' => $request->user()->id, 'kind' => $kind]);
+
+        return back();
     }
 
     public function create(): Response
@@ -100,7 +134,9 @@ class TripRouteController extends Controller
     {
         return [
             ...$route->only(['id', 'title', 'region', 'points', 'distance_km']),
-            'author' => $route->authorName(),
+            // El nombre solo lo ve quien tiene cuenta.
+            'author' => auth()->check() ? $route->authorName() : null,
+            'recommendations' => $route->recommendations_count,
         ];
     }
 }

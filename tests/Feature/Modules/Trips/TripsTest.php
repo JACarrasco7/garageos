@@ -58,3 +58,24 @@ test('no se organiza en el pasado y todo pide sesión', function () {
     $this->get(route('trips.meetups.index'))->assertRedirect(route('login'));
     $this->get(route('community.index'))->assertRedirect(route('login'));
 });
+
+test('una ruta se guarda, se recomienda una vez y se puede ver sin cuenta', function () {
+    $trip = TripRoute::create([...$this->route, 'user_id' => $this->owner->id]);
+
+    actingAs($this->guest);
+    $this->post(route('trips.routes.mark', $trip), ['kind' => 'saved']);
+    $this->post(route('trips.routes.mark', $trip), ['kind' => 'recommended']);
+    $this->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.saved', true)->where('trip.recommended', true)->where('trip.recommendations', 1));
+    $this->get(route('trips.routes.index', ['saved' => 1]))->assertInertia(fn ($page) => $page->has('routes', 1));
+
+    $this->post(route('trips.routes.mark', $trip), ['kind' => 'recommended']);
+    expect($trip->recommendations()->count())->toBe(0);
+
+    actingAs($this->owner)->post(route('trips.routes.mark', $trip), ['kind' => 'recommended'])->assertForbidden();
+    $this->get(route('trips.routes.index', ['saved' => 1]))->assertInertia(fn ($page) => $page->has('routes', 0));
+
+    auth()->logout();
+    $this->get(route('trips.routes.show', $trip))->assertOk()->assertInertia(fn ($page) => $page->where('trip.author', null));
+    $this->post(route('trips.routes.mark', $trip), ['kind' => 'saved'])->assertRedirect(route('login'));
+});

@@ -16,6 +16,8 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::delete('/maintenance/{entry}', [MaintenanceController::class, 'destroy'])->name('maintenance.destroy');
     Route::get('/maintenance/{entry}/invoice', [MaintenanceController::class, 'invoice'])->name('maintenance.invoice');
 
+    Route::get('/maintenance/photos/{photo}', [MaintenanceController::class, 'photo'])->name('maintenance.photo');
+
     // El taller propio y los trabajos que sus clientes le atribuyen
     Route::get('/my-workshop', [WorkshopController::class, 'mine'])->name('workshops.mine');
     Route::post('/my-workshop', [WorkshopController::class, 'save'])->name('workshops.save');

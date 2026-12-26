@@ -5,6 +5,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Support\PhotoStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -50,7 +51,7 @@ class VehiclePhotoController extends Controller
 
         $validated = $request->validate([
             'files' => 'required|array|max:10',
-            'files.*' => 'required|image|max:10240',
+            'files.*' => 'required|image|max:20480',
             'category' => 'required|in:principal,frontal,lateral,trasero,interior,motor,averia,daño,documento,antes_reparacion,despues_reparacion',
             'caption' => 'nullable|string|max:200',
         ]);
@@ -59,15 +60,15 @@ class VehiclePhotoController extends Controller
         $maxSortOrder = $vehicle->photos()->max('sort_order') ?? 0;
 
         foreach ($validated['files'] as $index => $file) {
-            $path = $file->store("vehicles/{$vehicle->id}/photos", 'public');
+            $path = PhotoStore::store($file, "vehicles/{$vehicle->id}/photos", 'public');
 
             $photo = $vehicle->photos()->create([
                 'file_path' => $path,
                 'category' => $validated['category'],
                 'caption' => $validated['caption'] ?? null,
                 'sort_order' => $maxSortOrder + $index + 1,
-                'file_type' => $file->getClientMimeType(),
-                'file_size' => $file->getSize(),
+                'file_type' => 'image/jpeg',
+                'file_size' => Storage::disk('public')->size($path),
             ]);
 
             $photos->push($photo);
@@ -121,8 +122,6 @@ class VehiclePhotoController extends Controller
         if ($photo->vehicle_id !== $vehicle->id) {
             return response()->json(['error' => 'Photo not found'], 404);
         }
-
-        Storage::disk('public')->delete($photo->file_path);
 
         $photo->delete();
 

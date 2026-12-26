@@ -9,7 +9,8 @@ Route::middleware(['web', 'auth'])->prefix('trips')->name('trips.')->group(funct
         Route::get('/', [TripRouteController::class, 'index'])->name('index');
         Route::get('/new', [TripRouteController::class, 'create'])->name('create');
         Route::post('/', [TripRouteController::class, 'store'])->name('store')->middleware('throttle:10,1');
-        Route::get('/{route}', [TripRouteController::class, 'show'])->name('show');
+        Route::get('/{route}', [TripRouteController::class, 'show'])->name('show')->withoutMiddleware('auth');
+        Route::post('/{route}/mark', [TripRouteController::class, 'mark'])->name('mark');
         Route::get('/{route}/edit', [TripRouteController::class, 'edit'])->name('edit');
         Route::put('/{route}', [TripRouteController::class, 'update'])->name('update');
         Route::delete('/{route}', [TripRouteController::class, 'destroy'])->name('destroy');

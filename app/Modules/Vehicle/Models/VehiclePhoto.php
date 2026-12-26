@@ -39,11 +39,18 @@ class VehiclePhoto extends Model
 
     public function getThumbnailUrlAttribute(): string
     {
+        return $this->publicUrl($this->thumbnailPath());
+    }
+
+    public function thumbnailPath(): string
+    {
+        if ($this->isExternal()) {
+            return $this->file_path;
+        }
+
         $info = pathinfo($this->file_path);
 
-        return $this->isExternal()
-            ? $this->file_path
-            : $this->publicUrl("{$info['dirname']}/{$info['filename']}-thumb.".($info['extension'] ?? ''));
+        return "{$info['dirname']}/{$info['filename']}-thumb.".($info['extension'] ?? '');
     }
 
     private function publicUrl(string $path): string

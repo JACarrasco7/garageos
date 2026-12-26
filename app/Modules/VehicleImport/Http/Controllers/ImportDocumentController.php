@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\VehicleImport\Enums\ImportStep;
 use App\Modules\VehicleImport\Models\ImportDocument;
 use App\Modules\VehicleImport\Models\VehicleImport;
+use App\Support\PhotoStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -28,7 +29,7 @@ class ImportDocumentController extends Controller
         $import->importDocuments()->create([
             'step' => $data['step'],
             'type' => $data['type'],
-            'file_path' => $request->file('file')->store("import-documents/{$import->id}", 'local'),
+            'file_path' => PhotoStore::storeDocument($request->file('file'), "import-documents/{$import->id}"),
         ]);
 
         return back()->with('success', 'Papel guardado.');

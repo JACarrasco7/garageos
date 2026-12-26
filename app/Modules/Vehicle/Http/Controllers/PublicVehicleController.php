@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
+use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
@@ -21,7 +22,7 @@ class PublicVehicleController extends Controller
             ->firstOrFail();
 
         $entries = $vehicle->share_history
-            ? $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name'])->orderByDesc('service_date')->get()
+            ? $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name', 'photos:id,maintenance_entry_id'])->orderByDesc('service_date')->get()
             : collect();
 
         $itv = $vehicle->documents()
@@ -71,6 +72,7 @@ class PublicVehicleController extends Controller
                 'service_date' => $entry->service_date->format('Y-m-d'),
                 'km_at_service' => $entry->km_at_service,
                 'confirmed_by' => $entry->is_verified ? $entry->workshop?->name : null,
+                'photos' => $entry->photos->map(fn ($photo) => route('public.vehicles.job-photo', [$vehicle->qr_token, $photo->id])),
                 'has_invoice' => $entry->hasInvoice(),
                 'invoice_url' => $vehicle->share_invoices && $entry->hasInvoice()
                     ? route('public.vehicles.invoice', [$vehicle->qr_token, $entry->id])
@@ -89,6 +91,13 @@ class PublicVehicleController extends Controller
 
         return "{$km}. {$jobs} ".($jobs === 1 ? 'trabajo apuntado' : 'trabajos apuntados')
             .($invoices > 0 ? ", {$invoices} con factura." : '.');
+    }
+
+    public function jobPhoto(string $token, int $photo): SymfonyResponse
+    {
+        return MaintenancePhoto::whereHas('entry.vehicle', fn ($query) => $query->where('qr_token', $token)->where('share_history', true))
+            ->findOrFail($photo)
+            ->response();
     }
 
     public function invoice(string $token, int $entry, ShowInvoiceAction $action): SymfonyResponse

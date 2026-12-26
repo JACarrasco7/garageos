@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import RedactImage from '@/Components/RedactImage.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -22,6 +23,7 @@ const props = defineProps<{
     notes: string | null
     workshop_id: number | null
     has_invoice: boolean
+    photos: number[]
   }
   workshops?: { id: number; name: string; city: string | null }[]
   mobile?: boolean
@@ -45,14 +47,27 @@ const form = useForm({
   notes: props.entry?.notes ?? '',
   workshop_id: props.entry?.workshop_id ?? null,
   invoice: null as File | null,
+  photos: [] as File[],
+  remove_photos: [] as number[],
   next_date: '',
   next_km: '',
   remove_invoice: false,
 })
 
+const redacted = ref(false)
+const onRedacted = (file: File) => {
+  form.invoice = file
+  redacted.value = true
+}
 const onInvoiceChange = (event: Event) => {
+  redacted.value = false
   form.invoice = (event.target as HTMLInputElement).files?.[0] ?? null
 }
+
+const onPhotosChange = (event: Event) => {
+  form.photos = [...((event.target as HTMLInputElement).files ?? [])]
+}
+const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 
 const submit = () => {
   if (props.entry) {
@@ -108,6 +123,10 @@ const submit = () => {
       <p class="text-xs text-muted-foreground">
         PDF o foto, hasta 10 MB. Es lo que más valor da al historial cuando vendas el coche.
       </p>
+      <div v-if="form.invoice?.type.startsWith('image/')" class="flex flex-wrap items-center gap-3 text-sm">
+        <RedactImage :file="form.invoice" @done="onRedacted" />
+        <span v-if="redacted">Hecho: se guardará con los datos tapados.</span>
+      </div>
       <p v-if="form.errors.invoice" class="text-sm text-destructive">{{ form.errors.invoice }}</p>
       <template v-if="entry?.has_invoice && !form.invoice">
         <label class="flex items-center gap-2 text-sm">
@@ -115,6 +134,26 @@ const submit = () => {
           Quitar la factura guardada
         </label>
       </template>
+    </div>
+
+    <div class="space-y-2">
+      <Label for="photos">Fotos del trabajo</Label>
+      <Input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onPhotosChange" />
+      <p class="text-xs text-muted-foreground">Hasta 6. Se ven en el enlace para compradores: que no salgan personas ni otras matrículas.</p>
+      <p v-if="photoError" class="text-sm text-destructive">{{ photoError }}</p>
+      <ul v-if="entry?.photos.length" class="flex flex-wrap gap-3">
+        <li v-for="id in entry.photos" :key="id">
+          <label class="block space-y-1 text-sm">
+            <img
+              :src="route('maintenance.photo', id)"
+              alt="Foto guardada"
+              class="h-20 w-20 rounded-md object-cover"
+              :class="{ 'opacity-30': form.remove_photos.includes(id) }"
+            />
+            <span class="flex items-center gap-1"><input v-model="form.remove_photos" type="checkbox" :value="id" /> Quitar</span>
+          </label>
+        </li>
+      </ul>
     </div>
 
     <div v-if="workshops?.length" class="space-y-2">
@@ -151,7 +190,7 @@ const submit = () => {
       </p>
       <div class="grid grid-cols-2 gap-4">
         <div class="space-y-2">
-          <Label for="next_date">Fecha</Label>
+          <Label for="next_date">Antes del día</Label>
           <Input id="next_date" v-model="form.next_date" type="date" />
           <p v-if="form.errors.next_date" class="text-sm text-destructive">{{ form.errors.next_date }}</p>
         </div>
