@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
 use Illuminate\Support\Arr;
@@ -34,7 +35,7 @@ class PublicVehicleController extends Controller
         $timeline = $vehicle->share_history ? KmTimeline::for($vehicle) : null;
 
         $photos = $vehicle->photos()
-            ->whereNotIn('category', ['documento', 'averia', 'daño', 'antes_reparacion', 'despues_reparacion'])
+            ->whereNotIn('category', VehiclePhoto::PRIVATE_CATEGORIES)
             ->limit(12)
             ->get();
 

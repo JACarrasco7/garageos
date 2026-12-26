@@ -5,7 +5,6 @@ use App\Modules\Alerts\Http\Controllers\AlertsController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
-use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('m')->name('mobile.')->group(function () {
@@ -25,6 +24,4 @@ Route::middleware(['auth', 'verified'])->prefix('m')->name('mobile.')->group(fun
     Route::get('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'mobileCreate'])->name('documents.upload');
     Route::post('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'mobileStore'])->name('documents.store');
     Route::get('/vehicles/{vehicle}/photos', [VehicleController::class, 'mobilePhotos'])->name('vehicles.photos');
-    Route::post('/vehicles/{vehicle}/photos', [VehiclePhotoController::class, 'store'])->name('vehicles.photos.store');
-    Route::delete('/vehicles/{vehicle}/photos/{photo}', [VehiclePhotoController::class, 'destroy'])->name('vehicles.photos.destroy');
 });

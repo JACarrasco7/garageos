@@ -79,7 +79,13 @@ class Vehicle extends Model
 
     public function photos()
     {
-        return $this->hasMany(VehiclePhoto::class)->orderBy('sort_order');
+        return $this->hasMany(VehiclePhoto::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /** La portada: la primera foto que puede ver un comprador. */
+    public function coverUrl(): ?string
+    {
+        return $this->photos->first(fn (VehiclePhoto $photo) => ! $photo->isPrivate())?->thumbnail_url;
     }
 
     public function specs(): HasOne

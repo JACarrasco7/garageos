@@ -33,7 +33,7 @@ class VehicleController extends Controller
             ->get()
             ->map(fn (Vehicle $vehicle) => [
                 ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km', 'is_active']),
-                'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+                'cover' => $vehicle->coverUrl(),
             ]);
 
         return Inertia::render('Vehicle/Index', [
@@ -68,7 +68,7 @@ class VehicleController extends Controller
             ->get()
             ->map(fn (Vehicle $vehicle) => [
                 ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km', 'is_active']),
-                'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+                'cover' => $vehicle->coverUrl(),
             ]);
 
         return Inertia::render('Mobile/Vehicle/Index', [
@@ -107,11 +107,7 @@ class VehicleController extends Controller
     {
         Gate::authorize('view', $vehicle->garage);
 
-        $vehicle->load(['photos' => fn ($q) => $q->orderBy('sort_order')]);
-
-        return Inertia::render('Mobile/Vehicle/VehiclePhotos', [
-            'vehicle' => $vehicle,
-        ]);
+        return Inertia::render('Mobile/Vehicle/VehiclePhotos', VehiclePhotoController::pageProps($vehicle));
     }
 
     public function show(Vehicle $vehicle): Response
@@ -129,7 +125,7 @@ class VehicleController extends Controller
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
-            'cover' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+            'cover' => $vehicle->coverUrl(),
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
             'qr' => ShareQr::dataUri($vehicle),
             'transfer' => $transfer ? [

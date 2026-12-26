@@ -38,7 +38,7 @@ const props = defineProps<{
   entries: MaintenanceEntry[]
   stats: {
     total_cost: number
-    cost_per_km: number | null
+    with_invoice: number
     entries_count: number
   }
 }>()
@@ -85,8 +85,8 @@ const remove = (entry: MaintenanceEntry) => {
         <dd class="text-xl font-semibold tabular-nums">{{ euros(stats.total_cost) }}</dd>
       </div>
       <div>
-        <dt class="text-sm text-muted-foreground">Por kilómetro</dt>
-        <dd class="text-xl font-semibold tabular-nums">{{ stats.cost_per_km === null ? '—' : euros(stats.cost_per_km) }}</dd>
+        <dt class="text-sm text-muted-foreground">Con factura</dt>
+        <dd class="text-xl font-semibold tabular-nums">{{ stats.with_invoice }}</dd>
       </div>
       <div>
         <dt class="text-sm text-muted-foreground">Trabajos</dt>

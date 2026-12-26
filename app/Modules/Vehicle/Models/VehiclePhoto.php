@@ -10,6 +10,23 @@ class VehiclePhoto extends Model
 {
     use HasFactory;
 
+    public const CATEGORIES = [
+        'principal' => 'El coche',
+        'frontal' => 'Frontal',
+        'lateral' => 'Lateral',
+        'trasero' => 'Trasera',
+        'interior' => 'Interior',
+        'motor' => 'Motor',
+        'averia' => 'Avería',
+        'daño' => 'Daño',
+        'documento' => 'Documento',
+        'antes_reparacion' => 'Antes de reparar',
+        'despues_reparacion' => 'Después de reparar',
+    ];
+
+    /** Nunca salen en el enlace para compradores. */
+    public const PRIVATE_CATEGORIES = ['averia', 'daño', 'documento', 'antes_reparacion', 'despues_reparacion'];
+
     protected $fillable = [
         'vehicle_id',
         'file_path',
@@ -73,18 +90,13 @@ class VehiclePhoto extends Model
         return $query->orderBy('sort_order')->orderBy('created_at');
     }
 
-    public function scopeMain($query)
-    {
-        return $query->where('category', 'principal')->first();
-    }
-
     public function scopeByVehicle($query, $vehicleId)
     {
         return $query->where('vehicle_id', $vehicleId);
     }
 
-    public function isMain(): bool
+    public function isPrivate(): bool
     {
-        return $this->category === 'principal';
+        return in_array($this->category, self::PRIVATE_CATEGORIES, true);
     }
 }

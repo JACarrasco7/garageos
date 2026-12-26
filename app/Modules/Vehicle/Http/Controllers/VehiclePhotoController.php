@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Support\PhotoStore;
-use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,112 +20,85 @@ class VehiclePhotoController extends Controller
     {
         Gate::authorize('view', $vehicle->garage);
 
-        $photos = $vehicle->photos()
-            ->orderBy('sort_order')
-            ->orderBy('created_at')
-            ->get();
-
-        $categories = collect([
-            ['value' => 'principal', 'label' => 'Principal'],
-            ['value' => 'frontal', 'label' => 'Frontal'],
-            ['value' => 'lateral', 'label' => 'Lateral'],
-            ['value' => 'trasero', 'label' => 'Trasero'],
-            ['value' => 'interior', 'label' => 'Interior'],
-            ['value' => 'motor', 'label' => 'Motor'],
-            ['value' => 'averia', 'label' => 'Avería'],
-            ['value' => 'daño', 'label' => 'Daño'],
-            ['value' => 'documento', 'label' => 'Documento'],
-            ['value' => 'antes_reparacion', 'label' => 'Antes reparación'],
-            ['value' => 'despues_reparacion', 'label' => 'Después reparación'],
-        ]);
-
-        return Inertia::render('Vehicle/VehiclePhotos', [
-            'vehicle' => $vehicle,
-            'photos' => $photos,
-            'categories' => $categories,
-        ]);
+        return Inertia::render('Vehicle/VehiclePhotos', self::pageProps($vehicle));
     }
 
-    public function store(Request $request, Vehicle $vehicle): JsonResponse
+    /** Lo mismo en web y en móvil. */
+    public static function pageProps(Vehicle $vehicle): array
+    {
+        return [
+            'vehicle' => $vehicle->only(['id', 'brand', 'model']),
+            'photos' => $vehicle->photos->map->only(['id', 'url', 'thumbnail_url', 'category']),
+            'categories' => collect(VehiclePhoto::CATEGORIES)->map(fn (string $label, string $value) => [
+                'value' => $value,
+                'label' => $label,
+                'private' => in_array($value, VehiclePhoto::PRIVATE_CATEGORIES, true),
+            ])->values(),
+        ];
+    }
+
+    public function store(Request $request, Vehicle $vehicle): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
 
         $validated = $request->validate([
-            'files' => 'required|array|max:10',
-            'files.*' => 'required|image|max:20480',
-            'category' => 'required|in:principal,frontal,lateral,trasero,interior,motor,averia,daño,documento,antes_reparacion,despues_reparacion',
-            'caption' => 'nullable|string|max:200',
+            'files' => ['required', 'array', 'max:10'],
+            'files.*' => ['required', 'image', 'max:20480'],
+            'category' => ['required', Rule::in(array_keys(VehiclePhoto::CATEGORIES))],
         ]);
 
-        $photos = collect();
-        $maxSortOrder = $vehicle->photos()->max('sort_order') ?? 0;
+        $order = (int) $vehicle->photos()->max('sort_order');
 
-        foreach ($validated['files'] as $index => $file) {
-            $path = PhotoStore::store($file, "vehicles/{$vehicle->id}/photos", 'public');
+        foreach ($validated['files'] as $file) {
+            $path = PhotoStore::store($file, "vehicles/{$vehicle->id}/photos", 'public', field: 'files');
 
-            $photo = $vehicle->photos()->create([
+            $vehicle->photos()->create([
                 'file_path' => $path,
                 'category' => $validated['category'],
-                'caption' => $validated['caption'] ?? null,
-                'sort_order' => $maxSortOrder + $index + 1,
+                'sort_order' => ++$order,
                 'file_type' => 'image/jpeg',
                 'file_size' => Storage::disk('public')->size($path),
             ]);
-
-            $photos->push($photo);
         }
 
-        return response()->json($photos);
+        return back()->with('success', count($validated['files']) === 1 ? 'Foto subida' : 'Fotos subidas');
     }
 
-    public function update(Request $request, Vehicle $vehicle, VehiclePhoto $photo): JsonResponse
+    public function update(Request $request, Vehicle $vehicle, VehiclePhoto $photo): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
+        abort_unless($photo->vehicle_id === $vehicle->id, 404);
 
-        if ($photo->vehicle_id !== $vehicle->id) {
-            return response()->json(['error' => 'Photo not found'], 404);
-        }
+        $photo->update($request->validate([
+            'category' => ['required', Rule::in(array_keys(VehiclePhoto::CATEGORIES))],
+        ]));
 
-        $validated = $request->validate([
-            'category' => 'sometimes|in:principal,frontal,lateral,trasero,interior,motor,averia,daño,documento,antes_reparacion,despues_reparacion',
-            'caption' => 'sometimes|nullable|string|max:200',
-            'sort_order' => 'sometimes|integer|min:0',
-        ]);
-
-        $photo->update($validated);
-
-        return response()->json($photo);
+        return back();
     }
 
-    public function reorder(Request $request, Vehicle $vehicle): JsonResponse
+    public function reorder(Request $request, Vehicle $vehicle): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
 
         $validated = $request->validate([
-            'photo_ids' => 'required|array',
-            'photo_ids.*' => 'required|integer|exists:vehicle_photos,id',
+            'photo_ids' => ['required', 'array'],
+            'photo_ids.*' => ['required', 'integer'],
         ]);
 
-        foreach ($validated['photo_ids'] as $index => $photoId) {
-            $photo = $vehicle->photos()->find($photoId);
-            if ($photo) {
-                $photo->update(['sort_order' => $index + 1]);
-            }
+        foreach ($validated['photo_ids'] as $index => $id) {
+            $vehicle->photos()->whereKey($id)->update(['sort_order' => $index + 1]);
         }
 
-        return response()->json(['success' => true]);
+        return back();
     }
 
-    public function destroy(Vehicle $vehicle, VehiclePhoto $photo): JsonResponse
+    public function destroy(Vehicle $vehicle, VehiclePhoto $photo): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
-
-        if ($photo->vehicle_id !== $vehicle->id) {
-            return response()->json(['error' => 'Photo not found'], 404);
-        }
+        abort_unless($photo->vehicle_id === $vehicle->id, 404);
 
         $photo->delete();
 
-        return response()->json(['success' => true]);
+        return back()->with('success', 'Foto borrada');
     }
 }

@@ -39,7 +39,7 @@ class MaintenanceController extends Controller
             'vehicle' => $vehicles->first(),
             'vehicles' => $vehicles,
             'entries' => $entries,
-            'stats' => $this->stats($entries, $vehicles->sum('current_km')),
+            'stats' => $this->stats($entries),
         ]);
     }
 
@@ -56,17 +56,15 @@ class MaintenanceController extends Controller
             'vehicle' => $vehicle,
             'vehicles' => collect([$vehicle]),
             'entries' => $entries,
-            'stats' => $this->stats($entries, $vehicle->current_km),
+            'stats' => $this->stats($entries),
         ]);
     }
 
-    private function stats(Collection $entries, int $km): array
+    private function stats(Collection $entries): array
     {
-        $totalCost = (float) $entries->sum('cost');
-
         return [
-            'total_cost' => $totalCost,
-            'cost_per_km' => $km > 0 ? round($totalCost / $km, 2) : null,
+            'total_cost' => (float) $entries->sum('cost'),
+            'with_invoice' => $entries->whereNotNull('document_id')->count(),
             'entries_count' => $entries->count(),
         ];
     }

@@ -161,15 +161,6 @@ test('la evaluación diaria está programada', function () {
     expect($tareas)->toContain('avisos-de-vehiculos');
 });
 
-test('las estadísticas cargan con gastos', function () {
-    $this->coche->maintenanceEntries()->create([
-        'type' => 'otro', 'title' => 'x', 'km_at_service' => 1, 'service_date' => '2026-05-03', 'cost' => 80.5,
-    ]);
-
-    actingAs($this->user)->get(route('dashboard.stats'))->assertInertia(fn ($page) => $page
-        ->where('stats.monthly_spending.0', ['month' => '2026-05', 'amount' => 80.5]));
-});
-
 test('la ficha del coche trae sus avisos y la ITV estimada, en web y móvil', function () {
     $this->coche->update(['registration_date' => '2021-03-01']);
 

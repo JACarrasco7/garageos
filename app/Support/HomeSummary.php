@@ -30,7 +30,7 @@ class HomeSummary
         return [
             'vehicles' => $vehicles->map(fn (Vehicle $vehicle) => [
                 ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'current_km']),
-                'photo' => $vehicle->photos->firstWhere('category', 'principal')?->thumbnail_url,
+                'photo' => $vehicle->coverUrl(),
                 'km_stale' => self::kmAreStale($vehicle),
             ]),
             'due' => self::due($user),

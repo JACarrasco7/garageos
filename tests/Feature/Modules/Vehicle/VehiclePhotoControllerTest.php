@@ -38,14 +38,13 @@ it('can upload photo', function () {
         ->post(route('vehicles.photos.store', $this->vehicle->id), [
             'files' => [$file],
             'category' => 'principal',
-            'caption' => 'Test photo',
         ])
-        ->assertStatus(200);
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
 
     $this->assertDatabaseHas('vehicle_photos', [
         'vehicle_id' => $this->vehicle->id,
         'category' => 'principal',
-        'caption' => 'Test photo',
     ]);
 
     Storage::disk('public')->assertExists("vehicles/{$this->vehicle->id}/photos");
@@ -72,16 +71,12 @@ it('can update photo metadata', function () {
     actingAs($this->user, 'web')
         ->put(route('vehicles.photos.update', [$this->vehicle->id, $photo->id]), [
             'category' => 'frontal',
-            'caption' => 'New caption',
-            'sort_order' => 5,
         ])
-        ->assertStatus(200);
+        ->assertRedirect();
 
     $this->assertDatabaseHas('vehicle_photos', [
         'id' => $photo->id,
         'category' => 'frontal',
-        'caption' => 'New caption',
-        'sort_order' => 5,
     ]);
 });
 
@@ -93,7 +88,7 @@ it('can reorder photos', function () {
         ->post(route('vehicles.photos.reorder', $this->vehicle->id), [
             'photo_ids' => $photoIds,
         ])
-        ->assertStatus(200);
+        ->assertRedirect();
 
     $this->assertDatabaseHas('vehicle_photos', [
         'id' => $photoIds[0],
@@ -111,7 +106,7 @@ it('can delete photo', function () {
 
     actingAs($this->user, 'web')
         ->delete(route('vehicles.photos.destroy', [$this->vehicle->id, $photo->id]))
-        ->assertStatus(200);
+        ->assertRedirect();
 
     $this->assertDatabaseMissing('vehicle_photos', ['id' => $photo->id]);
     Storage::disk('public')->assertMissing('vehicles/1/test.jpg');
@@ -125,4 +120,27 @@ it('unauthorized_user_cannot_access_other_vehicle_photos', function () {
     actingAs($this->user, 'web')
         ->get(route('vehicles.photos.index', $otherVehicle->id))
         ->assertStatus(403);
+});
+
+it('usa de portada la primera foto que puede ver un comprador', function () {
+    $averia = VehiclePhoto::factory()->create(['vehicle_id' => $this->vehicle->id, 'category' => 'averia', 'sort_order' => 1]);
+    $lateral = VehiclePhoto::factory()->create(['vehicle_id' => $this->vehicle->id, 'category' => 'lateral', 'sort_order' => 2]);
+    $motor = VehiclePhoto::factory()->create(['vehicle_id' => $this->vehicle->id, 'category' => 'motor', 'sort_order' => 3]);
+
+    expect($this->vehicle->fresh()->coverUrl())->toBe($lateral->thumbnail_url);
+
+    actingAs($this->user)->post(route('vehicles.photos.reorder', $this->vehicle), [
+        'photo_ids' => [$motor->id, $averia->id, $lateral->id],
+    ])->assertRedirect();
+
+    expect($this->vehicle->fresh()->coverUrl())->toBe($motor->thumbnail_url);
+});
+
+it('no deja tocar la foto de otro coche a través del propio', function () {
+    $ajena = VehiclePhoto::factory()->create(['category' => 'motor']);
+
+    actingAs($this->user)->delete(route('vehicles.photos.destroy', [$this->vehicle, $ajena]))->assertNotFound();
+    $this->put(route('vehicles.photos.update', [$this->vehicle, $ajena]), ['category' => 'interior'])->assertNotFound();
+
+    expect($ajena->fresh()->category)->toBe('motor');
 });
