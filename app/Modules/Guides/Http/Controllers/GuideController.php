@@ -17,6 +17,7 @@ class GuideController extends Controller
         $canManage = Gate::allows('manage-guides');
 
         return Inertia::render('Guides/Index', [
+            'meta' => ['title' => 'Guías de coches', 'description' => 'ITV, compraventa, importación y mantenimiento, explicado para particulares.'],
             'guides' => Guide::query()
                 ->when(! $canManage, fn ($query) => $query->published())
                 ->orderByRaw('CASE WHEN published_at IS NULL THEN 0 ELSE 1 END')
@@ -32,6 +33,7 @@ class GuideController extends Controller
         $guide = Guide::where('slug', $slug)->when(! $canManage, fn ($query) => $query->published())->firstOrFail();
 
         return Inertia::render('Guides/Show', [
+            'meta' => ['title' => $guide->title, 'description' => $guide->summary],
             'guide' => [...$guide->only(['id', 'title', 'summary', 'published_at', 'updated_at']), 'html' => $guide->html()],
             'canManage' => $canManage,
         ]);

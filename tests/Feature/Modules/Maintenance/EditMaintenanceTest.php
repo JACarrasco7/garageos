@@ -81,3 +81,16 @@ test('borrar la factura desde documentos deja el mantenimiento sin ella', functi
     expect($this->entry->fresh()->document_id)->toBeNull();
     Storage::disk('local')->assertMissing($this->invoicePath);
 });
+
+test('al apuntar un trabajo se puede poner el aviso de la próxima vez', function () {
+    $belt = ['type' => 'distribucion', 'title' => 'Correa', 'km_at_service' => 61000, 'service_date' => '2026-01-11'];
+    actingAs($this->user);
+
+    $this->post(route('maintenance.store', $this->vehicle), [...$belt, 'next_km' => 60000])->assertSessionHasErrors('next_km');
+    $this->post(route('maintenance.store', $this->vehicle), [...$belt, 'next_km' => 181000])->assertSessionHasNoErrors();
+    $this->post(route('maintenance.store', $this->vehicle), [...$this->data, 'km_at_service' => 70000, 'service_date' => '2026-02-01', 'next_km' => 85000]);
+
+    $rules = $this->vehicle->alertRules();
+    expect((clone $rules)->where('type', 'custom')->sole())->label->toBe('Correa')->trigger_km->toBe(181000)
+        ->and((clone $rules)->where('type', 'aceite')->sole())->trigger_km->toBe(85000)->trigger_date->toDateString()->toBe('2027-02-01');
+});

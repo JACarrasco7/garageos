@@ -5,11 +5,26 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
+use App\Modules\Guides\Models\Guide;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
-    return Inertia::render('Welcome');
+    return Inertia::render('Welcome', [
+        'meta' => [
+            'title' => 'GarageOS: el historial de tu coche, con facturas',
+            'description' => 'Apunta el mantenimiento, recibe avisos de ITV y seguro y enseña el historial con un enlace cuando lo vendas.',
+        ],
+    ]);
+});
+
+Route::get('/sitemap.xml', function () {
+    $urls = Guide::published()->latest('updated_at')->get()
+        ->map(fn (Guide $guide) => ['loc' => route('guides.show', $guide->slug), 'lastmod' => $guide->updated_at->toDateString()])
+        ->prepend(['loc' => route('guides.index')])
+        ->prepend(['loc' => url('/')]);
+
+    return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
 });
 
 Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', ['controller' => config('app.controller')]))->name('privacy');

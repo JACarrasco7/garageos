@@ -2,6 +2,7 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
@@ -11,6 +12,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class SaveMaintenanceEntryAction
 {
@@ -27,7 +29,7 @@ class SaveMaintenanceEntryAction
         $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry) {
             $oldDocument = $entry?->document;
             $entry ??= $vehicle->maintenanceEntries()->make();
-            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice']));
+            $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km']));
 
             if ($invoice) {
                 // Sin DocumentUploaded: el OCR crearía otra entrada con la misma factura.
@@ -53,6 +55,8 @@ class SaveMaintenanceEntryAction
             $askWorkshop = $entry->workshop_id !== null && $entry->isDirty('workshop_id');
             $entry->save();
 
+            $this->remindNextTime($entry, $data['next_date'] ?? null, isset($data['next_km']) ? (int) $data['next_km'] : null);
+
             if ($askWorkshop) {
                 $this->askWorkshop($entry);
             }
@@ -74,6 +78,26 @@ class SaveMaintenanceEntryAction
         }
 
         return $entry->unsetRelation('document');
+    }
+
+    /**
+     * El aviso lleva el nombre del trabajo, así que apuntar el siguiente mueve el mismo aviso.
+     */
+    private function remindNextTime(MaintenanceEntry $entry, ?string $date, ?int $km): void
+    {
+        $next = ['trigger_date' => $date, 'trigger_km' => $km];
+
+        if ($entry->type === 'aceite') {
+            // Este aviso ya se ha colocado solo: lo que no se rellena se queda como está.
+            $key = ['type' => 'aceite'];
+            $next = array_filter($next);
+        } else {
+            $key = ['type' => 'custom', 'label' => Str::limit($entry->title, 77)];
+        }
+
+        if ($date || $km) {
+            AlertRule::updateOrCreate(['vehicle_id' => $entry->vehicle_id, ...$key], [...$next, 'is_active' => true]);
+        }
     }
 
     private function askWorkshop(MaintenanceEntry $entry): void

@@ -28,6 +28,8 @@ class SaveMaintenanceRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:5000'],
             'invoice' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
             'workshop_id' => ['nullable', 'integer', Rule::exists('workshops', 'id')->where('is_verified', true)],
+            'next_date' => ['nullable', 'date', 'after:today'],
+            'next_km' => ['nullable', 'integer', 'gt:km_at_service', 'max:2000000'],
             'remove_invoice' => ['sometimes', 'boolean'],
         ];
     }
@@ -36,6 +38,8 @@ class SaveMaintenanceRequest extends FormRequest
     {
         return [
             'service_date.before_or_equal' => 'La fecha no puede ser futura.',
+            'next_date.after' => 'Tiene que ser una fecha futura.',
+            'next_km.gt' => 'Tienen que ser más km que los de este trabajo.',
         ];
     }
 }

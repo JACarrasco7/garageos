@@ -45,6 +45,8 @@ const form = useForm({
   notes: props.entry?.notes ?? '',
   workshop_id: props.entry?.workshop_id ?? null,
   invoice: null as File | null,
+  next_date: '',
+  next_km: '',
   remove_invoice: false,
 })
 
@@ -141,6 +143,25 @@ const submit = () => {
       <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
       <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
     </div>
+
+    <fieldset v-if="!entry" class="space-y-2">
+      <legend class="text-sm font-medium">Avísame para la próxima vez</legend>
+      <p class="text-xs text-muted-foreground">
+        {{ form.type === 'aceite' ? 'Si lo dejas vacío, a los 10.000 km o un año.' : 'Opcional. Por fecha, por km o por lo que llegue antes.' }}
+      </p>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <Label for="next_date">Fecha</Label>
+          <Input id="next_date" v-model="form.next_date" type="date" />
+          <p v-if="form.errors.next_date" class="text-sm text-destructive">{{ form.errors.next_date }}</p>
+        </div>
+        <div class="space-y-2">
+          <Label for="next_km">Al llegar a (km)</Label>
+          <Input id="next_km" v-model="form.next_km" type="number" inputmode="numeric" min="1" />
+          <p v-if="form.errors.next_km" class="text-sm text-destructive">{{ form.errors.next_km }}</p>
+        </div>
+      </div>
+    </fieldset>
 
     <div class="space-y-2">
       <Label for="notes">Notas solo para ti</Label>

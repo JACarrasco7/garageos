@@ -32,9 +32,21 @@ class PublicVehicleController extends Controller
 
         $timeline = $vehicle->share_history ? KmTimeline::for($vehicle) : null;
 
+        $photos = $vehicle->photos()
+            ->whereNotIn('category', ['documento', 'averia', 'daño', 'antes_reparacion', 'despues_reparacion'])
+            ->limit(12)
+            ->get();
+
         // Solo se envían al navegador los campos pensados para un comprador:
         // nada de bastidor, precio de compra, costes ni notas privadas.
         return Inertia::render('Vehicle/Public', [
+            'meta' => [
+                'title' => "{$vehicle->brand} {$vehicle->model}".($vehicle->year ? " de {$vehicle->year}" : '').': historial',
+                'description' => $this->previewText($vehicle, $entries->count(), $entries->filter->hasInvoice()->count()),
+                'image' => $photos->isNotEmpty() ? url($photos->first()->url) : null,
+                // El enlace es de quien lo recibe: que no salga en buscadores.
+                'private' => true,
+            ],
             'vehicle' => [
                 'plate' => $vehicle->plate,
                 'brand' => $vehicle->brand,
@@ -46,11 +58,7 @@ class PublicVehicleController extends Controller
                 'power_hp' => $vehicle->specs?->power_hp,
                 'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
             ],
-            'photos' => $vehicle->photos()
-                ->whereNotIn('category', ['documento', 'averia', 'daño', 'antes_reparacion', 'despues_reparacion'])
-                ->limit(12)
-                ->get()
-                ->map(fn ($photo) => ['url' => $photo->url, 'caption' => $photo->caption]),
+            'photos' => $photos->map(fn ($photo) => ['url' => $photo->url, 'caption' => $photo->caption]),
             'historyShared' => $vehicle->share_history,
             'summary' => $timeline ? HistorySummary::from($entries, $timeline) : null,
             'kmReadings' => $timeline?->readings->map(fn (array $reading) => Arr::only($reading, ['date', 'km', 'consistent']))->values() ?? [],
@@ -69,6 +77,18 @@ class PublicVehicleController extends Controller
                     : null,
             ])->values(),
         ]);
+    }
+
+    private function previewText(Vehicle $vehicle, int $jobs, int $invoices): string
+    {
+        $km = number_format($vehicle->current_km, 0, ',', '.').' km';
+
+        if ($jobs === 0) {
+            return "{$km}. Ficha del coche en GarageOS.";
+        }
+
+        return "{$km}. {$jobs} ".($jobs === 1 ? 'trabajo apuntado' : 'trabajos apuntados')
+            .($invoices > 0 ? ", {$invoices} con factura." : '.');
     }
 
     public function invoice(string $token, int $entry, ShowInvoiceAction $action): SymfonyResponse

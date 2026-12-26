@@ -11,7 +11,7 @@ class ProviderController extends Controller
 {
     public function index()
     {
-        $providers = Provider::with(['user', 'services', 'reviews'])
+        $providers = Provider::with(['user:id,name', 'services'])
             ->verified()
             ->paginate(12);
 
@@ -22,7 +22,7 @@ class ProviderController extends Controller
 
     public function show(Provider $provider)
     {
-        $provider->load(['user', 'services', 'availability', 'reviews.user']);
+        $provider->load(['user:id,name', 'services', 'availability', 'reviews.user:id,name']);
 
         return Inertia::render('Providers/Show', [
             'provider' => $provider,
@@ -73,19 +73,17 @@ class ProviderController extends Controller
 
     public function storeReview(Request $request, Provider $provider)
     {
+        abort_if($provider->user_id === $request->user()->id, 403);
+
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],
             'comment' => ['required', 'string', 'max:1000'],
             'service_type' => ['nullable', 'string'],
         ]);
 
-        $provider->reviews()->create([
-            ...$validated,
-            'user_id' => $request->user()->id,
-        ]);
-
-        $provider->increment('review_count');
+        $provider->reviews()->updateOrCreate(['user_id' => $request->user()->id], $validated);
         $provider->update([
+            'review_count' => $provider->reviews()->count(),
             'rating' => $provider->reviews()->avg('rating'),
         ]);
 
