@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class VehicleImport extends Model
 {
     use HasFactory;
+
+    private const DAYS_TO_REGISTER = 30;
 
     protected $table = 'vehicle_imports';
 
@@ -72,7 +75,6 @@ class VehicleImport extends Model
         'itv_deadline' => 'date',
         'delivery_confirmed_at' => 'datetime',
         'needs_homologation' => 'boolean',
-        'documents' => 'array',
         'step_completion' => 'array',
         'current_step' => ImportStep::class,
     ];
@@ -149,165 +151,39 @@ class VehicleImport extends Model
         return $this->hasMany(ImportContact::class, 'import_id');
     }
 
-    public function calculateItvDeadline(): void
+    public function isStepDone(ImportStep $step): bool
     {
-        if ($this->arrival_date) {
-            $this->itv_deadline = $this->arrival_date->addDays(30);
-        }
+        return isset($this->step_completion[$step->value]);
     }
 
-    public function isStepCompleted(ImportStep $step): bool
+    /**
+     * Marca o desmarca un paso. El orden es una guía: se puede marcar cualquiera.
+     */
+    public function toggleStep(ImportStep $step): void
     {
-        // Validar que VehicleVerification exista y tenga estado válido para pasos posteriores a VERIFICATION
-        if ($step->value > ImportStep::VERIFICATION->value) {
-            $verification = $this->verification;
-            if (! $verification || ! in_array($verification->overall_status, ['VERIFIED', 'CERTIFIED'])) {
-                return false;
-            }
-        }
+        $done = $this->step_completion ?? [];
 
-        $documents = $this->importDocuments()
-            ->where('step', $step->value)
-            ->where('is_verified', true)
-            ->get();
-
-        $requiredDocs = $step->getRequiredDocuments();
-
-        foreach ($requiredDocs as $docType) {
-            if (! $documents->contains('type', $docType)) {
-                return false;
-            }
+        if (isset($done[$step->value])) {
+            unset($done[$step->value]);
+        } else {
+            $done[$step->value] = now()->toDateString();
         }
 
-        return true;
+        $pending = collect(ImportStep::checklist())->first(fn (ImportStep $item) => ! isset($done[$item->value]));
+
+        $this->update(['step_completion' => $done, 'current_step' => $pending ?? ImportStep::PLATES]);
     }
 
-    public function canAdvanceToStep(ImportStep $step): bool
+    public function isFinished(): bool
     {
-        $previous = $step->getPrevious();
-
-        if (! $previous) {
-            return true;
-        }
-
-        return $this->isStepCompleted($previous);
+        return $this->current_step === ImportStep::COMPLETED;
     }
 
-    public function getCurrentStepOrder(): int
+    /**
+     * Quien vive en España tiene 30 días desde que empieza a usar el coche aquí para pedir la matrícula.
+     */
+    public function registrationDeadline(): ?Carbon
     {
-        return $this->current_step->getOrder();
-    }
-
-    public function getProgressPercentage(): int
-    {
-        $order = $this->getCurrentStepOrder();
-        $totalSteps = 7;
-
-        return intdiv(($order - 1) * 100, $totalSteps);
-    }
-
-    public function scopeActive($query)
-    {
-        return $query->where('status', '!=', 'rejected')
-            ->where('status', '!=', 'completed');
-    }
-
-    public function scopeByStep($query, ImportStep $step)
-    {
-        return $query->where('current_step', $step);
-    }
-
-    public function scopePendingReview($query)
-    {
-        return $query->where('status', 'pending')
-            ->orWhere('status', 'processing');
-    }
-
-    public function scopeCompleted($query)
-    {
-        return $query->where('current_step', ImportStep::COMPLETED);
-    }
-
-    public function syncToGarage($import): void
-    {
-        $vehicle = Vehicle::updateOrCreate(
-            [
-                'plate' => $import->plate_new ?? $import->plate_original,
-            ],
-            [
-                'garage_id' => $import->user->garages()->first()?->id,
-                'brand' => $import->brand,
-                'model' => $import->model,
-                'year' => $import->year,
-                'engine_cc' => $import->engine_cc,
-                'power_kw' => $import->power_kw,
-                'imported_from' => $import->origin_country,
-                'import_date' => $import->purchase_date,
-            ]
-        );
-
-        $import->update([
-            'vehicle_id' => $vehicle->id,
-        ]);
-    }
-
-    public function validateVIN(): bool
-    {
-        if (! $this->vin) {
-            return false;
-        }
-
-        return strlen($this->vin) === 17;
-    }
-
-    public function getStatusLabel(): string
-    {
-        return match ($this->status) {
-            'pending' => 'Pendiente',
-            'processing' => 'En proceso',
-            'completed' => 'Completado',
-            'rejected' => 'Rechazado',
-            default => 'Desconocido',
-        };
-    }
-
-    public function calculateImportTaxes(float $purchasePrice): array
-    {
-        $co2 = $this->co2_emissions ?? 120;
-        $age = now()->year - $this->year;
-
-        $depreciationCoeff = match (true) {
-            $age < 1 => 0.84,
-            $age < 2 => 0.67,
-            $age < 3 => 0.56,
-            $age < 4 => 0.47,
-            $age < 5 => 0.39,
-            $age < 6 => 0.33,
-            $age < 7 => 0.28,
-            $age < 8 => 0.24,
-            $age < 9 => 0.18,
-            $age < 10 => 0.14,
-            default => 0.10,
-        };
-
-        $taxRate = match (true) {
-            $co2 <= 120 => 0.00,
-            $co2 <= 159 => 0.0475,
-            $co2 <= 199 => 0.0975,
-            default => 0.1475,
-        };
-
-        $catalogPrice = $purchasePrice / $depreciationCoeff;
-        $iedmt = $catalogPrice * $taxRate;
-        $itpRate = 0.10;
-        $itp = $purchasePrice * $itpRate;
-
-        return [
-            'catalog_value' => round($catalogPrice, 2),
-            'iedmt' => round($iedmt, 2),
-            'itp_estimate' => round($itp, 2),
-            'co2_rate' => $taxRate,
-            'depreciation_coefficient' => $depreciationCoeff,
-        ];
+        return $this->arrival_date?->copy()->addDays(self::DAYS_TO_REGISTER);
     }
 }

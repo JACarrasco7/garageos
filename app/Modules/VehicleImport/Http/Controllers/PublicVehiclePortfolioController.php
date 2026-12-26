@@ -20,7 +20,7 @@ class PublicVehiclePortfolioController extends Controller
             ->paginate(12);
 
         return Inertia::render('VehicleImport/Public/Portfolio', [
-            'provider' => $user->load('workshop'),
+            'provider' => [...$user->only(['id', 'name']), 'workshop' => $user->workshop?->only(['id', 'name', 'city'])],
             'offers' => $offers,
         ]);
     }

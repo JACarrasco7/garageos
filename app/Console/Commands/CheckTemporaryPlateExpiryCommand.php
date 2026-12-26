@@ -2,38 +2,35 @@
 
 namespace App\Console\Commands;
 
-use App\Modules\VehicleImport\Jobs\CheckTemporaryPlateExpiryJob;
+use App\Modules\VehicleImport\Enums\ImportStep;
 use App\Modules\VehicleImport\Models\TemporaryPlate;
+use App\Notifications\TemporaryPlateExpiringNotification;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Bus;
 
 class CheckTemporaryPlateExpiryCommand extends Command
 {
+    /** Se ejecuta una vez al día, así que avisar en días exactos evita repetir. */
+    private const NOTICE_DAYS = [7, 1];
+
     protected $signature = 'import:check-plates-expiry';
 
-    protected $description = 'Check for temporary plates expiring soon and send notifications';
+    protected $description = 'Avisa por correo de las matrículas temporales que caducan en una semana o mañana';
 
     public function handle(): int
     {
-        $plates = TemporaryPlate::expiringSoon(7)
-            ->whereDoesntHave('vehicleImport', fn ($q) => $q->where('status', 'completed'))
+        $plates = TemporaryPlate::query()
+            ->where(function ($query) {
+                foreach (self::NOTICE_DAYS as $days) {
+                    $query->orWhereDate('expires_at', today()->addDays($days));
+                }
+            })
+            ->whereHas('vehicleImport', fn ($query) => $query->where('current_step', '!=', ImportStep::COMPLETED->value))
+            ->with('vehicleImport.user')
             ->get();
 
-        if ($plates->isEmpty()) {
-            $this->info('No plates expiring soon found.');
+        $plates->each(fn (TemporaryPlate $plate) => $plate->vehicleImport->user->notify(new TemporaryPlateExpiringNotification($plate)));
 
-            return self::SUCCESS;
-        }
-
-        $this->info("Found {$plates->count()} plates expiring soon. Dispatching checks...");
-
-        $jobs = $plates->map(fn ($plate) => new CheckTemporaryPlateExpiryJob($plate));
-
-        Bus::batch($jobs)
-            ->allowFailures()
-            ->dispatch();
-
-        $this->info("Dispatched {$jobs->count()} jobs.");
+        $this->info("Avisos enviados: {$plates->count()}");
 
         return self::SUCCESS;
     }

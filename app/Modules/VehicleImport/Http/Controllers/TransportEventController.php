@@ -14,9 +14,9 @@ class TransportEventController extends Controller
     /**
      * Store a new transport event.
      */
-    public function store(Request $request, VehicleImport $vehicleImport): JsonResponse
+    public function store(Request $request, VehicleImport $import): JsonResponse
     {
-        $this->authorize('update', $vehicleImport);
+        $this->authorize('update', $import);
 
         $validated = $request->validate([
             'status' => ['required', 'in:pickup_scheduled,picked_up,in_transit,customs,delivered'],
@@ -29,12 +29,12 @@ class TransportEventController extends Controller
         ]);
 
         $event = TransportEvent::create([
-            'vehicle_import_id' => $vehicleImport->id,
+            'vehicle_import_id' => $import->id,
             ...$validated,
         ]);
 
         // Notify client
-        $vehicleImport->user->notify(new TransportUpdateNotification($event));
+        $import->user->notify(new TransportUpdateNotification($event));
 
         return response()->json(['event' => $event]);
     }
@@ -42,11 +42,11 @@ class TransportEventController extends Controller
     /**
      * Get all transport events for an import.
      */
-    public function index(VehicleImport $vehicleImport): JsonResponse
+    public function index(VehicleImport $import): JsonResponse
     {
-        $this->authorize('view', $vehicleImport);
+        $this->authorize('view', $import);
 
-        $events = $vehicleImport->transportEvents()
+        $events = $import->transportEvents()
             ->orderBy('occurred_at', 'desc')
             ->get();
 

@@ -16,6 +16,7 @@ use App\Modules\Messaging\Models\Conversation;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\VehicleImport\Models\VehicleImport;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,16 +59,17 @@ try {
     $meetup = Meetup::create(['user_id' => $user->id, 'title' => 'Quedada', 'description' => 'x', 'place' => 'Plaza', 'city' => 'Huelva', 'starts_at' => now()->addWeek()]);
     $guide = Guide::create(['title' => 'Guía', 'slug' => 'humo-'.Str::random(6), 'summary' => 'x', 'body' => '## x', 'published_at' => now()]);
 
+    $import = VehicleImport::create(['user_id' => $user->id, 'brand' => 'Audi', 'model' => 'A3']);
     $workshop = Workshop::create(['user_id' => $user->id, 'name' => 'Taller', 'city' => 'Huelva', 'is_verified' => true]);
 
     $parameters = [
-        'workshop' => $workshop->id,
+        'workshop' => $workshop->id, 'import' => $import->id,
         'vehicle' => $vehicle->id, 'entry' => $entry->id, 'document' => $document->id, 'listing' => $listing->id,
         'conversation' => $conversation->id, 'topic' => $topic->id, 'route' => $route->id, 'meetup' => $meetup->id,
         'garage' => $vehicle->garage_id, 'slug' => $guide->slug,
     ];
     // Salen a internet, a Stripe o piden un rol que esta prueba no tiene.
-    $skip = '#^(admin|community/reports|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|guias/nueva|guias/\{guide|imports/scrape|marketplace/listings/\{listing\}/checkout)#';
+    $skip = '#^(admin|community/reports|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|guias/nueva|imports/documents/|guias/\{guide|marketplace/listings/\{listing\}/checkout)#';
     $failed = $checked = 0;
 
     foreach (Route::getRoutes() as $definition) {

@@ -40,9 +40,9 @@ class VehicleImportRequestController extends Controller
 
     public function show(VehicleImportRequest $request): Response
     {
-        $this->authorize('view', $request);
+        abort_unless($request->user_id === auth()->id() || $request->status === 'open', 403);
 
-        $request->load(['offers.provider']);
+        $request->load(['offers.provider:id,name']);
         $request->setRelation('offers', $request->offers->each->append(['rating_avg', 'rating_count']));
 
         return Inertia::render('VehicleImport/Requests/Show', [

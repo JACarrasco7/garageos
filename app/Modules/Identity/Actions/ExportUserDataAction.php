@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\VehicleImport\Models\VehicleImport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -63,6 +64,22 @@ class ExportUserDataAction
         foreach ($documents as $document) {
             if ($document->file_path && $disk->exists($document->file_path)) {
                 $zip->addFile($disk->path($document->file_path), $this->nameInZip($document));
+            }
+        }
+
+        $imports = VehicleImport::where('user_id', $user->id)->with('importDocuments')->get();
+
+        $zip->addFromString('importaciones.csv', $this->csv(
+            ['Marca', 'Modelo', 'Año', 'Bastidor', 'Matrícula de origen', 'Compra', 'Llegada', 'Paso'],
+            $imports->map(fn (VehicleImport $import) => [
+                $import->brand, $import->model, $import->year, $import->vin, $import->plate_original,
+                $import->purchase_date?->format('Y-m-d'), $import->arrival_date?->format('Y-m-d'), $import->current_step->label(),
+            ])->all(),
+        ));
+
+        foreach ($imports->flatMap->importDocuments as $document) {
+            if ($disk->exists($document->file_path)) {
+                $zip->addFile($disk->path($document->file_path), "importaciones/{$document->id}-".basename($document->file_path));
             }
         }
 

@@ -7,6 +7,7 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\VehicleImport\Models\ImportDocument;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,6 +19,7 @@ class DeleteAccountAction
             ->pluck('id');
 
         $documentPaths = Document::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
+        $importPaths = ImportDocument::whereHas('vehicleImport', fn ($q) => $q->where('user_id', $user->id))->pluck('file_path')->all();
         $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
         $exportFiles = $this->exportFilesFor($user->id);
 
@@ -32,7 +34,7 @@ class DeleteAccountAction
             $user->forceDelete();
         });
 
-        Storage::disk('local')->delete($documentPaths);
+        Storage::disk('local')->delete([...$documentPaths, ...$importPaths]);
         Storage::disk('local')->delete($exportFiles);
         Storage::disk('public')->delete($photoPaths);
         Storage::disk('public')->delete($this->thumbnailPaths($photoPaths));

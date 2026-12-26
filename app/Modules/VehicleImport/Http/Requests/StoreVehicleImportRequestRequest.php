@@ -23,7 +23,6 @@ class StoreVehicleImportRequestRequest extends FormRequest
             'budget_max' => ['nullable', 'numeric', 'min:0', 'gt:budget_min'],
             'url_link' => ['nullable', 'url', 'max:2048'],
             'description' => ['nullable', 'string', 'max:1000'],
-            'status' => ['nullable', 'string'],
         ];
     }
 }

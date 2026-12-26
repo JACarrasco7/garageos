@@ -16,7 +16,7 @@ class VehicleImportOfferController extends Controller
     public function index(): Response
     {
         $requests = VehicleImportRequest::open()
-            ->with(['offers.provider'])
+            ->with(['offers.provider:id,name'])
             ->latest()
             ->paginate(10);
 
@@ -25,9 +25,9 @@ class VehicleImportOfferController extends Controller
         ]);
     }
 
-    public function store(StoreVehicleImportOfferRequest $request, AcceptImportOfferAction $action): RedirectResponse
+    public function store(StoreVehicleImportOfferRequest $request): RedirectResponse
     {
-        $offer = VehicleImportOffer::create([
+        VehicleImportOffer::create([
             ...$request->validated(),
             'user_id' => auth()->id(),
         ]);
@@ -38,6 +38,9 @@ class VehicleImportOfferController extends Controller
 
     public function accept(VehicleImportOffer $offer, AcceptImportOfferAction $action): RedirectResponse
     {
+        abort_unless($offer->request->user_id === auth()->id(), 403);
+        abort_unless($offer->status === 'pending' && $offer->request->status === 'open', 422);
+
         $action->execute($offer);
 
         return back()->with('success', 'Oferta aceptada. Se ha iniciado el proceso de importación.');
