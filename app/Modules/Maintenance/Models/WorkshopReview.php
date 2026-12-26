@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Models;
 
 use App\Models\User;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,10 +14,15 @@ class WorkshopReview extends Model
         'user_id',
         'rating',
         'comment',
+        'work_type',
+        'vehicle_id',
+        'cost',
+        'reply',
     ];
 
     protected $casts = [
         'rating' => 'integer',
+        'cost' => 'decimal:2',
     ];
 
     public function workshop(): BelongsTo
@@ -27,6 +33,11 @@ class WorkshopReview extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
     }
 
     public function scopeByWorkshop($query, $workshopId)

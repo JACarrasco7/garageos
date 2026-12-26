@@ -4,8 +4,10 @@ namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Maintenance\Http\Requests\ManageWorkshopReplyRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Models\WorkshopReview;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -93,6 +95,20 @@ class WorkshopController extends Controller
         ]);
 
         return back()->with('success', $done ? 'Trabajo confirmado.' : 'Hecho. Ya no aparece como tuyo.');
+    }
+
+    public function reply(ManageWorkshopReplyRequest $request, Workshop $workshop, WorkshopReview $review): RedirectResponse
+    {
+        $review->update(['reply' => $request->validated('reply')]);
+
+        return back()->with('success', 'Respuesta guardada.');
+    }
+
+    public function deleteReply(ManageWorkshopReplyRequest $request, Workshop $workshop, WorkshopReview $review): RedirectResponse
+    {
+        $review->update(['reply' => null]);
+
+        return back()->with('success', 'Respuesta borrada.');
     }
 
     public function verify(Request $request, Workshop $workshop): RedirectResponse

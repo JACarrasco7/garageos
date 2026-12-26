@@ -26,6 +26,8 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm');
 
     Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('throttle:10,1');
+    Route::put('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'reply'])->name('workshops.reviews.reply');
+    Route::delete('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'deleteReply'])->name('workshops.reviews.reply.destroy');
     Route::put('/workshops/{workshop}/verify', [WorkshopController::class, 'verify'])->name('workshops.verify')->middleware('role:superadmin');
 });
 
