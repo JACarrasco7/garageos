@@ -46,15 +46,15 @@ test('devuelve una sola entrada por motor, con las dos fuentes y ordenada por ma
 test('casa marca y modelo sin mayúsculas ni acentos', function () {
     EngineVariant::factory()->create([
         'brand' => 'Seat', 'model' => 'León', 'fuel_type' => 'gasolina',
-        'engine_cc' => 1498, 'power_kw' => 110, 'year_from' => 2019, 'source' => 'boe',
+        'engine_cc' => 1498, 'power_kw' => 110, 'year_from' => 2019, 'source' => 'boe', 'registrations' => 10,
     ]);
     EngineVariant::factory()->create([
         'brand' => 'Citroën', 'model' => 'C3 Aircross', 'fuel_type' => 'diesel',
-        'engine_cc' => 1499, 'power_kw' => 75, 'year_from' => 2018, 'source' => 'dgt',
+        'engine_cc' => 1499, 'power_kw' => 75, 'year_from' => 2018, 'source' => 'dgt', 'registrations' => 10,
     ]);
     EngineVariant::factory()->create([
         'brand' => 'Mercedes-Benz', 'model' => 'Clase A', 'fuel_type' => 'diesel',
-        'engine_cc' => 1461, 'power_kw' => 85, 'year_from' => 2018, 'source' => 'dgt',
+        'engine_cc' => 1461, 'power_kw' => 85, 'year_from' => 2018, 'source' => 'dgt', 'registrations' => 10,
     ]);
 
     getJson(route('api.vehicles.engines', ['brand' => 'SEAT', 'model' => 'LEON']))
@@ -76,11 +76,11 @@ test('casa marca y modelo sin mayúsculas ni acentos', function () {
 test('filtra por año y por combustible', function () {
     EngineVariant::factory()->create([
         'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
-        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2015, 'year_to' => 2018, 'source' => 'dgt',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2015, 'year_to' => 2018, 'source' => 'dgt', 'registrations' => 10,
     ]);
     EngineVariant::factory()->create([
         'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'diesel',
-        'engine_cc' => 1422, 'power_kw' => 70, 'year_from' => 2019, 'year_to' => null, 'source' => 'dgt',
+        'engine_cc' => 1422, 'power_kw' => 70, 'year_from' => 2019, 'year_to' => null, 'source' => 'dgt', 'registrations' => 10,
     ]);
 
     getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2020]))
@@ -108,7 +108,7 @@ test('devuelve como máximo 30 motores', function () {
         EngineVariant::factory()->create([
             'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
             'engine_cc' => 1000 + $i, 'power_kw' => 50 + $i,
-            'year_from' => 2020, 'source' => 'dgt', 'registrations' => $i,
+            'year_from' => 2020, 'source' => 'dgt', 'registrations' => $i + 3,
         ]);
     }
 
@@ -118,6 +118,41 @@ test('devuelve como máximo 30 motores', function () {
 
     expect($response->json('0.engine_cc'))->toBe(1035)
         ->and($response->json('29.engine_cc'))->toBe(1006);
+});
+
+test('descarta los motores con menos de 3 matriculaciones en total', function () {
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'dgt', 'registrations' => 1,
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'boe', 'registrations' => 1,
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 1000, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'dgt', 'registrations' => 2,
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 1000, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'boe', 'registrations' => 2,
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'diesel',
+        'engine_cc' => 1422, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'dgt', 'registrations' => 1,
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'diesel',
+        'engine_cc' => 1001, 'power_kw' => 70, 'year_from' => 2020, 'source' => 'dgt', 'registrations' => 3,
+    ]);
+
+    $response = getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza']))
+        ->assertOk()
+        ->assertJsonCount(2)
+        ->assertJsonPath('0.engine_cc', 1000)
+        ->assertJsonPath('1.engine_cc', 1001);
+
+    expect($response->json('0.sources'))->toBe(['dgt', 'boe']);
 });
 
 test('devuelve una lista vacía si no hay motores', function () {

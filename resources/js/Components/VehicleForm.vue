@@ -122,7 +122,9 @@ const engineSearchParams = () => {
   if (/^\d{4}$/.test(String(form.year ?? '').trim()) && year >= 1900 && year <= new Date().getFullYear() + 1) {
     params.year = year
   }
-  if (form.fuel_type && fuelTypes[form.fuel_type]) params.fuel = form.fuel_type
+  if (form.fuel_type && fuelTypes[form.fuel_type] && engineApplied.value?.fuel_type !== form.fuel_type) {
+    params.fuel = form.fuel_type
+  }
   return params
 }
 
