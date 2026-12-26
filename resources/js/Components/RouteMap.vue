@@ -17,14 +17,14 @@ const round = (value: number) => Math.round(value * 1e5) / 1e5
 const label = (index: number) =>
   L.divIcon({
     className: '',
-    html: `<span style="display:flex;height:26px;width:26px;align-items:center;justify-content:center;border-radius:9999px;background:#0A3A2F;color:#fff;border:2px solid #fff;font:600 12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)">${index + 1}</span>`,
+    html: `<span style="display:flex;height:26px;width:26px;align-items:center;justify-content:center;border-radius:9999px;background:#1F4FBF;color:#fff;border:2px solid #fff;font:600 12px sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.4)">${index + 1}</span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
   })
 
 const draw = () => {
   layer.clearLayers()
-  if (props.points.length > 1) L.polyline(props.points, { color: '#0A3A2F', weight: 4 }).addTo(layer)
+  if (props.points.length > 1) L.polyline(props.points, { color: '#1F4FBF', weight: 4 }).addTo(layer)
   props.points.forEach((point, index) => {
     const marker = L.marker(point, { icon: label(index), draggable: props.editable, keyboard: false }).addTo(layer)
     marker.on('dragend', () => {

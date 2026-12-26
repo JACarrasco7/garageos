@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3'
 import { Car, Check, Plus } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
+import PlateBadge from '@/Components/PlateBadge.vue'
 import { formatKm, today } from '@/lib/format'
 
 const props = defineProps<{
@@ -70,9 +71,12 @@ const saveKm = (id: number) => {
       <p v-if="!due.length" class="text-muted-foreground">Nada por ahora.</p>
       <ul v-else class="divide-y divide-border rounded-xl border border-border bg-card px-5">
         <li v-for="item in due" :key="item.id">
-          <Link :href="vehicleUrl(item.vehicle_id, '#alerts')" class="block py-4">
-            <p class="font-medium">{{ item.title }}</p>
-            <p class="text-sm" :class="item.overdue ? 'font-medium text-destructive' : 'text-muted-foreground'">{{ item.body }}</p>
+          <Link :href="vehicleUrl(item.vehicle_id, '#alerts')" class="flex gap-3 py-4">
+            <span class="mt-2 h-2.5 w-2.5 shrink-0 rounded-full" :class="item.overdue ? 'bg-destructive' : 'bg-warning'" />
+            <span>
+              <span class="block font-medium">{{ item.title }}</span>
+              <span class="block text-sm" :class="item.overdue ? 'font-medium text-destructive' : 'text-muted-foreground'">{{ item.body }}</span>
+            </span>
           </Link>
         </li>
       </ul>
@@ -92,7 +96,10 @@ const saveKm = (id: number) => {
             <span v-else class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-muted"><Car class="h-7 w-7 text-muted-foreground" /></span>
             <span class="min-w-0">
               <span class="block truncate text-lg font-semibold">{{ vehicle.brand }} {{ vehicle.model }}</span>
-              <span class="block text-sm text-muted-foreground">{{ vehicle.plate }} · {{ formatKm(vehicle.current_km) }}</span>
+              <span class="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                <PlateBadge :plate="vehicle.plate" />
+                <span class="tabular-nums text-muted-foreground">{{ formatKm(vehicle.current_km) }}</span>
+              </span>
             </span>
           </Link>
           <form v-if="vehicle.km_stale" class="flex items-end gap-2" @submit.prevent="saveKm(vehicle.id)">

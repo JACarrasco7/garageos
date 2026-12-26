@@ -34,7 +34,7 @@ class RegisteredUserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', Rules\Password::defaults()],
             'gdpr_consent' => 'required|accepted',
         ]);
 
@@ -53,6 +53,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        // Lo primero que falta es el coche; si venía de un enlace (un traspaso), se respeta.
+        return redirect()->intended(route('vehicles.create', absolute: false));
     }
 }

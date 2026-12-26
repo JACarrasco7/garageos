@@ -14,13 +14,13 @@ defineProps<{
 </script>
 
 <template>
-  <Head :title="entry ? 'Editar mantenimiento' : 'Añadir mantenimiento'" />
+  <Head :title="entry ? 'Editar el trabajo' : 'Apuntar un trabajo'" />
 
   <WebLayout>
     <template #header>{{ vehicle.brand }} {{ vehicle.model }}</template>
 
     <div class="mx-auto max-w-2xl">
-      <PageCard :title="entry ? 'Editar mantenimiento' : 'Añadir mantenimiento'">
+      <PageCard :title="entry ? 'Editar el trabajo' : 'Apuntar un trabajo'">
         <MaintenanceForm :vehicle="vehicle" :entry="entry" :workshops="workshops" />
       </PageCard>
     </div>

@@ -5,12 +5,13 @@ import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Eye, EyeOff } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const form = useForm({
     name: '',
     email: '',
     password: '',
-    password_confirmation: '',
     gdpr_consent: false,
 });
 
@@ -19,14 +20,11 @@ const submit = () => {
         ...data,
         gdpr_consent: data.gdpr_consent ? '1' : '0',
     })).post(route('register'), {
-        onError: () => {
-            form.reset('password', 'password_confirmation');
-        },
-        onFinish: () => {
-            form.reset('password', 'password_confirmation');
-        },
+        onFinish: () => form.reset('password'),
     });
 };
+
+const showPassword = ref(false);
 </script>
 
 <template>
@@ -35,8 +33,8 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">Crear cuenta</h2>
-                <p class="text-sm text-muted-foreground mt-1">Regístrate gratis</p>
+                <h1 class="text-2xl font-bold text-foreground">Crear cuenta</h1>
+                <p class="text-sm text-muted-foreground mt-1">Gratis. Después añades tu coche con seis datos.</p>
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -69,28 +67,28 @@ const submit = () => {
 
                 <div class="space-y-2">
                     <Label for="password">Contraseña</Label>
-                    <Input
-                        id="password"
-                        type="password"
-                        v-model="form.password"
-                        required
-                        autocomplete="new-password"
-                        placeholder="••••••••"
-                    />
+                    <div class="relative">
+                        <Input
+                            id="password"
+                            :type="showPassword ? 'text' : 'password'"
+                            v-model="form.password"
+                            required
+                            minlength="8"
+                            autocomplete="new-password"
+                            class="pr-12"
+                        />
+                        <button
+                            type="button"
+                            class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground"
+                            :aria-label="showPassword ? 'Ocultar la contraseña' : 'Ver la contraseña'"
+                            :aria-pressed="showPassword"
+                            @click="showPassword = !showPassword"
+                        >
+                            <component :is="showPassword ? EyeOff : Eye" class="h-4 w-4" />
+                        </button>
+                    </div>
+                    <p class="text-xs text-muted-foreground">Al menos 8 caracteres.</p>
                     <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
-                </div>
-
-                <div class="space-y-2">
-                    <Label for="password_confirmation">Confirmar contraseña</Label>
-                    <Input
-                        id="password_confirmation"
-                        type="password"
-                        v-model="form.password_confirmation"
-                        required
-                        autocomplete="new-password"
-                        placeholder="••••••••"
-                    />
-                    <p v-if="form.errors.password_confirmation" class="text-sm text-destructive">{{ form.errors.password_confirmation }}</p>
                 </div>
 
                 <div class="flex items-start space-x-2">
@@ -99,14 +97,9 @@ const submit = () => {
                         :model-value="form.gdpr_consent"
                         @update:model-value="form.gdpr_consent = Boolean($event)"
                     />
-                    <div class="grid gap-1.5 leading-none">
-                        <Label for="gdpr_consent" class="text-sm font-normal">
-                            Acepto la política de privacidad y el tratamiento de mis datos
-                        </Label>
-                        <p class="text-xs text-muted-foreground">
-                            Consulta nuestra <a href="/privacidad" target="_blank" class="text-primary hover:underline">política de privacidad</a>
-                        </p>
-                    </div>
+                    <Label for="gdpr_consent" class="text-sm font-normal leading-snug">
+                        <span>Acepto la <a href="/privacidad" target="_blank" class="text-primary underline">política de privacidad</a> y el tratamiento de mis datos</span>
+                    </Label>
                 </div>
                 <p v-if="form.errors.gdpr_consent" class="text-sm text-destructive">{{ form.errors.gdpr_consent }}</p>
 

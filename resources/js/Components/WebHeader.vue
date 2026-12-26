@@ -17,13 +17,13 @@ const unread = computed(() => page.props.unreadAlerts ?? 0);
 </script>
 
 <template>
-    <header class="flex items-center justify-between p-3 gap-4 transition-all duration-500 glass-panel-base">
+    <header class="flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 md:px-8">
         <Button variant="ghost" size="icon" class="h-9 w-9 shrink-0 rounded-full md:hidden" aria-label="Abrir el menú" @click="openMenu">
             <Menu class="h-5 w-5" />
         </Button>
 
         <div class="flex items-center gap-6 flex-1 min-w-0">
-            <div class="flex flex-col flex-1 min-w-0">
+            <div class="flex min-w-0 flex-1 flex-col font-display text-lg font-semibold">
                 <slot name="header" />
             </div>
         </div>

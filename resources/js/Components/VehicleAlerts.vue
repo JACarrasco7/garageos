@@ -4,6 +4,7 @@ import { router, useForm } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
+import { formatDate } from '@/lib/format'
 
 interface Rule {
   id: number
@@ -61,8 +62,6 @@ const draft = reactive({
   advance_km: 1000 as string | number,
   is_active: true,
 })
-
-const formatDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString('es-ES')
 
 const summary = (rule: Rule) => {
   if (!rule.trigger_date && !rule.trigger_km) return 'Sin configurar'

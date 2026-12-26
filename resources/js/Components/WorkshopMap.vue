@@ -16,7 +16,7 @@ let layer: any = null
 const round = (value: number) => Math.round(value * 1e6) / 1e6
 const pin = L.divIcon({
   className: '',
-  html: '<span style="display:block;height:20px;width:20px;border-radius:9999px;background:#0A3A2F;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>',
+  html: '<span style="display:block;height:20px;width:20px;border-radius:9999px;background:#1F4FBF;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)"></span>',
   iconSize: [20, 20],
   iconAnchor: [10, 10],
 })

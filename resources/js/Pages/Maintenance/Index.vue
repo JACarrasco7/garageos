@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Input } from '@/Components/ui/input'
+import ServiceStamp from '@/Components/ServiceStamp.vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import JobPhotos from '@/Components/JobPhotos.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { maintenanceTypes } from '@/lib/maintenance'
-import { euros, formatDate, formatKm } from '@/lib/format'
-import { Wrench, Calendar, CheckCircle2, FileText, Plus } from 'lucide-vue-next'
+import { euros } from '@/lib/format'
+import { Wrench, FileText, Plus } from 'lucide-vue-next'
 
 interface Vehicle {
   id: number
@@ -54,6 +56,19 @@ const remove = (entry: MaintenanceEntry) => {
     router.delete(route('maintenance.destroy', entry.id), { preserveScroll: true })
   }
 }
+
+const search = ref('')
+const type = ref('')
+// Sin tildes ni mayúsculas: "neumatico" encuentra "Neumáticos".
+const plain = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+const usedTypes = computed(() => [...new Set(props.entries.map((entry) => entry.type))])
+const shown = computed(() =>
+  props.entries.filter(
+    (entry) =>
+      (!type.value || entry.type === type.value) &&
+      plain(`${entry.title} ${entry.description ?? ''} ${entry.workshop?.name ?? ''}`).includes(plain(search.value.trim())),
+  ),
+)
 </script>
 
 <template>
@@ -114,36 +129,27 @@ const remove = (entry: MaintenanceEntry) => {
           <p class="text-sm text-muted-foreground">Empieza por el último cambio de aceite.</p>
         </div>
 
-        <div v-else class="relative">
-          <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-border"></div>
-          <div class="space-y-6">
-            <div
-              v-for="entry in entries"
-              :key="entry.id"
-              class="relative pl-10"
-            >
-              <div class="absolute -left-3 w-7 h-7 rounded-full bg-primary border-4 border-background"></div>
-              <div class="glass-panel-card p-4">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <p v-if="vehicles.length > 1" class="text-xs text-muted-foreground">{{ vehicleName(entry.vehicle_id) }}</p>
-                    <Badge variant="outline" class="text-xs uppercase">
-                      {{ maintenanceTypes[entry.type] }}
-                    </Badge>
-                    <h4 class="font-medium mt-1">{{ entry.title }}</h4>
-                    <p v-if="entry.description" class="text-sm text-muted-foreground mt-1">{{ entry.description }}</p>
-                  </div>
-                  <div class="text-right">
-                    <p class="text-sm text-muted-foreground">{{ formatDate(entry.service_date) }}</p>
-                    <p v-if="entry.cost" class="font-medium">{{ euros(entry.cost) }}</p>
-                  </div>
-                </div>
-                <JobPhotos :urls="entry.photos.map((photo) => route('maintenance.photo', photo.id))" :title="entry.title" />
+        <div v-if="entries.length > 3" class="flex flex-wrap gap-2 pb-2">
+          <Input v-model="search" type="search" placeholder="Buscar en el historial" aria-label="Buscar en el historial" class="min-w-0 flex-1 basis-48" />
+          <select v-model="type" aria-label="Tipo de trabajo" class="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            <option value="">Todos los tipos</option>
+            <option v-for="value in usedTypes" :key="value" :value="value">{{ maintenanceTypes[value] }}</option>
+          </select>
+        </div>
+        <p v-if="entries.length && !shown.length" class="py-6 text-center text-sm text-muted-foreground">Ningún trabajo coincide.</p>
+        <ol v-if="entries.length" class="divide-y divide-border">
+          <li v-for="entry in shown" :key="entry.id" class="flex gap-4 py-4">
+            <ServiceStamp :date="entry.service_date" :km="entry.km_at_service" :verified="entry.is_verified" />
+            <div class="min-w-0 flex-1">
+              <p v-if="vehicles.length > 1" class="text-xs text-muted-foreground">{{ vehicleName(entry.vehicle_id) }}</p>
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h4 class="font-medium">{{ entry.title }}</h4>
+                <p v-if="entry.cost" class="font-medium tabular-nums">{{ euros(entry.cost) }}</p>
+              </div>
+              <p class="text-sm text-muted-foreground">{{ maintenanceTypes[entry.type] }}</p>
+              <p v-if="entry.description" class="mt-1 text-sm text-muted-foreground">{{ entry.description }}</p>
+              <JobPhotos :urls="entry.photos.map((photo) => route('maintenance.photo', photo.id))" :title="entry.title" />
                 <div class="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
-                  <span class="flex items-center gap-1">
-                    <Calendar class="h-3 w-3" />
-                    {{ formatKm(entry.km_at_service) }}
-                  </span>
                   <a
                     v-if="entry.document_id"
                     :href="route('maintenance.invoice', entry.id)"
@@ -155,17 +161,12 @@ const remove = (entry: MaintenanceEntry) => {
                     Ver factura
                   </a>
                   <span v-if="entry.workshop">{{ entry.workshop.name }}</span>
-                  <span v-if="entry.is_verified" class="flex items-center gap-1 text-green-600">
-                    <CheckCircle2 class="h-3 w-3" />
-                    Confirmado por el taller
-                  </span>
                   <Link :href="route('maintenance.edit', entry.id)" class="ml-auto underline">Editar</Link>
                   <button type="button" class="underline" @click="remove(entry)">Borrar</button>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
+          </li>
+        </ol>
       </CardContent>
     </PageCard>
   </WebLayout>

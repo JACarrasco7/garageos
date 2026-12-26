@@ -26,7 +26,7 @@ const price = (value: string) =>
 </script>
 
 <template>
-  <Link :href="route('marketplace.show-listing', listing.id)" class="glass-panel-card block overflow-hidden">
+  <Link :href="route('marketplace.show-listing', listing.id)" class="panel block overflow-hidden">
     <img v-if="listing.photo" :src="listing.photo" :alt="listing.title" loading="lazy" class="aspect-[4/3] w-full object-cover" />
     <div v-else class="flex aspect-[4/3] w-full items-center justify-center bg-muted/60">
       <Car class="h-12 w-12 text-muted-foreground" />

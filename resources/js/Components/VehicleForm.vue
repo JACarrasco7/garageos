@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import { Camera } from 'lucide-vue-next'
 import BrandModelFields from '@/Components/BrandModelFields.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -93,8 +94,11 @@ const details: { title: string; fields: { name: Field; label: string; type?: str
 ]
 
 const selectClass = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm'
+const preview = ref<string | null>(null)
 const pickPhoto = (event: Event) => {
   form.photo = (event.target as HTMLInputElement).files?.[0] ?? null
+  if (preview.value) URL.revokeObjectURL(preview.value)
+  preview.value = form.photo ? URL.createObjectURL(form.photo) : null
 }
 
 const submit = () => {
@@ -114,14 +118,26 @@ const submit = () => {
       <p v-if="error('garage_id')" class="text-sm text-destructive">{{ error('garage_id') }}</p>
     </div>
 
+    <div class="space-y-2">
+      <Label for="plate">Matrícula</Label>
+      <div class="flex h-14 w-full max-w-72 overflow-hidden rounded-lg border-2 border-input bg-white focus-within:border-primary">
+        <span class="flex w-9 items-end justify-center bg-plate pb-2 font-display text-sm font-semibold text-white" aria-hidden="true">E</span>
+        <input
+          id="plate"
+          v-model="form.plate"
+          required
+          maxlength="10"
+          autocomplete="off"
+          placeholder="1234 BCD"
+          class="min-w-0 flex-1 bg-white px-3 text-center font-display text-2xl font-semibold uppercase tracking-widest text-slate-900 outline-none placeholder:text-slate-300"
+        />
+      </div>
+      <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
+    </div>
+
     <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" />
 
-    <div class="grid grid-cols-2 gap-4">
-      <div class="space-y-2">
-        <Label for="plate">Matrícula</Label>
-        <Input id="plate" v-model="form.plate" required maxlength="10" autocomplete="off" class="uppercase" />
-        <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
-      </div>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
       <div class="space-y-2">
         <Label for="year">Año</Label>
         <Input id="year" v-model="form.year" type="number" inputmode="numeric" min="1900" :max="new Date().getFullYear() + 1" required />
@@ -143,8 +159,12 @@ const submit = () => {
     </div>
 
     <div v-if="!vehicle" class="space-y-2">
-      <Label for="photo">Foto (opcional)</Label>
-      <Input id="photo" type="file" accept="image/jpeg,image/png,image/webp" @change="pickPhoto" />
+      <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-input p-4 text-sm font-medium focus-within:border-primary hover:border-primary">
+        <img v-if="preview" :src="preview" alt="" class="max-h-48 rounded-lg object-cover" />
+        <Camera v-else class="h-6 w-6 text-muted-foreground" />
+        <span>{{ preview ? 'Cambiar la foto' : 'Hacer o elegir una foto del coche (opcional)' }}</span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickPhoto" />
+      </label>
       <p v-if="error('photo')" class="text-sm text-destructive">{{ error('photo') }}</p>
     </div>
 

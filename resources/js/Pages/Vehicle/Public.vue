@@ -5,6 +5,7 @@ import JobPhotos from '@/Components/JobPhotos.vue'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { BadgeCheck, FileText } from 'lucide-vue-next'
+import PlateBadge from '@/Components/PlateBadge.vue'
 import KmChart from '@/Components/KmChart.vue'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, formatKm } from '@/lib/format'
@@ -79,7 +80,7 @@ defineProps<{
           <dl class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt class="text-muted-foreground">Matrícula</dt>
-              <dd class="font-medium">{{ vehicle.plate }}</dd>
+              <dd><PlateBadge :plate="vehicle.plate" /></dd>
             </div>
             <div>
               <dt class="text-muted-foreground">Año</dt>

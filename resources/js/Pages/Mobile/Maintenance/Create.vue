@@ -14,11 +14,11 @@ defineProps<{
 </script>
 
 <template>
-  <Head :title="entry ? 'Editar mantenimiento' : 'Añadir mantenimiento'" />
+  <Head :title="entry ? 'Editar el trabajo' : 'Apuntar un trabajo'" />
 
   <AppMobileLayout>
     <MobileHeader
-      :title="entry ? 'Editar mantenimiento' : 'Añadir mantenimiento'"
+      :title="entry ? 'Editar el trabajo' : 'Apuntar un trabajo'"
       show-back
       @back="router.visit(route('mobile.maintenance.index', vehicle.id))"
     />

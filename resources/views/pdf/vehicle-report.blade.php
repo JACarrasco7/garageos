@@ -6,11 +6,11 @@
     <style>
         @page { margin: 36px 40px; }
         body { font-family: "DejaVu Sans", sans-serif; font-size: 11px; color: #1f2937; }
-        h1 { font-size: 21px; margin: 0; color: #0a3a2f; }
-        h2 { font-size: 14px; margin: 22px 0 8px; color: #0a3a2f; }
+        h1 { font-size: 21px; margin: 0; color: #1F4FBF; }
+        h2 { font-size: 14px; margin: 22px 0 8px; color: #1F4FBF; }
         table { width: 100%; border-collapse: collapse; }
         td, th { text-align: left; vertical-align: top; padding: 6px 8px 6px 0; }
-        .rows th { border-bottom: 1px solid #0a3a2f; font-size: 10px; }
+        .rows th { border-bottom: 1px solid #1F4FBF; font-size: 10px; }
         .rows td { border-bottom: 1px solid #e5e7eb; }
         .muted { color: #6b7280; }
         .small { font-size: 9px; }

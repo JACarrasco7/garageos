@@ -6,7 +6,6 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { today } from '@/lib/format'
 
@@ -75,41 +74,65 @@ const photoError = computed(() => Object.entries(form.errors).find(([field]) => 
 
 const suggestedTitle = computed(() => maintenanceTitles[form.type])
 
+// Los cuatro de casi siempre; el resto, a un toque.
+const common = ['aceite', 'itv', 'neumaticos', 'frenos']
+const allTypes = ref(!common.includes(form.type))
+const shownTypes = computed(() => (allTypes.value ? Object.keys(maintenanceTypes) : common))
+
+const essential = ['type', 'service_date', 'km_at_service', 'invoice', 'cost']
+const more = ref(Boolean(props.entry))
+
 const submit = () => {
   form.title ||= suggestedTitle.value ?? ''
+  // Un error en un campo plegado no puede quedarse escondido.
+  const options = {
+    onError: (errors: Record<string, string>) => {
+      if (Object.keys(errors).some((field) => !essential.includes(field))) more.value = true
+    },
+  }
   if (props.entry) {
     // PHP solo lee ficheros en POST, así que el PUT va dentro.
     form
       .transform((data) => ({ ...data, remove_invoice: data.remove_invoice ? 1 : 0, _method: 'put' }))
-      .post(route(`${prefix}maintenance.update`, props.entry.id))
+      .post(route(`${prefix}maintenance.update`, props.entry.id), options)
   } else {
     form
       .transform(({ remove_invoice, ...data }) => data)
-      .post(route(`${prefix}maintenance.store`, props.vehicle.id))
+      .post(route(`${prefix}maintenance.store`, props.vehicle.id), options)
   }
 }
 </script>
 
 <template>
   <form class="space-y-5" @submit.prevent="submit">
-    <div class="space-y-2">
-      <Label for="type">Qué se ha hecho</Label>
-      <Select v-model="form.type">
-        <SelectTrigger id="type" class="w-full">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem v-for="(label, value) in maintenanceTypes" :key="value" :value="value">{{ label }}</SelectItem>
-        </SelectContent>
-      </Select>
+    <fieldset class="space-y-2">
+      <legend class="mb-2 text-sm font-medium">Qué se ha hecho</legend>
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="value in shownTypes"
+          :key="value"
+          type="button"
+          class="min-h-11 rounded-lg border px-4 text-sm font-medium"
+          :class="form.type === value ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-card hover:border-primary'"
+          :aria-pressed="form.type === value"
+          @click="form.type = value"
+        >
+          {{ maintenanceTypes[value] }}
+        </button>
+        <button v-if="!allTypes" type="button" class="min-h-11 px-2 text-sm font-medium text-primary underline" @click="allTypes = true">
+          Más tipos
+        </button>
+      </div>
       <p v-if="form.errors.type" class="text-sm text-destructive">{{ form.errors.type }}</p>
-    </div>
+    </fieldset>
 
+    <template v-if="!suggestedTitle">
     <div class="space-y-2">
       <Label for="title">Título</Label>
       <Input id="title" v-model="form.title" :placeholder="suggestedTitle ?? 'Qué se hizo'" maxlength="150" :required="!suggestedTitle" />
       <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
     </div>
+    </template>
 
     <div class="grid grid-cols-2 gap-4">
       <div class="space-y-2">
@@ -142,6 +165,25 @@ const submit = () => {
         </label>
       </template>
     </div>
+
+    <div class="space-y-2">
+      <Label for="cost">Coste (€)</Label>
+      <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
+      <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
+    </div>
+
+    <Button type="button" variant="outline" class="w-full" :aria-expanded="more" @click="more = !more">
+      {{ more ? 'Menos detalles' : 'Fotos, taller, notas y más' }}
+    </Button>
+
+    <div v-show="more" class="space-y-5">
+    <template v-if="suggestedTitle">
+    <div class="space-y-2">
+      <Label for="title">Título</Label>
+      <Input id="title" v-model="form.title" :placeholder="suggestedTitle ?? 'Qué se hizo'" maxlength="150" :required="!suggestedTitle" />
+      <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
+    </div>
+    </template>
 
     <div class="space-y-2">
       <Label for="photos">Fotos del trabajo</Label>
@@ -184,12 +226,6 @@ const submit = () => {
       <p v-if="form.errors.description" class="text-sm text-destructive">{{ form.errors.description }}</p>
     </div>
 
-    <div class="space-y-2">
-      <Label for="cost">Coste (€)</Label>
-      <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
-      <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
-    </div>
-
     <fieldset v-if="!entry" class="space-y-2">
       <legend class="text-sm font-medium">Avísame para la próxima vez</legend>
       <p class="text-xs text-muted-foreground">
@@ -213,6 +249,7 @@ const submit = () => {
       <Label for="notes">Notas solo para ti</Label>
       <Textarea id="notes" v-model="form.notes" rows="2" />
       <p v-if="form.errors.notes" class="text-sm text-destructive">{{ form.errors.notes }}</p>
+    </div>
     </div>
 
     <div class="flex flex-wrap justify-end gap-3">

@@ -1,6 +1,6 @@
 // Siempre se pide la página a la red: guardarla dejaba a la gente en una versión vieja.
 // Sin conexión se enseña un aviso, y solo se guardan los ficheros de /build, que cambian de nombre en cada versión.
-const CACHE = 'garageos-v2'
+const CACHE = 'garageos-v3'
 const OFFLINE = '/offline.html'
 
 self.addEventListener('install', (event) => {

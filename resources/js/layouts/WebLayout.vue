@@ -25,12 +25,11 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="relative flex h-dvh w-full overflow-hidden p-2 gap-2 bg-linear-to-br from-[#006633]/20 via-[#005533]/70 to-[#004422]/20">
+    <div class="relative flex h-dvh w-full overflow-hidden bg-background">
         <!-- Sidebar (desktop) - glass premium -->
         <aside :class="[
-            'hidden md:flex h-full z-30 shrink-0 transition-all duration-500 ease-in-out',
+            'hidden md:flex h-full z-30 shrink-0 border-r border-border bg-sidebar transition-[width] duration-300',
             sidebarOpen ? 'w-64' : 'w-16',
-            'glass-panel-base',
         ]">
             <WebSidebar :collapsed="!sidebarOpen" />
         </aside>
@@ -45,14 +44,14 @@ onMounted(() => {
         >
             <aside
                 v-if="mobileOpen"
-                class="fixed inset-y-2 left-2 z-50 flex w-72 flex-col overflow-hidden rounded-xl bg-background shadow-xl md:hidden"
+                class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-hidden bg-sidebar shadow-xl md:hidden"
             >
                 <WebSidebar :collapsed="false" @navigate="mobileOpen = false" />
             </aside>
         </transition>
 
         <!-- Right column: Header + Main -->
-        <div class="flex h-full min-w-0 flex-1 flex-col gap-2 overflow-hidden">
+        <div class="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
             <WebHeader>
                 <template #header>
                     <slot name="header" />

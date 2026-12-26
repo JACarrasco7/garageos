@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3'
 import { Car, Plus } from 'lucide-vue-next'
+import PlateBadge from '@/Components/PlateBadge.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -53,7 +54,7 @@ defineProps<{
             </span>
             <span class="min-w-0 text-sm text-muted-foreground">
               <span class="block truncate text-lg font-semibold text-foreground">{{ vehicle.brand }} {{ vehicle.model }}</span>
-              <span class="block">{{ vehicle.plate }} · {{ vehicle.year }} · {{ fuelTypes[vehicle.fuel_type] ?? vehicle.fuel_type }}</span>
+              <span class="mt-1 flex flex-wrap items-center gap-2"><PlateBadge :plate="vehicle.plate" /> {{ vehicle.year }} · {{ fuelTypes[vehicle.fuel_type] ?? vehicle.fuel_type }}</span>
               <span class="block">{{ formatKm(vehicle.current_km) }}</span>
               <Badge v-if="!vehicle.is_active" variant="secondary" class="mt-1">Desactivado</Badge>
             </span>

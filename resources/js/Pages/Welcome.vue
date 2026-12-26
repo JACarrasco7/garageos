@@ -2,15 +2,17 @@
 import { computed } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import { Bell, Car, Check, FileText, Gauge, KeyRound, Link2, Wallet } from 'lucide-vue-next'
+import PlateBadge from '@/Components/PlateBadge.vue'
+import ServiceStamp from '@/Components/ServiceStamp.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
 
 const example = [
-  { date: '14 mar 2026', km: '118.400 km', title: 'Correa de distribución y bomba de agua' },
-  { date: '2 oct 2025', km: '109.700 km', title: 'Aceite 5W-30 y filtros' },
-  { date: '20 ene 2025', km: '101.250 km', title: 'Discos y pastillas delanteras' },
+  { date: '2026-03-14', km: 118400, title: 'Correa de distribución y bomba de agua' },
+  { date: '2025-10-02', km: 109700, title: 'Aceite 5W-30 y filtros' },
+  { date: '2025-01-20', km: 101250, title: 'Discos y pastillas delanteras' },
 ]
 
 const features = [
@@ -49,13 +51,15 @@ const steps = [
           <div class="space-y-5 rounded-xl bg-card p-6">
             <div>
               <p class="text-xl font-semibold">Seat León 1.4 TSI</p>
-              <p class="text-sm text-muted-foreground">2016 · 121.300 km · ITV hasta mayo de 2028</p>
+              <p class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><PlateBadge plate="1234BCD" /> Del 2016, con ITV hasta mayo de 2028</p>
             </div>
             <ol class="space-y-4">
-              <li v-for="item in example" :key="item.title" class="border-l-2 border-primary pl-4">
-                <p class="text-sm text-muted-foreground">{{ item.date }} · {{ item.km }}</p>
-                <p class="font-medium">{{ item.title }}</p>
-                <p class="flex items-center gap-1 text-sm text-primary"><Check class="h-4 w-4" /> Con factura</p>
+              <li v-for="item in example" :key="item.title" class="flex items-center gap-4">
+                <ServiceStamp :date="item.date" :km="item.km" />
+                <div>
+                  <p class="font-medium">{{ item.title }}</p>
+                  <p class="flex items-center gap-1 text-sm text-primary"><Check class="h-4 w-4" /> Con factura</p>
+                </div>
               </li>
             </ol>
           </div>

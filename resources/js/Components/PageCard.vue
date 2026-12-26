@@ -12,7 +12,7 @@ defineProps<{
 </script>
 
 <template>
-    <div :class="['glass-panel-card overflow-hidden transition-all duration-300 hover:shadow-lg h-full', className]">
+    <div :class="['panel h-full overflow-hidden', className]">
         <Card :class="['border-0 bg-transparent shadow-none h-full flex flex-col']">
             <!-- Quien usa el slot `title` trae su propio CardHeader y CardContent, con sus márgenes. -->
             <slot name="title">

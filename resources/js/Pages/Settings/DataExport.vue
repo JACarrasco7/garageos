@@ -73,7 +73,7 @@ const deleteAccount = () => {
     </template>
 
     <div class="max-w-2xl space-y-6">
-      <Card class="glass-panel-card">
+      <Card class="panel">
         <CardHeader>
           <CardTitle class="flex items-center gap-2">
             <Download class="h-5 w-5" />
@@ -84,7 +84,7 @@ const deleteAccount = () => {
           <p class="text-sm text-muted-foreground">
             Descarga una copia de todos tus datos en un ZIP: tablas que se abren con Excel y los documentos que has subido.
           </p>
-          <Button @click="exportData" :disabled="exporting" class="glass-button">
+          <Button @click="exportData" :disabled="exporting" class="border border-input bg-card">
             {{ exporting ? 'Generando...' : 'Exportar datos' }}
           </Button>
           <p v-if="exportError" class="text-sm text-destructive">{{ exportError }}</p>
@@ -99,7 +99,7 @@ const deleteAccount = () => {
         </CardContent>
       </Card>
 
-      <Card class="glass-panel-card border-destructive">
+      <Card class="panel border-destructive">
         <CardHeader>
           <CardTitle class="flex items-center gap-2 text-destructive">
             <AlertTriangle class="h-5 w-5" />
