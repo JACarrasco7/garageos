@@ -44,9 +44,11 @@ class Vehicle extends Model
         'purchase_price',
         'photo',
         'is_active',
+        'data_origin',
     ];
 
     protected $casts = [
+        'data_origin' => 'array',
         'fuel_type' => FuelType::class,
         'eco_label' => 'string',
         'year' => 'integer',

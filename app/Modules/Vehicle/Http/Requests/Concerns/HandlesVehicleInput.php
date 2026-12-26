@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Http\Requests\Concerns;
 
 use App\Enums\FuelType;
+use App\Modules\Vehicle\Support\VehicleDataOrigin;
 use Illuminate\Validation\Rule;
 
 /**
@@ -60,6 +61,14 @@ trait HandlesVehicleInput
             'color' => ['nullable', 'string', 'max:40'],
             'purchase_date' => ['nullable', 'date', 'before_or_equal:today'],
             'purchase_price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+        ];
+    }
+
+    protected function dataOriginRules(): array
+    {
+        return [
+            'data_origin' => ['nullable', 'array:'.implode(',', VehicleDataOrigin::FIELDS)],
+            'data_origin.*' => ['string', Rule::in(VehicleDataOrigin::VALUES)],
         ];
     }
 

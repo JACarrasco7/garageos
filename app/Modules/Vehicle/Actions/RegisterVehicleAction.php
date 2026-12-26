@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Actions;
 
 use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\VehicleDataOrigin;
 use App\Support\PhotoStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ class RegisterVehicleAction
                 'purchase_date' => $data['purchase_date'] ?? null,
                 'purchase_price' => $data['purchase_price'] ?? null,
                 'is_active' => $data['is_active'] ?? true,
+                'data_origin' => VehicleDataOrigin::forStore($data, $data['data_origin'] ?? []),
             ]);
 
             $specs = array_filter($data['specs'] ?? [], fn ($value) => $value !== null);

@@ -28,6 +28,7 @@ class UpdateVehicleRequest extends FormRequest
             ...$this->detailRules(),
             'current_km' => ['required', 'integer', 'min:0'],
             ...$this->specRules(),
+            ...$this->dataOriginRules(),
         ];
     }
 
@@ -36,6 +37,9 @@ class UpdateVehicleRequest extends FormRequest
         return [
             'garage_id.exists' => 'Ese garaje no es tuyo.',
             'vin.unique' => 'Este número de bastidor ya está registrado.',
+            'data_origin.array' => 'El origen de los datos no es válido.',
+            'data_origin.*.string' => 'El origen de los datos no es válido.',
+            'data_origin.*.in' => 'El origen de los datos no es válido.',
         ];
     }
 }

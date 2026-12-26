@@ -1,3 +1,9 @@
+export const dataOriginFields = ['brand', 'model', 'year', 'fuel_type', 'power_hp', 'engine_cc', 'emissions_co2'] as const
+
+export type DataOriginField = (typeof dataOriginFields)[number]
+
+export type DataOrigin = 'catalogo' | 'usuario' | 'papeles' | 'matricula'
+
 export const fuelTypes: Record<string, string> = {
   gasolina: 'Gasolina',
   diesel: 'Diésel',
