@@ -7,7 +7,7 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
-import { today } from '@/lib/format'
+import { formatDate, today } from '@/lib/format'
 
 const props = defineProps<{
   vehicle: { id: number; current_km: number }
@@ -22,9 +22,11 @@ const props = defineProps<{
     notes: string | null
     workshop_id: number | null
     has_invoice: boolean
+    issue_id?: number | null
     photos: number[]
   }
   workshops?: { id: number; name: string; city: string | null }[]
+  issues?: { id: number; title: string; reported_date: string }[]
 }>()
 
 const cancelUrl = computed(() => route('maintenance.vehicle.index', props.vehicle.id))
@@ -44,6 +46,7 @@ const form = useForm({
   cost: props.entry?.cost ?? '',
   notes: props.entry?.notes ?? '',
   workshop_id: props.entry?.workshop_id ?? null,
+  issue_id: props.entry?.issue_id ?? null,
   invoice: null as File | null,
   photos: [] as File[],
   remove_photos: [] as number[],
@@ -165,6 +168,18 @@ const submit = () => {
       <Label for="cost">Coste (€)</Label>
       <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
       <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
+    </div>
+
+    <div v-if="props.issues?.length" class="space-y-2">
+      <Label for="issue">¿Arregla alguna avería?</Label>
+      <select id="issue" v-model="form.issue_id" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+        <option :value="null">No, ninguna</option>
+        <option v-for="issue in props.issues" :key="issue.id" :value="issue.id">
+          {{ issue.title }} · {{ formatDate(issue.reported_date) }}
+        </option>
+      </select>
+      <p class="text-xs text-muted-foreground">Al guardar, esa avería se marcará como cerrada.</p>
+      <p v-if="form.errors.issue_id" class="text-sm text-destructive">{{ form.errors.issue_id }}</p>
     </div>
 
     <Button type="button" variant="outline" class="w-full" :aria-expanded="more" @click="more = !more">

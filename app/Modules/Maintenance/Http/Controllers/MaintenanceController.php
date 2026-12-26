@@ -10,6 +10,7 @@ use App\Modules\Maintenance\Http\Requests\SaveBulkMaintenanceRequest;
 use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
@@ -75,7 +76,11 @@ class MaintenanceController extends Controller
     {
         $this->authorize('update', $vehicle->garage);
 
-        return Inertia::render('Maintenance/Create', ['vehicle' => $vehicle, 'workshops' => $this->workshops()]);
+        return Inertia::render('Maintenance/Create', [
+            'vehicle' => $vehicle,
+            'workshops' => $this->workshops(),
+            'issues' => $this->issueOptions($vehicle),
+        ]);
     }
 
     public function store(SaveMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
@@ -107,13 +112,17 @@ class MaintenanceController extends Controller
     {
         $this->authorize('update', $entry->vehicle->garage);
 
+        $issue = VehicleIssue::where('maintenance_entry_id', $entry->id)->first();
+
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $entry->vehicle,
             'workshops' => $this->workshops(),
+            'issues' => $this->issueOptions($entry->vehicle, $issue?->id),
             'entry' => [
                 ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes', 'workshop_id']),
                 'service_date' => $entry->service_date->toDateString(),
                 'has_invoice' => $entry->hasInvoice(),
+                'issue_id' => $issue?->id,
                 'photos' => $entry->photos()->pluck('id'),
             ],
         ]);
@@ -138,6 +147,29 @@ class MaintenanceController extends Controller
     private function workshops(): Collection
     {
         return Workshop::where('is_verified', true)->orderBy('name')->limit(500)->get(['id', 'name', 'city']);
+    }
+
+    /**
+     * Averías que puede arreglar este trabajo: las abiertas y, al editar, la que ya tenía enlazada.
+     */
+    private function issueOptions(Vehicle $vehicle, ?int $includeId = null): Collection
+    {
+        return $vehicle->issues()
+            ->where(function ($query) use ($includeId) {
+                $query->whereNull('closed_at');
+
+                if ($includeId) {
+                    $query->orWhere('id', $includeId);
+                }
+            })
+            ->orderByDesc('reported_date')
+            ->orderByDesc('id')
+            ->get(['id', 'title', 'reported_date'])
+            ->map(fn (VehicleIssue $issue) => [
+                'id' => $issue->id,
+                'title' => $issue->title,
+                'reported_date' => $issue->reported_date->toDateString(),
+            ]);
     }
 
     private function toList(Vehicle $vehicle): RedirectResponse

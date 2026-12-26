@@ -3,6 +3,7 @@
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
+use App\Modules\Maintenance\Http\Controllers\VehicleIssueController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,13 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/vehicles/{vehicle}/maintenance-plan/{interval}', [MaintenancePlanController::class, 'update'])->name('maintenance-plan.update');
     Route::post('/vehicles/{vehicle}/maintenance-plan/{interval}/confirm', [MaintenancePlanController::class, 'confirm'])->name('maintenance-plan.confirm');
     Route::delete('/vehicles/{vehicle}/maintenance-plan/{interval}', [MaintenancePlanController::class, 'destroy'])->name('maintenance-plan.destroy');
+
+    // Averías abiertas del coche
+    Route::post('/vehicles/{vehicle}/issues', [VehicleIssueController::class, 'store'])->name('issues.store');
+    Route::put('/issues/{issue}/close', [VehicleIssueController::class, 'close'])->name('issues.close');
+    Route::put('/issues/{issue}/reopen', [VehicleIssueController::class, 'reopen'])->name('issues.reopen');
+    Route::delete('/issues/{issue}', [VehicleIssueController::class, 'destroy'])->name('issues.destroy');
+    Route::get('/issues/{issue}/photo', [VehicleIssueController::class, 'photo'])->name('issues.photo');
 
     // El taller propio y los trabajos que sus clientes le atribuyen
     Route::get('/my-workshop', [WorkshopController::class, 'mine'])->name('workshops.mine');

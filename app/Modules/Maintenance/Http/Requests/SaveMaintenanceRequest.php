@@ -19,8 +19,25 @@ class SaveMaintenanceRequest extends FormRequest
 
     public function rules(): array
     {
+        $vehicle = $this->route('vehicle') ?? $this->route('entry')->vehicle;
+        $entry = $this->route('entry');
+
         return [
             'type' => ['required', Rule::in(MaintenanceEntry::TYPES)],
+            'issue_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('vehicle_issues', 'id')->where(function ($query) use ($vehicle, $entry) {
+                    $query->where('vehicle_id', $vehicle->id)
+                        ->where(function ($query) use ($entry) {
+                            $query->whereNull('closed_at');
+
+                            if ($entry) {
+                                $query->orWhere('maintenance_entry_id', $entry->id);
+                            }
+                        });
+                }),
+            ],
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:5000'],
             'km_at_service' => ['required', 'integer', 'min:0', 'max:9999999'],
@@ -48,6 +65,7 @@ class SaveMaintenanceRequest extends FormRequest
             'photos.*.image' => 'Eso no es una foto.',
             'next_date.after' => 'Tiene que ser una fecha futura.',
             'next_km.gt' => 'Tienen que ser más km que los de este trabajo.',
+            'issue_id.exists' => 'Esa avería no está abierta o no es de este coche.',
         ];
     }
 }

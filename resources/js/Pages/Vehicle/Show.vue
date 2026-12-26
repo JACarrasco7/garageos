@@ -10,6 +10,7 @@ import PlateBadge from '@/Components/PlateBadge.vue'
 import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
+import VehicleIssues from '@/Components/VehicleIssues.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -17,6 +18,7 @@ import { Separator } from '@/Components/ui/separator'
 import {
   ArrowLeft,
   Pencil,
+  AlertTriangle,
   FileText,
   Wrench,
   TrendingUp,
@@ -81,6 +83,7 @@ const props = defineProps<{
   kmTimeline: InstanceType<typeof KmPanel>['$props']['timeline']
   maintenancePlan: InstanceType<typeof MaintenancePlan>['$props']['plan']
   transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
+  issues: InstanceType<typeof VehicleIssues>['$props']['issues']
 }>()
 
 const copied = ref(false)
@@ -91,7 +94,15 @@ const fromCatalog = (field: DataOriginField) => props.vehicle.data_origin?.[fiel
 const lastJob = computed(() => props.vehicle.maintenance_entries[0])
 const due = computed(() => props.alertPanel.rules.filter((rule) => rule.stage))
 // Lo que un comprador echaría en falta antes de abrir el enlace.
+const openIssues = computed(() => props.issues.filter((issue) => issue.is_open))
 const missing = computed(() => [
+  openIssues.value.length > 0 && {
+    text: openIssues.value.length === 1
+      ? '1 avería abierta: no sale en el enlace ni en el PDF'
+      : `${openIssues.value.length} averías abiertas: no salen en el enlace ni en el PDF`,
+    action: 'Ver',
+    tab: 'issues',
+  },
   !props.cover && { text: 'Una foto del coche', action: 'Añadir', href: route('vehicles.photos.index', props.vehicle.id) },
   props.vehicle.maintenance_entries.length < 3 && { text: 'Al menos tres trabajos en el historial', action: 'Apuntar', href: route('maintenance.bulk', props.vehicle.id) },
   props.vehicle.maintenance_entries.some((entry) => !entry.document_id) && { text: 'La factura de los trabajos que no la tienen', action: 'Ver', href: route('maintenance.vehicle.index', props.vehicle.id) },
@@ -129,6 +140,7 @@ const regenerateLink = () => {
 const tabs = [
   { id: 'info', label: 'Ficha', icon: Car },
   { id: 'maintenance', label: 'Historial', icon: Wrench },
+  { id: 'issues', label: 'Averías', icon: AlertTriangle },
   { id: 'plan', label: 'Plan', icon: ClipboardList },
   { id: 'km', label: 'Km', icon: Gauge },
   { id: 'alerts', label: 'Avisos', icon: Bell },
@@ -390,6 +402,11 @@ const ecoLabelColors: Record<string, string> = {
         </div>
       </PageCard>
 
+      <!-- Tab: Averías -->
+      <PageCard v-show="activeTab === 'issues'" class="issues-tab" title="Averías">
+        <VehicleIssues :vehicle-id="props.vehicle.id" :current-km="props.vehicle.current_km" :issues="props.issues" />
+      </PageCard>
+
       <!-- Tab: Plan de mantenimiento -->
       <PageCard v-show="activeTab === 'plan'" class="plan-tab" title="Plan de mantenimiento">
         <MaintenancePlan :vehicle-id="props.vehicle.id" :plan="props.maintenancePlan" />
@@ -410,7 +427,8 @@ const ecoLabelColors: Record<string, string> = {
         <ul class="divide-y divide-border text-sm">
           <li v-for="item in missing" :key="item.text" class="flex items-center justify-between gap-3 py-2">
             <span>{{ item.text }}</span>
-            <Button as-child size="sm" variant="outline"><Link :href="item.href">{{ item.action }}</Link></Button>
+            <Button v-if="'tab' in item && item.tab" type="button" size="sm" variant="outline" @click="openTab(item.tab)">{{ item.action }}</Button>
+            <Button v-else as-child size="sm" variant="outline"><Link :href="item.href">{{ item.action }}</Link></Button>
           </li>
         </ul>
       </PageCard>
