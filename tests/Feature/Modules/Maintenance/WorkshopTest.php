@@ -5,6 +5,7 @@ use App\Modules\Alerts\Models\Notification;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Models\WorkshopReview;
 use App\Modules\Vehicle\Models\Vehicle;
 use Spatie\Permission\Models\Role;
 
@@ -95,4 +96,118 @@ test('cada persona opina una vez, y el dueño no se puntúa', function () {
 
     $this->get(route('workshops.public.show', $this->workshop))->assertInertia(fn ($page) => $page
         ->has('reviews', 1)->where('workshop.rating', 4)->where('reviews.0.is_client', false));
+});
+
+test('la reseña guarda trabajo, coche y coste, y la ficha solo enseña marca y modelo', function () {
+    actingAs($this->client)->post(route('workshops.review', $this->workshop), [
+        'rating' => 5,
+        'comment' => 'Bien',
+        'work_type' => 'frenos',
+        'vehicle_id' => $this->vehicle->id,
+        'cost' => 120.5,
+    ])->assertSessionHasNoErrors();
+
+    $review = WorkshopReview::sole();
+    expect($review->work_type)->toBe('frenos')
+        ->and($review->vehicle_id)->toBe($this->vehicle->id)
+        ->and((float) $review->cost)->toBe(120.5);
+
+    $this->get(route('workshops.public.show', $this->workshop))
+        ->assertInertia(fn ($page) => $page
+            ->where('reviews.0.work_type', 'frenos')
+            ->where('reviews.0.vehicle', ['brand' => $this->vehicle->brand, 'model' => $this->vehicle->model])
+            ->where('reviews.0.cost', 120.5)
+            ->where('myReview.work_type', 'frenos'));
+
+    auth()->logout();
+    $this->get(route('workshops.public.show', $this->workshop))
+        ->assertDontSee($this->vehicle->plate)
+        ->assertDontSee($this->vehicle->vin)
+        ->assertDontSee($this->client->email);
+});
+
+test('la reseña rechaza tipo inventado, coche ajeno y coste no positivo', function () {
+    $other = User::factory()->create();
+    $otherVehicle = Vehicle::factory()->for(Garage::factory()->for($other))->create();
+
+    actingAs($this->client)->post(route('workshops.review', $this->workshop), [
+        'rating' => 4,
+        'work_type' => 'inventado',
+        'vehicle_id' => $otherVehicle->id,
+        'cost' => 0,
+    ])->assertSessionHasErrors(['work_type', 'vehicle_id', 'cost']);
+
+    $this->post(route('workshops.review', $this->workshop), ['rating' => 4, 'cost' => -10])
+        ->assertSessionHasErrors('cost');
+
+    expect(WorkshopReview::count())->toBe(0);
+});
+
+test('la ficha cuenta las reseñas por trabajo y deja filtrar por tipo', function () {
+    actingAs($this->client)->post(route('workshops.review', $this->workshop), ['rating' => 5, 'work_type' => 'frenos']);
+    actingAs(User::factory()->create())->post(route('workshops.review', $this->workshop), ['rating' => 4, 'work_type' => 'aceite']);
+    actingAs(User::factory()->create())->post(route('workshops.review', $this->workshop), ['rating' => 3, 'work_type' => 'frenos']);
+
+    $this->get(route('workshops.public.show', $this->workshop))->assertInertia(fn ($page) => $page
+        ->has('reviews', 3)
+        ->where('typeCounts', [
+            ['work_type' => 'aceite', 'count' => 1],
+            ['work_type' => 'frenos', 'count' => 2],
+        ]));
+
+    $this->get(route('workshops.public.show', ['workshop' => $this->workshop, 'type' => 'frenos']))
+        ->assertInertia(fn ($page) => $page
+            ->where('filter', 'frenos')->has('reviews', 2)
+            ->where('reviews.0.work_type', 'frenos')->where('reviews.1.work_type', 'frenos'));
+
+    $this->get(route('workshops.public.show', ['workshop' => $this->workshop, 'type' => 'inventado']))
+        ->assertSessionHasErrors('type');
+});
+
+test('el taller responde, edita y borra su respuesta sin tocar la reseña', function () {
+    actingAs($this->client)->post(route('workshops.review', $this->workshop), [
+        'rating' => 2, 'comment' => 'Tardaron', 'work_type' => 'frenos',
+    ]);
+    $review = WorkshopReview::sole();
+
+    actingAs($this->mechanic)->put(route('workshops.reviews.reply', [$this->workshop, $review]), [
+        'reply' => 'Lo sentimos, gracias por venir',
+    ])->assertSessionHasNoErrors();
+    expect($review->fresh()->reply)->toBe('Lo sentimos, gracias por venir');
+
+    $this->get(route('workshops.public.show', $this->workshop))
+        ->assertInertia(fn ($page) => $page->where('reviews.0.reply', 'Lo sentimos, gracias por venir'));
+
+    $this->put(route('workshops.reviews.reply', [$this->workshop, $review]), ['reply' => 'Respuesta nueva'])
+        ->assertSessionHasNoErrors();
+    expect($review->fresh()->rating)->toBe(2)
+        ->and($review->fresh()->comment)->toBe('Tardaron')
+        ->and($review->fresh()->reply)->toBe('Respuesta nueva');
+
+    $this->delete(route('workshops.reviews.reply.destroy', [$this->workshop, $review]))->assertSessionHasNoErrors();
+    expect($review->fresh()->reply)->toBeNull()
+        ->and($review->fresh()->comment)->toBe('Tardaron');
+});
+
+test('solo el dueño del taller responde, y no en reseñas de otro taller ni con más de 500 letras', function () {
+    actingAs($this->client)->post(route('workshops.review', $this->workshop), ['rating' => 2]);
+    $review = WorkshopReview::sole();
+    $rival = User::factory()->create();
+    $rivalWorkshop = Workshop::create(['user_id' => $rival->id, 'name' => 'Otro', 'is_verified' => true]);
+
+    actingAs($this->client)->put(route('workshops.reviews.reply', [$this->workshop, $review]), ['reply' => 'Mía'])->assertForbidden();
+    $this->delete(route('workshops.reviews.reply.destroy', [$this->workshop, $review]))->assertForbidden();
+
+    actingAs($rival)->put(route('workshops.reviews.reply', [$this->workshop, $review]), ['reply' => 'Intruso'])->assertForbidden();
+    actingAs($this->mechanic)->put(route('workshops.reviews.reply', [$rivalWorkshop, $review]), ['reply' => 'Cruzado'])->assertNotFound();
+
+    actingAs($this->mechanic)->put(route('workshops.reviews.reply', [$this->workshop, $review]), ['reply' => str_repeat('a', 501)])
+        ->assertSessionHasErrors('reply');
+    $this->put(route('workshops.reviews.reply', [$this->workshop, $review]), ['reply' => '   '])
+        ->assertSessionHasErrors('reply');
+
+    $this->put(route('workshops.review', $this->workshop), ['rating' => 1])->assertStatus(405);
+    $this->delete(route('workshops.review', $this->workshop))->assertStatus(405);
+
+    expect($review->fresh()->reply)->toBeNull();
 });

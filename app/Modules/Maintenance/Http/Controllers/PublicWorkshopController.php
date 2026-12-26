@@ -3,11 +3,14 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Http\Requests\SaveWorkshopReviewRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,9 +48,18 @@ class PublicWorkshopController extends Controller
         $userId = $request->user()?->id;
         abort_unless($workshop->is_verified || $workshop->user_id === $userId || $request->user()?->isSuperAdmin(), 404);
 
+        $filter = $request->validate(['type' => ['nullable', Rule::in(MaintenanceEntry::TYPES)]])['type'] ?? null;
+
         $workshop->loadAvg('reviews', 'rating')->loadCount('reviews');
-        $reviews = $workshop->reviews()->with('user:id,name')->latest()->limit(50)->get();
+        $reviews = $workshop->reviews()
+            ->with(['user:id,name', 'vehicle:id,brand,model'])
+            ->when($filter, fn ($query) => $query->where('work_type', $filter))
+            ->latest()
+            ->limit(50)
+            ->get();
         $clients = $this->clientsAmong($workshop, $reviews->pluck('user_id')->all());
+        $myReview = $userId ? $workshop->reviews()->where('user_id', $userId)->first(['rating', 'comment', 'work_type', 'vehicle_id', 'cost']) : null;
+        $canReview = $userId !== null && $userId !== $workshop->user_id && $workshop->is_verified;
 
         return Inertia::render('Workshop/Show', [
             'workshop' => [
@@ -57,27 +69,37 @@ class PublicWorkshopController extends Controller
                 'place' => $workshop->lat === null ? null : $this->place($workshop),
             ],
             'reviews' => $reviews->map(fn (WorkshopReview $review) => [
-                ...$review->only(['id', 'rating', 'comment']),
+                ...$review->only(['id', 'rating', 'comment', 'work_type', 'reply']),
+                'cost' => $review->cost === null ? null : (float) $review->cost,
+                'vehicle' => $review->vehicle ? $review->vehicle->only(['brand', 'model']) : null,
                 'author' => $review->user->name,
                 'date' => $review->updated_at->toDateString(),
                 'is_client' => in_array($review->user_id, $clients, true),
             ]),
-            'myReview' => $userId ? $reviews->firstWhere('user_id', $userId)?->only(['rating', 'comment']) : null,
-            'canReview' => $userId !== null && $userId !== $workshop->user_id && $workshop->is_verified,
+            'typeCounts' => $workshop->reviews()
+                ->whereNotNull('work_type')
+                ->selectRaw('work_type, COUNT(*) as total')
+                ->groupBy('work_type')
+                ->pluck('total', 'work_type')
+                ->map(fn ($total, $type) => ['work_type' => $type, 'count' => (int) $total])
+                ->sortBy('work_type')
+                ->values(),
+            'filter' => $filter,
+            'myReview' => $myReview ? [
+                ...$myReview->only(['rating', 'comment', 'work_type', 'vehicle_id']),
+                'cost' => $myReview->cost === null ? null : (float) $myReview->cost,
+            ] : null,
+            'myVehicles' => $canReview ? Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $userId))
+                ->orderBy('brand')->orderBy('model')->get(['id', 'brand', 'model'])
+                ->map(fn (Vehicle $vehicle) => $vehicle->only(['id', 'brand', 'model'])) : [],
+            'canReview' => $canReview,
+            'isOwner' => $userId !== null && $userId === $workshop->user_id,
         ]);
     }
 
-    public function review(Request $request, Workshop $workshop): RedirectResponse
+    public function review(SaveWorkshopReviewRequest $request, Workshop $workshop): RedirectResponse
     {
-        abort_if($workshop->user_id === $request->user()->id, 403);
-        abort_unless($workshop->is_verified, 404);
-
-        $validated = $request->validate([
-            'rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'comment' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $workshop->reviews()->updateOrCreate(['user_id' => $request->user()->id], $validated);
+        $workshop->reviews()->updateOrCreate(['user_id' => $request->user()->id], $request->validated());
 
         return back()->with('success', 'Gracias por tu opinión.');
     }
