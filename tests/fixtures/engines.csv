@@ -1,0 +1,7 @@
+brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations
+vw,golf,1.4 TSI 125 CV,gasolina,1395,92,120,2015,2018,dgt,DGT-001,1500
+Volkswagen,GOLF,1.4 TSI 125 CV,gasolina,1395,92,119,2016,2020,boe,BOE-001,800
+seat,leon,,diesel,1968,110,130,2014,,dgt,DGT-002,2000
+seat,león,1.5 TSI 130 CV,gasolina,1498,110,125,2019,2022,boe,BOE-002,1200
+tesla,model 3,,electrico,,208,0,2019,,dgt,DGT-003,900
+mercedes,clase a,1.5 d 116 CV,diesel,1461,85,115,2018,2022,dgt,DGT-004,700
