@@ -17,8 +17,10 @@ const props = withDefaults(defineProps<{
     brand: string;
     model: string;
     errors?: { brand?: string; model?: string };
+    modelHint?: string;
 }>(), {
     errors: () => ({}),
+    modelHint: undefined,
 });
 
 const emit = defineEmits<{
@@ -153,6 +155,7 @@ watch(() => props.brand, (brand) => {
       <datalist :id="modelListId">
         <option v-for="option in models" :key="option.id" :value="option.name" />
       </datalist>
+      <p v-if="modelHint" class="text-sm text-muted-foreground">{{ modelHint }}</p>
       <p v-if="errors?.model" class="text-sm text-destructive">{{ errors.model }}</p>
     </div>
   </div>

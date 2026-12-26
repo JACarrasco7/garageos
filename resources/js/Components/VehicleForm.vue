@@ -99,6 +99,9 @@ const details: { title: string; fields: { name: Field; label: string; type?: str
 const MAX_VISIBLE_ENGINES = 8
 const ENGINE_SEARCH_DELAY_MS = 250
 const ENGINE_FIELDS: EngineField[] = ['fuel_type', 'power_hp', 'engine_cc', 'emissions_co2']
+const MIN_ENGINE_YEAR = 1900
+const MAX_ENGINE_YEAR = new Date().getFullYear() + 1
+const ENGINE_YEAR_HINT = 'Pon el año para ver los motores'
 
 const engines = ref<EngineVariant[]>([])
 const chosenEngineKey = ref<string | null>(null)
@@ -108,7 +111,14 @@ const engineApplied = ref<Partial<Record<EngineField, string>> | null>(null)
 let enginesRequest = 0
 let engineTimer: number | undefined
 
-const canSearchEngines = computed(() => form.brand.trim() !== '' && form.model.trim() !== '')
+const validYear = computed(() => {
+  const raw = String(form.year ?? '').trim()
+  if (!/^\d{4}$/.test(raw)) return null
+  const year = Number(raw)
+  return year >= MIN_ENGINE_YEAR && year <= MAX_ENGINE_YEAR ? year : null
+})
+const yearHint = computed(() => (validYear.value === null ? ENGINE_YEAR_HINT : undefined))
+const canSearchEngines = computed(() => form.brand.trim() !== '' && form.model.trim() !== '' && validYear.value !== null)
 const visibleEngines = computed(() => (showAllEngines.value ? engines.value : engines.value.slice(0, MAX_VISIBLE_ENGINES)))
 const hasMoreEngines = computed(() => engines.value.length > MAX_VISIBLE_ENGINES)
 const showEnginePicker = computed(() => engines.value.length > 0 && !enginesDismissed.value)
@@ -117,10 +127,7 @@ const engineSearchParams = () => {
   const params: Record<string, string | number> = {
     brand: form.brand.trim(),
     model: form.model.trim(),
-  }
-  const year = Number(String(form.year ?? '').trim())
-  if (/^\d{4}$/.test(String(form.year ?? '').trim()) && year >= 1900 && year <= new Date().getFullYear() + 1) {
-    params.year = year
+    year: validYear.value as number,
   }
   if (form.fuel_type && fuelTypes[form.fuel_type] && engineApplied.value?.fuel_type !== form.fuel_type) {
     params.fuel = form.fuel_type
@@ -138,8 +145,12 @@ const loadEngines = async (request: number) => {
     const data = await response.json()
     if (request !== enginesRequest) return
     engines.value = Array.isArray(data) ? data : []
+    reconcileChosenEngine()
   } catch {
-    if (request === enginesRequest) engines.value = []
+    if (request === enginesRequest) {
+      engines.value = []
+      reconcileChosenEngine()
+    }
   }
 }
 
@@ -148,6 +159,7 @@ const scheduleEngineSearch = () => {
   window.clearTimeout(engineTimer)
   if (!canSearchEngines.value) {
     engines.value = []
+    reconcileChosenEngine()
     return
   }
   engineTimer = window.setTimeout(() => loadEngines(request), ENGINE_SEARCH_DELAY_MS)
@@ -160,6 +172,13 @@ const clearEngineAppliedValues = () => {
     if (applied !== undefined && form[field] === applied) form[field] = ''
   }
   engineApplied.value = null
+}
+
+const reconcileChosenEngine = () => {
+  if (!chosenEngineKey.value) return
+  if (engines.value.some((engine) => engineKey(engine) === chosenEngineKey.value)) return
+  chosenEngineKey.value = null
+  clearEngineAppliedValues()
 }
 
 const resetEngineOnCarChange = () => {
@@ -279,7 +298,15 @@ const submit = () => {
       <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
     </div>
 
-    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" />
+    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" :model-hint="yearHint" />
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="space-y-2">
+        <Label for="year">Año</Label>
+        <Input id="year" v-model="form.year" type="number" inputmode="numeric" :min="MIN_ENGINE_YEAR" :max="MAX_ENGINE_YEAR" required />
+        <p v-if="error('year')" class="text-sm text-destructive">{{ error('year') }}</p>
+      </div>
+    </div>
 
     <section v-if="showEnginePicker" class="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
       <div class="space-y-1">
@@ -305,11 +332,6 @@ const submit = () => {
     </section>
 
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      <div class="space-y-2">
-        <Label for="year">Año</Label>
-        <Input id="year" v-model="form.year" type="number" inputmode="numeric" min="1900" :max="new Date().getFullYear() + 1" required />
-        <p v-if="error('year')" class="text-sm text-destructive">{{ error('year') }}</p>
-      </div>
       <div class="space-y-2">
         <Label for="fuel_type">Combustible</Label>
         <select id="fuel_type" v-model="form.fuel_type" required :class="selectClass">
