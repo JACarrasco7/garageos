@@ -11,7 +11,7 @@ import { Textarea } from '@/Components/ui/textarea'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, today } from '@/lib/format'
 
-type WorkshopOption = { id: number; name: string; city: string | null }
+type WorkshopOption = { id: number; name: string; city: string | null; province: string | null }
 
 const props = defineProps<{
   vehicle: { id: number; current_km: number }
@@ -289,7 +289,7 @@ const submit = () => {
       <div v-if="selectedWorkshop" class="flex items-center justify-between gap-3 rounded-md border border-input bg-card px-3 py-2 text-sm">
         <span>
           <span class="block font-medium">{{ selectedWorkshop.name }}</span>
-          <span v-if="selectedWorkshop.city" class="text-muted-foreground">{{ selectedWorkshop.city }}</span>
+          <span v-if="selectedWorkshop.city || selectedWorkshop.province" class="text-muted-foreground">{{ selectedWorkshop.city || selectedWorkshop.province }}</span>
         </span>
         <Button type="button" variant="ghost" size="sm" @click="clearWorkshop">Quitar</Button>
       </div>
@@ -300,7 +300,7 @@ const submit = () => {
           type="search"
           autocomplete="off"
           maxlength="100"
-          placeholder="Escribe el nombre o la ciudad"
+          placeholder="Escribe el nombre, la ciudad o la provincia"
         />
         <p class="text-xs text-muted-foreground" aria-live="polite">
           {{ workshopSearching ? 'Buscando…' : 'Solo salen talleres publicados. Si no aparece, déjalo vacío.' }}
@@ -310,12 +310,12 @@ const submit = () => {
           <li v-for="workshop in workshopResults" :key="workshop.id">
             <button type="button" class="flex w-full flex-col px-3 py-2 text-left text-sm hover:bg-muted" @click="chooseWorkshop(workshop)">
               <span class="font-medium">{{ workshop.name }}</span>
-              <span v-if="workshop.city" class="text-muted-foreground">{{ workshop.city }}</span>
+              <span v-if="workshop.city || workshop.province" class="text-muted-foreground">{{ workshop.city || workshop.province }}</span>
             </button>
           </li>
         </ul>
         <p v-else-if="workshopSearched && !workshopSearching && !workshopError" class="text-sm text-muted-foreground">
-          No hay talleres publicados con ese nombre o ciudad.
+          No hay talleres publicados con ese nombre, ciudad o provincia.
         </p>
       </template>
       <p class="text-xs text-muted-foreground">

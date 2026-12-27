@@ -120,7 +120,7 @@ class MaintenanceController extends Controller
 
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $entry->vehicle,
-            'workshop' => $entry->workshop?->only(['id', 'name', 'city']),
+            'workshop' => $entry->workshop?->only(['id', 'name', 'city', 'province']),
             'issues' => $this->issueOptions($entry->vehicle, $issue?->id),
             'entry' => [
                 ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes', 'workshop_id']),
