@@ -98,7 +98,11 @@ const showPassword = ref(false);
                         @update:model-value="form.gdpr_consent = Boolean($event)"
                     />
                     <Label for="gdpr_consent" class="text-sm font-normal leading-snug">
-                        <span>Acepto la <a href="/privacidad" target="_blank" class="text-primary underline">política de privacidad</a> y el tratamiento de mis datos</span>
+                        <span>
+                            Acepto las <a :href="route('terms')" target="_blank" class="text-primary underline">condiciones de uso</a>
+                            y la <a :href="route('privacy')" target="_blank" class="text-primary underline">política de privacidad</a>
+                            y el tratamiento de mis datos
+                        </span>
                     </Label>
                 </div>
                 <p v-if="form.errors.gdpr_consent" class="text-sm text-destructive">{{ form.errors.gdpr_consent }}</p>
