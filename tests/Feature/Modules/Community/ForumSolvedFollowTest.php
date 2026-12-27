@@ -9,6 +9,7 @@ use App\Modules\Community\Services\ForumReplyNotifier;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\travelTo;
 
 beforeEach(function () {
     $this->author = User::factory()->create();
@@ -38,8 +39,12 @@ function temaNuevo(User $author, string $title = 'Otro tema'): ForumTopic
 }
 
 test('el autor marca una respuesta como solucion, se destaca y se filtra, y puede quitarla', function () {
-    $reply = responder($this->topic, $this->other);
+    $now = now();
+    travelTo($now->copy()->subMinutes(5));
     $unsolved = temaNuevo($this->other, 'Sin resolver');
+    travelTo($now);
+
+    $reply = responder($this->topic, $this->other);
 
     actingAs($this->author)->put(route('community.solution.update', $this->topic), ['reply_id' => $reply->id])
         ->assertSessionHasNoErrors();

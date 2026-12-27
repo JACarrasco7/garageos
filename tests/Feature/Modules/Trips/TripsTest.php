@@ -49,14 +49,14 @@ test('se apuntan hasta llenar, y cancelar avisa a los apuntados', function () {
     actingAs($this->guest)->get(route('trips.meetups.index'))->assertInertia(fn ($page) => $page->has('meetups', 0));
 });
 
-test('no se organiza en el pasado y todo pide sesión', function () {
+test('no se organiza en el pasado y las quedadas piden sesión', function () {
     actingAs($this->owner)
         ->post(route('trips.meetups.store'), [...$this->meetup, 'starts_at' => now()->subDay()->format('Y-m-d H:i')])
         ->assertSessionHasErrors(['starts_at' => 'La fecha tiene que ser futura.']);
 
     auth()->logout();
     $this->get(route('trips.meetups.index'))->assertRedirect(route('login'));
-    $this->get(route('community.index'))->assertRedirect(route('login'));
+    $this->get(route('community.index'))->assertOk()->assertInertia(fn ($page) => $page->component('Community/Index'));
 });
 
 test('una ruta se guarda, se recomienda una vez y se puede ver sin cuenta', function () {
