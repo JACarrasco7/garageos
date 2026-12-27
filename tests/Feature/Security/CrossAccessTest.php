@@ -364,6 +364,8 @@ beforeEach(function () {
         'club.edit' => ['GET', route('club.edit', $this->vehicle)],
         'club.save' => ['PUT', route('club.save', $this->vehicle)],
         'club.destroy' => ['DELETE', route('club.destroy', $this->vehicle)],
+        // Cada uno ve la actividad de su cuenta; sin sesión lleva a iniciar sesión.
+        'community.activity' => ['GET', route('community.activity'), [200]],
         'community.visibility' => ['PUT', route('community.visibility', ['type' => 'topic', 'id' => $this->topic->id])],
         'community.photos.destroy' => ['DELETE', route('community.photos.destroy', $this->forumPhoto)],
         'community.photos.destroy.meetup' => ['DELETE', route('community.photos.destroy', $this->meetupPhoto)],
