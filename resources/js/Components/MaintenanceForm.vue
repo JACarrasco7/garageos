@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -75,9 +76,7 @@ const onInvoiceChange = (files: File[]) => {
   form.invoice = files[0] ?? null
 }
 
-const onPhotosChange = (files: File[]) => {
-  form.photos = files
-}
+const maxPhotos = 6
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 
 const suggestedTitle = computed(() => maintenanceTitles[form.type])
@@ -268,12 +267,8 @@ const submit = () => {
 
     <div class="space-y-2">
       <Label for="photos">Fotos del trabajo</Label>
-      <FileSourcePicker id="photos" multiple choose-label="Elegir fotos" @select="onPhotosChange" />
-      <p v-if="form.photos.length" class="break-all text-sm text-muted-foreground">
-        {{ form.photos.map((photo) => photo.name).join(', ') }}
-      </p>
-      <p class="text-xs text-muted-foreground">Hasta 6. Se ven en el enlace para compradores: que no salgan personas ni otras matrículas.</p>
-      <p v-if="photoError" class="text-sm text-destructive">{{ photoError }}</p>
+      <PhotoPicker id="photos" v-model="form.photos" :max="maxPhotos" :error="photoError" />
+      <p class="text-xs text-muted-foreground">Hasta {{ maxPhotos }}. Se ven en el enlace para compradores: que no salgan personas ni otras matrículas.</p>
       <ul v-if="entry?.photos.length" class="flex flex-wrap gap-3">
         <li v-for="id in entry.photos" :key="id">
           <label class="block space-y-1 text-sm">

@@ -1,27 +1,31 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
-import { ImagePlus, X } from 'lucide-vue-next'
-import { Button } from '@/Components/ui/button'
-
-const MAX = 4
+import { X } from 'lucide-vue-next'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 
 const files = defineModel<File[]>({ required: true })
-defineProps<{ error?: string }>()
+const props = withDefaults(defineProps<{ id?: string; error?: string; max?: number }>(), { max: 4 })
 
-const input = ref<HTMLInputElement | null>(null)
 const previews = ref<string[]>([])
+const notice = ref('')
 
 const release = () => previews.value.forEach((url) => URL.revokeObjectURL(url))
 watch(files, (list) => {
   release()
   previews.value = list.map((file) => URL.createObjectURL(file))
+  if (list.length < props.max) notice.value = ''
 })
 onBeforeUnmount(release)
 
-const add = (event: Event) => {
-  const element = event.target as HTMLInputElement
-  files.value = [...files.value, ...(element.files ?? [])].slice(0, MAX)
-  element.value = ''
+const add = (incoming: File[]) => {
+  const next = [...files.value, ...incoming]
+  notice.value = next.length > props.max ? `Solo caben ${props.max} fotos. Se han añadido las que cabían.` : ''
+  files.value = next.slice(0, props.max)
+}
+
+const remove = (index: number) => {
+  notice.value = ''
+  files.value = files.value.filter((_, i) => i !== index)
 }
 </script>
 
@@ -34,16 +38,20 @@ const add = (event: Event) => {
           type="button"
           class="absolute right-1 top-1 rounded-full bg-black/75 p-1 text-white"
           :aria-label="`Quitar foto ${index + 1}`"
-          @click="files = files.filter((_, i) => i !== index)"
+          @click="remove(index)"
         >
           <X class="h-3 w-3" />
         </button>
       </li>
     </ul>
-    <Button type="button" size="sm" variant="outline" :disabled="files.length >= MAX" @click="input?.click()">
-      <ImagePlus class="h-4 w-4" /> Añadir fotos
-    </Button>
-    <input ref="input" type="file" class="sr-only" tabindex="-1" aria-label="Fotos" multiple accept="image/jpeg,image/png,image/webp" @change="add" />
+    <FileSourcePicker
+      :id="props.id"
+      multiple
+      :disabled="files.length >= props.max"
+      choose-label="Añadir fotos"
+      @select="add"
+    />
+    <p v-if="notice" role="status" class="text-sm text-destructive">{{ notice }}</p>
     <p v-if="error" role="alert" class="text-sm text-destructive">{{ error }}</p>
   </div>
 </template>
