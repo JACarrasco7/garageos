@@ -79,6 +79,9 @@ try {
     $skip = '#^(admin/stripe|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|imports/documents/|marketplace/listings/\{listing\}/checkout)#';
     // El usuario de humo no está invitado a ese coche: el 403 es lo correcto, pero no prueba la pantalla.
     $unprobed = '#^shared/\{vehicle\}$#';
+    // Sin clave de Google, reseñas responde 503 a propósito.
+    $googleReviews = '#^workshops/\{workshop\}/google-reviews$#';
+    $googleKeyMissing = blank(config('services.google_places.api_key'));
     $failed = $checked = 0;
 
     foreach (Route::getRoutes() as $definition) {
@@ -114,6 +117,12 @@ try {
 
         // 404: el documento y la factura de mentira no tienen fichero.
         $expected = $status < 400 || ($status === 404 && preg_match('#/file$|/invoice|^r/#', $uri));
+
+        if (! $expected && $status === 503 && $googleKeyMissing && preg_match($googleReviews, $uri)) {
+            echo "  esperado (sin clave)  /{$path}\n";
+
+            continue;
+        }
 
         if (! $expected) {
             $failed++;
