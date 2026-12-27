@@ -43,6 +43,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/profile/visibility', [ProfileController::class, 'updateVisibility'])->name('profile.visibility');
     Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
 
     // En web y no en api: el asistente usa la sesión del usuario.

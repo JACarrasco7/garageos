@@ -22,6 +22,7 @@ interface Reply extends Post {
   id: number
   body: string
   author: string
+  author_url: string | null
   created_at: string
   mine: boolean
   hidden: boolean
@@ -39,6 +40,7 @@ const props = defineProps<{
     model: string | null
     model_url: string | null
     author: string
+    author_url: string | null
     created_at: string
     locked: boolean
     hidden: boolean
@@ -107,7 +109,9 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
               <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
             </div>
             <p class="text-sm text-muted-foreground">
-              {{ topic.author }} · {{ formatDate(topic.created_at) }}
+              <Link v-if="topic.author_url" :href="topic.author_url" class="underline">{{ topic.author }}</Link>
+              <template v-else>{{ topic.author }}</template>
+              · {{ formatDate(topic.created_at) }}
               <template v-if="topic.brand">
                 · <Link v-if="topic.model_url" :href="topic.model_url" class="underline">{{ topic.brand }} {{ topic.model }}</Link>
                 <template v-else>{{ topic.brand }} {{ topic.model }}</template>
@@ -148,7 +152,10 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
       <PageCard v-if="solution" title="Esto lo solucionó" class-name="ring-2 ring-primary">
         <article class="space-y-2 pt-2">
           <p class="text-sm text-muted-foreground">
-            <strong class="text-foreground">{{ solution.author }}</strong> · {{ formatDate(solution.created_at) }}
+            <strong class="text-foreground">
+              <Link v-if="solution.author_url" :href="solution.author_url" class="underline">{{ solution.author }}</Link>
+              <template v-else>{{ solution.author }}</template>
+            </strong> · {{ formatDate(solution.created_at) }}
           </p>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ solution.body }}</p>
           <ForumPhotos :photos="solution.photos" :editable="false" />
@@ -167,7 +174,10 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
             :class="{ 'opacity-60': reply.hidden, 'rounded-md bg-muted/50 px-3': reply.solution }"
           >
             <p class="text-sm text-muted-foreground">
-              <strong class="text-foreground">{{ reply.author }}</strong> · {{ formatDate(reply.created_at) }}
+              <strong class="text-foreground">
+                <Link v-if="reply.author_url" :href="reply.author_url" class="underline">{{ reply.author }}</Link>
+                <template v-else>{{ reply.author }}</template>
+              </strong> · {{ formatDate(reply.created_at) }}
               <template v-if="reply.car">
                 · <Link v-if="reply.car.id" :href="route('club.show', reply.car.id)" class="underline">su {{ reply.car.name }}</Link>
                 <span v-else>su {{ reply.car.name }}</span>

@@ -19,6 +19,7 @@ const props = defineProps<{
     points: [number, number][]
     distance_km: number
     author: string | null
+    author_id: number | null
     recommendations: number
     mine: boolean
     saved: boolean
@@ -61,7 +62,7 @@ const remove = () => {
       <PageCard>
         <div class="space-y-4 pt-5">
           <p class="text-sm text-muted-foreground">
-            {{ trip.region }} · unos {{ Math.round(trip.distance_km) }} km en línea recta entre puntos, algo más por carretera<template v-if="trip.author"> · {{ trip.author }}</template>
+            {{ trip.region }} · unos {{ Math.round(trip.distance_km) }} km en línea recta entre puntos, algo más por carretera<template v-if="trip.author"> · <Link v-if="trip.author_id" :href="route('profile.show', trip.author_id)" class="underline">{{ trip.author }}</Link><template v-else>{{ trip.author }}</template></template>
             <template v-if="trip.recommendations"> · {{ trip.recommendations === 1 ? 'La recomienda 1 persona' : `La recomiendan ${trip.recommendations} personas` }}</template>
           </p>
           <p v-if="trip.description" class="whitespace-pre-line break-words leading-relaxed">{{ trip.description }}</p>

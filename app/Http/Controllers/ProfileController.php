@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\UpdateProfileVisibilityRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +22,7 @@ class ProfileController extends Controller
         return Inertia::render('Profile/Edit', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
+            'profileHidden' => (bool) $request->user()->profile_hidden,
         ]);
     }
 
@@ -38,6 +40,14 @@ class ProfileController extends Controller
         $request->user()->save();
 
         return Redirect::route('profile.edit');
+    }
+
+    public function updateVisibility(UpdateProfileVisibilityRequest $request): RedirectResponse
+    {
+        $hidden = $request->boolean('hidden');
+        $request->user()->forceFill(['profile_hidden' => $hidden])->save();
+
+        return back()->with('success', $hidden ? 'Tu perfil ya no lo ven los demás.' : 'Tu perfil ya es visible para la comunidad.');
     }
 
     public function updateFcmToken(Request $request): JsonResponse

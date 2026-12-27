@@ -70,6 +70,7 @@ class ClubController extends Controller
                 'power_hp' => $vehicle->specs?->power_hp,
                 'body' => $car->body,
                 'author' => $car->authorName(),
+                'author_id' => $car->user_id,
                 'photos' => $this->photos($vehicle)->map->url->values(),
                 'mods' => $this->mods($vehicle),
                 'likes' => $car->likes()->count(),

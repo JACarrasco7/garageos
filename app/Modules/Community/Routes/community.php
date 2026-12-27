@@ -3,6 +3,7 @@
 use App\Modules\Community\Http\Controllers\ClubController;
 use App\Modules\Community\Http\Controllers\FollowController;
 use App\Modules\Community\Http\Controllers\ForumPhotoController;
+use App\Modules\Community\Http\Controllers\MemberProfileController;
 use App\Modules\Community\Http\Controllers\ModelPageController;
 use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
@@ -21,6 +22,11 @@ Route::middleware(['web', 'auth'])->name('club.')->group(function () {
 
 // La página de un modelo: solo para quien tiene cuenta.
 Route::middleware(['web', 'auth'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
+
+// El perfil de aficionado: solo para quien tiene cuenta y el dueño puede ocultarlo.
+Route::middleware(['web', 'auth'])->get('/perfil/{user}', [MemberProfileController::class, 'show'])
+    ->whereNumber('user')
+    ->name('profile.show');
 
 Route::middleware(['web'])->prefix('community')->name('community.')->group(function () {
     // Leer el foro no pide cuenta, pero lleva freno al spam.

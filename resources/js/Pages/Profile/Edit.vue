@@ -2,16 +2,27 @@
 import WebLayout from '@/layouts/WebLayout.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { Button } from '@/Components/ui/button';
 import PageCard from '@/Components/PageCard.vue';
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { User, Lock, Download } from 'lucide-vue-next';
+import { Label } from '@/Components/ui/label';
+import { Switch } from '@/Components/ui/switch';
+import { User, Lock, Download, Eye } from 'lucide-vue-next';
 
-defineProps<{
+const props = defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
+    profileHidden?: boolean;
 }>();
+
+const user = (usePage().props.auth as any).user;
+const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
+
+const toggleProfile = (hidden: boolean) => {
+    visibilityForm.hidden = hidden;
+    visibilityForm.patch(route('profile.visibility'), { preserveScroll: true });
+};
 </script>
 
 <template>
@@ -58,6 +69,37 @@ defineProps<{
 
                 <CardContent>
                     <UpdatePasswordForm />
+                </CardContent>
+            </PageCard>
+
+            <PageCard>
+                <template #title>
+                    <CardHeader class="pb-3">
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Eye class="h-5 w-5" />
+                            Perfil de aficionado
+                        </CardTitle>
+                    </CardHeader>
+                </template>
+
+                <CardContent>
+                    <p class="mb-4 text-sm text-muted-foreground">
+                        Los usuarios con cuenta pueden ver tu nombre, tus coches del club, tus rutas públicas y lo que aportas al foro.
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <Switch
+                            id="profile_hidden"
+                            :model-value="visibilityForm.hidden"
+                            :disabled="visibilityForm.processing"
+                            @update:model-value="toggleProfile"
+                        />
+                        <Label for="profile_hidden">Ocultar mi perfil a los demás</Label>
+                    </div>
+                    <p v-if="visibilityForm.errors.hidden" class="mt-2 text-sm text-destructive">{{ visibilityForm.errors.hidden }}</p>
+                    <p v-if="visibilityForm.recentlySuccessful" class="mt-2 text-sm text-muted-foreground">Guardado.</p>
+                    <Button as-child variant="outline" class="mt-4">
+                        <Link :href="route('profile.show', user.id)">Ver mi perfil</Link>
+                    </Button>
                 </CardContent>
             </PageCard>
 
