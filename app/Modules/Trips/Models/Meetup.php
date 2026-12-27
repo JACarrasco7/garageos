@@ -3,6 +3,7 @@
 namespace App\Modules\Trips\Models;
 
 use App\Models\User;
+use App\Modules\Community\Models\Concerns\HasComments;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Meetup extends Model
 {
+    use HasComments;
     use Moderated;
 
     protected $fillable = [

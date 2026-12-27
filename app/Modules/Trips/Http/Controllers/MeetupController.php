@@ -5,6 +5,7 @@ namespace App\Modules\Trips\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Services\CommentService;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,8 @@ use Inertia\Response;
 
 class MeetupController extends Controller
 {
+    public function __construct(private readonly CommentService $comments) {}
+
     public function index(Request $request): Response
     {
         $userId = $request->user()->id;
@@ -32,7 +35,8 @@ class MeetupController extends Controller
 
     public function show(Request $request, Meetup $meetup): Response
     {
-        abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
+        $canModerate = Gate::allows('moderate-community');
+        abort_if($meetup->hidden_at && ! $canModerate, 404);
 
         $userId = $request->user()->id;
         $meetup->load(['author:id,name', 'route', 'attendees:id,name'])->loadCount('attendees');
@@ -51,6 +55,8 @@ class MeetupController extends Controller
                     ? $meetup->route->only(['id', 'title', 'points', 'distance_km'])
                     : null,
             ],
+            'comments' => $this->comments->listing($meetup, $request->user(), $canModerate),
+            'canModerate' => $canModerate,
         ]);
     }
 

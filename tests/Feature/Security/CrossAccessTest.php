@@ -272,6 +272,10 @@ beforeEach(function () {
         'city' => 'Huelva',
         'starts_at' => now()->addWeek(),
     ]);
+    $this->comment = $this->tripRoute->comments()->create([
+        'user_id' => $this->owner->id,
+        'body' => 'Comentario de Ana',
+    ]);
     $this->clubCar = ClubCar::create([
         'vehicle_id' => $this->vehicle->id,
         'user_id' => $this->owner->id,
@@ -362,6 +366,7 @@ beforeEach(function () {
         'community.photos.destroy' => ['DELETE', route('community.photos.destroy', $this->forumPhoto)],
         'community.replies.update' => ['PUT', route('community.replies.update', $this->reply)],
         'community.replies.destroy' => ['DELETE', route('community.replies.destroy', $this->reply)],
+        'community.comments.destroy' => ['DELETE', route('community.comments.destroy', $this->comment)],
         'community.update' => ['PUT', route('community.update', ['topic' => $this->topic->id])],
         'community.destroy' => ['DELETE', route('community.destroy', ['topic' => $this->topic->id])],
         'community.edit' => ['GET', route('community.edit', ['topic' => $this->topic->id])],
@@ -501,6 +506,7 @@ beforeEach(function () {
         'community.follow',
         'community.unfollow',
         'community.replies.store',
+        'community.comments.store',
         'community.replies.helpful.store',
         'community.replies.helpful.destroy',
         'community.similar',
@@ -583,6 +589,7 @@ test('lo público a propósito sigue accesible para otro usuario', function () {
         'community.follow' => ['POST', route('community.follow', ['topic' => $this->topic->id]), [302]],
         'community.unfollow' => ['DELETE', route('community.unfollow', ['topic' => $this->topic->id]), [302]],
         'community.replies.store' => ['POST', route('community.replies.store', ['topic' => $this->topic->id]), [302]],
+        'community.comments.store' => ['POST', route('community.comments.store', ['type' => 'route', 'id' => $this->tripRoute->id]), [302]],
         'community.replies.helpful.store' => ['POST', route('community.replies.helpful.store', $this->reply), [302]],
         'community.replies.helpful.destroy' => ['DELETE', route('community.replies.helpful.destroy', $this->reply), [302]],
         'community.similar' => ['GET', route('community.similar', ['title' => 'Tema de Ana']), [200]],

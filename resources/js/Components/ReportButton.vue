@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 
-const props = defineProps<{ type: 'topic' | 'reply' | 'route' | 'meetup' | 'car' | 'review'; id: number }>()
+const props = defineProps<{ type: 'topic' | 'reply' | 'comment' | 'route' | 'meetup' | 'car' | 'review'; id: number }>()
 
 const open = ref(false)
 const reasonId = `report-reason-${props.type}-${props.id}`

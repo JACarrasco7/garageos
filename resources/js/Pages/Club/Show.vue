@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { Heart } from 'lucide-vue-next'
+import CommentSection from '@/Components/CommentSection.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
 import WebLayout from '@/layouts/WebLayout.vue'
@@ -26,6 +27,12 @@ const props = defineProps<{
     liked: boolean
     mine: boolean
     hidden: boolean
+  }
+  comments: {
+    data: { id: number; body: string; author: string; author_url: string | null; created_at: string; mine: boolean; hidden: boolean }[]
+    total: number
+    prev_page_url: string | null
+    next_page_url: string | null
   }
   canModerate: boolean
 }>()
@@ -103,6 +110,8 @@ const setHidden = (hidden: boolean) => router.put(route('community.visibility', 
         <ReportButton v-if="!car.mine" type="car" :id="car.id" />
         <button v-if="canModerate" type="button" class="underline" @click="setHidden(!car.hidden)">{{ car.hidden ? 'Volver a mostrar' : 'Ocultar' }}</button>
       </footer>
+
+      <CommentSection :commentable="{ type: 'car', id: car.id }" :comments="comments" :can-moderate="canModerate" />
     </article>
   </WebLayout>
 </template>

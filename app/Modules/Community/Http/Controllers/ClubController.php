@@ -4,6 +4,7 @@ namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Community\Models\ClubCar;
+use App\Modules\Community\Services\CommentService;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
@@ -17,6 +18,8 @@ use Inertia\Response;
 class ClubController extends Controller
 {
     private const MAX_PHOTOS = 12;
+
+    public function __construct(private readonly CommentService $comments) {}
 
     public function index(Request $request): Response
     {
@@ -78,6 +81,7 @@ class ClubController extends Controller
                 'mine' => $car->user_id === $user->id,
                 'hidden' => $car->hidden_at !== null,
             ],
+            'comments' => $this->comments->listing($car, $user, $canModerate),
             'canModerate' => $canModerate,
         ]);
     }

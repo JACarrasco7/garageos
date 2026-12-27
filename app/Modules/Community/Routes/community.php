@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Community\Http\Controllers\ClubController;
+use App\Modules\Community\Http\Controllers\CommentController;
 use App\Modules\Community\Http\Controllers\FollowController;
 use App\Modules\Community\Http\Controllers\ForumPhotoController;
 use App\Modules\Community\Http\Controllers\HelpfulVoteController;
@@ -10,6 +11,7 @@ use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
 use App\Modules\Community\Http\Controllers\SolutionController;
 use App\Modules\Community\Http\Controllers\TopicController;
+use App\Modules\Community\Models\Comment;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth'])->name('club.')->group(function () {
@@ -49,17 +51,22 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
             Route::post('/', [TopicController::class, 'store'])->name('store');
             Route::post('/reports', [ModerationController::class, 'report'])->name('reports.store');
             Route::post('/{topic:id}/replies', [ReplyController::class, 'store'])->whereNumber('topic')->name('replies.store');
+            Route::post('/comments/{type}/{id}', [CommentController::class, 'store'])
+                ->whereIn('type', array_keys(Comment::TARGETS))
+                ->whereNumber('id')
+                ->name('comments.store');
         });
 
         Route::put('/replies/{reply}', [ReplyController::class, 'update'])->name('replies.update');
         Route::delete('/replies/{reply}', [ReplyController::class, 'destroy'])->name('replies.destroy');
+        Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
         Route::middleware('throttle:forum-helpful')->group(function () {
             Route::post('/replies/{reply}/helpful', [HelpfulVoteController::class, 'store'])->whereNumber('reply')->name('replies.helpful.store');
             Route::delete('/replies/{reply}/helpful', [HelpfulVoteController::class, 'destroy'])->whereNumber('reply')->name('replies.helpful.destroy');
         });
         Route::delete('/photos/{photo}', [ReplyController::class, 'destroyPhoto'])->name('photos.destroy');
         Route::put('/moderation/{type}/{id}', [ModerationController::class, 'visibility'])
-            ->whereIn('type', ['topic', 'reply', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');
+            ->whereIn('type', ['topic', 'reply', 'comment', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');
 
         Route::post('/{topic:id}/follow', [FollowController::class, 'store'])->whereNumber('topic')->name('follow');
         Route::delete('/{topic:id}/follow', [FollowController::class, 'destroy'])->whereNumber('topic')->name('unfollow');

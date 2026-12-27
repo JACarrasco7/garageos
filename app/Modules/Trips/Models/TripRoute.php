@@ -2,6 +2,7 @@
 
 namespace App\Modules\Trips\Models;
 
+use App\Modules\Community\Models\Concerns\HasComments;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class TripRoute extends Model
 {
+    use HasComments;
     use Moderated;
 
     public const MAX_POINTS = 25;

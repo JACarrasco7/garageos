@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Providers;
 
 use App\Models\User;
+use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Models\ForumTopic;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,8 @@ class CommunityServiceProvider extends ServiceProvider
         Gate::define('update-content', fn (User $user, Model $content) => $content->user_id === $user->id && $content->hidden_at === null);
 
         Gate::define('manage-solution', fn (User $user, ForumTopic $topic) => $topic->user_id === $user->id || $user->isAdmin() || $user->isSuperAdmin());
+
+        Gate::define('delete-comment', fn (User $user, Comment $comment) => $comment->user_id === $user->id || $user->isAdmin() || $user->isSuperAdmin());
 
         RateLimiter::for('forum-similar', fn (Request $request) => Limit::perMinute(30)
             ->by('forum-similar:'.($request->user()?->id ?? $request->ip())));
