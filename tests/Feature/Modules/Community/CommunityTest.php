@@ -66,6 +66,24 @@ test('una denuncia llega a moderación, y lo oculto desaparece', function () {
     expect(ContentReport::whereNull('resolved_at')->count())->toBe(0);
 });
 
+test('una denuncia sin motivo o demasiado larga no se guarda y avisa en español', function () {
+    actingAs($this->other);
+
+    $this->post(route('community.reports.store'), ['type' => 'topic', 'id' => $this->topic->id, 'reason' => ''])
+        ->assertSessionHasErrors(['reason' => 'Falta el motivo.']);
+
+    $this->post(route('community.reports.store'), ['type' => 'topic', 'id' => $this->topic->id, 'reason' => str_repeat('a', 501)])
+        ->assertSessionHasErrors(['reason' => 'El motivo no puede tener más de 500 caracteres.']);
+
+    expect(ContentReport::count())->toBe(0);
+});
+
+test('al enviar una denuncia avisa de que se ha enviado', function () {
+    actingAs($this->other)
+        ->post(route('community.reports.store'), ['type' => 'topic', 'id' => $this->topic->id, 'reason' => 'Publicidad'])
+        ->assertSessionHas('success', 'Denuncia enviada');
+});
+
 test('un tema cerrado no admite respuestas', function () {
     actingAs($this->moderator)->put(route('community.lock', $this->topic), ['locked' => true]);
     actingAs($this->other)->post(route('community.replies.store', $this->topic), ['body' => 'Hola'])->assertSessionHas('error');

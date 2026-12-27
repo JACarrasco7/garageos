@@ -43,7 +43,7 @@ class ModerationController extends Controller
             ['reason' => $data['reason']],
         );
 
-        return back()->with('success', 'Gracias. Lo revisaremos.');
+        return back()->with('success', 'Denuncia enviada');
     }
 
     public function index(): Response

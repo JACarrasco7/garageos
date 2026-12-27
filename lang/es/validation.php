@@ -142,6 +142,7 @@ return [
         'photo' => 'la foto',
         'plate' => 'la matrícula',
         'price' => 'el precio',
+        'reason' => 'el motivo',
         'recorded_at' => 'la fecha',
         'registration_date' => 'la fecha de matriculación',
         'service_date' => 'la fecha',
