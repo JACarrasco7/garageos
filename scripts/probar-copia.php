@@ -7,12 +7,13 @@
  * Uso: php scripts/probar-copia.php
  */
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 
 require __DIR__.'/../vendor/autoload.php';
 $app = require __DIR__.'/../bootstrap/app.php';
-$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+$app->make(Kernel::class)->bootstrap();
 
 const TEST_DATABASE = 'garageos_prueba_copia';
 const REQUIRED_TABLES = ['users', 'vehicles', 'maintenance_entries', 'workshops'];
