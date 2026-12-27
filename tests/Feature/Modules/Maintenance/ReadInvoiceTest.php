@@ -218,6 +218,37 @@ test('el límite diario por usuario corta las lecturas', function () {
     Http::assertSentCount(1);
 });
 
+test('lee la factura aunque la ruta real del temporal no se resuelva', function () {
+    ($this->fakeModel)([
+        'service_date' => '2026-12-01',
+        'title' => 'Cambio de aceite',
+    ]);
+
+    $temp = tempnam(sys_get_temp_dir(), 'factura-');
+    imagejpeg(imagecreatetruecolor(200, 200), $temp);
+
+    $invoice = new class($temp, 'factura.jpg', 'image/jpeg', null, true) extends UploadedFile
+    {
+        public function getRealPath(): string|false
+        {
+            return false;
+        }
+    };
+
+    try {
+        expect($invoice->getRealPath())->toBeFalse();
+
+        ($this->readInvoice)(null, $invoice)
+            ->assertOk()
+            ->assertJsonPath('service_date', '2026-12-01')
+            ->assertJsonPath('title', 'Cambio de aceite');
+
+        Http::assertSentCount(1);
+    } finally {
+        @unlink($temp);
+    }
+});
+
 test('el PDF no se manda al lector', function () {
     ($this->fakeModel)('{}');
     $pdf = UploadedFile::fake()->create('factura.pdf', 100, 'application/pdf');

@@ -25,7 +25,8 @@ class ReadInvoiceAction
             default => 'image/jpeg',
         };
 
-        $raw = $this->reader->read($invoice->getRealPath(), $mime);
+        // En Windows getRealPath() no siempre resuelve el temporal (ver PhotoStore::keep()).
+        $raw = $this->reader->read($invoice->getPathname(), $mime);
         $data = $this->sanitizer->sanitize($raw);
 
         if (array_filter($data, fn ($value) => $value !== null) === []) {
