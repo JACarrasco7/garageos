@@ -29,6 +29,7 @@ const props = defineProps<{
     rating: number | null
     reviews_count: number
     is_verified: boolean
+    is_unowned: boolean
     place: Place | null
   }
   reviews: {
@@ -50,6 +51,8 @@ const props = defineProps<{
   myVehicles: { id: number; brand: string; model: string }[]
   canReview: boolean
   isOwner: boolean
+  canClaim: boolean
+  myClaim: { status: 'pending' | 'approved' | 'rejected'; date: string } | null
 }>()
 
 const place = [props.workshop.address, props.workshop.city, props.workshop.province].filter(Boolean).join(', ')
@@ -103,6 +106,14 @@ const profileForm = useForm({
   services: props.workshop.services.join(', '),
 })
 const saveProfile = () => profileForm.put(route('workshops.profile', props.workshop.id), { preserveScroll: true })
+
+const pageErrors = computed(() => usePage().props.errors as Record<string, string>)
+const claimForm = useForm({ message: '', phone: '', email: '' })
+const sendClaim = () =>
+  claimForm.post(route('workshops.claim', props.workshop.id), {
+    preserveScroll: true,
+    onSuccess: () => claimForm.reset(),
+  })
 </script>
 
 <template>
@@ -136,6 +147,51 @@ const saveProfile = () => profileForm.put(route('workshops.profile', props.works
       <div v-if="workshop.opening_hours" class="whitespace-pre-line"><strong>Horario:</strong> {{ workshop.opening_hours }}</div>
       <p v-if="workshop.brands.length"><strong>Marcas:</strong> {{ workshop.brands.join(', ') }}</p>
       <p v-if="workshop.services.length"><strong>Servicios:</strong> {{ workshop.services.join(', ') }}</p>
+
+      <section
+        v-if="workshop.is_unowned && (!loggedIn || myClaim?.status === 'pending' || canClaim)"
+        class="space-y-4 rounded-xl border border-border bg-card p-6"
+      >
+        <h2 class="text-lg font-semibold">¿Es tuyo este taller?</h2>
+        <template v-if="!loggedIn">
+          <p class="text-sm text-muted-foreground">Entra con tu cuenta para reclamar la ficha y poder gestionarla.</p>
+          <Button as-child><Link :href="loginUrl">Entrar</Link></Button>
+        </template>
+        <template v-else-if="myClaim?.status === 'pending'">
+          <p class="text-sm text-muted-foreground">
+            Hemos recibido tu reclamación del {{ formatDate(myClaim.date) }}. Lo revisamos antes de darte la ficha; te
+            avisaremos.
+          </p>
+        </template>
+        <form v-else-if="canClaim" class="space-y-4" @submit.prevent="sendClaim">
+          <p class="text-sm text-muted-foreground">
+            Reclama esta ficha para gestionarla: responder las opiniones y confirmar trabajos. Lo revisamos antes de
+            dártela.
+          </p>
+          <p v-if="myClaim?.status === 'rejected'" class="rounded-lg bg-muted p-3 text-sm">
+            Tu reclamación anterior no se aprobó. Puedes intentarlo otra vez con más datos.
+          </p>
+          <div class="space-y-1">
+            <Label for="claim-message">Cuéntanos por qué es tuyo</Label>
+            <Textarea id="claim-message" v-model="claimForm.message" rows="3" maxlength="2000" required />
+            <p v-if="claimForm.errors.message" class="text-sm text-destructive">{{ claimForm.errors.message }}</p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-1">
+              <Label for="claim-phone">Teléfono del negocio</Label>
+              <Input id="claim-phone" v-model="claimForm.phone" maxlength="30" required />
+              <p v-if="claimForm.errors.phone" class="text-sm text-destructive">{{ claimForm.errors.phone }}</p>
+            </div>
+            <div class="space-y-1">
+              <Label for="claim-email">Correo del negocio (opcional)</Label>
+              <Input id="claim-email" v-model="claimForm.email" type="email" maxlength="150" />
+              <p v-if="claimForm.errors.email" class="text-sm text-destructive">{{ claimForm.errors.email }}</p>
+            </div>
+          </div>
+          <p v-if="pageErrors.claim" class="text-sm text-destructive">{{ pageErrors.claim }}</p>
+          <Button type="submit" :disabled="claimForm.processing">Enviar reclamación</Button>
+        </form>
+      </section>
 
       <form v-if="isOwner" class="space-y-4 rounded-xl border border-border bg-card p-6" @submit.prevent="saveProfile">
         <h2 class="text-lg font-semibold">Editar mi ficha</h2>

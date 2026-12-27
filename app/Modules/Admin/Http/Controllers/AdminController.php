@@ -9,6 +9,7 @@ use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -28,6 +29,20 @@ class AdminController extends Controller
             ],
             'pendingWorkshops' => Workshop::where('is_verified', false)->oldest()->limit(50)
                 ->get(['id', 'name', 'address', 'city', 'phone', 'email']),
+            'pendingClaims' => WorkshopClaim::pending()
+                ->with(['workshop:id,name,city', 'user:id,name,email'])
+                ->oldest()
+                ->limit(50)
+                ->get()
+                ->map(fn (WorkshopClaim $claim) => [
+                    'id' => $claim->id,
+                    'workshop' => $claim->workshop->only(['id', 'name', 'city']),
+                    'claimant' => $claim->user->only(['name', 'email']),
+                    'message' => $claim->message,
+                    'phone' => $claim->phone,
+                    'email' => $claim->email,
+                    'date' => $claim->created_at->toDateString(),
+                ]),
         ]);
     }
 

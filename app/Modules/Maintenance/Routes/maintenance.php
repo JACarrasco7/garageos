@@ -4,6 +4,7 @@ use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
 use App\Modules\Maintenance\Http\Controllers\VehicleIssueController;
+use App\Modules\Maintenance\Http\Controllers\WorkshopClaimController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm');
 
     Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('throttle:10,1');
+    Route::post('/workshops/{workshop}/claim', [WorkshopClaimController::class, 'store'])->name('workshops.claim')->middleware('throttle:10,1');
     Route::put('/workshops/{workshop}/profile', [WorkshopController::class, 'updateProfile'])->name('workshops.profile');
     Route::put('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'reply'])->name('workshops.reviews.reply');
     Route::delete('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'deleteReply'])->name('workshops.reviews.reply.destroy');

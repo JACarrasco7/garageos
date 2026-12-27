@@ -53,6 +53,16 @@ class Workshop extends Model
         return $this->hasMany(WorkshopReview::class);
     }
 
+    public function claims(): HasMany
+    {
+        return $this->hasMany(WorkshopClaim::class);
+    }
+
+    public function isUnowned(): bool
+    {
+        return $this->user_id === null;
+    }
+
     /**
      * Reseñas que ve el público: las ocultas por moderación no cuentan.
      */

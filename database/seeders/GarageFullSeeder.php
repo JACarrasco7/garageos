@@ -123,6 +123,19 @@ class GarageFullSeeder extends Seeder
             'is_verified' => true,
         ]);
 
+        // Ficha sin dueño: se puede reclamar desde el directorio.
+        Workshop::firstOrCreate(
+            ['name' => 'Talleres del Barrio', 'user_id' => null],
+            [
+                'address' => 'Calle Nueva 12',
+                'city' => 'Sevilla',
+                'province' => 'Sevilla',
+                'phone' => '954000000',
+                'email' => 'contacto@talleresdelbarrio.example',
+                'is_verified' => true,
+            ],
+        );
+
         // 5. Mantenimiento
         $vehicle = Vehicle::first();
 
