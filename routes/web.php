@@ -33,8 +33,14 @@ Route::get('/sitemap.xml', function () {
     return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
 });
 
-Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', ['controller' => config('app.controller')]))->name('privacy');
+Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
+    'controller' => config('app.controller'),
+    'invoiceReader' => filled(config('services.deepseek.api_key')),
+    'googleReviews' => filled(config('services.google_places.api_key')),
+    'assistant' => filled(config('services.mistral.api_key')),
+]))->name('privacy');
 Route::redirect('/privacy', '/privacidad');
+Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', ['controller' => config('app.controller')]))->name('terms');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

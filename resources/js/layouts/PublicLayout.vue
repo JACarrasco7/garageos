@@ -34,6 +34,7 @@ const loggedIn = computed(() => Boolean(usePage().props.auth.user))
         <Link :href="route('community.index')" class="underline">Foro</Link>
         <Link :href="route('workshops.public')" class="underline">Talleres</Link>
         <Link :href="route('privacy')" class="underline">Privacidad</Link>
+        <Link :href="route('terms')" class="underline">Condiciones</Link>
       </div>
     </footer>
     <InstallAppPrompt />
