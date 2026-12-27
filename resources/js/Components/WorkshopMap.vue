@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-export type Place = { id?: number; name: string; city?: string | null; lat: number; lng: number }
+export type Place = { id?: number; name: string; city?: string | null; lat: number; lng: number; attribution?: string | null }
 
 const props = defineProps<{ places: Place[]; editable?: boolean; linked?: boolean }>()
 const emit = defineEmits<{ pick: [lat: number, lng: number] }>()
@@ -25,11 +25,18 @@ const draw = () => {
   layer.clearLayers()
   props.places.forEach((place) => {
     const marker = L.marker([place.lat, place.lng], { icon: pin, title: place.name, alt: place.name }).addTo(layer)
+    if (place.attribution) {
+      marker.bindTooltip(`${place.name} · Datos de ${place.attribution}`, { direction: 'top' })
+    }
     if (props.linked && place.id) {
       marker.on('click', () => router.visit(route('workshops.public.show', place.id)))
     }
   })
 }
+
+const attributions = computed(() => [
+  ...new Set(props.places.map((place) => place.attribution).filter((value): value is string => Boolean(value))),
+])
 const fit = () => {
   if (!props.places.length) return
   map.fitBounds(L.latLngBounds(props.places.map((place) => [place.lat, place.lng])), { padding: [30, 30], maxZoom: 15 })
@@ -60,6 +67,9 @@ onBeforeUnmount(() => map?.remove())
 </script>
 
 <template>
-  <!-- z-0 deja el mapa por debajo del menú móvil. -->
-  <div ref="container" class="relative z-0 h-72 w-full rounded-xl" role="application" aria-label="Mapa de talleres" />
+  <div>
+    <!-- z-0 deja el mapa por debajo del menú móvil. -->
+    <div ref="container" class="relative z-0 h-72 w-full rounded-xl" role="application" aria-label="Mapa de talleres" />
+    <p v-if="attributions.length" class="mt-1 text-xs text-muted-foreground">Datos de {{ attributions.join(', ') }}</p>
+  </div>
 </template>

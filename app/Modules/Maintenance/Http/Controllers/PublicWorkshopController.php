@@ -73,6 +73,7 @@ class PublicWorkshopController extends Controller
                 'brands' => $workshop->brands ?? [],
                 'place' => $workshop->lat === null ? null : $this->place($workshop),
                 'is_unowned' => $isUnowned,
+                'attribution' => $workshop->attribution(),
             ],
             'reviews' => $reviews->map(fn (WorkshopReview $review) => [
                 ...$review->only(['id', 'rating', 'comment', 'work_type', 'reply']),
@@ -158,6 +159,7 @@ class PublicWorkshopController extends Controller
             ...$workshop->only(['id', 'name', 'city']),
             'lat' => (float) $workshop->lat,
             'lng' => (float) $workshop->lng,
+            'attribution' => $workshop->attribution(),
         ];
     }
 

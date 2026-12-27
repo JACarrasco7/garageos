@@ -1,0 +1,51 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": 37.254321,
+      "lon": -7.204567,
+      "tags": {
+        "shop": "car_repair",
+        "name": "Talleres Huelva Motor",
+        "addr:street": "Calle Mayor",
+        "addr:housenumber": "12",
+        "addr:city": "Huelva",
+        "addr:province": "Huelva",
+        "phone": "+34 959 123 456",
+        "email": "hola@huelvamotor.es",
+        "website": "https://huelvamotor.es",
+        "opening_hours": "Mo-Fr 09:00-18:00"
+      }
+    },
+    {
+      "type": "way",
+      "id": 2002,
+      "center": {
+        "lat": 37.3,
+        "lon": -7.25
+      },
+      "tags": {
+        "shop": "car_repair",
+        "name": "Neumáticos del Sur",
+        "addr:street": "Avenida del Puerto",
+        "addr:housenumber": "5",
+        "addr:city": "Huelva",
+        "contact:phone": "+34 959 654 321",
+        "contact:website": "www.neumaticosdelsur.es"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3003,
+      "lat": 37.38,
+      "lon": -6.0,
+      "tags": {
+        "shop": "car_repair",
+        "name": "Mecánica Sevilla"
+      }
+    }
+  ]
+}

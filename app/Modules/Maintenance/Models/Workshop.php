@@ -12,8 +12,16 @@ class Workshop extends Model
 {
     use HasFactory;
 
+    public const SOURCE_OSM = 'osm';
+
+    private const ATTRIBUTIONS = [
+        self::SOURCE_OSM => 'OpenStreetMap',
+    ];
+
     protected $fillable = [
         'user_id',
+        'source',
+        'source_id',
         'name',
         'address',
         'city',
@@ -66,6 +74,11 @@ class Workshop extends Model
     public function isUnowned(): bool
     {
         return $this->user_id === null;
+    }
+
+    public function attribution(): ?string
+    {
+        return self::ATTRIBUTIONS[$this->source] ?? null;
     }
 
     /**

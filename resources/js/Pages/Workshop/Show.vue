@@ -30,6 +30,7 @@ const props = defineProps<{
     reviews_count: number
     is_verified: boolean
     is_unowned: boolean
+    attribution: string | null
     place: Place | null
   }
   reviews: {
@@ -134,6 +135,7 @@ const sendClaim = () =>
             class="underline"
           >{{ place }}</a>
         </p>
+        <p v-if="workshop.attribution" class="text-sm text-muted-foreground">Datos de {{ workshop.attribution }}</p>
         <p class="flex flex-wrap gap-4">
           <a v-if="workshop.phone" :href="`tel:${workshop.phone.replace(/\s/g, '')}`" class="text-primary underline">{{ workshop.phone }}</a>
           <a v-if="workshop.email" :href="`mailto:${workshop.email}`" class="text-primary underline">{{ workshop.email }}</a>
