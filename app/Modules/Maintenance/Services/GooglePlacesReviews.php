@@ -131,7 +131,7 @@ class GooglePlacesReviews
         if ($calls > (int) config('services.google_places.daily_limit')) {
             Cache::decrement($key);
 
-            throw new GooglePlacesLimitReached();
+            throw new GooglePlacesLimitReached;
         }
     }
 
