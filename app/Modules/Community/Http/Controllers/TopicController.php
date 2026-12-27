@@ -3,12 +3,18 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Community\Http\Requests\SimilarTopicsRequest;
+use App\Modules\Community\Http\Requests\TopicFiltersRequest;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Services\ForumFollowService;
+use App\Modules\Community\Services\SimilarTopicsService;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\VehicleModelPage;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -29,16 +35,14 @@ class TopicController extends Controller
 
     public function __construct(private readonly ForumFollowService $follows) {}
 
-    public function index(Request $request): Response
+    public function index(TopicFiltersRequest $request): Response
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'category' => ['nullable', Rule::in(array_keys(ForumTopic::CATEGORIES))],
-            'brand' => ['nullable', 'string', 'max:50'],
-            'solved' => ['nullable', 'boolean'],
-        ]);
-        $solvedOnly = $request->boolean('solved');
-        $filters['solved'] = $solvedOnly;
+        $filters = $request->validated();
+        $userId = $request->user()?->id;
+        $filters['solved'] = $request->boolean('solved');
+        $filters['unanswered'] = $request->boolean('unanswered');
+        $filters['mine'] = $userId !== null && $request->boolean('mine');
+        $filters['following'] = $userId !== null && $request->boolean('following');
 
         $like = '%'.mb_strtolower($filters['search'] ?? '').'%';
 
@@ -46,7 +50,12 @@ class TopicController extends Controller
             ->with('author:id,name')
             ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
             ->when($filters['brand'] ?? null, fn ($query, $brand) => $query->whereRaw('LOWER(brand) = ?', [mb_strtolower($brand)]))
-            ->when($solvedOnly, fn ($query) => $query->whereNotNull('solution_reply_id'))
+            ->when($filters['solved'], fn ($query) => $query->whereNotNull('solution_reply_id'))
+            ->when($filters['unanswered'], fn ($query) => $query->where('replies_count', 0))
+            ->when($filters['mine'], fn ($query) => $query->where('user_id', $userId))
+            ->when($filters['following'], fn ($query) => $query->whereHas('follows', fn ($follows) => $follows
+                ->where('user_id', $userId)
+                ->where('following', true)))
             ->when($filters['search'] ?? null, fn ($query) => $query->where(fn ($q) => $q
                 ->whereRaw('LOWER(title) LIKE ?', [$like])
                 ->orWhereRaw('LOWER(body) LIKE ?', [$like])
@@ -76,6 +85,25 @@ class TopicController extends Controller
         ]);
     }
 
+    public function similar(SimilarTopicsRequest $request, SimilarTopicsService $similar): JsonResponse
+    {
+        $data = $request->validated();
+
+        $topics = $similar->find(
+            $data['title'],
+            $data['brand'] ?? null,
+            $data['model'] ?? null,
+            isset($data['exclude']) ? (int) $data['exclude'] : null,
+        );
+
+        return response()->json([
+            'topics' => $topics->map(fn (ForumTopic $topic) => [
+                ...$topic->summaryData(),
+                'url' => route('community.show', $topic),
+            ])->values(),
+        ]);
+    }
+
     public function show(Request $request, ForumTopic $topic): Response|RedirectResponse
     {
         $user = $request->user();
@@ -90,17 +118,12 @@ class TopicController extends Controller
         $topic->loadMissing(['author:id,name', 'author.clubCar.vehicle', 'photos']);
 
         $userId = $user?->id;
-        $replies = $topic->replies()
-            ->when(! $canModerate, fn ($query) => $query->visible())
-            ->with(['author:id,name', 'author.clubCar.vehicle', 'photos'])
+        $replies = $this->withReplyDetails($topic->replies(), $canModerate, $userId)
             ->oldest()
             ->paginate(50);
 
         $solution = $topic->solution_reply_id
-            ? $topic->solutionReply()
-                ->when(! $canModerate, fn ($query) => $query->visible())
-                ->with(['author:id,name', 'author.clubCar.vehicle', 'photos'])
-                ->first()
+            ? $this->withReplyDetails($topic->solutionReply(), $canModerate, $userId)->first()
             : null;
 
         $withCarLink = $userId !== null;
@@ -305,6 +328,17 @@ class TopicController extends Controller
         return $topic->summaryData();
     }
 
+    private function withReplyDetails(Builder|Relation $query, bool $canModerate, ?int $userId): Builder|Relation
+    {
+        return $query
+            ->when(! $canModerate, fn ($query) => $query->visible())
+            ->with(['author:id,name', 'author.clubCar.vehicle', 'photos'])
+            ->withCount('helpfulVotes as helpful_count')
+            ->when($userId !== null, fn ($query) => $query->withExists([
+                'helpfulVotes as helpful_by_me' => fn ($votes) => $votes->where('user_id', $userId),
+            ]));
+    }
+
     private function replyData(ForumReply $reply, ForumTopic $topic, ?int $userId, bool $withCarLink): array
     {
         return [
@@ -318,6 +352,8 @@ class TopicController extends Controller
             'mine' => $userId !== null && $reply->user_id === $userId,
             'hidden' => $reply->hidden_at !== null,
             'solution' => $reply->id === $topic->solution_reply_id,
+            'helpful_count' => (int) ($reply->helpful_count ?? 0),
+            'helpful' => (bool) ($reply->helpful_by_me ?? false),
         ];
     }
 

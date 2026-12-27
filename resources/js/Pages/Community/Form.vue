@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
@@ -46,6 +46,57 @@ const form = useForm({
   photos: [] as File[],
 })
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
+
+interface SimilarTopic {
+  id: number
+  title: string
+  brand: string | null
+  model: string | null
+  url: string
+}
+
+const similarTopics = ref<SimilarTopic[]>([])
+let similarTimer: ReturnType<typeof setTimeout> | undefined
+let similarRequest = 0
+
+const searchSimilar = async (title: string) => {
+  const request = ++similarRequest
+  const query: Record<string, string> = { title }
+  if (form.brand.trim()) query.brand = form.brand.trim()
+  if (form.model.trim()) query.model = form.model.trim()
+  if (props.topic) query.exclude = String(props.topic.id)
+
+  try {
+    const response = await fetch(route('community.similar', query), {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) throw new Error(`Error ${response.status}`)
+    const data = await response.json()
+    if (request !== similarRequest) return
+    similarTopics.value = data.topics ?? []
+  } catch {
+    if (request !== similarRequest) return
+    similarTopics.value = []
+  }
+}
+
+watch(
+  [() => form.title, () => form.brand, () => form.model],
+  () => {
+    clearTimeout(similarTimer)
+    const title = form.title.trim()
+    if (title.length < 2) {
+      similarRequest++
+      similarTopics.value = []
+      return
+    }
+    similarTimer = setTimeout(() => searchSimilar(title), 350)
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => clearTimeout(similarTimer))
 
 const useVehicle = (vehicle: { brand: string; model: string }) => Object.assign(form, { brand: vehicle.brand, model: vehicle.model })
 const save = () => (props.topic ? form.put(route('community.update', props.topic.id)) : form.post(route('community.store')))
@@ -104,6 +155,15 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
             <Label for="title">Título</Label>
             <Input id="title" v-model="form.title" maxlength="150" placeholder="Tirones en frío a 2.000 vueltas" required />
             <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
+            <div v-if="similarTopics.length" class="space-y-1 rounded-md border border-border bg-muted/40 p-3 text-sm">
+              <p class="font-medium text-foreground">¿Es alguno de estos?</p>
+              <ul class="space-y-1">
+                <li v-for="item in similarTopics" :key="item.id">
+                  <a :href="item.url" target="_blank" rel="noopener noreferrer" class="text-primary underline">{{ item.title }}</a>
+                  <span v-if="item.brand" class="text-muted-foreground"> · {{ item.brand }} {{ item.model }}</span>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div class="space-y-2">

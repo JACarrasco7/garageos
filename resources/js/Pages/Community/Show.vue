@@ -7,6 +7,7 @@ import PageCard from '@/Components/PageCard.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
+import ReplyHelpful from '@/Components/ReplyHelpful.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -29,6 +30,8 @@ interface Reply extends Post {
   mine: boolean
   hidden: boolean
   solution: boolean
+  helpful_count: number
+  helpful: boolean
 }
 
 const props = defineProps<{
@@ -183,8 +186,9 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           </p>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ solution.body }}</p>
           <ForumPhotos :photos="solution.photos" :editable="false" />
-          <div v-if="topic.can_mark_solution" class="text-sm">
-            <button type="button" class="underline text-muted-foreground" @click="clearSolution">Quitar solución</button>
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <ReplyHelpful :reply="solution" :logged-in="loggedIn" :login-url="loginUrl" />
+            <button v-if="topic.can_mark_solution" type="button" class="underline" @click="clearSolution">Quitar solución</button>
           </div>
         </article>
       </PageCard>
@@ -232,7 +236,8 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
             <template v-else>
               <p class="whitespace-pre-line break-words leading-relaxed">{{ reply.body }}</p>
               <ForumPhotos :photos="reply.photos" :editable="reply.mine" />
-              <div class="flex gap-4 text-sm text-muted-foreground">
+              <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                <ReplyHelpful :reply="reply" :logged-in="loggedIn" :login-url="loginUrl" />
                 <template v-if="reply.mine">
                   <button type="button" class="underline" @click="startEdit(reply)">Editar</button>
                   <button type="button" class="underline" @click="removeReply(reply.id)">Borrar</button>

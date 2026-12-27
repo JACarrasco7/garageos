@@ -3,6 +3,7 @@
 use App\Modules\Community\Http\Controllers\ClubController;
 use App\Modules\Community\Http\Controllers\FollowController;
 use App\Modules\Community\Http\Controllers\ForumPhotoController;
+use App\Modules\Community\Http\Controllers\HelpfulVoteController;
 use App\Modules\Community\Http\Controllers\MemberProfileController;
 use App\Modules\Community\Http\Controllers\ModelPageController;
 use App\Modules\Community\Http\Controllers\ModerationController;
@@ -35,6 +36,9 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
         Route::get('/fotos/{photo}', [ForumPhotoController::class, 'show'])->whereNumber('photo')->name('photos.show');
     });
 
+    // Sugerencias mientras se escribe el título: público pero con su propio freno.
+    Route::get('/similar', [TopicController::class, 'similar'])->middleware('throttle:forum-similar')->name('similar');
+
     // Escribir, seguir, marcar y denunciar: con cuenta.
     Route::middleware('auth')->group(function () {
         Route::get('/new', [TopicController::class, 'create'])->name('create');
@@ -49,6 +53,10 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
 
         Route::put('/replies/{reply}', [ReplyController::class, 'update'])->name('replies.update');
         Route::delete('/replies/{reply}', [ReplyController::class, 'destroy'])->name('replies.destroy');
+        Route::middleware('throttle:forum-helpful')->group(function () {
+            Route::post('/replies/{reply}/helpful', [HelpfulVoteController::class, 'store'])->whereNumber('reply')->name('replies.helpful.store');
+            Route::delete('/replies/{reply}/helpful', [HelpfulVoteController::class, 'destroy'])->whereNumber('reply')->name('replies.helpful.destroy');
+        });
         Route::delete('/photos/{photo}', [ReplyController::class, 'destroyPhoto'])->name('photos.destroy');
         Route::put('/moderation/{type}/{id}', [ModerationController::class, 'visibility'])
             ->whereIn('type', ['topic', 'reply', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');

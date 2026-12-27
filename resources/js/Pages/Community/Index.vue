@@ -27,7 +27,7 @@ const props = defineProps<{
   meta: { title: string; description: string }
   topics: { data: Topic[]; prev_page_url: string | null; next_page_url: string | null }
   categories: Record<string, string>
-  filters: { search?: string; category?: string; brand?: string; solved?: boolean }
+  filters: { search?: string; category?: string; brand?: string; solved?: boolean; unanswered?: boolean; mine?: boolean; following?: boolean }
   myBrands: string[]
   myModels: { label: string; url: string }[]
 }>()
@@ -93,6 +93,32 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
         >
           Resueltos
         </Button>
+        <Button
+          size="sm"
+          :variant="filters.unanswered ? 'default' : 'outline'"
+          :aria-pressed="!!filters.unanswered"
+          @click="filter({ unanswered: filters.unanswered ? undefined : true })"
+        >
+          Sin respuesta
+        </Button>
+        <template v-if="loggedIn">
+          <Button
+            size="sm"
+            :variant="filters.mine ? 'default' : 'outline'"
+            :aria-pressed="!!filters.mine"
+            @click="filter({ mine: filters.mine ? undefined : true })"
+          >
+            Mis temas
+          </Button>
+          <Button
+            size="sm"
+            :variant="filters.following ? 'default' : 'outline'"
+            :aria-pressed="!!filters.following"
+            @click="filter({ following: filters.following ? undefined : true })"
+          >
+            Que sigo
+          </Button>
+        </template>
         <Button v-for="item in myModels" :key="item.url" as-child size="sm" variant="outline">
           <Link :href="item.url">Mi {{ item.label }}</Link>
         </Button>

@@ -4,8 +4,11 @@ namespace App\Modules\Community\Providers;
 
 use App\Models\User;
 use App\Modules\Community\Models\ForumTopic;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class CommunityServiceProvider extends ServiceProvider
@@ -20,5 +23,11 @@ class CommunityServiceProvider extends ServiceProvider
         Gate::define('update-content', fn (User $user, Model $content) => $content->user_id === $user->id && $content->hidden_at === null);
 
         Gate::define('manage-solution', fn (User $user, ForumTopic $topic) => $topic->user_id === $user->id || $user->isAdmin() || $user->isSuperAdmin());
+
+        RateLimiter::for('forum-similar', fn (Request $request) => Limit::perMinute(30)
+            ->by('forum-similar:'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('forum-helpful', fn (Request $request) => Limit::perMinute(30)
+            ->by('forum-helpful:'.($request->user()?->id ?? $request->ip())));
     }
 }
