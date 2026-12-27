@@ -2,6 +2,7 @@
 
 namespace App\Modules\Maintenance\Http\Requests;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -11,7 +12,20 @@ class ReadInvoiceRequest extends FormRequest
     {
         $vehicle = $this->route('vehicle');
 
-        return $vehicle !== null && Gate::allows('update', $vehicle->garage);
+        return $vehicle !== null
+            && Gate::allows('update', $vehicle->garage)
+            && $this->user()?->hasAiInvoiceConsent() === true;
+    }
+
+    protected function failedAuthorization(): void
+    {
+        $vehicle = $this->route('vehicle');
+
+        if ($vehicle !== null && Gate::allows('update', $vehicle->garage)) {
+            throw new AuthorizationException('Para leer la factura con IA, acepta antes el permiso.');
+        }
+
+        parent::failedAuthorization();
     }
 
     public function rules(): array

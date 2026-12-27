@@ -5,6 +5,7 @@ export interface ConfirmOptions {
   message: string
   confirmLabel: string
   destructive?: boolean
+  link?: { href: string; label: string }
 }
 
 export interface PromptOptions {
@@ -19,6 +20,8 @@ export interface ConfirmState {
   message: string
   confirmLabel: string
   destructive: boolean
+  linkHref: string
+  linkLabel: string
   promptText: string
 }
 
@@ -29,6 +32,8 @@ export const confirmState = reactive<ConfirmState>({
   message: '',
   confirmLabel: 'Aceptar',
   destructive: false,
+  linkHref: '',
+  linkLabel: '',
   promptText: '',
 })
 
@@ -65,6 +70,8 @@ export function useConfirm() {
           message: options.message,
           confirmLabel: options.confirmLabel,
           destructive: options.destructive ?? false,
+          linkHref: options.link?.href ?? '',
+          linkLabel: options.link?.label ?? '',
           promptText: '',
         },
         resolve,
@@ -80,6 +87,8 @@ export function useConfirm() {
           message: 'Copia el texto y pégalo donde lo necesites.',
           confirmLabel: '',
           destructive: false,
+          linkHref: '',
+          linkLabel: '',
           promptText: options.text,
         },
         () => resolve(),

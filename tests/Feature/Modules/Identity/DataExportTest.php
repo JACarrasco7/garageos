@@ -84,6 +84,24 @@ it('incluye las piezas y medidas de sus coches y no las de otros', function () {
     $zip->close();
 });
 
+it('incluye el permiso de lectura de facturas con IA y su fecha', function () {
+    $this->user->forceFill(['ai_invoice_consent_at' => '2026-12-27 10:30:00'])->save();
+
+    actingAs($this->user)->get(route('data-export.export'))->assertOk();
+
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path("exports/{$filename}"));
+
+    $csv = $zip->getFromName('cuenta.csv');
+
+    expect($csv)->toContain('Lectura de facturas con IA')
+        ->toContain('Sí')
+        ->toContain('2026-12-27');
+
+    $zip->close();
+});
+
 it('no permite descargar la copia de otro usuario', function () {
     $other = User::factory()->create();
     $filename = "user-data-{$other->id}-".now()->format('Y-m-d').'.zip';

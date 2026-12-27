@@ -37,8 +37,14 @@ class ExportUserDataAction
         $vehicles = Vehicle::whereHas('garage', $ownedBy)->get();
 
         $zip->addFromString('cuenta.csv', $this->csv(
-            ['Nombre', 'Correo', 'Alta'],
-            [[$user->name, $user->email, $user->created_at?->format('Y-m-d')]],
+            ['Nombre', 'Correo', 'Alta', 'Lectura de facturas con IA', 'Fecha del permiso de IA'],
+            [[
+                $user->name,
+                $user->email,
+                $user->created_at?->format('Y-m-d'),
+                $user->hasAiInvoiceConsent() ? 'Sí' : 'No',
+                $user->ai_invoice_consent_at?->toIso8601String(),
+            ]],
         ));
 
         $zip->addFromString('coches.csv', $this->csv(
