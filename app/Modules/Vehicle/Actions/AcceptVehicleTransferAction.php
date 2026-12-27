@@ -50,6 +50,7 @@ class AcceptVehicleTransferAction
             ]);
             $vehicle->expenses()->delete();
             $vehicle->issues()->get()->each->delete();
+            $vehicle->members()->delete();
             ClubCar::where('vehicle_id', $vehicle->id)->get()->each->delete();
             $vehicle->alertRules()->where('type', 'seguro')->update(['trigger_date' => null, 'last_triggered' => null]);
             MarketplaceListing::where('vehicle_id', $vehicle->id)->where('status', 'active')->update(['status' => 'sold']);

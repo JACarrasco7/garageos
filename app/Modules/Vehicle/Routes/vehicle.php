@@ -1,8 +1,11 @@
 <?php
 
 use App\Modules\Vehicle\Http\Controllers\KmController;
+use App\Modules\Vehicle\Http\Controllers\SharedVehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleImportController;
+use App\Modules\Vehicle\Http\Controllers\VehicleInviteController;
+use App\Modules\Vehicle\Http\Controllers\VehicleMemberController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePartsController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
 use App\Modules\Vehicle\Http\Controllers\VehicleTransferController;
@@ -39,3 +42,14 @@ Route::delete('/vehicles/{vehicle}/transfer', [VehicleTransferController::class,
 Route::get('/transfers/{token}', [VehicleTransferController::class, 'show'])->name('transfers.show');
 Route::post('/transfers/{token}', [VehicleTransferController::class, 'accept'])->name('transfers.accept')->middleware('throttle:10,1');
 Route::get('/vehicles/{vehicle}/report', [VehicleController::class, 'generateReport'])->name('vehicles.report');
+
+// Coche compartido con alguien de casa: rutas propias del dueño y del invitado.
+Route::post('/vehicles/{vehicle}/members', [VehicleMemberController::class, 'store'])->name('vehicles.members.store')->middleware('throttle:10,1');
+Route::delete('/vehicles/{vehicle}/members/{member}', [VehicleMemberController::class, 'destroy'])->name('vehicles.members.destroy');
+Route::get('/invitations/{token}', [VehicleInviteController::class, 'show'])->name('shared.invites.show');
+Route::post('/invitations/{token}', [VehicleInviteController::class, 'accept'])->name('shared.invites.accept')->middleware('throttle:10,1');
+Route::get('/shared/{vehicle}', [SharedVehicleController::class, 'show'])->name('shared.vehicles.show');
+Route::post('/shared/{vehicle}/km', [SharedVehicleController::class, 'storeKm'])->name('shared.vehicles.km.store');
+Route::post('/shared/{vehicle}/maintenance', [SharedVehicleController::class, 'storeMaintenance'])->name('shared.vehicles.maintenance.store');
+Route::post('/shared/{vehicle}/issues', [SharedVehicleController::class, 'storeIssue'])->name('shared.vehicles.issues.store');
+Route::delete('/shared/{vehicle}/leave', [SharedVehicleController::class, 'leave'])->name('shared.vehicles.leave');

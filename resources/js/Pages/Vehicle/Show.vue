@@ -12,6 +12,7 @@ import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
+import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -89,6 +90,7 @@ const props = defineProps<{
   maintenancePlan: InstanceType<typeof MaintenancePlan>['$props']['plan']
   transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
   issues: InstanceType<typeof VehicleIssues>['$props']['issues']
+  members: InstanceType<typeof VehicleSharePanel>['$props']['members']
 }>()
 
 const copied = ref(false)
@@ -504,6 +506,10 @@ const ecoLabelColors: Record<string, string> = {
             El informe en PDF lleva siempre el historial y los km, aunque el enlace los oculte.
           </p>
         </div>
+      </PageCard>
+
+      <PageCard v-show="activeTab === 'share'" class="members-tab" title="Compartir con alguien de casa">
+        <VehicleSharePanel :vehicle-id="props.vehicle.id" :members="props.members" />
       </PageCard>
 
       <PageCard v-show="activeTab === 'share'" title="He vendido el coche">

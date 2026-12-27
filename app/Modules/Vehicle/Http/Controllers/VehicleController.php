@@ -15,6 +15,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
+use App\Modules\Vehicle\Support\VehicleSharing;
 use App\Support\VehicleModelPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,6 +43,7 @@ class VehicleController extends Controller
 
         return Inertia::render('Vehicle/Index', [
             'vehicles' => $vehicles,
+            'sharedVehicles' => VehicleSharing::sharedWith(auth()->user()),
         ]);
     }
 
@@ -92,6 +94,7 @@ class VehicleController extends Controller
             'kmTimeline' => $timeline->toArray(),
             'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
             'issues' => $this->issues($vehicle),
+            'members' => VehicleSharing::ownerPanel($vehicle),
         ]);
     }
 
