@@ -33,6 +33,16 @@
         "scripts/humo-local.php"
       ],
       "min": 8
+    },
+    "importar-talleres": {
+      "cmd": [
+        "php",
+        "artisan",
+        "workshops:import-osm",
+        "_tmp/datos/osm-talleres.json"
+      ],
+      "confirmar": true,
+      "min": 10
     }
   },
   "copia": {
