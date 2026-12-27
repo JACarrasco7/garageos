@@ -1,15 +1,29 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
+import { formatDate } from '@/lib/format'
 
 defineProps<{
   stats: Record<'users' | 'vehicles' | 'maintenance' | 'topics' | 'pending_reports', number>
   pendingWorkshops: { id: number; name: string; address: string | null; city: string | null; phone: string | null; email: string | null }[]
+  pendingClaims: {
+    id: number
+    workshop: { id: number; name: string; city: string | null }
+    claimant: { name: string; email: string }
+    message: string
+    phone: string
+    email: string | null
+    date: string
+  }[]
 }>()
 
 const verify = (id: number) => router.put(route('workshops.verify', id), { verified: true }, { preserveScroll: true })
+const approveClaim = (id: number) => router.put(route('admin.claims.approve', id), {}, { preserveScroll: true })
+const rejectClaim = (id: number) => router.put(route('admin.claims.reject', id), {}, { preserveScroll: true })
+const pageErrors = computed(() => usePage().props.errors as Record<string, string>)
 
 const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimientos', topics: 'Temas', pending_reports: 'Denuncias' } as const
 </script>
@@ -36,6 +50,39 @@ const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimie
         <Button as-child variant="outline"><Link :href="route('guides.index')">Guías</Link></Button>
         <Button as-child variant="outline"><Link :href="route('admin.stripe-keys')">Claves de Stripe</Link></Button>
       </div>
+
+      <PageCard v-if="pendingClaims.length" title="Fichas reclamadas">
+        <p class="mb-2 text-sm text-muted-foreground">
+          Comprueba que quien la reclama es el dueño del negocio. Al aprobarla, pasa a gestionar la ficha.
+        </p>
+        <p v-if="pageErrors.claim" class="mb-2 text-sm text-destructive">{{ pageErrors.claim }}</p>
+        <ul class="divide-y divide-border">
+          <li v-for="claim in pendingClaims" :key="claim.id" class="space-y-2 py-4 text-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <p>
+                  <Link :href="route('workshops.public.show', claim.workshop.id)" class="font-medium underline">
+                    {{ claim.workshop.name }}
+                  </Link>
+                  <span class="text-muted-foreground">· {{ claim.workshop.city }}</span>
+                </p>
+                <p class="text-muted-foreground">
+                  Pide la ficha <strong class="text-foreground">{{ claim.claimant.name }}</strong> ({{ claim.claimant.email }}) el
+                  {{ formatDate(claim.date) }}
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <Button size="sm" @click="approveClaim(claim.id)">Aprobar</Button>
+                <Button size="sm" variant="outline" @click="rejectClaim(claim.id)">Rechazar</Button>
+              </div>
+            </div>
+            <p class="whitespace-pre-line break-words">{{ claim.message }}</p>
+            <p class="text-muted-foreground">
+              Contacto del negocio: {{ [claim.phone, claim.email].filter(Boolean).join(' · ') }}
+            </p>
+          </li>
+        </ul>
+      </PageCard>
 
       <PageCard v-if="pendingWorkshops.length" title="Talleres por comprobar">
         <p class="mb-2 text-sm text-muted-foreground">Llama antes de publicarlos: podrán confirmar trabajos en los historiales.</p>

@@ -8,6 +8,7 @@ use App\Modules\Maintenance\Http\Requests\SearchWorkshopRequest;
 use App\Modules\Maintenance\Http\Requests\ShowWorkshopRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Maintenance\Models\WorkshopReview;
 use App\Modules\Maintenance\Support\WorkshopSearch;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -35,7 +36,7 @@ class PublicWorkshopController extends Controller
     public function show(ShowWorkshopRequest $request, Workshop $workshop): Response
     {
         $userId = $request->user()?->id;
-        abort_unless($workshop->is_verified || $workshop->user_id === $userId || $request->user()?->isSuperAdmin(), 404);
+        abort_unless($workshop->is_verified || ($userId !== null && $workshop->user_id === $userId) || $request->user()?->isSuperAdmin(), 404);
 
         $filter = $request->validated('type');
 
@@ -55,6 +56,14 @@ class PublicWorkshopController extends Controller
             ->get();
         $myReview = $userId ? $workshop->reviews()->where('user_id', $userId)->first(['rating', 'comment', 'work_type', 'vehicle_id', 'cost']) : null;
         $canReview = $userId !== null && $userId !== $workshop->user_id && $workshop->is_verified;
+        $isUnowned = $workshop->isUnowned();
+        $myClaim = $isUnowned && $userId !== null
+            ? $workshop->claims()->where('user_id', $userId)->latest('id')->first(['status', 'created_at'])
+            : null;
+        $canClaim = $userId !== null
+            && $isUnowned
+            && $request->user()->workshop === null
+            && $myClaim?->status !== WorkshopClaim::STATUS_PENDING;
 
         return Inertia::render('Workshop/Show', [
             'workshop' => [
@@ -63,6 +72,7 @@ class PublicWorkshopController extends Controller
                 'services' => $workshop->services ?? [],
                 'brands' => $workshop->brands ?? [],
                 'place' => $workshop->lat === null ? null : $this->place($workshop),
+                'is_unowned' => $isUnowned,
             ],
             'reviews' => $reviews->map(fn (WorkshopReview $review) => [
                 ...$review->only(['id', 'rating', 'comment', 'work_type', 'reply']),
@@ -91,6 +101,11 @@ class PublicWorkshopController extends Controller
                 ->map(fn (Vehicle $vehicle) => $vehicle->only(['id', 'brand', 'model'])) : [],
             'canReview' => $canReview,
             'isOwner' => $userId !== null && $userId === $workshop->user_id,
+            'canClaim' => $canClaim,
+            'myClaim' => $myClaim ? [
+                'status' => $myClaim->status,
+                'date' => $myClaim->created_at->toDateString(),
+            ] : null,
         ]);
     }
 

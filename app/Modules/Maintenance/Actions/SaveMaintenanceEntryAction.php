@@ -156,7 +156,7 @@ class SaveMaintenanceEntryAction
     {
         $owner = Workshop::whereKey($entry->workshop_id)->value('user_id');
 
-        if ($owner !== $entry->vehicle->garage->user_id) {
+        if ($owner !== null && $owner !== $entry->vehicle->garage->user_id) {
             Notification::create([
                 'user_id' => $owner,
                 'type' => 'taller',
