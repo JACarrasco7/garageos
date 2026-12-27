@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { CalendarPlus } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import CommentSection from '@/Components/CommentSection.vue'
+import ForumPhotos from '@/Components/ForumPhotos.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import { Button } from '@/Components/ui/button'
@@ -26,6 +29,10 @@ const props = defineProps<{
     mine: boolean
     going: boolean
     author: string
+    photos: { id: number; url: string; mine?: boolean; hidden?: boolean }[]
+    canUploadPhotos: boolean
+    photosLeft: number
+    photoLimit: number
     route: { id: number; title: string; points: [number, number][]; distance_km: number } | null
   }
   comments: {
@@ -56,6 +63,16 @@ const cancel = async () => {
   if (!confirmed) return
   router.post(route('trips.meetups.cancel', props.meetup.id), {}, keep)
 }
+
+const photoForm = useForm({ photos: [] as File[] })
+const photoError = computed(() => Object.entries(photoForm.errors).find(([field]) => field.startsWith('photos'))?.[1])
+
+const uploadPhotos = () =>
+  photoForm.post(route('trips.meetups.photos.store', props.meetup.id), {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => photoForm.reset(),
+  })
 </script>
 
 <template>
@@ -77,6 +94,11 @@ const cancel = async () => {
               <a :href="mapsUrl" target="_blank" rel="noopener" class="text-primary underline">Cómo llegar</a>
             </p>
             <p class="text-sm text-muted-foreground">Organiza {{ meetup.author }}</p>
+            <div v-if="!meetup.cancelled" class="mt-2">
+              <Button as-child size="sm" variant="outline">
+                <a :href="route('trips.meetups.ics', meetup.id)" download><CalendarPlus class="h-4 w-4" /> Añadir al calendario</a>
+              </Button>
+            </div>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ meetup.description }}</p>
 
@@ -94,6 +116,21 @@ const cancel = async () => {
 
       <PageCard :title="`Apuntados: ${meetup.attendees_count}${meetup.max_attendees ? ` de ${meetup.max_attendees}` : ''}`">
         <p>{{ meetup.attendees.join(', ') || 'Todavía nadie.' }}</p>
+      </PageCard>
+
+      <PageCard v-if="meetup.past || meetup.photos.length" title="Fotos de la quedada">
+        <div class="space-y-4 pt-2">
+          <ForumPhotos :photos="meetup.photos" :reportable="true" :can-moderate="canModerate" />
+          <p v-if="!meetup.photos.length && !meetup.canUploadPhotos" class="text-sm text-muted-foreground">Nadie ha subido fotos de esta quedada.</p>
+          <template v-if="meetup.canUploadPhotos">
+            <p v-if="meetup.photosLeft === 0" class="text-sm text-muted-foreground">Ya has subido tus {{ meetup.photoLimit }} fotos.</p>
+            <form v-else class="space-y-3 border-t border-border pt-4" @submit.prevent="uploadPhotos">
+              <p class="text-sm text-muted-foreground">Puedes subir hasta {{ meetup.photoLimit }} fotos por persona. Te quedan {{ meetup.photosLeft }}.</p>
+              <PhotoPicker v-model="photoForm.photos" :max="Math.min(meetup.photoLimit, meetup.photosLeft)" :error="photoError" />
+              <Button type="submit" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</Button>
+            </form>
+          </template>
+        </div>
       </PageCard>
 
       <template v-if="meetup.route">

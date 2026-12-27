@@ -8,10 +8,14 @@ use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use App\Modules\Trips\Support\IcsExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,16 +25,38 @@ class MeetupController extends Controller
 
     public function index(Request $request): Response
     {
+        $filters = $request->validate([
+            'tab' => ['nullable', Rule::in([Meetup::TAB_UPCOMING, Meetup::TAB_PAST])],
+            'city' => ['nullable', 'string', 'max:100'],
+        ]);
+        $tab = $filters['tab'] ?? Meetup::TAB_UPCOMING;
+        $city = $filters['city'] ?? null;
+        $past = $tab === Meetup::TAB_PAST;
         $userId = $request->user()->id;
-        $upcoming = Meetup::visible()->whereNull('cancelled_at')->where('starts_at', '>=', now()->startOfDay())
+        $like = '%'.mb_strtolower((string) $city).'%';
+
+        $meetups = Meetup::visible()
+            ->whereNull('cancelled_at')
+            ->when($past, fn ($query) => $query->where('starts_at', '<', now()), fn ($query) => $query->where('starts_at', '>=', now()))
+            ->when($city, fn ($query) => $query->whereRaw('LOWER(city) LIKE ?', [$like]))
             ->withCount('attendees')
             ->withExists(['attendees as going' => fn ($query) => $query->where('users.id', $userId)])
-            ->orderBy('starts_at')
+            ->orderBy('starts_at', $past ? 'desc' : 'asc')
             ->limit(100)
             ->get()
             ->map(fn (Meetup $meetup) => [...$this->present($meetup), 'going' => $meetup->going]);
 
-        return Inertia::render('Trips/Meetups', ['meetups' => $upcoming]);
+        return Inertia::render('Trips/Meetups', [
+            'meetups' => $meetups,
+            'tab' => $tab,
+            'city' => $city,
+            'cityOptions' => Meetup::visible()
+                ->whereNull('cancelled_at')
+                ->distinct()
+                ->orderBy('city')
+                ->pluck('city')
+                ->all(),
+        ]);
     }
 
     public function show(Request $request, Meetup $meetup): Response
@@ -39,7 +65,7 @@ class MeetupController extends Controller
         abort_if($meetup->hidden_at && ! $canModerate, 404);
 
         $userId = $request->user()->id;
-        $meetup->load(['author:id,name', 'route', 'attendees:id,name'])->loadCount('attendees');
+        $meetup->load(['author:id,name', 'route', 'attendees:id,name', 'photos'])->loadCount('attendees');
 
         return Inertia::render('Trips/MeetupShow', [
             'meetup' => [
@@ -51,6 +77,10 @@ class MeetupController extends Controller
                 'going' => $meetup->attendees->contains('id', $userId),
                 'author' => $meetup->authorName(),
                 'attendees' => $meetup->attendees->pluck('name'),
+                'photos' => $meetup->photoList($userId, $canModerate),
+                'canUploadPhotos' => $meetup->canUploadPhotosBy($userId),
+                'photosLeft' => $meetup->photosLeftFor($userId),
+                'photoLimit' => Meetup::MAX_PHOTOS_PER_ATTENDEE,
                 'route' => $meetup->route && ! $meetup->route->hidden_at
                     ? $meetup->route->only(['id', 'title', 'points', 'distance_km'])
                     : null,
@@ -58,6 +88,41 @@ class MeetupController extends Controller
             'comments' => $this->comments->listing($meetup, $request->user(), $canModerate),
             'canModerate' => $canModerate,
         ]);
+    }
+
+    public function ics(Meetup $meetup): HttpResponse
+    {
+        abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
+        abort_if($meetup->cancelled_at !== null, 404);
+
+        return response(IcsExporter::forMeetup($meetup), 200, [
+            'Content-Type' => 'text/calendar; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.IcsExporter::filename($meetup).'"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function storePhotos(Request $request, Meetup $meetup): RedirectResponse
+    {
+        abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
+
+        $userId = $request->user()->id;
+        abort_unless($meetup->canUploadPhotosBy($userId), 403);
+
+        $data = $request->validate(Meetup::photoRules());
+
+        $left = $meetup->photosLeftFor($userId);
+        if (count($data['photos']) > $left) {
+            throw ValidationException::withMessages([
+                'photos' => $left === 0
+                    ? 'Ya has subido tus '.Meetup::MAX_PHOTOS_PER_ATTENDEE.' fotos en esta quedada.'
+                    : "Solo puedes subir {$left} foto".($left === 1 ? '' : 's').' más: el máximo es '.Meetup::MAX_PHOTOS_PER_ATTENDEE.' por persona.',
+            ]);
+        }
+
+        DB::transaction(fn () => $meetup->addPhotos($data['photos'], $userId));
+
+        return back()->with('success', 'Fotos añadidas.');
     }
 
     public function create(Request $request): Response
