@@ -58,9 +58,22 @@ class Workshop extends Model
         return $this->hasMany(WorkshopClaim::class);
     }
 
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(WorkshopQuote::class);
+    }
+
     public function isUnowned(): bool
     {
         return $this->user_id === null;
+    }
+
+    /**
+     * Solo los talleres publicados y con dueño pueden recibir presupuestos.
+     */
+    public function scopeReceivingQuotes($query)
+    {
+        return $query->where('is_verified', true)->whereNotNull('user_id');
     }
 
     /**

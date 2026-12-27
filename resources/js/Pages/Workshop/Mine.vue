@@ -3,12 +3,40 @@ import { computed } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import QuoteResponseForm from '@/Components/QuoteResponseForm.vue'
 import WorkshopMap from '@/Components/WorkshopMap.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
-import { formatDate, formatKm } from '@/lib/format'
+import { euros, formatDate, formatKm } from '@/lib/format'
+import { maintenanceTypes } from '@/lib/maintenance'
+import { engineDescription } from '@/lib/vehicle'
+
+type QuoteVehicle = {
+  brand: string
+  model: string
+  year: number | null
+  fuel_type: string | null
+  engine_cc: number | null
+  power_hp: number | null
+  km: number | null
+  plate: string | null
+  vin: string | null
+}
+
+type Quote = {
+  id: number
+  client: string
+  work_type: string
+  message: string
+  status: 'pending' | 'answered'
+  amount: number | null
+  response_note: string | null
+  date: string
+  answered_date: string | null
+  vehicle: QuoteVehicle
+}
 
 const props = defineProps<{
   workshop: {
@@ -29,7 +57,20 @@ const props = defineProps<{
     lng: number | null
   } | null
   jobs: { id: number; title: string; service_date: string; km_at_service: number; is_verified: boolean; vehicle: string; plate: string }[]
+  quotes: {
+    data: Quote[]
+    links: { url: string | null; label: string; active: boolean }[]
+  } | null
 }>()
+
+const vehicleLine = (vehicle: QuoteVehicle) =>
+  [
+    `${vehicle.brand} ${vehicle.model}${vehicle.year ? ` (${vehicle.year})` : ''}`,
+    engineDescription(vehicle.fuel_type, vehicle.engine_cc, vehicle.power_hp),
+    vehicle.km !== null ? formatKm(vehicle.km) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 const fields = [
   { name: 'name', label: 'Nombre', required: true, max: 100 },
@@ -94,6 +135,45 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
             </div>
           </li>
         </ul>
+      </PageCard>
+
+      <PageCard v-if="quotes?.data.length" title="Presupuestos que te piden">
+        <ul class="divide-y divide-border">
+          <li v-for="quote in quotes.data" :key="quote.id" class="space-y-2 py-4 text-sm first:pt-0 last:pb-0">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <p class="font-medium text-foreground">
+                  {{ quote.client }} · {{ maintenanceTypes[quote.work_type] ?? quote.work_type }}
+                </p>
+                <p class="text-muted-foreground">{{ vehicleLine(quote.vehicle) }}</p>
+                <p v-if="quote.vehicle.plate" class="text-muted-foreground">Matrícula: {{ quote.vehicle.plate }}</p>
+                <p v-if="quote.vehicle.vin" class="text-muted-foreground">Bastidor: {{ quote.vehicle.vin }}</p>
+              </div>
+              <span class="text-muted-foreground">{{ formatDate(quote.date) }}</span>
+            </div>
+            <p class="whitespace-pre-line break-words">{{ quote.message }}</p>
+            <QuoteResponseForm v-if="quote.status === 'pending'" :quote-id="quote.id" />
+            <div v-else class="rounded-lg bg-muted p-3">
+              <p class="font-medium text-foreground">
+                {{ quote.amount !== null ? euros(quote.amount) : '' }}
+                <span v-if="quote.answered_date" class="font-normal text-muted-foreground"> · {{ formatDate(quote.answered_date) }}</span>
+              </p>
+              <p v-if="quote.response_note" class="whitespace-pre-line break-words">{{ quote.response_note }}</p>
+            </div>
+          </li>
+        </ul>
+        <nav v-if="quotes.links.length > 3" class="mt-4 flex flex-wrap gap-2" aria-label="Páginas">
+          <template v-for="(link, index) in quotes.links" :key="index">
+            <Link
+              v-if="link.url"
+              :href="link.url"
+              preserve-scroll
+              class="rounded-md border px-3 py-1 text-sm"
+              :class="link.active ? 'bg-primary text-primary-foreground' : 'text-foreground'"
+              v-html="link.label"
+            />
+          </template>
+        </nav>
       </PageCard>
 
       <PageCard :title="workshop ? 'Datos del taller' : 'Da de alta tu taller'">

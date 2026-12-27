@@ -3,6 +3,7 @@
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
+use App\Modules\Maintenance\Http\Controllers\QuoteController;
 use App\Modules\Maintenance\Http\Controllers\VehicleIssueController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopClaimController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopController;
@@ -48,6 +49,12 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'reply'])->name('workshops.reviews.reply');
     Route::delete('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'deleteReply'])->name('workshops.reviews.reply.destroy');
     Route::put('/workshops/{workshop}/verify', [WorkshopController::class, 'verify'])->name('workshops.verify')->middleware('role:superadmin');
+
+    // Presupuestos: el cliente pide y el taller responde
+    Route::get('/quotes', [QuoteController::class, 'index'])->name('quotes.index');
+    Route::get('/quotes/create', [QuoteController::class, 'create'])->name('quotes.create');
+    Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store');
+    Route::put('/quotes/{quote}/respond', [QuoteController::class, 'respond'])->name('quotes.respond');
 });
 
 // Directorio público

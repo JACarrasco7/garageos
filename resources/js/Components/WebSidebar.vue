@@ -16,6 +16,7 @@ import {
     Route,
     Store,
     Bell,
+    Receipt,
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
@@ -51,6 +52,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
         items: [
             { title: 'Inicio', route: 'dashboard', icon: LayoutDashboard },
             { title: 'Mis coches', route: 'vehicles.index', icon: Car },
+            { title: 'Presupuestos', route: 'quotes.index', icon: Receipt },
             { title: 'Avisos', route: 'alerts.index', icon: Bell },
         ],
     },

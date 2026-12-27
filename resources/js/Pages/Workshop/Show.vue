@@ -143,6 +143,15 @@ const sendClaim = () =>
 
       <WorkshopMap v-if="workshop.place" :places="[workshop.place]" />
 
+      <section
+        v-if="!workshop.is_unowned && !isOwner"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
+      >
+        <p class="text-sm text-muted-foreground">¿Quieres que te digan cuánto costaría un arreglo? Pídeles un presupuesto.</p>
+        <Button v-if="loggedIn" as-child><Link :href="route('quotes.create', { workshop: workshop.id })">Pedir presupuesto</Link></Button>
+        <Button v-else as-child variant="outline"><Link :href="loginUrl">Entrar para pedir presupuesto</Link></Button>
+      </section>
+
       <p v-if="workshop.description" class="whitespace-pre-line leading-relaxed">{{ workshop.description }}</p>
       <div v-if="workshop.opening_hours" class="whitespace-pre-line"><strong>Horario:</strong> {{ workshop.opening_hours }}</div>
       <p v-if="workshop.brands.length"><strong>Marcas:</strong> {{ workshop.brands.join(', ') }}</p>
