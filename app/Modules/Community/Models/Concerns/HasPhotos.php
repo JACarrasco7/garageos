@@ -27,7 +27,7 @@ trait HasPhotos
     public function addPhotos(array $files): void
     {
         foreach ($files as $file) {
-            $this->photos()->create(['file_path' => PhotoStore::store($file, 'forum', 'public')]);
+            $this->photos()->create(['file_path' => PhotoStore::store($file, 'forum', 'local')]);
         }
     }
 

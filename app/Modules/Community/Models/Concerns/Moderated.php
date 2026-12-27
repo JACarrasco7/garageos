@@ -33,6 +33,12 @@ trait Moderated
         return $this->author?->name ?? 'Cuenta borrada';
     }
 
+    /** En público nunca se enseña el nombre completo. */
+    public function authorShortName(): string
+    {
+        return $this->author?->shortName() ?? 'Cuenta borrada';
+    }
+
     protected static function bootModerated(): void
     {
         static::deleting(fn (self $content) => $content->reports()->delete());

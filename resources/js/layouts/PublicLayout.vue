@@ -14,6 +14,7 @@ const loggedIn = computed(() => Boolean(usePage().props.auth.user))
       <Link href="/" class="flex items-center gap-2 text-lg font-bold"><Car class="h-6 w-6 text-primary" /> GarageOS</Link>
       <nav class="flex items-center gap-2">
         <Button as-child variant="ghost" class="hidden sm:inline-flex"><Link :href="route('workshops.public')">Talleres</Link></Button>
+        <Button as-child variant="ghost"><Link :href="route('community.index')">Foro</Link></Button>
         <Button as-child variant="ghost"><Link :href="route('guides.index')">Guías</Link></Button>
         <Button v-if="loggedIn" as-child><Link :href="route('dashboard')">Mi garaje</Link></Button>
         <template v-else>
@@ -29,6 +30,7 @@ const loggedIn = computed(() => Boolean(usePage().props.auth.user))
       <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
         <span>GarageOS</span>
         <Link :href="route('guides.index')" class="underline">Guías</Link>
+        <Link :href="route('community.index')" class="underline">Foro</Link>
         <Link :href="route('workshops.public')" class="underline">Talleres</Link>
         <Link :href="route('privacy')" class="underline">Privacidad</Link>
       </div>

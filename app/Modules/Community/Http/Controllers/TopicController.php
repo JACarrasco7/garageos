@@ -9,14 +9,21 @@ use App\Modules\Community\Services\ForumFollowService;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TopicController extends Controller
 {
+    private const INDEX_META = [
+        'title' => 'Foro de coches · GarageOS',
+        'description' => 'Preguntas y respuestas sobre averías, mantenimiento y modificaciones de coches, contadas por sus dueños.',
+    ];
+
     public function __construct(private readonly ForumFollowService $follows) {}
 
     public function index(Request $request): Response
@@ -47,6 +54,7 @@ class TopicController extends Controller
             ->through(fn (ForumTopic $topic) => $this->summary($topic));
 
         return Inertia::render('Community/Index', [
+            'meta' => self::INDEX_META,
             'topics' => $topics,
             'categories' => ForumTopic::CATEGORIES,
             'filters' => $filters,
@@ -54,12 +62,20 @@ class TopicController extends Controller
         ]);
     }
 
-    public function show(Request $request, ForumTopic $topic): Response
+    public function show(Request $request, ForumTopic $topic): Response|RedirectResponse
     {
-        $canModerate = Gate::allows('moderate-community');
+        $user = $request->user();
+        $canModerate = $user !== null && Gate::allows('moderate-community');
         abort_if($topic->hidden_at && ! $canModerate, 404);
 
-        $userId = $request->user()->id;
+        // Los enlaces antiguos con el número llevan a la dirección legible.
+        if (ctype_digit((string) $request->route()->originalParameter('topic'))) {
+            return redirect()->route('community.show', $topic, 301);
+        }
+
+        $topic->loadMissing(['author:id,name', 'author.clubCar.vehicle', 'photos']);
+
+        $userId = $user?->id;
         $replies = $topic->replies()
             ->when(! $canModerate, fn ($query) => $query->visible())
             ->with(['author:id,name', 'author.clubCar.vehicle', 'photos'])
@@ -73,22 +89,37 @@ class TopicController extends Controller
                 ->first()
             : null;
 
+        $withCarLink = $userId !== null;
+
         return Inertia::render('Community/Show', [
+            'meta' => [
+                'title' => "{$topic->title} · Foro de GarageOS",
+                'description' => Str::limit(Str::squish($topic->body), 155),
+                'private' => $topic->hidden_at !== null,
+            ],
             'topic' => [
                 ...$this->summary($topic),
                 'body' => $topic->body,
                 'photos' => $topic->photoList(),
-                'car' => $this->carOf($topic),
+                'car' => $this->carOf($topic, $withCarLink),
                 'locked' => $topic->locked_at !== null,
                 'hidden' => $topic->hidden_at !== null,
-                'mine' => $topic->user_id === $userId,
-                'following' => $this->follows->isFollowing($topic, $userId),
-                'can_mark_solution' => $topic->user_id === $userId || $canModerate,
+                'mine' => $userId !== null && $topic->user_id === $userId,
+                'following' => $userId !== null && $this->follows->isFollowing($topic, $userId),
+                'can_mark_solution' => $userId !== null && ($topic->user_id === $userId || $canModerate),
             ],
-            'solution' => $solution ? $this->replyData($solution, $topic, $userId) : null,
-            'replies' => $replies->through(fn (ForumReply $reply) => $this->replyData($reply, $topic, $userId)),
+            'solution' => $solution ? $this->replyData($solution, $topic, $userId, $withCarLink) : null,
+            'replies' => $replies->through(fn (ForumReply $reply) => $this->replyData($reply, $topic, $userId, $withCarLink)),
             'canModerate' => $canModerate,
         ]);
+    }
+
+    /** Los botones de participar llevan aquí: piden cuenta y devuelven al tema. */
+    public function enter(ForumTopic $topic): RedirectResponse
+    {
+        abort_if($topic->hidden_at && ! Gate::allows('moderate-community'), 404);
+
+        return redirect()->route('community.show', $topic);
     }
 
     public function create(Request $request): Response
@@ -162,40 +193,52 @@ class TopicController extends Controller
     private function summary(ForumTopic $topic): array
     {
         return [
-            ...$topic->only(['id', 'title', 'category', 'brand', 'model', 'replies_count']),
+            ...$topic->only(['id', 'slug', 'title', 'category', 'brand', 'model', 'replies_count']),
             'solved' => $topic->isSolved(),
-            'author' => $topic->authorName(),
+            'author' => $topic->authorShortName(),
             'created_at' => $topic->created_at->toIso8601String(),
             'last_activity_at' => $topic->last_activity_at->toIso8601String(),
         ];
     }
 
-    private function replyData(ForumReply $reply, ForumTopic $topic, int $userId): array
+    private function replyData(ForumReply $reply, ForumTopic $topic, ?int $userId, bool $withCarLink): array
     {
         return [
             'id' => $reply->id,
             'body' => $reply->body,
             'photos' => $reply->photoList(),
-            'car' => $this->carOf($reply),
-            'author' => $reply->authorName(),
+            'car' => $this->carOf($reply, $withCarLink),
+            'author' => $reply->authorShortName(),
             'created_at' => $reply->created_at->toIso8601String(),
-            'mine' => $reply->user_id === $userId,
+            'mine' => $userId !== null && $reply->user_id === $userId,
             'hidden' => $reply->hidden_at !== null,
             'solution' => $reply->id === $topic->solution_reply_id,
         ];
     }
 
-    /** El coche del club de quien escribe, para saber de qué habla. */
-    private function carOf(ForumTopic|ForumReply $content): ?array
+    /** El coche del club de quien escribe, solo marca y modelo (y el enlace si hay sesión). */
+    private function carOf(ForumTopic|ForumReply $content, bool $withLink): ?array
     {
         $car = $content->author?->clubCar;
 
-        return $car ? ['id' => $car->id, 'name' => $car->name()] : null;
+        if (! $car) {
+            return null;
+        }
+
+        return $withLink
+            ? ['id' => $car->id, 'name' => $car->name()]
+            : ['name' => $car->name()];
     }
 
-    private function ownVehicles(Request $request)
+    private function ownVehicles(Request $request): Collection
     {
-        return Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $request->user()->id))
+        $user = $request->user();
+
+        if (! $user) {
+            return collect();
+        }
+
+        return Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $user->id))
             ->orderBy('brand')
             ->get(['id', 'brand', 'model']);
     }

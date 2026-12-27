@@ -16,6 +16,7 @@ use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
     Storage::fake('public');
+    Storage::fake('local');
     $this->owner = User::factory()->create(['name' => 'Ana']);
     $this->other = User::factory()->create();
     $this->vehicle = Vehicle::factory()->create([
@@ -91,7 +92,7 @@ test('en el foro se suben fotos, el autor enlaza su coche y solo él las borra',
     ])->assertSessionHasNoErrors();
     $topic = ForumTopic::sole();
     $photo = $topic->photos()->first();
-    Storage::disk('public')->assertExists($photo->file_path);
+    Storage::disk('local')->assertExists($photo->file_path);
 
     actingAs($this->other)->get(route('community.show', $topic))
         ->assertInertia(fn ($page) => $page->has('topic.photos', 2)->where('topic.car.id', $car->id));
@@ -101,7 +102,7 @@ test('en el foro se suben fotos, el autor enlaza su coche y solo él las borra',
     ])->assertSessionHasErrors('photos');
 
     actingAs($this->owner)->delete(route('community.photos.destroy', $photo))->assertSessionHasNoErrors();
-    Storage::disk('public')->assertMissing($photo->file_path);
+    Storage::disk('local')->assertMissing($photo->file_path);
 });
 
 test('al borrar la cuenta se van su coche del club y sus fotos del foro', function () {
@@ -113,5 +114,5 @@ test('al borrar la cuenta se van su coche del club y sus fotos del foro', functi
     app(DeleteAccountAction::class)->execute($this->owner);
 
     expect(ClubCar::count())->toBe(0)->and(ForumPhoto::count())->toBe(0)->and(ForumTopic::count())->toBe(1);
-    Storage::disk('public')->assertMissing($path);
+    Storage::disk('local')->assertMissing($path);
 });

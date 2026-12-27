@@ -36,6 +36,14 @@ class User extends Authenticatable
         ];
     }
 
+    /** Solo el primer nombre: es lo que se enseña en el foro público. */
+    public function shortName(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY);
+
+        return $parts[0] ?? 'Usuario';
+    }
+
     /**
      * El garaje donde caen sus coches si no elige otro; se crea la primera vez.
      */
