@@ -4,6 +4,7 @@ import { useFcm } from '@/Composables/useFcm';
 
 import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
+import InstallAppPrompt from '@/Components/InstallAppPrompt.vue';
 import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
@@ -68,6 +69,7 @@ onMounted(() => {
 
         <!-- IA Chat Widget -->
         <AiChatWidget v-if="$page.props.assistant" />
+        <InstallAppPrompt />
         <FlashMessages />
     </div>
 </template>

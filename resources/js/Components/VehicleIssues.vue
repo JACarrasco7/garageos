@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Link, router, useForm } from '@inertiajs/vue3'
 import { Plus } from 'lucide-vue-next'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -43,8 +44,8 @@ const openForm = () => {
   showForm.value = true
 }
 
-const onPhotoChange = (event: Event) => {
-  form.photo = (event.target as HTMLInputElement).files?.[0] ?? null
+const onPhotoChange = (files: File[]) => {
+  form.photo = files[0] ?? null
 }
 
 const submit = () => {
@@ -105,7 +106,8 @@ const removeIssue = (issue: Issue) => {
 
       <div class="space-y-2">
         <Label for="issue-photo">Foto (opcional)</Label>
-        <Input id="issue-photo" type="file" accept="image/jpeg,image/png,image/webp" @change="onPhotoChange" />
+        <FileSourcePicker id="issue-photo" @select="onPhotoChange" />
+        <p v-if="form.photo" class="break-all text-sm text-muted-foreground">{{ form.photo.name }}</p>
         <p v-if="form.errors.photo" class="text-sm text-destructive">{{ form.errors.photo }}</p>
       </div>
 

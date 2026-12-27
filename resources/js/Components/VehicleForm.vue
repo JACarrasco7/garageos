@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import { Camera } from 'lucide-vue-next'
 import BrandModelFields from '@/Components/BrandModelFields.vue'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import { Button } from '@/Components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/Components/ui/dialog'
 import { Input } from '@/Components/ui/input'
@@ -276,8 +277,8 @@ onUnmounted(() => {
 
 const selectClass = 'h-10 w-full rounded-md border border-input bg-background px-3 text-sm'
 const preview = ref<string | null>(null)
-const pickPhoto = (event: Event) => {
-  form.photo = (event.target as HTMLInputElement).files?.[0] ?? null
+const pickPhoto = (files: File[]) => {
+  form.photo = files[0] ?? null
   if (preview.value) URL.revokeObjectURL(preview.value)
   preview.value = form.photo ? URL.createObjectURL(form.photo) : null
 }
@@ -399,12 +400,12 @@ const submit = () => {
     </div>
 
     <div v-if="!vehicle" class="space-y-2">
-      <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-input p-4 text-sm font-medium focus-within:border-primary hover:border-primary">
+      <div class="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-input p-4 text-sm">
         <img v-if="preview" :src="preview" alt="" class="max-h-48 rounded-lg object-cover" />
         <Camera v-else class="h-6 w-6 text-muted-foreground" />
-        <span>{{ preview ? 'Cambiar la foto' : 'Hacer o elegir una foto del coche (opcional)' }}</span>
-        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickPhoto" />
-      </label>
+        <span class="font-medium">{{ preview ? 'Cambiar la foto del coche' : 'Foto del coche (opcional)' }}</span>
+        <FileSourcePicker @select="pickPhoto" />
+      </div>
       <p v-if="error('photo')" class="text-sm text-destructive">{{ error('photo') }}</p>
     </div>
 

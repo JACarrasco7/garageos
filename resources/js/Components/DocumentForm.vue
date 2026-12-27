@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -21,8 +22,9 @@ const form = useForm({
 const dragging = ref(false)
 const expires = computed(() => ['itv', 'seguro'].includes(form.type))
 
-const pick = (files?: FileList | null) => {
-  if (files?.[0]) form.file = files[0]
+const pick = (files?: FileList | File[] | null) => {
+  const list = files ? (Array.isArray(files) ? files : Array.from(files)) : []
+  if (list[0]) form.file = list[0]
 }
 const drop = (event: DragEvent) => {
   dragging.value = false
@@ -35,24 +37,25 @@ const submit = () => form.post(route(`documents.store`, props.vehicleId))
   <form class="space-y-5" @submit.prevent="submit">
     <div class="space-y-2">
       <Label for="file">Fichero</Label>
-      <label
-        class="block cursor-pointer rounded-lg border-2 border-dashed p-6 text-center text-sm focus-within:ring-2 focus-within:ring-ring"
+      <div
+        class="space-y-3 rounded-lg border-2 border-dashed p-6 text-center text-sm focus-within:ring-2 focus-within:ring-ring"
         :class="dragging ? 'border-primary bg-primary/10' : 'border-border'"
         @dragover.prevent="dragging = true"
         @dragleave="dragging = false"
         @drop.prevent="drop"
       >
-        <input
+        <div>
+          <span v-if="form.file" class="block break-all font-medium">{{ form.file.name }}</span>
+          <span v-else class="block font-medium">Arrastra un fichero aquí o elige una opción</span>
+          <span class="mt-1 block text-muted-foreground">{{ form.file ? 'Puedes cambiarlo cuando quieras' : 'PDF o foto, hasta 10 MB' }}</span>
+        </div>
+        <FileSourcePicker
           id="file"
-          type="file"
-          class="sr-only"
           accept="application/pdf,image/jpeg,image/png,image/webp"
-          @change="pick(($event.target as HTMLInputElement).files)"
+          class="justify-center"
+          @select="pick"
         />
-        <span v-if="form.file" class="break-all font-medium">{{ form.file.name }}</span>
-        <span v-else class="font-medium">Elige un fichero o haz una foto</span>
-        <span class="mt-1 block text-muted-foreground">{{ form.file ? 'Pulsa para cambiarlo' : 'PDF o foto, hasta 10 MB' }}</span>
-      </label>
+      </div>
       <p v-if="form.errors.file" class="text-sm text-destructive">{{ form.errors.file }}</p>
     </div>
 

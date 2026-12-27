@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
-import { Image as ImageIcon, Lock, Star, Trash2, Upload } from 'lucide-vue-next'
+import { Image as ImageIcon, Lock, Star, Trash2 } from 'lucide-vue-next'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 
@@ -25,19 +26,18 @@ const isPrivate = (photo: Photo) => privateCategories.value.some((category) => c
 // La portada es la primera que puede ver un comprador.
 const cover = computed(() => props.photos.find((photo) => !isPrivate(photo))?.id)
 
-const input = ref<HTMLInputElement | null>(null)
 const dragging = ref(false)
 const form = useForm({ files: [] as File[], category: 'principal' })
 const error = computed(() => Object.values(form.errors)[0])
 
-const upload = (files: FileList | null | undefined) => {
-  if (!files?.length) return
-  form.files = [...files]
+const upload = (files: File[] | FileList | null | undefined) => {
+  const list = files ? (Array.isArray(files) ? files : Array.from(files)) : []
+  if (!list.length) return
+  form.files = list
   form.post(route('vehicles.photos.store', props.vehicleId), {
     preserveScroll: true,
     onFinish: () => {
       form.files = []
-      if (input.value) input.value.value = ''
     },
   })
 }
@@ -81,18 +81,11 @@ const remove = (photo: Photo) => {
             </optgroup>
           </select>
         </div>
-        <Button type="button" :disabled="form.processing" @click="input?.click()">
-          <Upload class="h-4 w-4" /> {{ form.processing ? `Subiendo ${form.progress?.percentage ?? 0} %` : 'Elegir fotos' }}
-        </Button>
-        <input
-          ref="input"
-          type="file"
-          class="sr-only"
-          tabindex="-1"
-          aria-label="Fotos"
+        <FileSourcePicker
           multiple
-          accept="image/jpeg,image/png,image/webp"
-          @change="upload(($event.target as HTMLInputElement).files)"
+          :disabled="form.processing"
+          :choose-label="form.processing ? `Subiendo ${form.progress?.percentage ?? 0} %` : 'Elegir fotos'"
+          @select="upload"
         />
       </div>
       <p class="text-sm text-muted-foreground">Hasta 10 cada vez. Les quitamos la ubicación que guarda el móvil.</p>
