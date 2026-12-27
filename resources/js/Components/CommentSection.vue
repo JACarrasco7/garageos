@@ -1,0 +1,100 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { Link, router, useForm, usePage } from '@inertiajs/vue3'
+import PageCard from '@/Components/PageCard.vue'
+import ReportButton from '@/Components/ReportButton.vue'
+import { Button } from '@/Components/ui/button'
+import { Label } from '@/Components/ui/label'
+import { Textarea } from '@/Components/ui/textarea'
+import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
+
+interface CommentItem {
+  id: number
+  body: string
+  author: string
+  author_url: string | null
+  created_at: string
+  mine: boolean
+  hidden: boolean
+}
+
+const props = defineProps<{
+  commentable: { type: 'route' | 'meetup' | 'car'; id: number }
+  comments: { data: CommentItem[]; total: number; prev_page_url: string | null; next_page_url: string | null }
+  canModerate: boolean
+}>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const form = useForm({ body: '' })
+const keep = { preserveScroll: true, preserveState: true }
+
+const send = () =>
+  form.post(route('community.comments.store', { type: props.commentable.type, id: props.commentable.id }), {
+    ...keep,
+    onSuccess: () => form.reset(),
+  })
+
+const { confirm } = useConfirm()
+
+const remove = async (id: number) => {
+  const confirmed = await confirm({
+    title: 'Borrar comentario',
+    message: '¿Borrar tu comentario?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('community.comments.destroy', id), keep)
+}
+
+const setHidden = (id: number, hidden: boolean) =>
+  router.put(route('community.visibility', { type: 'comment', id }), { hidden }, keep)
+</script>
+
+<template>
+  <PageCard :title="comments.total === 1 ? '1 comentario' : `${comments.total} comentarios`">
+    <div class="space-y-4 pt-2">
+      <p v-if="!comments.data.length" class="text-sm text-muted-foreground">Todavía no hay comentarios.</p>
+
+      <ol v-else class="divide-y divide-border">
+        <li v-for="comment in comments.data" :key="comment.id" class="space-y-2 py-4" :class="{ 'opacity-60': comment.hidden }">
+          <p class="text-sm text-muted-foreground">
+            <strong class="text-foreground">
+              <Link v-if="comment.author_url" :href="comment.author_url" class="underline">{{ comment.author }}</Link>
+              <template v-else>{{ comment.author }}</template>
+            </strong>
+            · {{ formatDate(comment.created_at) }}
+            <template v-if="comment.hidden"> · oculto</template>
+          </p>
+          <p class="whitespace-pre-line break-words leading-relaxed">{{ comment.body }}</p>
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+            <template v-if="comment.mine">
+              <button type="button" class="underline" @click="remove(comment.id)">Borrar</button>
+            </template>
+            <ReportButton v-else-if="loggedIn" type="comment" :id="comment.id" />
+            <button v-if="canModerate" type="button" class="underline" @click="setHidden(comment.id, !comment.hidden)">
+              {{ comment.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+            </button>
+          </div>
+        </li>
+      </ol>
+
+      <div v-if="comments.prev_page_url || comments.next_page_url" class="flex justify-between pt-2">
+        <Button v-if="comments.prev_page_url" as-child size="sm" variant="outline"><Link :href="comments.prev_page_url">Anteriores</Link></Button>
+        <Button v-if="comments.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="comments.next_page_url">Siguientes</Link></Button>
+      </div>
+
+      <form v-if="loggedIn" class="space-y-3 border-t border-border pt-4" @submit.prevent="send">
+        <Label for="comment-body" class="sr-only">Tu comentario</Label>
+        <Textarea id="comment-body" v-model="form.body" rows="3" maxlength="2000" placeholder="Deja tu comentario" required />
+        <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
+        <Button type="submit" :disabled="form.processing">Publicar comentario</Button>
+      </form>
+      <div v-else class="space-y-3 border-t border-border pt-4">
+        <p class="text-sm text-muted-foreground">Entra con tu cuenta para comentar.</p>
+        <Button as-child><Link :href="route('login')">Entrar para comentar</Link></Button>
+      </div>
+    </div>
+  </PageCard>
+</template>

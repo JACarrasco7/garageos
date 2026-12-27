@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Models;
 
 use App\Models\User;
+use App\Modules\Community\Models\Concerns\HasComments;
 use App\Modules\Community\Models\Concerns\Moderated;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class ClubCar extends Model
 {
+    use HasComments;
     use Moderated;
 
     protected $fillable = ['vehicle_id', 'user_id', 'body'];

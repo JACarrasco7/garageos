@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import CommentSection from '@/Components/CommentSection.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import { Button } from '@/Components/ui/button'
@@ -27,6 +28,13 @@ const props = defineProps<{
     author: string
     route: { id: number; title: string; points: [number, number][]; distance_km: number } | null
   }
+  comments: {
+    data: { id: number; body: string; author: string; author_url: string | null; created_at: string; mine: boolean; hidden: boolean }[]
+    total: number
+    prev_page_url: string | null
+    next_page_url: string | null
+  }
+  canModerate: boolean
 }>()
 
 const full = computed(() => props.meetup.max_attendees !== null && props.meetup.attendees_count >= props.meetup.max_attendees)
@@ -94,6 +102,8 @@ const cancel = async () => {
         </h2>
         <RouteMap :points="meetup.route.points" />
       </template>
+
+      <CommentSection :commentable="{ type: 'meetup', id: meetup.id }" :comments="comments" :can-moderate="canModerate" />
     </div>
   </WebLayout>
 </template>

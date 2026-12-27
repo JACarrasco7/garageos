@@ -5,6 +5,7 @@ import { Bookmark, ThumbsUp } from 'lucide-vue-next'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import CommentSection from '@/Components/CommentSection.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
@@ -28,6 +29,13 @@ const props = defineProps<{
     saved: boolean
     recommended: boolean
   }
+  comments: {
+    data: { id: number; body: string; author: string; author_url: string | null; created_at: string; mine: boolean; hidden: boolean }[]
+    total: number
+    prev_page_url: string | null
+    next_page_url: string | null
+  }
+  canModerate: boolean
 }>()
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
@@ -89,6 +97,8 @@ const remove = async () => {
           </div>
         </div>
       </PageCard>
+
+      <CommentSection :commentable="{ type: 'route', id: trip.id }" :comments="comments" :can-moderate="canModerate" />
     </div>
   </component>
 </template>

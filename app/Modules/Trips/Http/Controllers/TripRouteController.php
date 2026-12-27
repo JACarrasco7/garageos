@@ -3,6 +3,7 @@
 namespace App\Modules\Trips\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Community\Services\CommentService;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Models\TripRouteMark;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ use Inertia\Response;
 
 class TripRouteController extends Controller
 {
+    public function __construct(private readonly CommentService $comments) {}
+
     public function index(Request $request): Response
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
@@ -41,7 +44,8 @@ class TripRouteController extends Controller
 
     public function show(Request $request, TripRoute $route): Response
     {
-        abort_if($route->hidden_at && ! Gate::allows('moderate-community'), 404);
+        $canModerate = Gate::allows('moderate-community');
+        abort_if($route->hidden_at && ! $canModerate, 404);
 
         $user = $request->user();
         $kinds = $user ? $route->marks()->where('user_id', $user->id)->pluck('kind') : collect();
@@ -59,6 +63,8 @@ class TripRouteController extends Controller
                 'saved' => $kinds->contains(TripRouteMark::SAVED),
                 'recommended' => $kinds->contains(TripRouteMark::RECOMMENDED),
             ],
+            'comments' => $this->comments->listing($route, $user, $canModerate),
+            'canModerate' => $canModerate,
         ]);
     }
 

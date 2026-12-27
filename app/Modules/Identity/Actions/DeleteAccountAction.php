@@ -3,6 +3,8 @@
 namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
+use App\Modules\Community\Models\ClubCar;
+use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
@@ -10,6 +12,8 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Trips\Models\Meetup;
+use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\VehicleImport\Models\ImportDocument;
@@ -33,6 +37,11 @@ class DeleteAccountAction
         $exportFiles = $this->exportFilesFor($user->id);
 
         DB::transaction(function () use ($user, $vehicleIds) {
+            Comment::purgeFor(ClubCar::class, ClubCar::whereIn('vehicle_id', $vehicleIds)->pluck('id'));
+            Comment::purgeFor(TripRoute::class, TripRoute::where('user_id', $user->id)->pluck('id'));
+            Comment::purgeFor(Meetup::class, Meetup::where('user_id', $user->id)->pluck('id'));
+            Comment::where('user_id', $user->id)->get()->each->delete();
+
             Document::whereIn('vehicle_id', $vehicleIds)->delete();
             MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)->delete();
             VehicleIssue::whereIn('vehicle_id', $vehicleIds)->delete();
