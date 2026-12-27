@@ -66,8 +66,8 @@ const remove = async () => {
     <template #header>{{ trip.title }}</template>
 
     <div class="mx-auto max-w-4xl space-y-6" :class="{ 'px-4 py-6': !loggedIn }">
-      <h1 v-if="!loggedIn" class="text-3xl font-bold">{{ trip.title }}</h1>
-      <Link v-else :href="route('trips.routes.index')" class="block w-fit text-sm text-primary underline">Todas las rutas</Link>
+      <h1 v-if="!loggedIn" class="break-words text-3xl font-bold">{{ trip.title }}</h1>
+      <Link v-else :href="route('trips.routes.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las rutas</Link>
       <RouteMap :points="trip.points" />
 
       <PageCard>
@@ -80,7 +80,7 @@ const remove = async () => {
             <Badge v-for="tag in trip.tags" :key="tag" variant="secondary">{{ tag }}</Badge>
           </div>
           <p v-if="trip.description" class="whitespace-pre-line break-words leading-relaxed">{{ trip.description }}</p>
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
             <Button as-child size="sm"><a :href="googleMapsUrl(trip.points)" target="_blank" rel="noopener">Abrir en Google Maps</a></Button>
             <Button v-if="trip.shareable" as-child size="sm" variant="outline">
               <a :href="route('trips.routes.gpx', trip.id)" download><Download class="h-4 w-4" /> Descargar GPX</a>

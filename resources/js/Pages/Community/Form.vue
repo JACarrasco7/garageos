@@ -106,7 +106,7 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
   <Head :title="topic ? 'Editar tema' : 'Abrir un tema'" />
 
   <WebLayout>
-    <template #header>{{ topic ? 'Editar tema' : 'Abrir un tema' }}</template>
+    <template #header>Foro</template>
 
     <div class="mx-auto max-w-2xl">
       <PageCard>
@@ -130,7 +130,7 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <Button v-for="vehicle in vehicles" :key="vehicle.id" type="button" size="sm" variant="outline" @click="useVehicle(vehicle)">
+              <Button v-for="vehicle in vehicles" :key="vehicle.id" type="button" size="sm" variant="outline" class="h-10" @click="useVehicle(vehicle)">
                 Mi {{ vehicle.brand }} {{ vehicle.model }}
               </Button>
             </div>

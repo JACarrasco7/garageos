@@ -120,16 +120,16 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
   </Head>
 
   <component :is="layout">
-    <template v-if="loggedIn" #header>Comunidad</template>
+    <template v-if="loggedIn" #header>Foro</template>
 
     <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
-      <Link :href="route('community.index')" class="block w-fit text-sm text-primary underline">Todos los temas</Link>
+      <Link :href="route('community.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todos los temas</Link>
 
       <PageCard>
         <article class="space-y-4 pt-5">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
+              <h1 class="break-words text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
               <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
             </div>
             <p class="text-sm text-muted-foreground">
@@ -151,7 +151,7 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
           <ForumPhotos :photos="topic.photos" :editable="topic.mine" />
           <ShareButtons v-if="!topic.hidden" :url="route('community.show', topic.slug)" :title="topic.title" />
-          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
             <template v-if="loggedIn">
               <button type="button" class="underline" @click="toggleFollow">
                 {{ topic.following ? 'Dejar de seguir' : 'Seguir' }}
@@ -186,7 +186,7 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           </p>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ solution.body }}</p>
           <ForumPhotos :photos="solution.photos" :editable="false" />
-          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
             <ReplyHelpful :reply="solution" :logged-in="loggedIn" :login-url="loginUrl" />
             <button v-if="topic.can_mark_solution" type="button" class="underline" @click="clearSolution">Quitar solución</button>
           </div>
@@ -229,14 +229,14 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
               <Textarea :id="`edit-${reply.id}`" v-model="editForm.body" rows="4" maxlength="10000" required />
               <p v-if="editForm.errors.body" class="text-sm text-destructive">{{ editForm.errors.body }}</p>
               <div class="flex gap-2">
-                <Button type="submit" size="sm" :disabled="editForm.processing">Guardar</Button>
-                <Button type="button" size="sm" variant="ghost" @click="editing = null">Cancelar</Button>
+                <Button type="submit" size="sm" class="h-10" :disabled="editForm.processing">Guardar</Button>
+                <Button type="button" size="sm" variant="ghost" class="h-10" @click="editing = null">Cancelar</Button>
               </div>
             </form>
             <template v-else>
               <p class="whitespace-pre-line break-words leading-relaxed">{{ reply.body }}</p>
               <ForumPhotos :photos="reply.photos" :editable="reply.mine" />
-              <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+              <div class="flex flex-wrap gap-4 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
                 <ReplyHelpful :reply="reply" :logged-in="loggedIn" :login-url="loginUrl" />
                 <template v-if="reply.mine">
                   <button type="button" class="underline" @click="startEdit(reply)">Editar</button>
@@ -256,8 +256,8 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           </li>
         </ol>
         <div v-if="replies.prev_page_url || replies.next_page_url" class="flex justify-between pt-4">
-          <Button v-if="replies.prev_page_url" as-child size="sm" variant="outline"><Link :href="replies.prev_page_url">Anteriores</Link></Button>
-          <Button v-if="replies.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="replies.next_page_url">Siguientes</Link></Button>
+          <Button v-if="replies.prev_page_url" as-child variant="outline"><Link :href="replies.prev_page_url">Anteriores</Link></Button>
+          <Button v-if="replies.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="replies.next_page_url">Siguientes</Link></Button>
         </div>
       </PageCard>
 

@@ -20,11 +20,11 @@ const toggle = () => {
 
 <template>
   <span v-if="reply.hidden || reply.mine" class="text-muted-foreground">Me ha servido ({{ reply.helpful_count }})</span>
-  <Link v-else-if="!loggedIn" :href="loginUrl" class="underline">Me ha servido ({{ reply.helpful_count }})</Link>
+  <Link v-else-if="!loggedIn" :href="loginUrl" class="inline-flex min-h-10 items-center underline">Me ha servido ({{ reply.helpful_count }})</Link>
   <button
     v-else
     type="button"
-    class="underline"
+    class="inline-flex min-h-10 items-center underline"
     :aria-pressed="reply.helpful"
     :title="reply.helpful ? 'Quitar tu voto' : undefined"
     @click="toggle"
