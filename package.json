@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "build": "vue-tsc && vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "test": "node --test tests/js/gpx.test.mjs"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^3.0.0",
