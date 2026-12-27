@@ -49,6 +49,7 @@ class TopicController extends Controller
                 ->orWhereRaw('LOWER(body) LIKE ?', [$like])
                 ->orWhereRaw('LOWER(model) LIKE ?', [$like])))
             ->orderByDesc('last_activity_at')
+            ->orderByDesc('id')
             ->paginate(20)
             ->withQueryString()
             ->through(fn (ForumTopic $topic) => $this->summary($topic));
