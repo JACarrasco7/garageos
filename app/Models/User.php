@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'profile_hidden'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,6 +33,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'gdpr_consent' => 'boolean',
             'gdpr_consent_at' => 'timestamp',
+            'profile_hidden' => 'boolean',
         ];
     }
 

@@ -19,6 +19,7 @@ const props = defineProps<{
     power_hp: number | null
     body: string | null
     author: string
+    author_id: number
     photos: string[]
     mods: { id: number; title: string; description: string | null; year: number }[]
     likes: number
@@ -54,7 +55,7 @@ const setHidden = (hidden: boolean) => router.put(route('community.visibility', 
         <div>
           <h1 class="text-3xl font-semibold">{{ car.name }}</h1>
           <p class="mt-1 text-muted-foreground">{{ facts }}</p>
-          <p class="text-muted-foreground">De {{ car.author }}</p>
+          <p class="text-muted-foreground">De <Link :href="route('profile.show', car.author_id)" class="underline">{{ car.author }}</Link></p>
         </div>
         <Button v-if="car.mine" as-child variant="outline"><Link :href="route('club.edit', car.vehicle_id!)">Editar</Link></Button>
         <Button v-else :variant="car.liked ? 'default' : 'outline'" :aria-pressed="car.liked" @click="like">
