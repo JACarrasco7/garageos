@@ -9,7 +9,9 @@ use App\Modules\Maintenance\Http\Requests\SaveWorkshopRequest;
 use App\Modules\Maintenance\Http\Requests\UpdateWorkshopProfileRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Models\WorkshopQuote;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Modules\Maintenance\Support\WorkshopQuotePresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,6 +42,10 @@ class WorkshopController extends Controller
                         'plate' => $entry->vehicle->plate,
                     ])
                 : [],
+            'quotes' => $workshop
+                ? $workshop->quotes()->with('user:id,name')->latest()->paginate(20, ['*'], 'quotes_page')
+                    ->through(fn (WorkshopQuote $quote) => WorkshopQuotePresenter::workshopView($quote))
+                : null,
         ]);
     }
 

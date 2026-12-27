@@ -32,6 +32,7 @@ import {
   CarFront,
   ClipboardList,
   Plus,
+  Receipt,
 } from 'lucide-vue-next'
 import { euros, formatDate, formatKm } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
@@ -201,9 +202,14 @@ const ecoLabelColors: Record<string, string> = {
               <span class="tabular-nums text-muted-foreground">{{ formatKm(props.vehicle.current_km) }}</span>
             </p>
           </div>
-          <Button as-child size="lg" class="w-full sm:w-auto">
-            <Link :href="route('maintenance.create', props.vehicle.id)"><Plus class="h-4 w-4" /> Apuntar un trabajo</Link>
-          </Button>
+          <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button as-child size="lg" class="w-full sm:w-auto">
+              <Link :href="route('maintenance.create', props.vehicle.id)"><Plus class="h-4 w-4" /> Apuntar un trabajo</Link>
+            </Button>
+            <Button as-child size="lg" variant="outline" class="w-full sm:w-auto">
+              <Link :href="route('quotes.create', { vehicle: props.vehicle.id })"><Receipt class="h-4 w-4" /> Pedir presupuesto</Link>
+            </Button>
+          </div>
         </div>
       </div>
 

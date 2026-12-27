@@ -28,6 +28,14 @@ export const fuelLabel = (fuel: string) => (fuelTypes[fuel] ?? fuel).toLowerCase
 
 export const engineLiters = (cc: number) => (cc / 1000).toFixed(1)
 
+export const engineDescription = (fuel: string | null, cc: number | null, powerHp: number | null) => {
+  const parts: string[] = []
+  if (powerHp) parts.push(`${powerHp} CV`)
+  if (cc) parts.push(fuel ? `${engineLiters(cc)} ${fuelLabel(fuel)}` : engineLiters(cc))
+  else if (fuel) parts.push(fuelLabel(fuel))
+  return parts.join(' · ')
+}
+
 export const engineKey = (engine: EngineVariant) => `${engine.fuel_type}|${engine.engine_cc ?? ''}|${engine.power_kw}`
 
 export const engineLabel = (engine: EngineVariant) => {
