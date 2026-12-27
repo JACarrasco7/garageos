@@ -6,6 +6,7 @@ use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ForumReply extends Model
 {
@@ -19,6 +20,11 @@ class ForumReply extends Model
     public function topic(): BelongsTo
     {
         return $this->belongsTo(ForumTopic::class, 'topic_id');
+    }
+
+    public function helpfulVotes(): HasMany
+    {
+        return $this->hasMany(ForumReplyHelpfulVote::class, 'reply_id');
     }
 
     protected static function booted(): void

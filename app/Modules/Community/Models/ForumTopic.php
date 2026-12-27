@@ -24,7 +24,7 @@ class ForumTopic extends Model
     ];
 
     /** Rutas que ya existen en el foro y no pueden ser la dirección de un tema. */
-    private const RESERVED_SLUGS = ['new', 'reports'];
+    private const RESERVED_SLUGS = ['new', 'reports', 'similar'];
 
     protected $fillable = ['user_id', 'vehicle_issue_id', 'category', 'brand', 'model', 'engine', 'km', 'title', 'slug', 'body', 'last_activity_at'];
 
