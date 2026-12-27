@@ -66,7 +66,7 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
         });
         Route::delete('/photos/{photo}', [ReplyController::class, 'destroyPhoto'])->name('photos.destroy');
         Route::put('/moderation/{type}/{id}', [ModerationController::class, 'visibility'])
-            ->whereIn('type', ['topic', 'reply', 'comment', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');
+            ->whereIn('type', ['topic', 'reply', 'comment', 'photo', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');
 
         Route::post('/{topic:id}/follow', [FollowController::class, 'store'])->whereNumber('topic')->name('follow');
         Route::delete('/{topic:id}/follow', [FollowController::class, 'destroy'])->whereNumber('topic')->name('unfollow');

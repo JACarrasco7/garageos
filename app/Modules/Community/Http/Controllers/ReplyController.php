@@ -65,9 +65,16 @@ class ReplyController extends Controller
         return back()->with('success', 'Respuesta borrada.');
     }
 
-    public function destroyPhoto(ForumPhoto $photo): RedirectResponse
+    public function destroyPhoto(Request $request, ForumPhoto $photo): RedirectResponse
     {
-        Gate::authorize('update-content', $photo->photoable);
+        $photoable = $photo->photoable;
+        abort_if($photoable === null, 404);
+
+        $ownUpload = $photo->user_id !== null && $photo->user_id === $request->user()->id;
+
+        if (! $ownUpload) {
+            Gate::authorize('update-content', $photoable);
+        }
 
         $photo->delete();
 

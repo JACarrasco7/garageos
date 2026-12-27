@@ -27,5 +27,7 @@ Route::middleware(['web', 'auth'])->prefix('trips')->name('trips.')->group(funct
         Route::post('/{meetup}/cancel', [MeetupController::class, 'cancel'])->name('cancel');
         Route::post('/{meetup}/attend', [MeetupController::class, 'attend'])->name('attend');
         Route::delete('/{meetup}/attend', [MeetupController::class, 'leave'])->name('leave');
+        Route::get('/{meetup}/calendar.ics', [MeetupController::class, 'ics'])->name('ics');
+        Route::post('/{meetup}/photos', [MeetupController::class, 'storePhotos'])->name('photos.store')->middleware('throttle:10,1');
     });
 });

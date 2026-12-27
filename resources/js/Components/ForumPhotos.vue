@@ -1,11 +1,23 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { X } from 'lucide-vue-next'
+import ReportButton from '@/Components/ReportButton.vue'
 import { useConfirm } from '@/Composables/useConfirm'
 
-defineProps<{ photos: { id: number; url: string }[]; editable: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    photos: { id: number; url: string; mine?: boolean; hidden?: boolean }[]
+    editable?: boolean
+    reportable?: boolean
+    canModerate?: boolean
+  }>(),
+  { editable: false, reportable: false, canModerate: false },
+)
 
 const { confirm } = useConfirm()
+const keep = { preserveScroll: true, preserveState: true }
+
+const canRemove = (photo: { mine?: boolean }) => photo.mine ?? props.editable
 
 const remove = async (id: number) => {
   const confirmed = await confirm({
@@ -15,19 +27,43 @@ const remove = async (id: number) => {
     destructive: true,
   })
   if (!confirmed) return
-  router.delete(route('community.photos.destroy', id), { preserveScroll: true, preserveState: true })
+  router.delete(route('community.photos.destroy', id), keep)
 }
+
+const setHidden = (id: number, hidden: boolean) =>
+  router.put(route('community.visibility', { type: 'photo', id }), { hidden }, keep)
 </script>
 
 <template>
-  <ul v-if="photos.length" class="flex flex-wrap gap-2">
-    <li v-for="(photo, index) in photos" :key="photo.id" class="relative">
-      <a :href="photo.url" target="_blank" rel="noopener">
-        <img :src="photo.url" :alt="`Foto ${index + 1}`" loading="lazy" class="h-32 w-40 rounded-lg object-cover" />
-      </a>
-      <button v-if="editable" type="button" class="absolute right-1 top-1 rounded-full bg-black/75 p-1 text-white" :aria-label="`Borrar foto ${index + 1}`" @click="remove(photo.id)">
-        <X class="h-3 w-3" />
-      </button>
+  <ul v-if="photos.length" class="flex flex-wrap gap-3">
+    <li v-for="(photo, index) in photos" :key="photo.id" class="space-y-1.5">
+      <div class="relative w-fit">
+        <a :href="photo.url" target="_blank" rel="noopener">
+          <img
+            :src="photo.url"
+            :alt="`Foto ${index + 1}`"
+            loading="lazy"
+            class="h-32 w-40 rounded-lg object-cover"
+            :class="{ 'opacity-50': photo.hidden }"
+          />
+        </a>
+        <button
+          v-if="canRemove(photo)"
+          type="button"
+          class="absolute right-1 top-1 rounded-full bg-black/75 p-1 text-white"
+          :aria-label="`Borrar foto ${index + 1}`"
+          @click="remove(photo.id)"
+        >
+          <X class="h-3 w-3" />
+        </button>
+      </div>
+      <p v-if="photo.hidden" class="text-xs text-muted-foreground">Oculta</p>
+      <div v-if="(reportable && !photo.mine && !photo.hidden) || canModerate" class="flex flex-wrap gap-3 text-xs text-muted-foreground">
+        <ReportButton v-if="reportable && !photo.mine && !photo.hidden" type="photo" :id="photo.id" />
+        <button v-if="canModerate" type="button" class="underline" @click="setHidden(photo.id, !photo.hidden)">
+          {{ photo.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+        </button>
+      </div>
     </li>
   </ul>
 </template>

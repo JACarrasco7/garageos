@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Models\ContentReport;
+use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Maintenance\Models\WorkshopReview;
@@ -26,6 +27,7 @@ class ModerationController extends Controller
         'topic' => ForumTopic::class,
         'reply' => ForumReply::class,
         'comment' => Comment::class,
+        'photo' => ForumPhoto::class,
         'route' => TripRoute::class,
         'meetup' => Meetup::class,
         'car' => ClubCar::class,
@@ -58,12 +60,14 @@ class ModerationController extends Controller
                     ForumReply::class => ['topic:id,slug'],
                     WorkshopReview::class => ['workshop:id,name'],
                     Comment::class => ['commentable'],
+                    ForumPhoto::class => ['photoable'],
                 ])])
                 ->oldest()
                 ->limit(100)
                 ->get()
                 ->filter(fn (ContentReport $report) => $report->reportable !== null
-                    && (! $report->reportable instanceof Comment || $report->reportable->commentable !== null))
+                    && (! $report->reportable instanceof Comment || $report->reportable->commentable !== null)
+                    && (! $report->reportable instanceof ForumPhoto || $report->reportable->photoable !== null))
                 ->map(fn (ContentReport $report) => [
                     'id' => $report->id,
                     'reason' => $report->reason,
@@ -75,11 +79,14 @@ class ModerationController extends Controller
                         $report->reportable instanceof ClubCar => $report->reportable->name(),
                         $report->reportable instanceof WorkshopReview => 'Opinión en '.$report->reportable->workshop->name,
                         $report->reportable instanceof Comment => $this->commentTitle($report->reportable),
+                        $report->reportable instanceof ForumPhoto => $this->photoTitle($report->reportable),
                         default => $report->reportable->title,
                     },
-                    'body' => $report->reportable instanceof WorkshopReview
-                        ? $report->reportable->comment
-                        : ($report->reportable->body ?? $report->reportable->description),
+                    'body' => match (true) {
+                        $report->reportable instanceof WorkshopReview => $report->reportable->comment,
+                        $report->reportable instanceof ForumPhoto => null,
+                        default => $report->reportable->body ?? $report->reportable->description,
+                    },
                     'author' => $report->reportable->authorName(),
                 ])->values(),
         ]);
@@ -90,6 +97,7 @@ class ModerationController extends Controller
         return match ($content::class) {
             ForumTopic::class => route('community.show', $content),
             ForumReply::class => route('community.show', $content->topic),
+            ForumPhoto::class => route('community.photos.show', $content),
             Comment::class => $this->urlOf($content->commentable),
             TripRoute::class => route('trips.routes.show', $content),
             Meetup::class => route('trips.meetups.show', $content),
@@ -111,6 +119,16 @@ class ModerationController extends Controller
             Meetup::class => 'Comentario en la quedada '.$parent->title,
             ClubCar::class => 'Comentario en un coche del club',
             default => 'Comentario',
+        };
+    }
+
+    private function photoTitle(ForumPhoto $photo): string
+    {
+        return match (true) {
+            $photo->photoable instanceof Meetup => 'Foto en la quedada '.$photo->photoable->title,
+            $photo->photoable instanceof ForumReply => 'Foto en una respuesta del foro',
+            $photo->photoable instanceof ForumTopic => 'Foto en el tema '.$photo->photoable->title,
+            default => 'Foto',
         };
     }
 

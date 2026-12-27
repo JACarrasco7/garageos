@@ -2,6 +2,7 @@
 
 namespace App\Modules\Community\Models;
 
+use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\Storage;
@@ -9,7 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ForumPhoto extends Model
 {
-    protected $fillable = ['file_path'];
+    use Moderated;
+
+    protected $fillable = ['file_path', 'user_id'];
+
+    protected $casts = ['hidden_at' => 'datetime'];
 
     public function photoable(): MorphTo
     {

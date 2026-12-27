@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import TripsNav from '@/Components/TripsNav.vue'
 import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 import { formatDateTime } from '@/lib/trips'
 
-defineProps<{
+type Tab = 'upcoming' | 'past'
+
+const props = defineProps<{
   meetups: {
     id: number
     title: string
@@ -17,7 +22,35 @@ defineProps<{
     attendees_count: number
     going: boolean
   }[]
+  tab: Tab
+  city: string | null
+  cityOptions: string[]
 }>()
+
+const query = ref(props.city ?? '')
+
+const go = (tab: Tab, city: string) => {
+  router.get(
+    route('trips.meetups.index'),
+    {
+      ...(tab !== 'upcoming' && { tab }),
+      ...(city && { city }),
+    },
+    { preserveState: true, preserveScroll: true },
+  )
+}
+
+const switchTab = (tab: Tab) => go(tab, props.city ?? '')
+const search = () => go(props.tab, query.value.trim())
+const clearCity = () => {
+  query.value = ''
+  go(props.tab, '')
+}
+
+const emptyMessage = computed(() => {
+  if (props.tab === 'past') return props.city ? 'No hay quedadas pasadas con ese filtro.' : 'Todavía no hay quedadas pasadas.'
+  return props.city ? 'No hay quedadas próximas con ese filtro.' : 'No hay quedadas a la vista. Organiza la primera.'
+})
 </script>
 
 <template>
@@ -32,8 +65,25 @@ defineProps<{
         <Button as-child size="sm"><Link :href="route('trips.meetups.create')">Organizar una</Link></Button>
       </div>
 
+      <div class="flex gap-2" role="group" aria-label="Ver quedadas">
+        <Button type="button" size="sm" :variant="tab === 'upcoming' ? 'default' : 'outline'" :aria-pressed="tab === 'upcoming'" @click="switchTab('upcoming')">Próximas</Button>
+        <Button type="button" size="sm" :variant="tab === 'past' ? 'default' : 'outline'" :aria-pressed="tab === 'past'" @click="switchTab('past')">Pasadas</Button>
+      </div>
+
+      <form class="flex items-end gap-2" @submit.prevent="search">
+        <div class="flex-1 space-y-1">
+          <Label for="city">Ciudad o provincia</Label>
+          <Input id="city" v-model="query" type="search" maxlength="100" list="meetup-cities" placeholder="Ej. Huelva" />
+          <datalist id="meetup-cities">
+            <option v-for="option in cityOptions" :key="option" :value="option" />
+          </datalist>
+        </div>
+        <Button type="submit" variant="outline">Buscar</Button>
+        <Button v-if="city" type="button" variant="ghost" @click="clearCity">Quitar filtro</Button>
+      </form>
+
       <PageCard>
-        <p v-if="!meetups.length" class="py-10 text-center text-muted-foreground">No hay quedadas a la vista. Organiza la primera.</p>
+        <p v-if="!meetups.length" class="py-10 text-center text-muted-foreground">{{ emptyMessage }}</p>
         <ul v-else class="divide-y divide-border pt-2">
           <li v-for="meetup in meetups" :key="meetup.id">
             <Link :href="route('trips.meetups.show', meetup.id)" class="flex justify-between gap-4 py-4">

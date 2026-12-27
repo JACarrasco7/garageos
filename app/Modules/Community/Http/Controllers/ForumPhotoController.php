@@ -14,6 +14,7 @@ class ForumPhotoController extends Controller
     {
         $photoable = $photo->photoable;
         $hidden = $photoable === null
+            || $photo->hidden_at !== null
             || $photoable->hidden_at !== null
             || ($photoable instanceof ForumReply && $photoable->topic?->hidden_at !== null);
 

@@ -272,6 +272,8 @@ beforeEach(function () {
         'city' => 'Huelva',
         'starts_at' => now()->addWeek(),
     ]);
+    Storage::disk('local')->put('forum/quedada.jpg', 'foto');
+    $this->meetupPhoto = $this->meetup->photos()->create(['file_path' => 'forum/quedada.jpg', 'user_id' => $this->owner->id]);
     $this->comment = $this->tripRoute->comments()->create([
         'user_id' => $this->owner->id,
         'body' => 'Comentario de Ana',
@@ -364,6 +366,7 @@ beforeEach(function () {
         'club.destroy' => ['DELETE', route('club.destroy', $this->vehicle)],
         'community.visibility' => ['PUT', route('community.visibility', ['type' => 'topic', 'id' => $this->topic->id])],
         'community.photos.destroy' => ['DELETE', route('community.photos.destroy', $this->forumPhoto)],
+        'community.photos.destroy.meetup' => ['DELETE', route('community.photos.destroy', $this->meetupPhoto)],
         'community.replies.update' => ['PUT', route('community.replies.update', $this->reply)],
         'community.replies.destroy' => ['DELETE', route('community.replies.destroy', $this->reply)],
         'community.comments.destroy' => ['DELETE', route('community.comments.destroy', $this->comment)],
@@ -474,6 +477,7 @@ beforeEach(function () {
         'trips.meetups.update' => ['PUT', route('trips.meetups.update', $this->meetup)],
         'trips.meetups.cancel' => ['POST', route('trips.meetups.cancel', $this->meetup)],
         'trips.meetups.edit' => ['GET', route('trips.meetups.edit', $this->meetup)],
+        'trips.meetups.photos.store' => ['POST', route('trips.meetups.photos.store', $this->meetup)],
         'trips.routes.update' => ['PUT', route('trips.routes.update', $this->tripRoute)],
         'trips.routes.destroy' => ['DELETE', route('trips.routes.destroy', $this->tripRoute)],
         'trips.routes.edit' => ['GET', route('trips.routes.edit', $this->tripRoute)],
@@ -501,6 +505,7 @@ beforeEach(function () {
         'club.show',
         'community.enter',
         'trips.meetups.show',
+        'trips.meetups.ics',
         'marketplace.show-listing',
         'vehicle-import.requests.show',
         'club.like',
@@ -583,6 +588,7 @@ test('lo público a propósito sigue accesible para otro usuario', function () {
         'profile.show' => ['GET', route('profile.show', $this->owner), [200]],
         'club.show' => ['GET', route('club.show', $this->clubCar), [200]],
         'trips.meetups.show' => ['GET', route('trips.meetups.show', $this->meetup), [200]],
+        'trips.meetups.ics' => ['GET', route('trips.meetups.ics', $this->meetup), [200]],
         'marketplace.show-listing' => ['GET', route('marketplace.show-listing', $this->listing), [200]],
         'vehicle-import.requests.show' => ['GET', route('vehicle-import.requests.show', $this->importRequest), [200]],
         'transfers.show' => ['GET', route('transfers.show', $this->transfer->token), [200]],

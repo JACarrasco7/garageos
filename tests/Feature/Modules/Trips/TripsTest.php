@@ -2,13 +2,18 @@
 
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ContentReport;
+use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
+    Storage::fake('local');
     $this->owner = User::factory()->create();
     $this->guest = User::factory()->create();
     $this->route = ['title' => 'Vuelta a la sierra', 'region' => 'Aracena', 'points' => [[37.89, -6.56], [37.87, -6.66], [37.96, -6.75]]];
@@ -222,4 +227,238 @@ test('se filtran las rutas por longitud y etiquetas', function () {
 
     $this->get(route('trips.routes.index', ['length' => 'invalida']))->assertSessionHasErrors('length');
     $this->get(route('trips.routes.index', ['tags' => ['inventada']]))->assertSessionHasErrors('tags.0');
+});
+
+test('el calendario de una quedada se descarga en ics con su zona horaria y no en canceladas', function () {
+    actingAs($this->owner)->post(route('trips.meetups.store'), [
+        ...$this->meetup,
+        'title' => 'Desayuno, ruta; y más',
+        'starts_at' => now()->addDays(10)->setTime(9, 30)->format('Y-m-d H:i'),
+    ])->assertSessionHasNoErrors();
+    $meetup = Meetup::sole();
+
+    $response = actingAs($this->guest)->get(route('trips.meetups.ics', $meetup))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/calendar; charset=utf-8');
+    expect((string) $response->headers->get('Content-Disposition'))
+        ->toContain('attachment')
+        ->toContain('desayuno-ruta-y-mas.ics');
+
+    expect($response->getContent())
+        ->toContain("BEGIN:VCALENDAR\r\n")
+        ->toContain('BEGIN:VTIMEZONE')
+        ->toContain('TZID:Europe/Madrid')
+        ->toContain('BEGIN:VEVENT')
+        ->toContain('UID:meetup-'.$meetup->id.'@garageos')
+        ->toContain('DTSTART;TZID=Europe/Madrid:'.$meetup->starts_at->format('Ymd\THis'))
+        ->toContain('SUMMARY:Desayuno\, ruta\; y más')
+        ->toContain('LOCATION:Plaza Alta\, Aracena')
+        ->toContain('URL:'.route('trips.meetups.show', $meetup))
+        ->toContain("END:VCALENDAR\r\n");
+
+    auth()->logout();
+    $this->get(route('trips.meetups.ics', $meetup))->assertRedirect(route('login'));
+
+    actingAs($this->owner)->post(route('trips.meetups.cancel', $meetup))->assertSessionHas('success');
+    actingAs($this->guest)->get(route('trips.meetups.ics', $meetup))->assertNotFound();
+
+    $hidden = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Oculta', 'starts_at' => now()->addDays(5),
+    ]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+    actingAs($this->guest)->get(route('trips.meetups.ics', $hidden))->assertNotFound();
+
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    actingAs($moderator)->get(route('trips.meetups.ics', $hidden))->assertOk();
+});
+
+test('las quedadas se filtran por ciudad y tienen pestaña de pasadas', function () {
+    $base = ['description' => 'Salida', 'place' => 'Plaza', 'max_attendees' => null, 'user_id' => $this->owner->id];
+    Meetup::create([...$base, 'title' => 'Próxima en Huelva', 'city' => 'Huelva', 'starts_at' => now()->addDays(3)]);
+    Meetup::create([...$base, 'title' => 'Próxima en Aracena', 'city' => 'Aracena', 'starts_at' => now()->addDays(5)]);
+    $past = Meetup::create([...$base, 'title' => 'Pasada en Huelva', 'city' => 'Huelva', 'starts_at' => now()->subDays(2)]);
+    Meetup::create([...$base, 'title' => 'Cancelada', 'city' => 'Huelva', 'starts_at' => now()->addDays(7), 'cancelled_at' => now()]);
+    $hidden = Meetup::create([...$base, 'title' => 'Oculta', 'city' => 'Huelva', 'starts_at' => now()->addDays(8)]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+
+    actingAs($this->guest);
+
+    $this->get(route('trips.meetups.index'))->assertInertia(fn ($page) => $page
+        ->where('tab', 'upcoming')
+        ->where('city', null)
+        ->has('meetups', 2)
+        ->where('meetups.0.title', 'Próxima en Huelva')
+        ->where('meetups.1.title', 'Próxima en Aracena')
+        ->where('cityOptions', ['Aracena', 'Huelva']));
+
+    $this->get(route('trips.meetups.index', ['city' => 'huelva']))->assertInertia(fn ($page) => $page
+        ->where('city', 'huelva')
+        ->has('meetups', 1)
+        ->where('meetups.0.title', 'Próxima en Huelva'));
+
+    $this->get(route('trips.meetups.index', ['city' => 'Arac']))->assertInertia(fn ($page) => $page
+        ->has('meetups', 1)
+        ->where('meetups.0.title', 'Próxima en Aracena'));
+
+    $this->get(route('trips.meetups.index', ['tab' => 'past']))->assertInertia(fn ($page) => $page
+        ->where('tab', 'past')
+        ->has('meetups', 1)
+        ->where('meetups.0.title', 'Pasada en Huelva'));
+
+    $this->get(route('trips.meetups.index', ['tab' => 'past', 'city' => 'Huelva']))->assertInertia(fn ($page) => $page
+        ->has('meetups', 1)
+        ->where('meetups.0.id', $past->id));
+
+    $this->get(route('trips.meetups.index', ['tab' => 'past', 'city' => 'Aracena']))->assertInertia(fn ($page) => $page->has('meetups', 0));
+
+    $this->get(route('trips.meetups.index', ['tab' => 'otra']))->assertSessionHasErrors('tab');
+    $this->get(route('trips.meetups.index', ['city' => ['Huelva']]))->assertSessionHasErrors('city');
+});
+
+test('solo los que fueron suben hasta tres fotos cada uno en una quedada pasada', function () {
+    $past = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Quedada pasada', 'city' => 'Huelva',
+        'starts_at' => now()->subDay(),
+    ]);
+    $past->attendees()->attach([$this->owner->id, $this->guest->id]);
+    $intruder = User::factory()->create();
+
+    $this->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertRedirect(route('login'));
+
+    actingAs($intruder)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertForbidden();
+
+    $future = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Futura', 'city' => 'Huelva', 'starts_at' => now()->addDay(),
+    ]);
+    $future->attendees()->attach($this->owner->id);
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $future), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertForbidden();
+
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
+    ])->assertSessionHasNoErrors();
+    expect($past->photos()->count())->toBe(2)
+        ->and($past->photos()->where('user_id', $this->guest->id)->count())->toBe(2);
+    Storage::disk('local')->assertExists(ForumPhoto::first()->file_path);
+
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('c.png')],
+    ])->assertSessionHasNoErrors();
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('d.jpg')],
+    ])->assertSessionHasErrors('photos');
+    expect($past->photos()->where('user_id', $this->guest->id)->count())->toBe(3);
+
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('e.jpg')],
+    ])->assertSessionHasNoErrors();
+    expect($past->photos()->count())->toBe(4);
+
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => array_fill(0, 4, UploadedFile::fake()->image('x.jpg')),
+    ])->assertSessionHasErrors('photos');
+    expect($past->photos()->count())->toBe(4);
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $past))->assertInertia(fn ($page) => $page
+        ->where('meetup.past', true)
+        ->where('meetup.canUploadPhotos', true)
+        ->where('meetup.photosLeft', 0)
+        ->where('meetup.photoLimit', 3)
+        ->has('meetup.photos', 4)
+        ->where('meetup.photos.0.mine', true)
+        ->where('meetup.photos.3.mine', false));
+
+    actingAs($intruder)->get(route('trips.meetups.show', $past))->assertInertia(fn ($page) => $page
+        ->where('meetup.canUploadPhotos', false)
+        ->has('meetup.photos', 4));
+
+    $past->forceFill(['cancelled_at' => now()])->save();
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('f.jpg')],
+    ])->assertForbidden();
+
+    $hidden = Meetup::create([
+        ...$this->meetup, 'user_id' => $intruder->id, 'title' => 'Oculta', 'city' => 'Huelva', 'starts_at' => now()->subDay(),
+    ]);
+    $hidden->attendees()->attach($intruder->id);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+    actingAs($intruder)->post(route('trips.meetups.photos.store', $hidden), [
+        'photos' => [UploadedFile::fake()->image('g.jpg')],
+    ])->assertNotFound();
+});
+
+test('las fotos de una quedada se denuncian, moderan y no las borra cualquiera', function () {
+    $past = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Quedada con fotos', 'city' => 'Huelva',
+        'starts_at' => now()->subDay(),
+    ]);
+    $past->attendees()->attach([$this->owner->id, $this->guest->id]);
+    $viewer = User::factory()->create();
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertSessionHasNoErrors();
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('b.jpg')],
+    ])->assertSessionHasNoErrors();
+    [$guestPhoto, $ownerPhoto] = ForumPhoto::orderBy('id')->get()->all();
+
+    actingAs($viewer)->post(route('community.reports.store'), [
+        'type' => 'photo', 'id' => $guestPhoto->id, 'reason' => 'No corresponde',
+    ])->assertSessionHasNoErrors();
+    actingAs($viewer)->post(route('community.reports.store'), [
+        'type' => 'photo', 'id' => $guestPhoto->id, 'reason' => 'Otra vez',
+    ]);
+    expect(ContentReport::where('reportable_type', ForumPhoto::class)->count())->toBe(1);
+
+    actingAs($this->owner)->get(route('community.reports.index'))->assertForbidden();
+    actingAs($this->owner)->put(route('community.visibility', ['type' => 'photo', 'id' => $guestPhoto->id]), ['hidden' => true])
+        ->assertForbidden();
+
+    actingAs($moderator)->get(route('community.reports.index'))->assertInertia(fn ($page) => $page
+        ->has('reports', 1)
+        ->where('reports.0.type', 'photo')
+        ->where('reports.0.title', 'Foto en la quedada Quedada con fotos')
+        ->where('reports.0.body', null)
+        ->where('reports.0.author', $this->guest->name)
+        ->where('reports.0.url', route('community.photos.show', $guestPhoto)));
+
+    actingAs($moderator)->put(route('community.visibility', ['type' => 'photo', 'id' => $guestPhoto->id]), ['hidden' => true])
+        ->assertSessionHas('success', 'Oculto para todos.');
+    expect($guestPhoto->fresh()->hidden_at)->not->toBeNull()
+        ->and(ContentReport::whereNull('resolved_at')->count())->toBe(0);
+
+    actingAs($viewer)->get(route('community.photos.show', $guestPhoto))->assertNotFound();
+    actingAs($moderator)->get(route('community.photos.show', $guestPhoto))->assertOk();
+    actingAs($viewer)->get(route('trips.meetups.show', $past))->assertInertia(fn ($page) => $page->has('meetup.photos', 1));
+    actingAs($moderator)->get(route('trips.meetups.show', $past))->assertInertia(fn ($page) => $page
+        ->has('meetup.photos', 2)
+        ->where('meetup.photos.0.hidden', true));
+
+    actingAs($viewer)->post(route('community.reports.store'), [
+        'type' => 'photo', 'id' => $guestPhoto->id, 'reason' => 'Otra',
+    ])->assertNotFound();
+
+    actingAs($moderator)->put(route('community.visibility', ['type' => 'photo', 'id' => $guestPhoto->id]), ['hidden' => false]);
+    actingAs($viewer)->get(route('trips.meetups.show', $past))->assertInertia(fn ($page) => $page
+        ->has('meetup.photos', 2)
+        ->where('meetup.photos.0.mine', false));
+
+    actingAs($viewer)->delete(route('community.photos.destroy', $guestPhoto))->assertForbidden();
+    actingAs($this->guest)->delete(route('community.photos.destroy', $ownerPhoto))->assertForbidden();
+
+    $path = $guestPhoto->file_path;
+    actingAs($this->guest)->delete(route('community.photos.destroy', $guestPhoto))->assertSessionHasNoErrors();
+    expect(ForumPhoto::find($guestPhoto->id))->toBeNull()
+        ->and(ContentReport::where('reportable_type', ForumPhoto::class)->count())->toBe(0);
+    Storage::disk('local')->assertMissing($path);
+
+    actingAs($this->owner)->delete(route('community.photos.destroy', $ownerPhoto))->assertSessionHasNoErrors();
+    expect(ForumPhoto::count())->toBe(0);
 });

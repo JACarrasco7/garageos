@@ -33,7 +33,9 @@ class DeleteAccountAction
         $issuePhotoPaths = VehicleIssue::whereIn('vehicle_id', $vehicleIds)->pluck('photo_path')->filter()->all();
         $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
         // El texto de las conversaciones se queda, sin nombre; las fotos que subió, no.
-        $forumPhotos = ForumPhoto::whereHasMorph('photoable', [ForumTopic::class, ForumReply::class], fn ($q) => $q->where('user_id', $user->id))->get();
+        $forumPhotos = ForumPhoto::where('user_id', $user->id)
+            ->orWhereHasMorph('photoable', [ForumTopic::class, ForumReply::class], fn ($q) => $q->where('user_id', $user->id))
+            ->get();
         $exportFiles = $this->exportFilesFor($user->id);
 
         DB::transaction(function () use ($user, $vehicleIds) {
