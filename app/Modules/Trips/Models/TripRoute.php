@@ -4,6 +4,7 @@ namespace App\Modules\Trips\Models;
 
 use App\Modules\Community\Models\Concerns\HasComments;
 use App\Modules\Community\Models\Concerns\Moderated;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -17,11 +18,29 @@ class TripRoute extends Model
 
     public const MAX_POINTS = 25;
 
+    public const TAGS = ['curvas', 'miradores', 'buen firme', 'dónde comer', 'puerto de montaña', 'costa'];
+
+    public const LENGTH_UNDER_50 = 'under-50';
+
+    public const LENGTH_50_TO_150 = '50-150';
+
+    public const LENGTH_OVER_150 = 'over-150';
+
+    public const SHORT_LIMIT_KM = 50;
+
+    public const MEDIUM_LIMIT_KM = 150;
+
+    public const LENGTH_FILTERS = [
+        self::LENGTH_UNDER_50 => 'Menos de 50 km',
+        self::LENGTH_50_TO_150 => 'De 50 a 150 km',
+        self::LENGTH_OVER_150 => 'Más de 150 km',
+    ];
+
     private const EARTH_RADIUS_KM = 6371;
 
-    protected $fillable = ['user_id', 'title', 'description', 'region', 'points', 'distance_km'];
+    protected $fillable = ['user_id', 'title', 'description', 'region', 'points', 'distance_km', 'tags'];
 
-    protected $casts = ['points' => 'array', 'distance_km' => 'float', 'hidden_at' => 'datetime'];
+    protected $casts = ['points' => 'array', 'distance_km' => 'float', 'tags' => 'array', 'hidden_at' => 'datetime'];
 
     public function marks(): HasMany
     {
@@ -31,6 +50,28 @@ class TripRoute extends Model
     public function recommendations(): HasMany
     {
         return $this->marks()->where('kind', TripRouteMark::RECOMMENDED);
+    }
+
+    public function scopeOfLength(Builder $query, ?string $length): Builder
+    {
+        return match ($length) {
+            self::LENGTH_UNDER_50 => $query->where('distance_km', '<', self::SHORT_LIMIT_KM),
+            self::LENGTH_50_TO_150 => $query->whereBetween('distance_km', [self::SHORT_LIMIT_KM, self::MEDIUM_LIMIT_KM]),
+            self::LENGTH_OVER_150 => $query->where('distance_km', '>', self::MEDIUM_LIMIT_KM),
+            default => $query,
+        };
+    }
+
+    /**
+     * @param  array<int, string>  $tags
+     */
+    public function scopeWithTags(Builder $query, array $tags): Builder
+    {
+        foreach ($tags as $tag) {
+            $query->whereJsonContains('tags', $tag);
+        }
+
+        return $query;
     }
 
     /**

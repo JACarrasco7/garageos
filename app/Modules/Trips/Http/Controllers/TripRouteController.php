@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Models\TripRouteMark;
+use App\Modules\Trips\Support\GpxExporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -20,7 +22,15 @@ class TripRouteController extends Controller
 
     public function index(Request $request): Response
     {
-        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'length' => ['nullable', Rule::in(array_keys(TripRoute::LENGTH_FILTERS))],
+            'tags' => ['nullable', 'array'],
+            'tags.*' => ['string', Rule::in(TripRoute::TAGS)],
+        ]);
+        $search = $filters['search'] ?? null;
+        $length = $filters['length'] ?? null;
+        $tags = array_values(array_unique($filters['tags'] ?? []));
         $onlySaved = $request->boolean('saved');
         $like = '%'.mb_strtolower((string) $search).'%';
 
@@ -32,6 +42,8 @@ class TripRouteController extends Controller
                     ->where('user_id', $request->user()->id)->where('kind', TripRouteMark::SAVED)))
                 ->when($search, fn ($query) => $query->where(fn ($q) => $q
                     ->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(region) LIKE ?', [$like])))
+                ->when($length, fn ($query) => $query->ofLength($length))
+                ->when($tags, fn ($query) => $query->withTags($tags))
                 ->orderByDesc('recommendations_count')
                 ->latest()
                 ->limit(200)
@@ -39,6 +51,10 @@ class TripRouteController extends Controller
                 ->map(fn (TripRoute $route) => $this->present($route)),
             'search' => $search,
             'onlySaved' => $onlySaved,
+            'length' => $length,
+            'tags' => $tags,
+            'tagOptions' => TripRoute::TAGS,
+            'lengthOptions' => TripRoute::LENGTH_FILTERS,
         ]);
     }
 
@@ -68,6 +84,17 @@ class TripRouteController extends Controller
         ]);
     }
 
+    public function gpx(TripRoute $route): HttpResponse
+    {
+        abort_if($route->hidden_at, 404);
+
+        return response(GpxExporter::forRoute($route), 200, [
+            'Content-Type' => 'application/gpx+xml; charset=utf-8',
+            'Content-Disposition' => 'attachment; filename="'.GpxExporter::filename($route).'"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     /**
      * Pone o quita la marca del usuario.
      */
@@ -86,14 +113,20 @@ class TripRouteController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Trips/RouteForm');
+        return Inertia::render('Trips/RouteForm', ['tagOptions' => TripRoute::TAGS]);
     }
 
     public function edit(TripRoute $route): Response
     {
         Gate::authorize('update-content', $route);
 
-        return Inertia::render('Trips/RouteForm', ['trip' => $route->only(['id', 'title', 'description', 'region', 'points'])]);
+        return Inertia::render('Trips/RouteForm', [
+            'trip' => [
+                ...$route->only(['id', 'title', 'description', 'region', 'points']),
+                'tags' => $route->tags ?? [],
+            ],
+            'tagOptions' => TripRoute::TAGS,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -123,7 +156,7 @@ class TripRouteController extends Controller
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'region' => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -131,16 +164,26 @@ class TripRouteController extends Controller
             'points.*' => ['required', 'array', 'list', 'size:2'],
             'points.*.0' => ['required', 'numeric', 'between:-90,90'],
             'points.*.1' => ['required', 'numeric', 'between:-180,180'],
+            'tags' => ['nullable', 'array', 'max:'.count(TripRoute::TAGS)],
+            'tags.*' => ['string', 'distinct', Rule::in(TripRoute::TAGS)],
         ], [
             'points.*' => 'Marca entre 2 y '.TripRoute::MAX_POINTS.' puntos en el mapa.',
             'points.min' => 'Marca al menos dos puntos en el mapa.',
+            'tags.*' => 'Esa etiqueta no existe.',
         ]);
+
+        if (array_key_exists('tags', $data)) {
+            $data['tags'] = array_values($data['tags'] ?? []);
+        }
+
+        return $data;
     }
 
     private function present(TripRoute $route): array
     {
         return [
             ...$route->only(['id', 'title', 'region', 'points', 'distance_km']),
+            'tags' => $route->tags ?? [],
             // El nombre solo lo ve quien tiene cuenta.
             'author' => auth()->check() ? $route->authorName() : null,
             'author_id' => auth()->check() ? $route->user_id : null,

@@ -42,12 +42,18 @@ onMounted(() => {
   }).addTo(map)
   layer = L.layerGroup().addTo(map)
   draw()
-  if (props.points.length) map.fitBounds(L.latLngBounds(props.points), { padding: [30, 30], maxZoom: 14 })
+  fit()
   if (props.editable) map.on('click', (event: any) => emit('add', [round(event.latlng.lat), round(event.latlng.lng)]))
 })
 
+const fit = () => {
+  if (!map || !props.points.length) return
+  map.fitBounds(L.latLngBounds(props.points), { padding: [30, 30], maxZoom: 14 })
+}
+
 watch(() => props.points, draw, { deep: true })
 onBeforeUnmount(() => map?.remove())
+defineExpose({ fit })
 </script>
 
 <template>

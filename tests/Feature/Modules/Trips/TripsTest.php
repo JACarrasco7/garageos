@@ -95,3 +95,131 @@ test('solo se comparte una ruta que no está oculta', function () {
     actingAs($moderator)->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
         ->where('trip.shareable', false));
 });
+
+test('el GPX de una ruta visible se descarga con o sin sesión y nunca si está oculta', function () {
+    $trip = TripRoute::create([
+        ...$this->route,
+        'title' => 'Sierra & río',
+        'description' => 'Curvas <buenas>',
+        'user_id' => $this->owner->id,
+    ]);
+
+    $response = $this->get(route('trips.routes.gpx', $trip))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/gpx+xml; charset=utf-8');
+    expect((string) $response->headers->get('Content-Disposition'))
+        ->toContain('attachment')
+        ->toContain('sierra-rio.gpx');
+
+    $dom = new DOMDocument;
+    expect($dom->loadXML($response->getContent()))->toBeTrue();
+    $xpath = new DOMXPath($dom);
+    $xpath->registerNamespace('g', 'http://www.topografix.com/GPX/1/1');
+    expect($xpath->query('//g:trkpt'))->toHaveCount(3)
+        ->and($xpath->evaluate('string(//g:metadata/g:name)'))->toBe('Sierra & río')
+        ->and($xpath->evaluate('string(//g:metadata/g:desc)'))->toBe('Curvas <buenas>')
+        ->and($xpath->evaluate('string(//g:trkpt[1]/@lat)'))->toBe('37.8900000')
+        ->and($xpath->evaluate('string(//g:trkpt[3]/@lon)'))->toBe('-6.7500000');
+
+    actingAs($this->guest);
+    $this->get(route('trips.routes.gpx', $trip))->assertOk();
+
+    $trip->forceFill(['hidden_at' => now()])->save();
+    $this->get(route('trips.routes.gpx', $trip))->assertNotFound();
+
+    actingAs($this->owner);
+    $this->get(route('trips.routes.gpx', $trip))->assertNotFound();
+
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    actingAs($moderator)->get(route('trips.routes.gpx', $trip))->assertNotFound();
+});
+
+test('las etiquetas de una ruta son una lista cerrada y se guardan', function () {
+    actingAs($this->owner)
+        ->post(route('trips.routes.store'), [...$this->route, 'tags' => ['curvas', 'inventada']])
+        ->assertSessionHasErrors('tags.1');
+    expect(TripRoute::count())->toBe(0);
+
+    actingAs($this->owner)
+        ->post(route('trips.routes.store'), [...$this->route, 'tags' => 'curvas'])
+        ->assertSessionHasErrors('tags');
+
+    actingAs($this->owner)
+        ->post(route('trips.routes.store'), [...$this->route, 'tags' => ['curvas', 'costa']])
+        ->assertSessionHasNoErrors();
+    $trip = TripRoute::sole();
+
+    expect($trip->tags)->toBe(['curvas', 'costa']);
+    $this->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page->where('trip.tags', ['curvas', 'costa']));
+    $this->get(route('trips.routes.edit', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.tags', ['curvas', 'costa'])
+        ->where('tagOptions', TripRoute::TAGS));
+
+    actingAs($this->owner)
+        ->put(route('trips.routes.update', $trip), [...$this->route, 'tags' => ['miradores', 'falsa']])
+        ->assertSessionHasErrors('tags.1');
+    expect($trip->fresh()->tags)->toBe(['curvas', 'costa']);
+});
+
+test('se filtran las rutas por longitud y etiquetas', function () {
+    TripRoute::create([
+        ...$this->route,
+        'title' => 'Corta',
+        'points' => [[37.89, -6.56], [37.90, -6.56]],
+        'tags' => ['costa'],
+        'user_id' => $this->owner->id,
+    ]);
+    TripRoute::create([
+        ...$this->route,
+        'title' => 'Media',
+        'points' => [[37.0, -6.5], [37.9, -6.5]],
+        'tags' => ['curvas', 'miradores'],
+        'user_id' => $this->owner->id,
+    ]);
+    TripRoute::create([
+        ...$this->route,
+        'title' => 'Larga',
+        'points' => [[36.0, -6.5], [38.0, -6.5]],
+        'tags' => ['puerto de montaña'],
+        'user_id' => $this->owner->id,
+    ]);
+    $hidden = TripRoute::create([
+        ...$this->route,
+        'title' => 'Oculta',
+        'points' => [[37.89, -6.56], [37.90, -6.56]],
+        'tags' => ['costa'],
+        'user_id' => $this->owner->id,
+    ]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+
+    actingAs($this->guest);
+
+    $this->get(route('trips.routes.index', ['length' => TripRoute::LENGTH_UNDER_50]))
+        ->assertInertia(fn ($page) => $page
+            ->has('routes', 1)
+            ->where('routes.0.title', 'Corta')
+            ->where('routes.0.tags', ['costa'])
+            ->where('length', TripRoute::LENGTH_UNDER_50)
+            ->where('tagOptions', TripRoute::TAGS));
+
+    $this->get(route('trips.routes.index', ['length' => TripRoute::LENGTH_50_TO_150]))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.title', 'Media'));
+
+    $this->get(route('trips.routes.index', ['length' => TripRoute::LENGTH_OVER_150]))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.title', 'Larga'));
+
+    $this->get(route('trips.routes.index', ['tags' => ['curvas']]))
+        ->assertInertia(fn ($page) => $page
+            ->has('routes', 1)
+            ->where('routes.0.title', 'Media')
+            ->where('tags', ['curvas']));
+
+    $this->get(route('trips.routes.index', ['tags' => ['curvas', 'miradores']]))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.title', 'Media'));
+
+    $this->get(route('trips.routes.index', ['tags' => ['curvas', 'costa']]))
+        ->assertInertia(fn ($page) => $page->has('routes', 0));
+
+    $this->get(route('trips.routes.index', ['length' => 'invalida']))->assertSessionHasErrors('length');
+    $this->get(route('trips.routes.index', ['tags' => ['inventada']]))->assertSessionHasErrors('tags.0');
+});

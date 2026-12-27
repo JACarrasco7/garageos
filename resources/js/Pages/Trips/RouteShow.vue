@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { Bookmark, ThumbsUp } from 'lucide-vue-next'
+import { Bookmark, Download, ThumbsUp } from 'lucide-vue-next'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
@@ -9,6 +9,7 @@ import CommentSection from '@/Components/CommentSection.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
+import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { googleMapsUrl } from '@/lib/trips'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -22,6 +23,7 @@ const props = defineProps<{
     region: string
     points: [number, number][]
     distance_km: number
+    tags: string[]
     author: string | null
     author_id: number | null
     recommendations: number
@@ -74,9 +76,15 @@ const remove = async () => {
             {{ trip.region }} · unos {{ Math.round(trip.distance_km) }} km en línea recta entre puntos, algo más por carretera<template v-if="trip.author"> · <Link v-if="trip.author_id" :href="route('profile.show', trip.author_id)" class="underline">{{ trip.author }}</Link><template v-else>{{ trip.author }}</template></template>
             <template v-if="trip.recommendations"> · {{ trip.recommendations === 1 ? 'La recomienda 1 persona' : `La recomiendan ${trip.recommendations} personas` }}</template>
           </p>
+          <div v-if="trip.tags.length" class="flex flex-wrap gap-1.5">
+            <Badge v-for="tag in trip.tags" :key="tag" variant="secondary">{{ tag }}</Badge>
+          </div>
           <p v-if="trip.description" class="whitespace-pre-line break-words leading-relaxed">{{ trip.description }}</p>
           <div class="flex flex-wrap items-center gap-3">
             <Button as-child size="sm"><a :href="googleMapsUrl(trip.points)" target="_blank" rel="noopener">Abrir en Google Maps</a></Button>
+            <Button v-if="trip.shareable" as-child size="sm" variant="outline">
+              <a :href="route('trips.routes.gpx', trip.id)" download><Download class="h-4 w-4" /> Descargar GPX</a>
+            </Button>
             <ShareButtons v-if="trip.shareable" :url="route('trips.routes.show', trip.id)" :title="trip.title" />
             <template v-if="loggedIn">
               <Button size="sm" :variant="trip.saved ? 'default' : 'outline'" :aria-pressed="trip.saved" @click="mark('saved')">
