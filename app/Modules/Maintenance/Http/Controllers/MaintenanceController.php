@@ -11,7 +11,6 @@ use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
-use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Support\IssueJobDraft;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
@@ -81,7 +80,7 @@ class MaintenanceController extends Controller
 
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $vehicle,
-            'workshops' => $this->workshops(),
+            'workshop' => null,
             'issues' => $this->issueOptions($vehicle),
             'initial' => IssueJobDraft::forVehicle($vehicle, $asked['issue'] ?? null),
         ]);
@@ -117,10 +116,11 @@ class MaintenanceController extends Controller
         $this->authorize('update', $entry->vehicle->garage);
 
         $issue = VehicleIssue::where('maintenance_entry_id', $entry->id)->first();
+        $entry->loadMissing('workshop');
 
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $entry->vehicle,
-            'workshops' => $this->workshops(),
+            'workshop' => $entry->workshop?->only(['id', 'name', 'city']),
             'issues' => $this->issueOptions($entry->vehicle, $issue?->id),
             'entry' => [
                 ...$entry->only(['id', 'type', 'title', 'description', 'km_at_service', 'cost', 'notes', 'workshop_id']),
@@ -146,11 +146,6 @@ class MaintenanceController extends Controller
         $action->execute($entry);
 
         return $this->toList($entry->vehicle)->with('success', 'Mantenimiento borrado.');
-    }
-
-    private function workshops(): Collection
-    {
-        return Workshop::where('is_verified', true)->orderBy('name')->limit(500)->get(['id', 'name', 'city']);
     }
 
     /**

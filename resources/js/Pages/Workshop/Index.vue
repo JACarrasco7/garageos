@@ -36,6 +36,7 @@ const props = defineProps<{
   services: string[]
   brands: string[]
   places: Place[]
+  placesTruncated: boolean
 }>()
 
 const form = reactive({
@@ -198,6 +199,9 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
       </form>
 
       <WorkshopMap v-if="places.length" :places="places" linked />
+      <p v-if="placesTruncated" class="text-sm text-muted-foreground" role="status">
+        El mapa solo muestra los primeros {{ places.length }} talleres. Afina la búsqueda para verlos todos.
+      </p>
 
       <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">
         {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}

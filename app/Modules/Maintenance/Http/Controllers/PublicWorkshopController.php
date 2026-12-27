@@ -4,16 +4,19 @@ namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Http\Requests\SaveWorkshopReviewRequest;
+use App\Modules\Maintenance\Http\Requests\SearchWorkshopPickerRequest;
 use App\Modules\Maintenance\Http\Requests\SearchWorkshopRequest;
 use App\Modules\Maintenance\Http\Requests\ShowWorkshopRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Modules\Maintenance\Support\WorkshopFilterOptions;
+use App\Modules\Maintenance\Support\WorkshopPicker;
 use App\Modules\Maintenance\Support\WorkshopSearch;
 use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,13 +26,22 @@ class PublicWorkshopController extends Controller
     {
         $criteria = $request->criteria();
         $search = new WorkshopSearch($criteria);
+        $places = $search->places();
 
         return Inertia::render('Workshop/Index', [
             // El mapa enseña todos los que salen en la búsqueda, no solo los de esta página.
-            'places' => $search->places(),
+            'places' => $places['items'],
+            'placesTruncated' => $places['truncated'],
             'workshops' => $search->workshops(),
             'filters' => $criteria,
-            ...$this->filterOptions(),
+            ...WorkshopFilterOptions::all(),
+        ]);
+    }
+
+    public function search(SearchWorkshopPickerRequest $request, WorkshopPicker $picker): JsonResponse
+    {
+        return response()->json([
+            'workshops' => $picker->search($request->validated('q')),
         ]);
     }
 
@@ -129,27 +141,6 @@ class PublicWorkshopController extends Controller
             ->distinct()
             ->pluck('garages.user_id')
             ->map(fn ($id) => (int) $id)
-            ->all();
-    }
-
-    private function filterOptions(): array
-    {
-        $rows = Workshop::where('is_verified', true)->get(['services', 'brands']);
-
-        return [
-            'services' => $this->distinctValues($rows->flatMap(fn (Workshop $workshop) => $workshop->services ?? [])),
-            'brands' => $this->distinctValues($rows->flatMap(fn (Workshop $workshop) => $workshop->brands ?? [])),
-        ];
-    }
-
-    private function distinctValues(Collection $values): array
-    {
-        return $values
-            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
-            ->map(fn (string $value) => trim($value))
-            ->unique(fn (string $value) => mb_strtolower($value))
-            ->sortBy(fn (string $value) => mb_strtolower($value))
-            ->values()
             ->all();
     }
 

@@ -57,7 +57,12 @@ class WorkshopSearch
             ->through(fn (Workshop $workshop) => $this->present($workshop));
     }
 
-    public function places(): Collection
+    /**
+     * Puntos para el mapa, como mucho PLACES_LIMIT. Si hay más, se avisa con truncated.
+     *
+     * @return array{items: Collection, truncated: bool}
+     */
+    public function places(): array
     {
         $query = $this->filtered()
             ->whereNotNull('lat')
@@ -68,15 +73,27 @@ class WorkshopSearch
         $lng = $this->criteria['lng'];
 
         if ($lat !== null && $lng !== null && $this->criteria['distance'] !== null) {
-            return $query->get()
+            $matches = $query->get()
                 ->map(fn (Workshop $workshop) => $this->withDistance($workshop, $lat, $lng))
                 ->filter(fn (Workshop $workshop) => $workshop->distance_km !== null && $workshop->distance_km <= $this->criteria['distance'])
-                ->take(self::PLACES_LIMIT)
-                ->map(fn (Workshop $workshop) => $this->place($workshop))
                 ->values();
+
+            return [
+                'items' => $matches->take(self::PLACES_LIMIT)
+                    ->map(fn (Workshop $workshop) => $this->place($workshop))
+                    ->values(),
+                'truncated' => $matches->count() > self::PLACES_LIMIT,
+            ];
         }
 
-        return $query->limit(self::PLACES_LIMIT)->get()->map(fn (Workshop $workshop) => $this->place($workshop))->values();
+        $rows = $query->limit(self::PLACES_LIMIT + 1)->get();
+
+        return [
+            'items' => $rows->take(self::PLACES_LIMIT)
+                ->map(fn (Workshop $workshop) => $this->place($workshop))
+                ->values(),
+            'truncated' => $rows->count() > self::PLACES_LIMIT,
+        ];
     }
 
     private function filtered(): Builder

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
 import RedactImage from '@/Components/RedactImage.vue'
 import { Button } from '@/Components/ui/button'
@@ -8,6 +8,8 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, today } from '@/lib/format'
+
+type WorkshopOption = { id: number; name: string; city: string | null }
 
 const props = defineProps<{
   vehicle: { id: number; current_km: number }
@@ -25,7 +27,7 @@ const props = defineProps<{
     issue_id?: number | null
     photos: number[]
   }
-  workshops?: { id: number; name: string; city: string | null }[]
+  workshop?: WorkshopOption | null
   issues?: { id: number; title: string; reported_date: string }[]
   initial?: {
     type?: string
@@ -86,6 +88,66 @@ const shownTypes = computed(() => (allTypes.value ? Object.keys(maintenanceTypes
 
 const essential = ['type', 'service_date', 'km_at_service', 'invoice', 'cost']
 const more = ref(Boolean(props.entry))
+
+const selectedWorkshop = ref<WorkshopOption | null>(props.workshop ?? null)
+const workshopQuery = ref('')
+const workshopResults = ref<WorkshopOption[]>([])
+const workshopSearching = ref(false)
+const workshopSearched = ref(false)
+const workshopError = ref('')
+let workshopTimer: ReturnType<typeof setTimeout> | undefined
+let workshopRequest = 0
+
+const searchWorkshops = async (term: string) => {
+  const request = ++workshopRequest
+  workshopSearching.value = true
+  workshopError.value = ''
+  try {
+    const response = await fetch(route('workshops.search', { q: term }), {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+    if (!response.ok) throw new Error(`Error ${response.status}`)
+    const data = await response.json()
+    if (request !== workshopRequest) return
+    workshopResults.value = data.workshops ?? []
+    workshopSearched.value = true
+  } catch {
+    if (request !== workshopRequest) return
+    workshopResults.value = []
+    workshopSearched.value = true
+    workshopError.value = 'No se pudo buscar el taller. Inténtalo de nuevo.'
+  } finally {
+    if (request === workshopRequest) workshopSearching.value = false
+  }
+}
+
+watch(workshopQuery, (value) => {
+  clearTimeout(workshopTimer)
+  const term = value.trim()
+  if (!term) {
+    workshopRequest++
+    workshopResults.value = []
+    workshopSearched.value = false
+    workshopSearching.value = false
+    workshopError.value = ''
+    return
+  }
+  workshopTimer = setTimeout(() => searchWorkshops(term), 300)
+})
+
+onBeforeUnmount(() => clearTimeout(workshopTimer))
+
+const chooseWorkshop = (workshop: WorkshopOption) => {
+  selectedWorkshop.value = workshop
+  form.workshop_id = workshop.id
+  workshopQuery.value = ''
+}
+
+const clearWorkshop = () => {
+  selectedWorkshop.value = null
+  form.workshop_id = null
+}
 
 const submit = () => {
   form.title ||= suggestedTitle.value ?? ''
@@ -222,14 +284,40 @@ const submit = () => {
       </ul>
     </div>
 
-    <div v-if="workshops?.length" class="space-y-2">
-      <Label for="workshop">Taller</Label>
-      <select id="workshop" v-model="form.workshop_id" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
-        <option :value="null">No está en la lista o lo hice yo</option>
-        <option v-for="workshop in workshops" :key="workshop.id" :value="workshop.id">
-          {{ workshop.name }}{{ workshop.city ? ` · ${workshop.city}` : '' }}
-        </option>
-      </select>
+    <div class="space-y-2">
+      <Label for="workshop-search">Taller (opcional)</Label>
+      <div v-if="selectedWorkshop" class="flex items-center justify-between gap-3 rounded-md border border-input bg-card px-3 py-2 text-sm">
+        <span>
+          <span class="block font-medium">{{ selectedWorkshop.name }}</span>
+          <span v-if="selectedWorkshop.city" class="text-muted-foreground">{{ selectedWorkshop.city }}</span>
+        </span>
+        <Button type="button" variant="ghost" size="sm" @click="clearWorkshop">Quitar</Button>
+      </div>
+      <template v-else>
+        <Input
+          id="workshop-search"
+          v-model="workshopQuery"
+          type="search"
+          autocomplete="off"
+          maxlength="100"
+          placeholder="Escribe el nombre o la ciudad"
+        />
+        <p class="text-xs text-muted-foreground" aria-live="polite">
+          {{ workshopSearching ? 'Buscando…' : 'Solo salen talleres publicados. Si no aparece, déjalo vacío.' }}
+        </p>
+        <p v-if="workshopError" class="text-sm text-destructive">{{ workshopError }}</p>
+        <ul v-if="workshopResults.length" class="max-h-56 divide-y divide-border overflow-y-auto rounded-md border border-input">
+          <li v-for="workshop in workshopResults" :key="workshop.id">
+            <button type="button" class="flex w-full flex-col px-3 py-2 text-left text-sm hover:bg-muted" @click="chooseWorkshop(workshop)">
+              <span class="font-medium">{{ workshop.name }}</span>
+              <span v-if="workshop.city" class="text-muted-foreground">{{ workshop.city }}</span>
+            </button>
+          </li>
+        </ul>
+        <p v-else-if="workshopSearched && !workshopSearching && !workshopError" class="text-sm text-muted-foreground">
+          No hay talleres publicados con ese nombre o ciudad.
+        </p>
+      </template>
       <p class="text-xs text-muted-foreground">
         Le pediremos que lo confirme. Verá la matrícula, el trabajo, la fecha y los km; ni el coste ni tus notas.
       </p>

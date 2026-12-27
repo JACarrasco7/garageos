@@ -7,6 +7,7 @@ use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
 use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
@@ -100,6 +101,75 @@ test('cerca de ti filtra por distancia, ordena por cercanía y el mapa enseña l
 
     expect(session()->has('lat'))->toBeFalse()
         ->and(session()->has('lng'))->toBeFalse();
+});
+
+test('el directorio pagina los talleres de 20 en 20', function () {
+    Workshop::factory()->count(21)->create(['is_verified' => true]);
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page
+            ->has('workshops.data', 20)
+            ->where('workshops.total', 21)
+            ->where('workshops.current_page', 1));
+
+    $this->get(route('workshops.public', ['page' => 2]))
+        ->assertInertia(fn ($page) => $page
+            ->has('workshops.data', 1)
+            ->where('workshops.current_page', 2));
+});
+
+test('el mapa carga como mucho 500 puntos y avisa cuando hay más', function () {
+    $rows = [];
+    for ($i = 1; $i <= 501; $i++) {
+        $rows[] = [
+            'user_id' => null,
+            'name' => sprintf('Taller mapa %03d', $i),
+            'city' => 'Huelva',
+            'lat' => 37.25,
+            'lng' => -7.20,
+            'is_verified' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
+    }
+    foreach (array_chunk($rows, 200) as $chunk) {
+        DB::table('workshops')->insert($chunk);
+    }
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page
+            ->has('places', 500)
+            ->where('placesTruncated', true)
+            ->has('workshops.data', 20));
+
+    $this->get(route('workshops.public', ['search' => 'Taller mapa 001']))
+        ->assertInertia(fn ($page) => $page
+            ->has('places', 1)
+            ->where('placesTruncated', false));
+});
+
+test('las opciones de filtro se guardan en caché y se refrescan al cambiar un taller', function () {
+    $workshop = Workshop::factory()->create(['is_verified' => true, 'services' => ['Frenos'], 'brands' => ['Seat']]);
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page->where('services', ['Frenos'])->where('brands', ['Seat']));
+
+    // Insertado a pelo no dispara eventos del modelo: la siguiente visita sigue leyendo la caché.
+    DB::table('workshops')->insert([
+        'user_id' => null, 'name' => 'Taller directo', 'city' => 'Huelva', 'is_verified' => true,
+        'services' => json_encode(['Nuevo servicio']), 'brands' => json_encode(['Nueva marca']),
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page->where('services', ['Frenos'])->where('brands', ['Seat']));
+
+    $workshop->update(['services' => ['Frenos', 'Nuevo servicio'], 'brands' => ['Seat', 'Nueva marca']]);
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page
+            ->where('services', ['Frenos', 'Nuevo servicio'])
+            ->where('brands', ['Nueva marca', 'Seat']));
 });
 
 test('el dueño edita web, horario, marcas y servicios en la ficha sin que la revisen otra vez', function () {
