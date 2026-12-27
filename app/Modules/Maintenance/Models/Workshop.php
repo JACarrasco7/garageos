@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Models;
 
 use App\Models\User;
+use App\Modules\Maintenance\Support\WorkshopFilterOptions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -47,6 +48,12 @@ class Workshop extends Model
         'services' => 'array',
         'brands' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => WorkshopFilterOptions::forget());
+        static::deleted(fn () => WorkshopFilterOptions::forget());
+    }
 
     /**
      * Get the user that owns the workshop.

@@ -77,6 +77,8 @@ try {
 
     // Salen a internet o a Stripe.
     $skip = '#^(admin/stripe|livewire|stripe|billing|subscription|api|_|horizon|pulse|docs|sanctum|storage|up$|workshop/|verify-email|imports/documents/|marketplace/listings/\{listing\}/checkout)#';
+    // El usuario de humo no está invitado a ese coche: el 403 es lo correcto, pero no prueba la pantalla.
+    $unprobed = '#^shared/\{vehicle\}$#';
     $failed = $checked = 0;
 
     foreach (Route::getRoutes() as $definition) {
@@ -94,7 +96,7 @@ try {
         $values = [...$parameters, ...($token ? ['token' => $token] : [])];
         $missing = array_diff($definition->parameterNames(), array_keys($values));
 
-        if ($missing) {
+        if ($missing || preg_match($unprobed, $uri)) {
             echo "  sin probar  {$uri}\n";
 
             continue;

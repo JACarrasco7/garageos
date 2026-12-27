@@ -43,6 +43,7 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::post('/my-workshop', [WorkshopController::class, 'save'])->name('workshops.save');
     Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm');
 
+    Route::get('/workshops/search', [PublicWorkshopController::class, 'search'])->name('workshops.search')->middleware('throttle:60,1');
     Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('throttle:10,1');
     Route::post('/workshops/{workshop}/claim', [WorkshopClaimController::class, 'store'])->name('workshops.claim')->middleware('throttle:10,1');
     Route::put('/workshops/{workshop}/profile', [WorkshopController::class, 'updateProfile'])->name('workshops.profile');
