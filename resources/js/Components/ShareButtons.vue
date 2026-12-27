@@ -32,15 +32,15 @@ const share = async () => {
 
 <template>
   <div class="flex flex-wrap items-center gap-2">
-    <Button as-child size="sm" variant="outline">
+    <Button as-child variant="outline">
       <a :href="telegramUrl" target="_blank" rel="noopener">
         <Send class="h-4 w-4" /> Telegram
       </a>
     </Button>
-    <Button size="sm" variant="outline" @click="copy">
+    <Button variant="outline" @click="copy">
       <Link2 class="h-4 w-4" /> {{ copied ? 'Enlace copiado' : 'Copiar enlace' }}
     </Button>
-    <Button v-if="canShare" size="sm" variant="outline" @click="share">
+    <Button v-if="canShare" variant="outline" @click="share">
       <Share2 class="h-4 w-4" /> Compartir...
     </Button>
   </div>

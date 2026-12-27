@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3'
-import { Button } from '@/Components/ui/button'
+import { computed } from 'vue'
+import SegmentedTabs from '@/Components/SegmentedTabs.vue'
 
-defineProps<{ current: 'meetups' | 'routes' }>()
+const props = defineProps<{ current: 'meetups' | 'routes' }>()
+
+const items = computed(() => [
+  { label: 'Quedadas', href: route('trips.meetups.index'), active: props.current === 'meetups' },
+  { label: 'Rutas', href: route('trips.routes.index'), active: props.current === 'routes' },
+])
 </script>
 
 <template>
-  <nav class="flex gap-2" aria-label="Rutas y quedadas">
-    <Button as-child size="sm" :variant="current === 'meetups' ? 'default' : 'outline'">
-      <Link :href="route('trips.meetups.index')">Quedadas</Link>
-    </Button>
-    <Button as-child size="sm" :variant="current === 'routes' ? 'default' : 'outline'">
-      <Link :href="route('trips.routes.index')">Rutas</Link>
-    </Button>
-  </nav>
+  <SegmentedTabs label="Rutas y quedadas" :items="items" />
 </template>

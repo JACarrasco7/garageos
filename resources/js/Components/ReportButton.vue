@@ -37,7 +37,7 @@ const submit = () => {
 </script>
 
 <template>
-  <button type="button" class="underline" @click="openDialog">Denunciar</button>
+  <button type="button" class="inline-flex min-h-10 items-center underline" @click="openDialog">Denunciar</button>
 
   <Dialog v-model:open="open">
     <DialogContent>

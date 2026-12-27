@@ -82,7 +82,7 @@ const uploadPhotos = () =>
     <template #header>{{ meetup.title }}</template>
 
     <div class="mx-auto max-w-3xl space-y-6">
-      <Link :href="route('trips.meetups.index')" class="block w-fit text-sm text-primary underline">Todas las quedadas</Link>
+      <Link :href="route('trips.meetups.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las quedadas</Link>
 
       <PageCard>
         <div class="space-y-4 pt-5">
@@ -91,18 +91,18 @@ const uploadPhotos = () =>
             <p class="text-lg font-medium first-letter:uppercase">{{ formatDateTime(meetup.starts_at) }}</p>
             <p>
               {{ meetup.place }}, {{ meetup.city }} ·
-              <a :href="mapsUrl" target="_blank" rel="noopener" class="text-primary underline">Cómo llegar</a>
+              <a :href="mapsUrl" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center text-primary underline">Cómo llegar</a>
             </p>
             <p class="text-sm text-muted-foreground">Organiza {{ meetup.author }}</p>
             <div v-if="!meetup.cancelled" class="mt-2">
-              <Button as-child size="sm" variant="outline">
+              <Button as-child variant="outline">
                 <a :href="route('trips.meetups.ics', meetup.id)" download><CalendarPlus class="h-4 w-4" /> Añadir al calendario</a>
               </Button>
             </div>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ meetup.description }}</p>
 
-          <div v-if="!meetup.cancelled && !meetup.past" class="flex flex-wrap items-center gap-3">
+          <div v-if="!meetup.cancelled && !meetup.past" class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
             <Button v-if="meetup.going" variant="outline" @click="leave">No puedo ir</Button>
             <Button v-else :disabled="full" @click="attend">{{ full ? 'Completa' : 'Me apunto' }}</Button>
             <template v-if="meetup.mine">
@@ -115,7 +115,7 @@ const uploadPhotos = () =>
       </PageCard>
 
       <PageCard :title="`Apuntados: ${meetup.attendees_count}${meetup.max_attendees ? ` de ${meetup.max_attendees}` : ''}`">
-        <p>{{ meetup.attendees.join(', ') || 'Todavía nadie.' }}</p>
+        <p class="break-words">{{ meetup.attendees.join(', ') || 'Todavía nadie.' }}</p>
       </PageCard>
 
       <PageCard v-if="meetup.past || meetup.photos.length" title="Fotos de la quedada">
@@ -135,7 +135,7 @@ const uploadPhotos = () =>
 
       <template v-if="meetup.route">
         <h2 class="text-xl font-semibold">
-          <Link :href="route('trips.routes.show', meetup.route.id)" class="underline">{{ meetup.route.title }}</Link>
+          <Link :href="route('trips.routes.show', meetup.route.id)" class="inline-flex min-h-10 items-center underline">{{ meetup.route.title }}</Link>
         </h2>
         <RouteMap :points="meetup.route.points" />
       </template>

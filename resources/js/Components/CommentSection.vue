@@ -50,10 +50,12 @@ const remove = async (id: number) => {
 
 const setHidden = (id: number, hidden: boolean) =>
   router.put(route('community.visibility', { type: 'comment', id }), { hidden }, keep)
+
+const title = computed(() => (props.comments.total > 0 ? `Comentarios (${props.comments.total})` : 'Comentarios'))
 </script>
 
 <template>
-  <PageCard :title="comments.total === 1 ? '1 comentario' : `${comments.total} comentarios`">
+  <PageCard :title="title">
     <div class="space-y-4 pt-2">
       <p v-if="!comments.data.length" class="text-sm text-muted-foreground">Todavía no hay comentarios.</p>
 
@@ -68,7 +70,7 @@ const setHidden = (id: number, hidden: boolean) =>
             <template v-if="comment.hidden"> · oculto</template>
           </p>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ comment.body }}</p>
-          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          <div class="flex flex-wrap gap-4 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
             <template v-if="comment.mine">
               <button type="button" class="underline" @click="remove(comment.id)">Borrar</button>
             </template>
@@ -81,8 +83,8 @@ const setHidden = (id: number, hidden: boolean) =>
       </ol>
 
       <div v-if="comments.prev_page_url || comments.next_page_url" class="flex justify-between pt-2">
-        <Button v-if="comments.prev_page_url" as-child size="sm" variant="outline"><Link :href="comments.prev_page_url">Anteriores</Link></Button>
-        <Button v-if="comments.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="comments.next_page_url">Siguientes</Link></Button>
+        <Button v-if="comments.prev_page_url" as-child variant="outline"><Link :href="comments.prev_page_url">Anteriores</Link></Button>
+        <Button v-if="comments.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="comments.next_page_url">Siguientes</Link></Button>
       </div>
 
       <form v-if="loggedIn" class="space-y-3 border-t border-border pt-4" @submit.prevent="send">
