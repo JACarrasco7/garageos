@@ -3,6 +3,7 @@
 namespace App\Modules\Marketplace\Support;
 
 use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 
 /**
  * Lo único de un anuncio que puede ver otro usuario: nada de correo, matrícula, bastidor ni precio de compra.
@@ -16,7 +17,7 @@ class ListingPresenter
         return [
             ...$listing->only(['id', 'title', 'price', 'is_negotiable', 'location_city', 'location_region', 'status']),
             'expired' => $listing->expires_at?->isPast() ?? false,
-            'photo' => $vehicle?->photos->firstWhere('category', '!=', 'documento')?->thumbnail_url,
+            'photo' => $vehicle?->photos->first(fn (VehiclePhoto $photo) => ! $photo->isPrivate())?->thumbnail_url,
             'year' => $vehicle?->year,
             'current_km' => $vehicle?->current_km,
             'fuel_type' => $vehicle?->fuel_type?->value,

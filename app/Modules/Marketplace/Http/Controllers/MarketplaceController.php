@@ -9,6 +9,7 @@ use App\Modules\Marketplace\Models\MarketplaceFavorite;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Marketplace\Support\ListingPresenter;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
 use Illuminate\Http\RedirectResponse;
@@ -74,7 +75,9 @@ class MarketplaceController extends Controller
                 ...ListingPresenter::card($listing),
                 'description' => $listing->description,
                 'seller' => $listing->user->name,
-                'photos' => $vehicle?->photos->whereNotIn('category', ['documento'])->pluck('url')->take(12)->values() ?? [],
+                'photos' => $vehicle?->photos
+                    ->reject(fn (VehiclePhoto $photo) => $photo->isPrivate())
+                    ->take(12)->map->url->values() ?? [],
                 'power_hp' => $vehicle?->specs?->power_hp,
                 'transmission' => $vehicle?->specs?->transmission,
             ],
@@ -149,6 +152,10 @@ class MarketplaceController extends Controller
 
     public function toggleFavorite(Request $request, MarketplaceListing $listing): RedirectResponse
     {
+        $isOwner = $listing->user_id === $request->user()->id;
+        $isPublic = $listing->status === 'active' && $listing->expires_at?->isFuture();
+        abort_unless($isOwner || $isPublic, 404);
+
         $favorite = ['user_id' => $request->user()->id, 'listing_id' => $listing->id];
 
         if (MarketplaceFavorite::where($favorite)->delete()) {

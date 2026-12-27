@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Provider extends Model
 {
+    protected $hidden = ['stripe_account_id'];
+
     protected $fillable = [
         'user_id',
         'business_name',
