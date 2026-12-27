@@ -54,6 +54,7 @@ class TripRouteController extends Controller
             'trip' => [
                 ...$this->present($route->loadCount('recommendations')),
                 'description' => $route->description,
+                'shareable' => $route->hidden_at === null,
                 'mine' => $user !== null && $route->user_id === $user->id,
                 'saved' => $kinds->contains(TripRouteMark::SAVED),
                 'recommended' => $kinds->contains(TripRouteMark::RECOMMENDED),

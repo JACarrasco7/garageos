@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { Head, Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import ShareButtons from '@/Components/ShareButtons.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
+import { copyText } from '@/lib/share'
 
 interface Action {
   label: string
@@ -55,10 +58,12 @@ interface Workshop {
   jobs: number
 }
 
-defineProps<{
+const props = defineProps<{
   meta: { title: string; description: string }
   brand: string
   model: string
+  url: string
+  forum_url: string
   categories: Record<string, string>
   topics: Paginated<Topic>
   cars: Paginated<Car>
@@ -66,6 +71,23 @@ defineProps<{
   workshops: Paginated<Workshop>
   start: { topics: Action; cars: Action; guides: Action; workshops: Action }
 }>()
+
+const welcomeCopied = ref(false)
+let welcomeTimer: ReturnType<typeof setTimeout> | undefined
+
+onBeforeUnmount(() => clearTimeout(welcomeTimer))
+
+const welcomeText = computed(
+  () =>
+    `¡Hola! Te comparto el rincón del ${props.brand} ${props.model} en GarageOS: temas del foro, coches del club, guías y talleres. Entra aquí: ${props.forum_url}`,
+)
+
+const copyWelcome = async () => {
+  if (!(await copyText(welcomeText.value, 'Copia la bienvenida:'))) return
+  welcomeCopied.value = true
+  clearTimeout(welcomeTimer)
+  welcomeTimer = setTimeout(() => (welcomeCopied.value = false), 2000)
+}
 </script>
 
 <template>
@@ -77,9 +99,15 @@ defineProps<{
     <template #header>Tu modelo</template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <header class="space-y-1">
+      <header class="space-y-2">
         <h1 class="text-3xl font-bold">{{ brand }} {{ model }}</h1>
         <p class="text-muted-foreground">Temas del foro, coches del club, guías y talleres de tu modelo.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <ShareButtons :url="url" :title="`${brand} ${model}`" />
+          <Button size="sm" variant="outline" @click="copyWelcome">
+            {{ welcomeCopied ? 'Bienvenida copiada' : 'Copiar bienvenida para tu grupo' }}
+          </Button>
+        </div>
       </header>
 
       <PageCard title="Temas del foro">

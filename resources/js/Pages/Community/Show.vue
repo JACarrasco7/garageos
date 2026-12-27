@@ -7,6 +7,7 @@ import PageCard from '@/Components/PageCard.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
+import ShareButtons from '@/Components/ShareButtons.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
@@ -129,6 +130,7 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
           <ForumPhotos :photos="topic.photos" :editable="topic.mine" />
+          <ShareButtons v-if="!topic.hidden" :url="route('community.show', topic.slug)" :title="topic.title" />
           <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
             <template v-if="loggedIn">
               <button type="button" class="underline" @click="toggleFollow">

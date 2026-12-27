@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { Bookmark, ThumbsUp } from 'lucide-vue-next'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -7,6 +7,7 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
+import ShareButtons from '@/Components/ShareButtons.vue'
 import { Button } from '@/Components/ui/button'
 import { googleMapsUrl } from '@/lib/trips'
 
@@ -15,6 +16,7 @@ const props = defineProps<{
     id: number
     title: string
     description: string | null
+    shareable: boolean
     region: string
     points: [number, number][]
     distance_km: number
@@ -31,17 +33,6 @@ const loggedIn = computed(() => Boolean(usePage().props.auth.user))
 const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 const mark = (kind: 'saved' | 'recommended') =>
   router.post(route('trips.routes.mark', props.trip.id), { kind }, { preserveScroll: true, preserveState: true })
-
-const copied = ref(false)
-const share = async () => {
-  const url = route('trips.routes.show', props.trip.id)
-  if (navigator.share) {
-    await navigator.share({ title: props.trip.title, url }).catch(() => undefined)
-    return
-  }
-  await navigator.clipboard.writeText(url)
-  copied.value = true
-}
 
 const remove = () => {
   if (window.confirm('¿Borrar esta ruta?')) router.delete(route('trips.routes.destroy', props.trip.id))
@@ -68,7 +59,7 @@ const remove = () => {
           <p v-if="trip.description" class="whitespace-pre-line break-words leading-relaxed">{{ trip.description }}</p>
           <div class="flex flex-wrap items-center gap-3">
             <Button as-child size="sm"><a :href="googleMapsUrl(trip.points)" target="_blank" rel="noopener">Abrir en Google Maps</a></Button>
-            <Button size="sm" variant="outline" @click="share">{{ copied ? 'Enlace copiado' : 'Compartir' }}</Button>
+            <ShareButtons v-if="trip.shareable" :url="route('trips.routes.show', trip.id)" :title="trip.title" />
             <template v-if="loggedIn">
               <Button size="sm" :variant="trip.saved ? 'default' : 'outline'" :aria-pressed="trip.saved" @click="mark('saved')">
                 <Bookmark class="h-4 w-4" /> {{ trip.saved ? 'Guardada' : 'Guardar' }}
