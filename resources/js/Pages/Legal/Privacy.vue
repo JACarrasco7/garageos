@@ -2,7 +2,12 @@
 import { Head } from '@inertiajs/vue3'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 
-defineProps<{ controller: { name: string | null; email: string | null } }>()
+defineProps<{
+  controller: { name: string | null; email: string | null }
+  invoiceReader: boolean
+  googleReviews: boolean
+  assistant: boolean
+}>()
 </script>
 
 <template>
@@ -34,7 +39,7 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
 
       <section class="space-y-2">
         <h2 class="text-xl font-semibold">Para qué</h2>
-        <p>Para darte el servicio: guardar el historial, avisarte y compartir lo que tú decidas. No vendemos tus datos.</p>
+        <p>Para darte el servicio: guardar el historial, avisarte y compartir lo que tú decidas.</p>
       </section>
 
       <section class="space-y-2">
@@ -42,10 +47,18 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
         <ul class="list-disc space-y-1 pl-5">
           <li>Tú. Los documentos no tienen dirección pública.</li>
           <li>Quien tenga el enlace de un coche ve la ficha y, solo si lo activas, el historial y las facturas.</li>
-          <li>
+          <li v-if="assistant">
             Si escribes al asistente, tu mensaje se envía a Mistral AI, que genera la respuesta. No le mandes datos personales.
           </li>
-          <li>Los mapas de rutas se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
+          <li v-if="invoiceReader">
+            Si pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los datos. Solo se envía si
+            pulsas ese botón.
+          </li>
+          <li v-if="googleReviews">
+            Si pulsas «Ver reseñas de Google», la app pide a Google las reseñas del taller y tu navegador carga las fotos de sus autores
+            desde Google.
+          </li>
+          <li>Los mapas de rutas y talleres se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
           <li>Los pagos, si contratas un plan, los gestiona Stripe. No guardamos el número de tu tarjeta.</li>
         </ul>
       </section>
@@ -54,7 +67,7 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
         <h2 class="text-xl font-semibold">Cuánto tiempo y cómo borrarlos</h2>
         <p>
           Mientras tengas la cuenta. En «Configuración», en «Mis datos», puedes descargar una copia o borrar la cuenta con todos sus
-          coches y ficheros. Las copias de seguridad se van eliminando después.
+          coches y ficheros.
         </p>
       </section>
 
