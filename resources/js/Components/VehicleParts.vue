@@ -26,10 +26,11 @@ interface Parts {
   notes?: string | null
 }
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   vehicleId: number
   parts: Parts | null
-}>()
+  readOnly?: boolean
+}>(), { readOnly: false })
 
 const editing = ref(false)
 
@@ -164,14 +165,14 @@ const submit = () => {
           <Wrench class="h-5 w-5" />
           Piezas y medidas
         </CardTitle>
-        <Button v-if="hasData && !editing" type="button" size="sm" variant="outline" @click="startEditing">
+        <Button v-if="hasData && !editing && !props.readOnly" type="button" size="sm" variant="outline" @click="startEditing">
           <Pencil class="h-4 w-4" /> Editar
         </Button>
       </CardHeader>
     </template>
 
     <CardContent>
-      <form v-if="editing" class="space-y-6" @submit.prevent="submit">
+      <form v-if="editing && !props.readOnly" class="space-y-6" @submit.prevent="submit">
         <div class="space-y-3">
           <h3 class="text-sm font-semibold">Aceite</h3>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -293,6 +294,10 @@ const submit = () => {
             <p class="whitespace-pre-line">{{ notes }}</p>
           </div>
         </div>
+      </div>
+
+      <div v-else-if="props.readOnly" class="text-sm text-muted-foreground">
+        El dueño todavía no ha apuntado piezas ni medidas.
       </div>
 
       <div v-else class="flex flex-wrap items-center justify-between gap-3">

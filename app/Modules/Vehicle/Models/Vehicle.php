@@ -133,6 +133,11 @@ class Vehicle extends Model
         return $this->hasMany(VehicleTransfer::class);
     }
 
+    public function members(): HasMany
+    {
+        return $this->hasMany(VehicleMember::class);
+    }
+
     public function alertRules(): HasMany
     {
         return $this->hasMany(AlertRule::class);

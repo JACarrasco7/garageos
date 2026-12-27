@@ -20,6 +20,15 @@ defineProps<{
     is_active: boolean
     cover: string | null
   }[]
+  sharedVehicles: {
+    id: number
+    brand: string
+    model: string
+    plate: string
+    year: number
+    current_km: number
+    owner: string | null
+  }[]
 }>()
 </script>
 
@@ -62,5 +71,32 @@ defineProps<{
         </li>
       </ul>
     </template>
+
+    <section v-if="sharedVehicles.length" class="mt-10 space-y-4">
+      <div>
+        <h2 class="text-lg font-semibold">Compartidos conmigo</h2>
+        <p class="text-sm text-muted-foreground">
+          Coches de casa que puedes consultar y donde puedes apuntar kilómetros, mantenimientos y averías.
+        </p>
+      </div>
+      <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <li v-for="vehicle in sharedVehicles" :key="vehicle.id">
+          <Link
+            :href="route('shared.vehicles.show', vehicle.id)"
+            class="flex h-full items-center gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary"
+          >
+            <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <Car class="h-8 w-8 text-muted-foreground" />
+            </span>
+            <span class="min-w-0 text-sm text-muted-foreground">
+              <span class="block truncate text-lg font-semibold text-foreground">{{ vehicle.brand }} {{ vehicle.model }}</span>
+              <span class="mt-1 flex flex-wrap items-center gap-2"><PlateBadge :plate="vehicle.plate" /> {{ vehicle.year }}</span>
+              <span class="block">{{ formatKm(vehicle.current_km) }}</span>
+              <span v-if="vehicle.owner" class="block">De {{ vehicle.owner }}</span>
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </section>
   </WebLayout>
 </template>
