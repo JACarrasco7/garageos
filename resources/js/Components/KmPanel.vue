@@ -24,7 +24,10 @@ const save = () =>
   form.post(route('vehicles.km.store', props.vehicleId), {
     preserveScroll: true,
     preserveState: true,
-    onSuccess: () => form.reset('km'),
+    onSuccess: () => {
+      form.reset('km')
+      form.recorded_at = today()
+    },
   })
 
 const remove = (id: number) => {
