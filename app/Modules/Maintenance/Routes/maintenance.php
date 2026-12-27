@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
+use App\Modules\Maintenance\Http\Controllers\MaintenanceInvoiceReaderController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
 use App\Modules\Maintenance\Http\Controllers\QuoteController;
@@ -15,6 +16,9 @@ Route::middleware(['web', 'auth'])->group(function () {
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'indexForVehicle'])->name('maintenance.vehicle.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'create'])->name('maintenance.create');
     Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::post('/vehicles/{vehicle}/maintenance/read-invoice', MaintenanceInvoiceReaderController::class)
+        ->name('maintenance.invoice.read')
+        ->middleware(['throttle:6,1', 'throttle:invoice-reader']);
     Route::get('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'bulk'])->name('maintenance.bulk');
     Route::post('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'storeBulk'])->name('maintenance.bulk.store');
     Route::get('/maintenance/{entry}/edit', [MaintenanceController::class, 'edit'])->name('maintenance.edit');

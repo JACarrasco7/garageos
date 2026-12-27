@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { Link, useForm } from '@inertiajs/vue3'
+import { Link, useForm, usePage } from '@inertiajs/vue3'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
@@ -48,13 +48,24 @@ const asked = params.get('type')
 const askedTitle = params.get('title') ?? ''
 const initialType = asked && asked in maintenanceTypes ? asked : 'aceite'
 
-const form = useForm({
+const initialValues = {
   type: props.entry?.type ?? props.initial?.type ?? initialType,
   title: props.entry?.title ?? props.initial?.title ?? askedTitle,
-  description: props.entry?.description ?? props.initial?.description ?? '',
   km_at_service: props.entry?.km_at_service ?? props.initial?.km_at_service ?? props.vehicle.current_km,
   service_date: props.entry?.service_date ?? today(),
   cost: props.entry?.cost ?? '',
+}
+
+const page = usePage()
+const canReadInvoice = computed(() => Boolean(page.props.invoiceReader))
+
+const form = useForm({
+  type: initialValues.type,
+  title: initialValues.title,
+  description: props.entry?.description ?? props.initial?.description ?? '',
+  km_at_service: initialValues.km_at_service,
+  service_date: initialValues.service_date,
+  cost: initialValues.cost,
   notes: props.entry?.notes ?? '',
   workshop_id: props.entry?.workshop_id ?? null,
   issue_id: props.entry?.issue_id ?? props.initial?.issue_id ?? null,
@@ -67,13 +78,29 @@ const form = useForm({
 })
 
 const redacted = ref(false)
+const readingInvoice = ref(false)
+const invoiceReadError = ref('')
+const invoiceReadDone = ref(false)
+const filledFields = ref<string[]>([])
+let invoiceReadRequest = 0
+
+const resetInvoiceReadState = () => {
+  invoiceReadRequest++
+  readingInvoice.value = false
+  invoiceReadError.value = ''
+  invoiceReadDone.value = false
+  filledFields.value = []
+}
+
 const onRedacted = (file: File) => {
   form.invoice = file
   redacted.value = true
+  resetInvoiceReadState()
 }
 const onInvoiceChange = (files: File[]) => {
   redacted.value = false
   form.invoice = files[0] ?? null
+  resetInvoiceReadState()
 }
 
 const maxPhotos = 6
@@ -136,7 +163,10 @@ watch(workshopQuery, (value) => {
   workshopTimer = setTimeout(() => searchWorkshops(term), 300)
 })
 
-onBeforeUnmount(() => clearTimeout(workshopTimer))
+onBeforeUnmount(() => {
+  clearTimeout(workshopTimer)
+  invoiceReadRequest++
+})
 
 const chooseWorkshop = (workshop: WorkshopOption) => {
   selectedWorkshop.value = workshop
@@ -147,6 +177,121 @@ const chooseWorkshop = (workshop: WorkshopOption) => {
 const clearWorkshop = () => {
   selectedWorkshop.value = null
   form.workshop_id = null
+}
+
+const fieldLabels: Record<string, string> = {
+  service_date: 'fecha',
+  km_at_service: 'kilómetros',
+  cost: 'coste',
+  type: 'tipo',
+  title: 'título',
+  workshop_name: 'taller',
+}
+const filledLabels = computed(() => filledFields.value.map((field) => fieldLabels[field] ?? field))
+
+const applyInvoiceData = (data: Record<string, unknown> | null) => {
+  if (!data || typeof data !== 'object') {
+    invoiceReadError.value = 'No se pudo leer la factura. Prueba otra foto o rellena los datos a mano.'
+    return
+  }
+
+  const filled: string[] = []
+  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
+
+  const date = text(data.service_date)
+  if (date && (!form.service_date || (!props.entry && form.service_date === initialValues.service_date))) {
+    form.service_date = date
+    filled.push('service_date')
+  }
+
+  const km = data.km_at_service
+  const currentKm = Number(form.km_at_service)
+  if (
+    typeof km === 'number' &&
+    Number.isFinite(km) &&
+    km > 0 &&
+    (!form.km_at_service || Number.isNaN(currentKm) || (!props.entry && currentKm === Number(initialValues.km_at_service)))
+  ) {
+    form.km_at_service = km
+    filled.push('km_at_service')
+  }
+
+  const cost = data.cost
+  if (typeof cost === 'number' && Number.isFinite(cost) && cost > 0 && (!form.cost || form.cost === '')) {
+    form.cost = String(cost)
+    filled.push('cost')
+  }
+
+  const type = text(data.type)
+  if (type && type in maintenanceTypes && !props.entry && form.type === initialValues.type) {
+    form.type = type
+    filled.push('type')
+    if (!common.includes(type)) allTypes.value = true
+  }
+
+  const title = text(data.title)
+  if (title && !form.title.trim()) {
+    form.title = title
+    filled.push('title')
+  }
+
+  const workshopName = text(data.workshop_name)
+  if (workshopName && !selectedWorkshop.value && !workshopQuery.value.trim()) {
+    workshopQuery.value = workshopName
+    filled.push('workshop_name')
+  }
+
+  filledFields.value = filled
+  invoiceReadDone.value = true
+  if (filled.includes('title') || filled.includes('workshop_name')) more.value = true
+}
+
+const readInvoice = async () => {
+  if (!form.invoice || !form.invoice.type.startsWith('image/') || readingInvoice.value) return
+
+  const request = ++invoiceReadRequest
+  readingInvoice.value = true
+  invoiceReadError.value = ''
+  invoiceReadDone.value = false
+  filledFields.value = []
+
+  const body = new FormData()
+  body.append('invoice', form.invoice)
+
+  try {
+    const response = await fetch(route('maintenance.invoice.read', props.vehicle.id), {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+      },
+      body,
+    })
+    const payload = await response.json().catch(() => null)
+
+    if (request !== invoiceReadRequest) return
+
+    if (!response.ok) {
+      const invoiceError = payload?.errors?.invoice
+      const message = typeof invoiceError === 'string'
+        ? invoiceError
+        : Array.isArray(invoiceError)
+          ? invoiceError[0]
+          : typeof payload?.message === 'string'
+            ? payload.message
+            : ''
+      invoiceReadError.value = message || 'No se pudo leer la factura. Prueba de nuevo o rellena los datos a mano.'
+      return
+    }
+
+    applyInvoiceData(payload)
+  } catch {
+    if (request !== invoiceReadRequest) return
+    invoiceReadError.value = 'No se pudo leer la factura. Comprueba tu conexión o rellena los datos a mano.'
+  } finally {
+    if (request === invoiceReadRequest) readingInvoice.value = false
+  }
 }
 
 const submit = () => {
@@ -173,7 +318,10 @@ const submit = () => {
 <template>
   <form class="space-y-5" @submit.prevent="submit">
     <fieldset class="space-y-2">
-      <legend class="mb-2 text-sm font-medium">Qué se ha hecho</legend>
+      <legend class="mb-2 text-sm font-medium">
+        Qué se ha hecho
+        <span v-if="filledFields.includes('type')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+      </legend>
       <div class="flex flex-wrap gap-2">
         <button
           v-for="value in shownTypes"
@@ -195,7 +343,10 @@ const submit = () => {
 
     <template v-if="!suggestedTitle">
     <div class="space-y-2">
-      <Label for="title">Título</Label>
+      <Label for="title">
+        Título
+        <span v-if="filledFields.includes('title')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+      </Label>
       <Input id="title" v-model="form.title" :placeholder="suggestedTitle ?? 'Qué se hizo'" maxlength="150" :required="!suggestedTitle" />
       <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
     </div>
@@ -203,12 +354,18 @@ const submit = () => {
 
     <div class="grid grid-cols-2 gap-4">
       <div class="space-y-2">
-        <Label for="service_date">Fecha</Label>
+        <Label for="service_date">
+          Fecha
+          <span v-if="filledFields.includes('service_date')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+        </Label>
         <Input id="service_date" v-model="form.service_date" type="date" :max="today()" required />
         <p v-if="form.errors.service_date" class="text-sm text-destructive">{{ form.errors.service_date }}</p>
       </div>
       <div class="space-y-2">
-        <Label for="km_at_service">Kilómetros ese día</Label>
+        <Label for="km_at_service">
+          Kilómetros ese día
+          <span v-if="filledFields.includes('km_at_service')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+        </Label>
         <Input id="km_at_service" v-model="form.km_at_service" type="number" inputmode="numeric" min="0" required />
         <p v-if="form.errors.km_at_service" class="text-sm text-destructive">{{ form.errors.km_at_service }}</p>
       </div>
@@ -225,6 +382,21 @@ const submit = () => {
         <RedactImage :file="form.invoice" @done="onRedacted" />
         <span v-if="redacted">Hecho: se guardará con los datos tapados.</span>
       </div>
+      <div v-if="canReadInvoice && form.invoice?.type.startsWith('image/')" class="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+        <Button type="button" variant="outline" :disabled="readingInvoice" @click="readInvoice">
+          {{ readingInvoice ? 'Leyendo la factura…' : 'Leer la factura' }}
+        </Button>
+        <p class="text-xs text-muted-foreground">
+          La foto se envía a un servicio de IA externo (DeepSeek, en China) para leerla. Tapa antes tu nombre, dirección y matrícula si no quieres enviarlos.
+        </p>
+        <p v-if="invoiceReadError" class="text-sm text-destructive" role="alert">{{ invoiceReadError }}</p>
+        <p v-if="filledFields.length" class="text-sm" role="status">
+          La IA ha rellenado: {{ filledLabels.join(', ') }}. Revísalos antes de guardar.
+        </p>
+        <p v-else-if="invoiceReadDone && !invoiceReadError" class="text-sm text-muted-foreground" role="status">
+          La factura se ha leído, pero no he rellenado nada: los campos ya tenían valor o no se han encontrado datos claros.
+        </p>
+      </div>
       <p v-if="form.errors.invoice" class="text-sm text-destructive">{{ form.errors.invoice }}</p>
       <template v-if="entry?.has_invoice && !form.invoice">
         <label class="flex items-center gap-2 text-sm">
@@ -235,7 +407,10 @@ const submit = () => {
     </div>
 
     <div class="space-y-2">
-      <Label for="cost">Coste (€)</Label>
+      <Label for="cost">
+        Coste (€)
+        <span v-if="filledFields.includes('cost')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+      </Label>
       <Input id="cost" v-model="form.cost" type="number" inputmode="decimal" step="0.01" min="0" />
       <p v-if="form.errors.cost" class="text-sm text-destructive">{{ form.errors.cost }}</p>
     </div>
@@ -259,7 +434,10 @@ const submit = () => {
     <div v-show="more" class="space-y-5">
     <template v-if="suggestedTitle">
     <div class="space-y-2">
-      <Label for="title">Título</Label>
+      <Label for="title">
+        Título
+        <span v-if="filledFields.includes('title')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+      </Label>
       <Input id="title" v-model="form.title" :placeholder="suggestedTitle ?? 'Qué se hizo'" maxlength="150" :required="!suggestedTitle" />
       <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
     </div>
@@ -285,7 +463,10 @@ const submit = () => {
     </div>
 
     <div class="space-y-2">
-      <Label for="workshop-search">Taller (opcional)</Label>
+      <Label for="workshop-search">
+        Taller (opcional)
+        <span v-if="filledFields.includes('workshop_name')" class="ml-1 text-xs font-normal text-primary">IA · revisar</span>
+      </Label>
       <div v-if="selectedWorkshop" class="flex items-center justify-between gap-3 rounded-md border border-input bg-card px-3 py-2 text-sm">
         <span>
           <span class="block font-medium">{{ selectedWorkshop.name }}</span>
