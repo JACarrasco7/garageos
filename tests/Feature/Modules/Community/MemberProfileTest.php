@@ -132,8 +132,10 @@ test('muestra coches del club, rutas públicas, temas y respuestas solución sin
     $response->assertInertia(fn ($page) => $page
         ->component('Profile/Show')
         ->where('meta.private', true)
+        ->where('meta.title', 'María · Perfil')
+        ->where('meta.description', 'Coches del club, rutas y respuestas de María en GarageOS.')
         ->where('profile.id', $this->owner->id)
-        ->where('profile.name', 'María García López')
+        ->where('profile.name', 'María')
         ->where('profile.hidden', false)
         ->where('profile.mine', false)
         ->where('categories.averias', 'Averías y dudas')
@@ -162,7 +164,7 @@ test('muestra coches del club, rutas públicas, temas y respuestas solución sin
         'privada.jpg', 'Golf Oculto', 'Ruta oculta', 'Ruta ajena', 'Tema oculto', 'Tema ajeno',
         'Respuesta normal sin premio', 'Solución en tema oculto', 'Respuesta oculta', 'La solucionó Carlos',
         'maria@example.test', '600111222', 'Calle Secreta 12', '39001', 'Torrelavega',
-        'Quedada privada', 'Plaza Secreta', '37.89',
+        'Quedada privada', 'Plaza Secreta', '37.89', 'García', 'López',
     ]);
 });
 

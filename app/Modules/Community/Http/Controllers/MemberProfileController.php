@@ -19,15 +19,17 @@ class MemberProfileController extends Controller
 
         abort_if($user->profile_hidden && ! $isOwner, 404);
 
+        $shortName = $user->shortName();
+
         return Inertia::render('Profile/Show', [
             'meta' => [
-                'title' => "{$user->name} · Perfil",
-                'description' => "Coches del club, rutas y respuestas de {$user->name} en GarageOS.",
+                'title' => "{$shortName} · Perfil",
+                'description' => "Coches del club, rutas y respuestas de {$shortName} en GarageOS.",
                 'private' => true,
             ],
             'profile' => [
                 'id' => $user->id,
-                'name' => $user->name,
+                'name' => $shortName,
                 'hidden' => (bool) $user->profile_hidden,
                 'mine' => $isOwner,
             ],
