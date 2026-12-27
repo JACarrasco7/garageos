@@ -20,8 +20,11 @@ class ProviderController extends Controller
         ]);
     }
 
-    public function show(Provider $provider)
+    public function show(Request $request, Provider $provider)
     {
+        $userId = $request->user()?->id;
+        abort_unless($provider->is_verified || ($userId !== null && $provider->user_id === $userId) || $request->user()?->isSuperAdmin(), 404);
+
         $provider->load(['user:id,name', 'services', 'availability', 'reviews.user:id,name']);
 
         return Inertia::render('Providers/Show', [
@@ -73,6 +76,7 @@ class ProviderController extends Controller
 
     public function storeReview(Request $request, Provider $provider)
     {
+        abort_unless($provider->is_verified, 404);
         abort_if($provider->user_id === $request->user()->id, 403);
 
         $validated = $request->validate([

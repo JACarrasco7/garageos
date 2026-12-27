@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProviderAvailability extends Model
 {
+    protected $table = 'provider_availability';
+
     protected $fillable = [
         'provider_id',
         'day_of_week',

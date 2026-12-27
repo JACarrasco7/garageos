@@ -63,8 +63,6 @@ class DocumentController extends Controller
 
     public function store(StoreDocumentRequest $request, Vehicle $vehicle, UploadDocumentAction $action): RedirectResponse
     {
-        $this->authorize('update', $vehicle->garage);
-
         $action->execute($vehicle, $request->validated(), $request->file('file'));
 
         return redirect()->route('documents.vehicle.index', $vehicle)
