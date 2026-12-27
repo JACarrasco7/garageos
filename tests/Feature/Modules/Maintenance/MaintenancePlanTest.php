@@ -128,29 +128,51 @@ test('al borrar un trabajo se recalcula la próxima vez y sin trabajos queda sin
     expect($this->vehicle->alertRules()->where('maintenance_interval_id', $filters->id)->exists())->toBeFalse();
 });
 
-test('estima km al año y la fecha de llegada solo con dos lecturas separadas 30 días', function () {
+test('estima km al mes y la fecha de llegada solo con dos lecturas separadas 30 días', function () {
     $this->vehicle->maintenancePlanItems()->create(['type' => 'filtros', 'interval_km' => 30000, 'interval_months' => 24]);
     $this->vehicle->maintenanceEntries()->create(['type' => 'filtros', 'title' => 'Filtros', 'km_at_service' => 50000, 'service_date' => '2026-06-01']);
 
     $this->vehicle->kmHistory()->delete();
 
     $this->get(route('vehicles.show', $this->vehicle))->assertInertia(fn ($page) => $page
-        ->where('maintenancePlan.forecast.km_per_year', null)
-        ->where('maintenancePlan.forecast.arrival_label', null));
+        ->where('maintenancePlan.forecast.km_per_month', null)
+        ->where('maintenancePlan.items.0.expected_label', null));
 
     $this->vehicle->kmHistory()->create(['km' => 50100, 'recorded_at' => '2026-06-30', 'source' => 'manual']);
     $this->get(route('vehicles.show', $this->vehicle))->assertInertia(fn ($page) => $page
-        ->where('maintenancePlan.forecast.km_per_year', null));
+        ->where('maintenancePlan.forecast.km_per_month', null));
 
     $this->vehicle->kmHistory()->delete();
     $this->vehicle->kmHistory()->create(['km' => 40000, 'recorded_at' => '2025-06-15', 'source' => 'manual']);
     $this->vehicle->kmHistory()->create(['km' => 50000, 'recorded_at' => '2026-06-15', 'source' => 'manual']);
 
     $this->get(route('vehicles.show', $this->vehicle))->assertInertia(fn ($page) => $page
-        ->where('maintenancePlan.forecast.km_per_year', 10000)
-        ->where('maintenancePlan.forecast.target_km', 80000)
-        ->where('maintenancePlan.forecast.arrival_label', 'junio de 2029')
-        ->where('maintenancePlan.items.0.expected_label', 'junio de 2029'));
+        ->where('maintenancePlan.forecast.km_per_month', 833)
+        ->where('maintenancePlan.items.0.expected_date', '2028-06-01')
+        ->where('maintenancePlan.items.0.expected_label', 'junio de 2028'));
+});
+
+test('por tarea estima el mes de llegada y usa la fecha que llegue antes', function () {
+    $this->vehicle->kmHistory()->delete();
+    $this->vehicle->kmHistory()->create(['km' => 40000, 'recorded_at' => '2025-06-15', 'source' => 'manual']);
+    $this->vehicle->kmHistory()->create(['km' => 50000, 'recorded_at' => '2026-06-15', 'source' => 'manual']);
+
+    $this->vehicle->maintenancePlanItems()->create(['type' => 'filtros', 'interval_km' => 10000]);
+    $this->vehicle->maintenancePlanItems()->create(['type' => 'aceite', 'interval_km' => 5000, 'interval_months' => 120]);
+    $this->vehicle->maintenancePlanItems()->create(['type' => 'frenos', 'interval_km' => 5000, 'interval_months' => 4]);
+
+    foreach (['filtros' => 'Filtros', 'aceite' => 'Aceite', 'frenos' => 'Frenos'] as $type => $title) {
+        $this->vehicle->maintenanceEntries()->create([
+            'type' => $type, 'title' => $title, 'km_at_service' => 50000, 'service_date' => '2026-06-01',
+        ]);
+    }
+
+    $this->get(route('vehicles.show', $this->vehicle))->assertInertia(fn ($page) => $page
+        ->where('maintenancePlan.forecast.km_per_month', 833)
+        ->where('maintenancePlan.items.0.expected_label', 'junio de 2027')
+        ->where('maintenancePlan.items.1.expected_label', 'diciembre de 2026')
+        ->where('maintenancePlan.items.2.expected_date', '2026-10-01')
+        ->where('maintenancePlan.items.2.expected_label', 'octubre de 2026'));
 });
 
 test('solo el dueño ve y edita el plan', function () {

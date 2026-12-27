@@ -26,11 +26,7 @@ interface PlanItem {
 }
 
 interface Forecast {
-  km_per_year: number | null
-  base_km: number
-  target_km: number | null
-  arrival_date: string | null
-  arrival_label: string | null
+  km_per_month: number | null
 }
 
 const props = defineProps<{
@@ -148,17 +144,11 @@ const add = () =>
   <div class="space-y-5">
     <section class="rounded-lg border border-border bg-muted/30 p-4 text-sm" aria-labelledby="km-forecast">
       <h3 id="km-forecast" class="font-medium">Kilómetros previstos</h3>
-      <template v-if="props.plan.forecast.km_per_year !== null">
-        <p class="mt-1 text-muted-foreground">
-          Haces unos <span class="font-medium text-foreground">{{ formatKm(props.plan.forecast.km_per_year!) }}</span> al año.
-        </p>
-        <p v-if="props.plan.forecast.arrival_label && props.plan.forecast.target_km" class="mt-1 text-muted-foreground">
-          Llegarás a los {{ formatKm(props.plan.forecast.target_km) }} hacia
-          <span class="font-medium text-foreground">{{ props.plan.forecast.arrival_label }}</span>.
-        </p>
-      </template>
+      <p v-if="props.plan.forecast.km_per_month !== null" class="mt-1 text-muted-foreground">
+        Haces unos <span class="font-medium text-foreground">{{ formatKm(props.plan.forecast.km_per_month!) }}</span> al mes.
+      </p>
       <p v-else class="mt-1 text-muted-foreground">
-        Aún no se puede estimar: hacen falta al menos dos lecturas de kilómetros separadas 30 días. Apúntalas en la pestaña Km.
+        No se puede estimar: faltan lecturas de kilómetros. Apunta tus km en la pestaña Km.
       </p>
     </section>
 
@@ -187,8 +177,9 @@ const add = () =>
                 Último: {{ formatDate(item.last_date!) }} · {{ formatKm(item.last_km!) }}
               </p>
               <p class="text-sm font-medium text-foreground">Próximo: {{ nextText(item) }}</p>
-              <p v-if="item.expected_label && item.next_km" class="text-sm text-muted-foreground">
-                Llegarás a los {{ formatKm(item.next_km) }} hacia {{ item.expected_label }}.
+              <p v-if="item.expected_label" class="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                Aprox. en <span class="font-medium text-foreground">{{ item.expected_label }}</span>
+                <Badge variant="outline">Estimación</Badge>
               </p>
             </template>
             <p v-else class="mt-1 text-sm text-muted-foreground">
