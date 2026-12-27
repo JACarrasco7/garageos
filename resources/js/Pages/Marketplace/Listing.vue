@@ -9,6 +9,7 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm } from '@/lib/format'
 import { fuelTypes } from '@/lib/vehicle'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   listing: ListingCardData & {
@@ -40,8 +41,17 @@ const facts = computed(() =>
 const form = useForm({ listing_id: props.listing.id, message: '' })
 const send = () => form.post(route('messaging.store'))
 const favorite = () => router.post(route('marketplace.favorite', props.listing.id), {}, { preserveScroll: true })
-const remove = () => {
-  if (window.confirm('¿Borrar este anuncio?')) router.delete(route('marketplace.destroy', props.listing.id))
+const { confirm } = useConfirm()
+
+const remove = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar anuncio',
+    message: '¿Borrar este anuncio?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('marketplace.destroy', props.listing.id))
 }
 </script>
 

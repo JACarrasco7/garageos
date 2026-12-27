@@ -14,6 +14,7 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm, today } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Entry {
   id: number
@@ -99,10 +100,17 @@ const saveIssue = () =>
     },
   })
 
-const leave = () => {
-  if (window.confirm('¿Dejar de compartir este coche? Podrás volver a entrar con otro enlace.')) {
-    router.delete(route('shared.vehicles.leave', props.vehicle.id))
-  }
+const { confirm } = useConfirm()
+
+const leave = async () => {
+  const confirmed = await confirm({
+    title: 'Dejar de compartir',
+    message: '¿Dejar de compartir este coche? Podrás volver a entrar con otro enlace.',
+    confirmLabel: 'Dejar de compartir',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('shared.vehicles.leave', props.vehicle.id))
 }
 </script>
 

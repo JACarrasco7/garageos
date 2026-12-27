@@ -5,6 +5,7 @@ import { Image as ImageIcon, Lock, Star, Trash2 } from 'lucide-vue-next'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Photo {
   id: number
@@ -53,10 +54,17 @@ const makeCover = (photo: Photo) =>
     options,
   )
 
-const remove = (photo: Photo) => {
-  if (window.confirm('¿Borrar esta foto? No se puede deshacer.')) {
-    router.delete(route('vehicles.photos.destroy', [props.vehicleId, photo.id]), options)
-  }
+const { confirm } = useConfirm()
+
+const remove = async (photo: Photo) => {
+  const confirmed = await confirm({
+    title: 'Borrar foto',
+    message: '¿Borrar esta foto? No se puede deshacer.',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('vehicles.photos.destroy', [props.vehicleId, photo.id]), options)
 }
 </script>
 

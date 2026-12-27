@@ -13,6 +13,7 @@ import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Post {
   photos: { id: number; url: string }[]
@@ -77,11 +78,27 @@ const startEdit = (reply: Reply) => {
 }
 const saveEdit = () =>
   editForm.put(route('community.replies.update', editing.value!), { ...keep, onSuccess: () => (editing.value = null) })
-const removeReply = (id: number) => {
-  if (window.confirm('¿Borrar tu respuesta?')) router.delete(route('community.replies.destroy', id), keep)
+const { confirm } = useConfirm()
+
+const removeReply = async (id: number) => {
+  const confirmed = await confirm({
+    title: 'Borrar respuesta',
+    message: '¿Borrar tu respuesta?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('community.replies.destroy', id), keep)
 }
-const removeTopic = () => {
-  if (window.confirm('¿Borrar este tema?')) router.delete(route('community.destroy', props.topic.id))
+const removeTopic = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar tema',
+    message: '¿Borrar este tema?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('community.destroy', props.topic.id))
 }
 const setHidden = (type: string, id: number, hidden: boolean) => router.put(route('community.visibility', { type, id }), { hidden }, keep)
 const setLocked = (locked: boolean) => router.put(route('community.lock', props.topic.id), { locked }, keep)

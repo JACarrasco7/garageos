@@ -6,6 +6,7 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatKm } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   garage: { id: number; name: string }
@@ -15,8 +16,17 @@ const props = defineProps<{
 const form = useForm({ name: props.garage.name })
 const save = () => form.put(route('garages.update', props.garage.id), { preserveScroll: true })
 
-const remove = () => {
-  if (window.confirm(`¿Borrar «${props.garage.name}»?`)) router.delete(route('garages.destroy', props.garage.id))
+const { confirm } = useConfirm()
+
+const remove = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar garaje',
+    message: `¿Borrar «${props.garage.name}»?`,
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('garages.destroy', props.garage.id))
 }
 </script>
 

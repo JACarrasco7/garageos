@@ -7,6 +7,7 @@ import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import { Button } from '@/Components/ui/button'
 import { formatDateTime } from '@/lib/trips'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   meetup: {
@@ -35,8 +36,17 @@ const mapsUrl = computed(
 const keep = { preserveScroll: true }
 const attend = () => router.post(route('trips.meetups.attend', props.meetup.id), {}, keep)
 const leave = () => router.delete(route('trips.meetups.leave', props.meetup.id), keep)
-const cancel = () => {
-  if (window.confirm('¿Cancelar la quedada? Avisaremos a los apuntados.')) router.post(route('trips.meetups.cancel', props.meetup.id), {}, keep)
+const { confirm } = useConfirm()
+
+const cancel = async () => {
+  const confirmed = await confirm({
+    title: 'Cancelar quedada',
+    message: '¿Cancelar la quedada? Avisaremos a los apuntados.',
+    confirmLabel: 'Cancelar quedada',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.post(route('trips.meetups.cancel', props.meetup.id), {}, keep)
 }
 </script>
 

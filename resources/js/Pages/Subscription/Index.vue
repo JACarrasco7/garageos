@@ -4,6 +4,7 @@ import { Check } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { euros } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 defineProps<{
   plans: { id: string; name: string; price: number; vehicle_limit: number | null; can_sell: boolean; available: boolean }[]
@@ -12,10 +13,17 @@ defineProps<{
   onGracePeriod: boolean
 }>()
 
-const cancel = () => {
-  if (window.confirm('Seguirás teniendo el plan hasta que acabe el periodo pagado. ¿Cancelar la suscripción?')) {
-    router.post(route('subscription.cancel'))
-  }
+const { confirm } = useConfirm()
+
+const cancel = async () => {
+  const confirmed = await confirm({
+    title: 'Cancelar suscripción',
+    message: 'Seguirás teniendo el plan hasta que acabe el periodo pagado. ¿Cancelar la suscripción?',
+    confirmLabel: 'Cancelar suscripción',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.post(route('subscription.cancel'))
 }
 </script>
 

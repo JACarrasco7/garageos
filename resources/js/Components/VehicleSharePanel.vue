@@ -5,6 +5,7 @@ import { Users } from 'lucide-vue-next'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Member {
   id: number
@@ -22,19 +23,26 @@ const props = defineProps<{
 
 const keep = { preserveScroll: true, preserveState: true }
 const copiedId = ref<number | null>(null)
+const { confirm, prompt } = useConfirm()
 
 const used = computed(() => props.members.filter((member) => member.status !== 'expired').length)
 
 const createInvite = () => router.post(route('vehicles.members.store', props.vehicleId), {}, keep)
 
-const revoke = (member: Member) => {
-  const question = member.status === 'accepted'
+const revoke = async (member: Member) => {
+  const accepted = member.status === 'accepted'
+  const question = accepted
     ? `¿Quitar el acceso a ${member.name ?? 'esta persona'}?`
     : '¿Revocar esta invitación? El enlace dejará de funcionar.'
 
-  if (window.confirm(question)) {
-    router.delete(route('vehicles.members.destroy', { vehicle: props.vehicleId, member: member.id }), keep)
-  }
+  const confirmed = await confirm({
+    title: accepted ? 'Quitar acceso' : 'Revocar invitación',
+    message: question,
+    confirmLabel: accepted ? 'Quitar acceso' : 'Revocar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('vehicles.members.destroy', { vehicle: props.vehicleId, member: member.id }), keep)
 }
 
 const copyInvite = async (member: Member) => {
@@ -45,7 +53,7 @@ const copyInvite = async (member: Member) => {
     copiedId.value = member.id
     setTimeout(() => (copiedId.value = null), 2000)
   } catch {
-    window.prompt('Copia el enlace:', member.invite_url)
+    prompt({ title: 'Copia el enlace', text: member.invite_url })
   }
 }
 

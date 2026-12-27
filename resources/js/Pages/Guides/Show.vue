@@ -2,14 +2,24 @@
 import { Head, Link, router } from '@inertiajs/vue3'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   guide: { id: number; title: string; summary: string; published_at: string | null; updated_at: string; html: string }
   canManage: boolean
 }>()
 
-const remove = () => {
-  if (window.confirm('¿Borrar esta guía?')) router.delete(route('guides.destroy', props.guide.id))
+const { confirm } = useConfirm()
+
+const remove = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar guía',
+    message: '¿Borrar esta guía?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('guides.destroy', props.guide.id))
 }
 </script>
 

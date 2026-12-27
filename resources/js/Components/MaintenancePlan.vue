@@ -6,6 +6,7 @@ import { Badge } from '@/Components/ui/badge'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatDate, formatKm } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface PlanItem {
   id: number
@@ -68,13 +69,20 @@ const propose = () => {
   })
 }
 
-const confirm = (item: PlanItem) =>
+const confirmItem = (item: PlanItem) =>
   router.post(route('maintenance-plan.confirm', { vehicle: props.vehicleId, interval: item.id }), {}, keep)
 
-const remove = (item: PlanItem) => {
-  if (window.confirm(`¿Quitar «${item.label}» del plan?`)) {
-    router.delete(route('maintenance-plan.destroy', { vehicle: props.vehicleId, interval: item.id }), keep)
-  }
+const { confirm } = useConfirm()
+
+const remove = async (item: PlanItem) => {
+  const confirmed = await confirm({
+    title: 'Quitar del plan',
+    message: `¿Quitar «${item.label}» del plan?`,
+    confirmLabel: 'Quitar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('maintenance-plan.destroy', { vehicle: props.vehicleId, interval: item.id }), keep)
 }
 
 const editing = ref<number | null>(null)
@@ -189,7 +197,7 @@ const add = () =>
             </p>
           </div>
           <div v-if="editing !== item.id" class="flex shrink-0 flex-wrap justify-end gap-2">
-            <Button v-if="item.is_suggested" type="button" size="sm" @click="confirm(item)">Confirmar</Button>
+            <Button v-if="item.is_suggested" type="button" size="sm" @click="confirmItem(item)">Confirmar</Button>
             <Button type="button" size="sm" variant="outline" @click="edit(item)">Editar</Button>
             <Button type="button" size="sm" variant="ghost" @click="remove(item)">Quitar</Button>
           </div>

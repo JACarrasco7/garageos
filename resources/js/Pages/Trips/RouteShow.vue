@@ -10,6 +10,7 @@ import RouteMap from '@/Components/RouteMap.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
 import { Button } from '@/Components/ui/button'
 import { googleMapsUrl } from '@/lib/trips'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   trip: {
@@ -34,8 +35,17 @@ const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 const mark = (kind: 'saved' | 'recommended') =>
   router.post(route('trips.routes.mark', props.trip.id), { kind }, { preserveScroll: true, preserveState: true })
 
-const remove = () => {
-  if (window.confirm('¿Borrar esta ruta?')) router.delete(route('trips.routes.destroy', props.trip.id))
+const { confirm } = useConfirm()
+
+const remove = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar ruta',
+    message: '¿Borrar esta ruta?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('trips.routes.destroy', props.trip.id))
 }
 </script>
 

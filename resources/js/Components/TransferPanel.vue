@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   vehicleId: number
@@ -11,6 +12,7 @@ const props = defineProps<{
 
 const includeInvoices = ref(false)
 const copied = ref(false)
+const { prompt } = useConfirm()
 
 const create = () =>
   router.post(
@@ -28,7 +30,7 @@ const copy = async () => {
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
   } catch {
-    window.prompt('Copia el enlace:', props.transfer!.url)
+    prompt({ title: 'Copia el enlace', text: props.transfer!.url })
   }
 }
 </script>

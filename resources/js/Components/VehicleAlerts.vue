@@ -5,6 +5,7 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Rule {
   id: number
@@ -48,8 +49,17 @@ const add = () =>
     },
   })
 const complete = (rule: Rule) => router.post(route('alert-rules.complete', rule.id), {}, keep)
-const remove = (rule: Rule) => {
-  if (window.confirm('¿Borrar este aviso?')) router.delete(route('alert-rules.destroy', rule.id), keep)
+const { confirm } = useConfirm()
+
+const remove = async (rule: Rule) => {
+  const confirmed = await confirm({
+    title: 'Borrar aviso',
+    message: '¿Borrar este aviso?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('alert-rules.destroy', rule.id), keep)
 }
 
 const editing = ref<number | null>(null)

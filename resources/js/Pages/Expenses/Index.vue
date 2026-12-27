@@ -9,6 +9,7 @@ import { Label } from '@/Components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { expenseCategories } from '@/lib/expenses'
 import { euros, formatDate, formatKm, today } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Expense {
   id: number
@@ -80,10 +81,17 @@ const save = () => {
   else form.post(route('expenses.store', props.vehicle.id), options)
 }
 
-const remove = (expense: Expense) => {
-  if (window.confirm(`¿Borrar este gasto de ${euros(expense.amount)}?`)) {
-    router.delete(route('expenses.destroy', expense.id), { preserveScroll: true, preserveState: true, onSuccess: reset })
-  }
+const { confirm } = useConfirm()
+
+const remove = async (expense: Expense) => {
+  const confirmed = await confirm({
+    title: 'Borrar gasto',
+    message: `¿Borrar este gasto de ${euros(expense.amount)}?`,
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('expenses.destroy', expense.id), { preserveScroll: true, preserveState: true, onSuccess: reset })
 }
 </script>
 
