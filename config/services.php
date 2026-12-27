@@ -61,4 +61,12 @@ return [
         'max_tokens' => (int) env('MISTRAL_MAX_TOKENS', 512),
         'temperature' => (float) env('MISTRAL_TEMPERATURE', 0.3),
     ],
+
+    'deepseek' => [
+        'api_key' => \App\Support\DeepSeekKey::resolve(env('DEEPSEEK_API_KEY'), env('DEEPSEEK_KEY_FILE')),
+        'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
+        'model' => env('DEEPSEEK_MODEL', 'deepseek-flash'),
+        'timeout' => (int) env('DEEPSEEK_TIMEOUT', 30),
+        'daily_limit' => (int) env('DEEPSEEK_DAILY_LIMIT', 20),
+    ],
 ];

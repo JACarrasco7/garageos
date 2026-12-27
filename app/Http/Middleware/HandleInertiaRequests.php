@@ -40,6 +40,7 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'assistant' => filled(config('services.mistral.api_key')),
+            'invoiceReader' => filled(config('services.deepseek.api_key')),
             'unreadAlerts' => fn () => $request->user()?->notifications()->whereNull('read_at')->count() ?? 0,
         ];
     }
