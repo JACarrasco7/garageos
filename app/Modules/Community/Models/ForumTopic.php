@@ -4,6 +4,7 @@ namespace App\Modules\Community\Models;
 
 use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,11 +26,13 @@ class ForumTopic extends Model
     /** Rutas que ya existen en el foro y no pueden ser la dirección de un tema. */
     private const RESERVED_SLUGS = ['new', 'reports'];
 
-    protected $fillable = ['user_id', 'category', 'brand', 'model', 'title', 'slug', 'body', 'last_activity_at'];
+    protected $fillable = ['user_id', 'vehicle_issue_id', 'category', 'brand', 'model', 'engine', 'km', 'title', 'slug', 'body', 'last_activity_at'];
 
     protected $casts = [
         'replies_count' => 'integer',
         'solution_reply_id' => 'integer',
+        'vehicle_issue_id' => 'integer',
+        'km' => 'integer',
         'last_activity_at' => 'datetime',
         'locked_at' => 'datetime',
         'hidden_at' => 'datetime',
@@ -38,6 +41,11 @@ class ForumTopic extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(ForumReply::class, 'topic_id');
+    }
+
+    public function vehicleIssue(): BelongsTo
+    {
+        return $this->belongsTo(VehicleIssue::class, 'vehicle_issue_id');
     }
 
     public function solutionReply(): BelongsTo
@@ -61,7 +69,7 @@ class ForumTopic extends Model
     public function summaryData(): array
     {
         return [
-            ...$this->only(['id', 'slug', 'title', 'category', 'brand', 'model', 'replies_count']),
+            ...$this->only(['id', 'slug', 'title', 'category', 'brand', 'model', 'engine', 'km', 'replies_count']),
             'solved' => $this->isSolved(),
             'author' => $this->authorShortName(),
             'created_at' => $this->created_at->toIso8601String(),

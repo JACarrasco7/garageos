@@ -171,4 +171,31 @@ class Vehicle extends Model
     {
         return $query->where('garage_id', $garageId);
     }
+
+    /**
+     * El motor en una línea, como lo contaría su dueño. Nunca incluye la matrícula.
+     */
+    public function engineLabel(): ?string
+    {
+        if (filled($this->commercial_name)) {
+            return $this->commercial_name;
+        }
+
+        $fuel = match ($this->fuel_type?->value) {
+            'diesel' => 'diésel',
+            'hibrido' => 'híbrido',
+            'electrico' => 'eléctrico',
+            'glp' => 'GLP',
+            default => $this->fuel_type?->value,
+        };
+
+        $parts = array_filter([
+            $this->specs?->power_hp ? "{$this->specs->power_hp} CV" : null,
+            $this->specs?->engine_cc
+                ? number_format($this->specs->engine_cc / 1000, 1, '.', '').($fuel ? " {$fuel}" : '')
+                : $fuel,
+        ]);
+
+        return $parts ? implode(' · ', $parts) : null;
+    }
 }

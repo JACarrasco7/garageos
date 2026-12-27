@@ -6,10 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Services\ForumFollowService;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\VehicleModelPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -122,6 +124,7 @@ class TopicController extends Controller
                 'following' => $userId !== null && $this->follows->isFollowing($topic, $userId),
                 'can_mark_solution' => $userId !== null && ($topic->user_id === $userId || $canModerate),
             ],
+            'issue' => $this->issueOffer($topic, $userId),
             'solution' => $solution ? $this->replyData($solution, $topic, $userId, $withCarLink) : null,
             'replies' => $replies->through(fn (ForumReply $reply) => $this->replyData($reply, $topic, $userId, $withCarLink)),
             'canModerate' => $canModerate,
@@ -138,17 +141,27 @@ class TopicController extends Controller
 
     public function create(Request $request): Response
     {
-        $initial = $request->validate([
+        $asked = $request->validate([
             'brand' => ['nullable', 'string', 'max:50'],
             'model' => ['nullable', 'string', 'max:80'],
+            'engine' => ['nullable', 'string', 'max:80'],
+            'km' => ['nullable', 'integer', 'min:0', 'max:9999999'],
+            'issue' => ['nullable', 'integer'],
         ]);
+        $issue = $this->ownIssue($request, $asked['issue'] ?? null);
 
         return Inertia::render('Community/Form', [
             'categories' => ForumTopic::CATEGORIES,
             'vehicles' => $this->ownVehicles($request),
-            'initial' => [
-                'brand' => $initial['brand'] ?? '',
-                'model' => $initial['model'] ?? '',
+            'initial' => $issue ? $this->initialFromIssue($issue) : [
+                'issue_id' => null,
+                'category' => 'averias',
+                'brand' => $asked['brand'] ?? '',
+                'model' => $asked['model'] ?? '',
+                'engine' => $asked['engine'] ?? '',
+                'km' => $asked['km'] ?? null,
+                'title' => '',
+                'body' => '',
             ],
         ]);
     }
@@ -159,7 +172,12 @@ class TopicController extends Controller
         $photos = $request->validate(ForumTopic::PHOTO_RULES)['photos'] ?? [];
 
         $topic = DB::transaction(function () use ($request, $data, $photos) {
-            $topic = ForumTopic::create([...$data, 'user_id' => $request->user()->id, 'last_activity_at' => now()]);
+            $topic = ForumTopic::create([
+                ...Arr::except($data, ['issue_id']),
+                'vehicle_issue_id' => $data['issue_id'] ?? null,
+                'user_id' => $request->user()->id,
+                'last_activity_at' => now(),
+            ]);
             $topic->addPhotos($photos);
             $this->follows->ensureFollowing($topic, $request->user()->id);
 
@@ -176,7 +194,7 @@ class TopicController extends Controller
         return Inertia::render('Community/Form', [
             'categories' => ForumTopic::CATEGORIES,
             'vehicles' => $this->ownVehicles($request),
-            'topic' => $topic->only(['id', 'category', 'brand', 'model', 'title', 'body']),
+            'topic' => $topic->only(['id', 'category', 'brand', 'model', 'engine', 'km', 'title', 'body']),
         ]);
     }
 
@@ -184,7 +202,7 @@ class TopicController extends Controller
     {
         Gate::authorize('update-content', $topic);
 
-        $topic->update($this->validated($request));
+        $topic->update(Arr::except($this->validated($request), ['issue_id']));
 
         return redirect()->route('community.show', $topic)->with('success', 'Tema guardado.');
     }
@@ -208,9 +226,78 @@ class TopicController extends Controller
             'category' => ['required', Rule::in(array_keys(ForumTopic::CATEGORIES))],
             'brand' => ['nullable', 'string', 'max:50'],
             'model' => ['nullable', 'string', 'max:80'],
+            'engine' => ['nullable', 'string', 'max:80'],
+            'km' => ['nullable', 'integer', 'min:0', 'max:9999999'],
+            'issue_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('vehicle_issues', 'id')->whereIn('vehicle_id', $this->ownVehicles($request)->pluck('id')),
+            ],
             'title' => ['required', 'string', 'min:5', 'max:150'],
             'body' => ['required', 'string', 'min:10', 'max:10000'],
         ]);
+    }
+
+    /**
+     * La avería solo se puede enlazar desde el tema si es de un coche del autor.
+     */
+    private function ownIssue(Request $request, ?int $issueId): ?VehicleIssue
+    {
+        if (! $issueId) {
+            return null;
+        }
+
+        return VehicleIssue::with('vehicle.specs')
+            ->whereKey($issueId)
+            ->whereHas('vehicle.garage', fn ($query) => $query->where('user_id', $request->user()->id))
+            ->firstOrFail();
+    }
+
+    /**
+     * Marca, modelo, motor y km de la avería. Nada de matrícula ni datos privados.
+     */
+    private function initialFromIssue(VehicleIssue $issue): array
+    {
+        $vehicle = $issue->vehicle;
+
+        return [
+            'issue_id' => $issue->id,
+            'category' => 'averias',
+            'brand' => $vehicle->brand,
+            'model' => $vehicle->model,
+            'engine' => $vehicle->engineLabel() ?? '',
+            'km' => $issue->km,
+            'title' => $issue->title,
+            'body' => $issue->description ?? '',
+        ];
+    }
+
+    /**
+     * Cuando la avería enlazada sigue abierta y ya hay solución, al autor se le ofrece
+     * guardarla como trabajo en el coche. A los demás no se les enseña nada de la avería.
+     */
+    private function issueOffer(ForumTopic $topic, ?int $userId): ?array
+    {
+        if ($userId === null || $topic->user_id !== $userId || ! $topic->isSolved()) {
+            return null;
+        }
+
+        $issue = $topic->vehicleIssue()
+            ->whereNull('closed_at')
+            ->whereHas('vehicle.garage', fn ($query) => $query->where('user_id', $userId))
+            ->first();
+
+        if (! $issue) {
+            return null;
+        }
+
+        return [
+            'id' => $issue->id,
+            'vehicle_id' => $issue->vehicle_id,
+            'title' => $issue->title,
+            'km' => $issue->km,
+            'url' => route('maintenance.create', ['vehicle' => $issue->vehicle_id, 'issue' => $issue->id]),
+        ];
     }
 
     private function summary(ForumTopic $topic): array
