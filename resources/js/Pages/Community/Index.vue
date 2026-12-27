@@ -115,8 +115,8 @@ const setBrand = (event: Event) => {
             <Label for="search">Buscar</Label>
             <Input id="search" v-model="search" type="search" maxlength="100" placeholder="testigo motor, correa, Golf…" />
           </div>
-          <div class="flex min-w-0 flex-1 items-end gap-2 sm:flex-none">
-            <div class="min-w-0 flex-1 sm:w-40 sm:flex-none">
+          <div class="grid min-w-0 flex-1 grid-cols-2 items-end gap-2 sm:flex sm:flex-none">
+            <div class="min-w-0 sm:w-auto sm:flex-none">
               <Label for="category" class="sr-only">Categoría</Label>
               <select
                 id="category"
@@ -128,7 +128,7 @@ const setBrand = (event: Event) => {
                 <option v-for="(label, value) in categories" :key="value" :value="value">{{ label }}</option>
               </select>
             </div>
-            <div v-if="myBrands.length" class="min-w-0 flex-1 sm:w-36 sm:flex-none">
+            <div v-if="myBrands.length" class="min-w-0 sm:w-auto sm:flex-none">
               <Label for="brand" class="sr-only">Marca</Label>
               <select
                 id="brand"
@@ -140,7 +140,7 @@ const setBrand = (event: Event) => {
                 <option v-for="brand in myBrands" :key="brand" :value="brand">{{ brand }}</option>
               </select>
             </div>
-            <Button type="submit" variant="outline" class="shrink-0">Buscar</Button>
+            <Button type="submit" variant="outline" class="col-span-2 shrink-0 sm:col-span-1">Buscar</Button>
           </div>
         </form>
         <Button as-child class="w-full sm:w-auto"><Link :href="route('community.create')">Abrir un tema</Link></Button>
