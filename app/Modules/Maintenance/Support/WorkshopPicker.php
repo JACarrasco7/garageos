@@ -25,14 +25,17 @@ class WorkshopPicker
         return Workshop::where('is_verified', true)
             ->where(fn ($query) => $query
                 ->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(city) LIKE ?', [$like]))
+                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
+                ->orWhereRaw('LOWER(province) LIKE ?', [$like]))
+            ->orderByRaw('CASE WHEN LOWER(name) LIKE ? OR LOWER(city) LIKE ? THEN 0 ELSE 1 END', [$like, $like])
             ->orderBy('name')
             ->limit(self::LIMIT)
-            ->get(['id', 'name', 'city'])
+            ->get(['id', 'name', 'city', 'province'])
             ->map(fn (Workshop $workshop) => [
                 'id' => $workshop->id,
                 'name' => $workshop->name,
                 'city' => $workshop->city,
+                'province' => $workshop->province,
             ]);
     }
 }
