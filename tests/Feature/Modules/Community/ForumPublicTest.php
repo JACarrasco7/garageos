@@ -3,7 +3,6 @@
 use App\Models\User;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ContentReport;
-use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Models\ForumTopicFollow;
 use App\Modules\Identity\Models\Garage;
