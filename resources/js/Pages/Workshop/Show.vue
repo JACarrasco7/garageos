@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -20,8 +21,11 @@ const props = defineProps<{
     address: string | null
     phone: string | null
     email: string | null
+    website: string | null
+    opening_hours: string | null
     description: string | null
     services: string[]
+    brands: string[]
     rating: number | null
     reviews_count: number
     is_verified: boolean
@@ -38,6 +42,7 @@ const props = defineProps<{
     author: string
     date: string
     is_client: boolean
+    is_mine: boolean
   }[]
   typeCounts: { work_type: string; count: number }[]
   filter: string | null
@@ -87,6 +92,17 @@ const saveReply = (reviewId: number) =>
   })
 const deleteReply = (reviewId: number) =>
   router.delete(route('workshops.reviews.reply.destroy', [props.workshop.id, reviewId]), { preserveScroll: true })
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const loginUrl = route('login')
+
+const profileForm = useForm({
+  website: props.workshop.website ?? '',
+  opening_hours: props.workshop.opening_hours ?? '',
+  brands: props.workshop.brands.join(', '),
+  services: props.workshop.services.join(', '),
+})
+const saveProfile = () => profileForm.put(route('workshops.profile', props.workshop.id), { preserveScroll: true })
 </script>
 
 <template>
@@ -110,13 +126,41 @@ const deleteReply = (reviewId: number) =>
         <p class="flex flex-wrap gap-4">
           <a v-if="workshop.phone" :href="`tel:${workshop.phone.replace(/\s/g, '')}`" class="text-primary underline">{{ workshop.phone }}</a>
           <a v-if="workshop.email" :href="`mailto:${workshop.email}`" class="text-primary underline">{{ workshop.email }}</a>
+          <a v-if="workshop.website" :href="workshop.website" target="_blank" rel="noopener" class="text-primary underline">{{ workshop.website }}</a>
         </p>
       </header>
 
       <WorkshopMap v-if="workshop.place" :places="[workshop.place]" />
 
       <p v-if="workshop.description" class="whitespace-pre-line leading-relaxed">{{ workshop.description }}</p>
+      <div v-if="workshop.opening_hours" class="whitespace-pre-line"><strong>Horario:</strong> {{ workshop.opening_hours }}</div>
+      <p v-if="workshop.brands.length"><strong>Marcas:</strong> {{ workshop.brands.join(', ') }}</p>
       <p v-if="workshop.services.length"><strong>Servicios:</strong> {{ workshop.services.join(', ') }}</p>
+
+      <form v-if="isOwner" class="space-y-4 rounded-xl border border-border bg-card p-6" @submit.prevent="saveProfile">
+        <h2 class="text-lg font-semibold">Editar mi ficha</h2>
+        <div class="space-y-1">
+          <Label for="website">Web</Label>
+          <Input id="website" v-model="profileForm.website" type="url" maxlength="255" placeholder="https://..." />
+          <p v-if="profileForm.errors.website" class="text-sm text-destructive">{{ profileForm.errors.website }}</p>
+        </div>
+        <div class="space-y-1">
+          <Label for="opening_hours">Horario</Label>
+          <Textarea id="opening_hours" v-model="profileForm.opening_hours" rows="3" maxlength="500" placeholder="Lunes a viernes de 9:00 a 18:00" />
+          <p v-if="profileForm.errors.opening_hours" class="text-sm text-destructive">{{ profileForm.errors.opening_hours }}</p>
+        </div>
+        <div class="space-y-1">
+          <Label for="brands">Marcas, separadas por comas</Label>
+          <Input id="brands" v-model="profileForm.brands" maxlength="500" placeholder="Seat, Volkswagen, Ford" />
+          <p v-if="profileForm.errors.brands" class="text-sm text-destructive">{{ profileForm.errors.brands }}</p>
+        </div>
+        <div class="space-y-1">
+          <Label for="profile_services">Servicios, separados por comas</Label>
+          <Input id="profile_services" v-model="profileForm.services" maxlength="500" placeholder="Mecánica, neumáticos, aire acondicionado" />
+          <p v-if="profileForm.errors.services" class="text-sm text-destructive">{{ profileForm.errors.services }}</p>
+        </div>
+        <Button type="submit" :disabled="profileForm.processing">Guardar ficha</Button>
+      </form>
 
       <section class="space-y-4">
         <h2 class="text-2xl font-semibold">
@@ -146,9 +190,15 @@ const deleteReply = (reviewId: number) =>
         </p>
         <ul class="divide-y divide-border">
           <li v-for="review in reviews" :key="review.id" class="space-y-1 py-4">
-            <p>
-              <strong>{{ review.rating }} de 5</strong> · {{ review.author }} · {{ formatDate(review.date) }}
-              <span v-if="review.is_client" class="text-sm font-medium text-primary">· Cliente confirmado</span>
+            <p class="flex flex-wrap items-center gap-x-2">
+              <span>
+                <strong>{{ review.rating }} de 5</strong> · {{ review.author }} · {{ formatDate(review.date) }}
+                <span v-if="review.is_client" class="text-sm font-medium text-primary">· Cliente confirmado</span>
+              </span>
+              <span v-if="!review.is_mine" class="text-sm">
+                <ReportButton v-if="loggedIn" type="review" :id="review.id" />
+                <Link v-else :href="loginUrl" class="underline">Entrar para denunciar</Link>
+              </span>
             </p>
             <p v-if="review.work_type || review.vehicle || review.cost !== null" class="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
               <span v-if="review.work_type">{{ maintenanceTypes[review.work_type] ?? review.work_type }}</span>

@@ -4,68 +4,64 @@ namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Http\Requests\SaveWorkshopReviewRequest;
+use App\Modules\Maintenance\Http\Requests\SearchWorkshopRequest;
+use App\Modules\Maintenance\Http\Requests\ShowWorkshopRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Modules\Maintenance\Support\WorkshopSearch;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PublicWorkshopController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(SearchWorkshopRequest $request): Response
     {
-        $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
-        $like = '%'.mb_strtolower((string) $search).'%';
-
-        $found = fn () => Workshop::where('is_verified', true)
-            ->when($search, fn ($query) => $query->where(fn ($q) => $q
-                ->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(province) LIKE ?', [$like])));
+        $criteria = $request->criteria();
+        $search = new WorkshopSearch($criteria);
 
         return Inertia::render('Workshop/Index', [
             // El mapa enseña todos los que salen en la búsqueda, no solo los de esta página.
-            'places' => $found()->whereNotNull('lat')->whereNotNull('lng')->limit(500)
-                ->get(['id', 'name', 'city', 'lat', 'lng'])
-                ->map(fn (Workshop $workshop) => $this->place($workshop)),
-            'workshops' => $found()
-                ->withAvg('reviews', 'rating')
-                ->withCount('reviews')
-                ->orderBy('name')
-                ->paginate(20)
-                ->withQueryString()
-                ->through(fn (Workshop $workshop) => $this->present($workshop)),
-            'search' => $search,
+            'places' => $search->places(),
+            'workshops' => $search->workshops(),
+            'filters' => $criteria,
+            ...$this->filterOptions(),
         ]);
     }
 
-    public function show(Request $request, Workshop $workshop): Response
+    public function show(ShowWorkshopRequest $request, Workshop $workshop): Response
     {
         $userId = $request->user()?->id;
         abort_unless($workshop->is_verified || $workshop->user_id === $userId || $request->user()?->isSuperAdmin(), 404);
 
-        $filter = $request->validate(['type' => ['nullable', Rule::in(MaintenanceEntry::TYPES)]])['type'] ?? null;
+        $filter = $request->validated('type');
 
-        $workshop->loadAvg('reviews', 'rating')->loadCount('reviews');
-        $reviews = $workshop->reviews()
+        $workshop->loadAvg('visibleReviews as reviews_avg_rating', 'rating')
+            ->loadCount('visibleReviews as reviews_count');
+        $clients = $this->confirmedClients($workshop);
+        $reviews = $workshop->visibleReviews()
             ->with(['user:id,name', 'vehicle:id,brand,model'])
             ->when($filter, fn ($query) => $query->where('work_type', $filter))
+            // Primero las opiniones de clientes cuyo trabajo confirmó el taller.
+            ->when($clients !== [], fn ($query) => $query->orderByRaw(
+                'CASE WHEN user_id IN ('.implode(',', array_fill(0, count($clients), '?')).') THEN 0 ELSE 1 END',
+                $clients,
+            ))
             ->latest()
             ->limit(50)
             ->get();
-        $clients = $this->clientsAmong($workshop, $reviews->pluck('user_id')->all());
         $myReview = $userId ? $workshop->reviews()->where('user_id', $userId)->first(['rating', 'comment', 'work_type', 'vehicle_id', 'cost']) : null;
         $canReview = $userId !== null && $userId !== $workshop->user_id && $workshop->is_verified;
 
         return Inertia::render('Workshop/Show', [
             'workshop' => [
                 ...$this->present($workshop),
-                ...$workshop->only(['address', 'phone', 'email', 'description', 'is_verified']),
+                ...$workshop->only(['address', 'phone', 'email', 'website', 'opening_hours', 'description', 'is_verified']),
                 'services' => $workshop->services ?? [],
+                'brands' => $workshop->brands ?? [],
                 'place' => $workshop->lat === null ? null : $this->place($workshop),
             ],
             'reviews' => $reviews->map(fn (WorkshopReview $review) => [
@@ -75,8 +71,9 @@ class PublicWorkshopController extends Controller
                 'author' => $review->user->name,
                 'date' => $review->updated_at->toDateString(),
                 'is_client' => in_array($review->user_id, $clients, true),
+                'is_mine' => $userId !== null && $userId === $review->user_id,
             ]),
-            'typeCounts' => $workshop->reviews()
+            'typeCounts' => $workshop->visibleReviews()
                 ->whereNotNull('work_type')
                 ->selectRaw('work_type, COUNT(*) as total')
                 ->groupBy('work_type')
@@ -105,18 +102,38 @@ class PublicWorkshopController extends Controller
     }
 
     /**
-     * De quienes opinan, los que tienen un trabajo confirmado por ese taller.
+     * Clientes que tienen un trabajo confirmado por ese taller.
      */
-    private function clientsAmong(Workshop $workshop, array $userIds): array
+    private function confirmedClients(Workshop $workshop): array
     {
         return MaintenanceEntry::where('workshop_id', $workshop->id)
             ->where('maintenance_entries.is_verified', true)
             ->join('vehicles', 'vehicles.id', '=', 'maintenance_entries.vehicle_id')
             ->join('garages', 'garages.id', '=', 'vehicles.garage_id')
-            ->whereIn('garages.user_id', $userIds)
             ->distinct()
             ->pluck('garages.user_id')
             ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    private function filterOptions(): array
+    {
+        $rows = Workshop::where('is_verified', true)->get(['services', 'brands']);
+
+        return [
+            'services' => $this->distinctValues($rows->flatMap(fn (Workshop $workshop) => $workshop->services ?? [])),
+            'brands' => $this->distinctValues($rows->flatMap(fn (Workshop $workshop) => $workshop->brands ?? [])),
+        ];
+    }
+
+    private function distinctValues(Collection $values): array
+    {
+        return $values
+            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+            ->map(fn (string $value) => trim($value))
+            ->unique(fn (string $value) => mb_strtolower($value))
+            ->sortBy(fn (string $value) => mb_strtolower($value))
+            ->values()
             ->all();
     }
 

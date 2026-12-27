@@ -19,8 +19,11 @@ const props = defineProps<{
     province: string | null
     phone: string | null
     email: string | null
+    website: string | null
+    opening_hours: string | null
     description: string | null
     services: string
+    brands: string
     is_verified: boolean
     lat: number | null
     lng: number | null
@@ -35,6 +38,7 @@ const fields = [
   { name: 'province', label: 'Provincia', required: false, max: 100 },
   { name: 'phone', label: 'Teléfono', required: true, max: 20 },
   { name: 'email', label: 'Correo público', required: false, max: 150 },
+  { name: 'website', label: 'Web', required: false, max: 255 },
 ] as const
 
 const form = useForm({
@@ -44,8 +48,11 @@ const form = useForm({
   province: props.workshop?.province ?? '',
   phone: props.workshop?.phone ?? '',
   email: props.workshop?.email ?? '',
+  website: props.workshop?.website ?? '',
+  opening_hours: props.workshop?.opening_hours ?? '',
   description: props.workshop?.description ?? '',
   services: props.workshop?.services ?? '',
+  brands: props.workshop?.brands ?? '',
   lat: props.workshop?.lat ?? null,
   lng: props.workshop?.lng ?? null,
 })
@@ -101,6 +108,14 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
           <div class="space-y-2">
             <Label for="services">Servicios, separados por comas</Label>
             <Input id="services" v-model="form.services" maxlength="500" placeholder="Mecánica, neumáticos, aire acondicionado" />
+          </div>
+          <div class="space-y-2">
+            <Label for="brands">Marcas, separadas por comas</Label>
+            <Input id="brands" v-model="form.brands" maxlength="500" placeholder="Seat, Volkswagen, Ford" />
+          </div>
+          <div class="space-y-2">
+            <Label for="opening_hours">Horario</Label>
+            <Textarea id="opening_hours" v-model="form.opening_hours" rows="3" maxlength="500" placeholder="Lunes a viernes de 9:00 a 18:00" />
           </div>
           <div class="space-y-2">
             <Label for="description">Descripción</Label>
