@@ -51,6 +51,7 @@ class Vehicle extends Model
 
     protected $casts = [
         'data_origin' => 'array',
+        'parts' => 'array',
         'fuel_type' => FuelType::class,
         'eco_label' => 'string',
         'year' => 'integer',

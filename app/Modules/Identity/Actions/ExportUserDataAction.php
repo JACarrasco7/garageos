@@ -34,6 +34,7 @@ class ExportUserDataAction
 
         $ownedBy = fn (Builder $query) => $query->where('user_id', $user->id);
         $documents = Document::whereHas('vehicle.garage', $ownedBy)->with('vehicle')->get();
+        $vehicles = Vehicle::whereHas('garage', $ownedBy)->get();
 
         $zip->addFromString('cuenta.csv', $this->csv(
             ['Nombre', 'Correo', 'Alta'],
@@ -42,8 +43,33 @@ class ExportUserDataAction
 
         $zip->addFromString('coches.csv', $this->csv(
             ['Matrícula', 'Marca', 'Modelo', 'Año', 'Combustible', 'Kilómetros'],
-            Vehicle::whereHas('garage', $ownedBy)->get()->map(fn (Vehicle $vehicle) => [
+            $vehicles->map(fn (Vehicle $vehicle) => [
                 $vehicle->plate, $vehicle->brand, $vehicle->model, $vehicle->year, $vehicle->fuel_type?->value, $vehicle->current_km,
+            ])->all(),
+        ));
+
+        $zip->addFromString('piezas.csv', $this->csv(
+            [
+                'Matrícula', 'Aceite', 'Litros', 'Filtro de aceite', 'Filtro de aire', 'Filtro de habitáculo',
+                'Filtro de combustible', 'Neumáticos delanteros', 'Neumáticos traseros', 'Presión delantera (bar)',
+                'Presión trasera (bar)', 'Batería (Ah)', 'Arranque (A)', 'Escobillas', 'Notas',
+            ],
+            $vehicles->filter(fn (Vehicle $vehicle) => filled($vehicle->parts))->map(fn (Vehicle $vehicle) => [
+                $vehicle->plate,
+                $vehicle->parts['oil_spec'] ?? null,
+                $vehicle->parts['oil_liters'] ?? null,
+                $vehicle->parts['filter_oil'] ?? null,
+                $vehicle->parts['filter_air'] ?? null,
+                $vehicle->parts['filter_cabin'] ?? null,
+                $vehicle->parts['filter_fuel'] ?? null,
+                $vehicle->parts['tire_front'] ?? null,
+                $vehicle->parts['tire_rear'] ?? null,
+                $vehicle->parts['pressure_front'] ?? null,
+                $vehicle->parts['pressure_rear'] ?? null,
+                $vehicle->parts['battery_ah'] ?? null,
+                $vehicle->parts['battery_cranking_amps'] ?? null,
+                $vehicle->parts['wipers'] ?? null,
+                $vehicle->parts['notes'] ?? null,
             ])->all(),
         ));
 
