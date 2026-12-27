@@ -8,7 +8,8 @@ import PageCard from '@/Components/PageCard.vue';
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
-import { User, Lock, Download, Eye } from 'lucide-vue-next';
+import { usePwaInstall } from '@/Composables/usePwaInstall';
+import { User, Lock, Download, Eye, Smartphone, Share2 } from 'lucide-vue-next';
 
 const props = defineProps<{
     mustVerifyEmail?: boolean;
@@ -18,6 +19,7 @@ const props = defineProps<{
 
 const user = (usePage().props.auth as any).user;
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
+const { installed: appInstalled, canInstall, isIos, install: installApp } = usePwaInstall();
 
 const toggleProfile = (hidden: boolean) => {
     visibilityForm.hidden = hidden;
@@ -100,6 +102,38 @@ const toggleProfile = (hidden: boolean) => {
                     <Button as-child variant="outline" class="mt-4">
                         <Link :href="route('profile.show', user.id)">Ver mi perfil</Link>
                     </Button>
+                </CardContent>
+            </PageCard>
+
+            <PageCard>
+                <template #title>
+                    <CardHeader class="pb-3">
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Smartphone class="h-5 w-5" />
+                            Instalar la app
+                        </CardTitle>
+                    </CardHeader>
+                </template>
+
+                <CardContent>
+                    <p v-if="appInstalled" class="text-sm text-muted-foreground">
+                        GarageOS ya está instalada en este dispositivo.
+                    </p>
+                    <template v-else>
+                        <p class="mb-4 text-sm text-muted-foreground">
+                            Ten GarageOS en la pantalla de inicio de tu móvil o como una app en el ordenador.
+                        </p>
+                        <Button v-if="canInstall" type="button" @click="installApp">
+                            <Download class="h-4 w-4" />
+                            Instalar GarageOS
+                        </Button>
+                        <p v-else-if="isIos" class="text-sm text-foreground">
+                            En iPhone: pulsa <Share2 class="inline h-4 w-4" aria-hidden="true" /> Compartir y luego «Añadir a pantalla de inicio».
+                        </p>
+                        <p v-else class="text-sm text-muted-foreground">
+                            Desde el menú de tu navegador elige «Instalar aplicación» o «Añadir a pantalla de inicio».
+                        </p>
+                    </template>
                 </CardContent>
             </PageCard>
 

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import { Car } from 'lucide-vue-next'
 import FlashMessages from '@/Components/FlashMessages.vue'
+import InstallAppPrompt from '@/Components/InstallAppPrompt.vue'
 import { Button } from '@/Components/ui/button'
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
@@ -35,6 +36,7 @@ const loggedIn = computed(() => Boolean(usePage().props.auth.user))
         <Link :href="route('privacy')" class="underline">Privacidad</Link>
       </div>
     </footer>
+    <InstallAppPrompt />
     <FlashMessages />
   </div>
 </template>

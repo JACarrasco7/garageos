@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import FileSourcePicker from '@/Components/FileSourcePicker.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -69,14 +71,12 @@ const onRedacted = (file: File) => {
   form.invoice = file
   redacted.value = true
 }
-const onInvoiceChange = (event: Event) => {
+const onInvoiceChange = (files: File[]) => {
   redacted.value = false
-  form.invoice = (event.target as HTMLInputElement).files?.[0] ?? null
+  form.invoice = files[0] ?? null
 }
 
-const onPhotosChange = (event: Event) => {
-  form.photos = [...((event.target as HTMLInputElement).files ?? [])]
-}
+const maxPhotos = 6
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
 
 const suggestedTitle = computed(() => maintenanceTitles[form.type])
@@ -216,7 +216,8 @@ const submit = () => {
 
     <div class="space-y-2">
       <Label for="invoice">Factura</Label>
-      <Input id="invoice" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" @change="onInvoiceChange" />
+      <FileSourcePicker id="invoice" accept=".pdf,.jpg,.jpeg,.png,.webp" @select="onInvoiceChange" />
+      <p v-if="form.invoice" class="break-all text-sm text-muted-foreground">{{ form.invoice.name }}</p>
       <p class="text-xs text-muted-foreground">
         PDF o foto, hasta 10 MB. Es lo que más valor da al historial cuando vendas el coche.
       </p>
@@ -266,9 +267,8 @@ const submit = () => {
 
     <div class="space-y-2">
       <Label for="photos">Fotos del trabajo</Label>
-      <Input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onPhotosChange" />
-      <p class="text-xs text-muted-foreground">Hasta 6. Se ven en el enlace para compradores: que no salgan personas ni otras matrículas.</p>
-      <p v-if="photoError" class="text-sm text-destructive">{{ photoError }}</p>
+      <PhotoPicker id="photos" v-model="form.photos" :max="maxPhotos" :error="photoError" />
+      <p class="text-xs text-muted-foreground">Hasta {{ maxPhotos }}. Se ven en el enlace para compradores: que no salgan personas ni otras matrículas.</p>
       <ul v-if="entry?.photos.length" class="flex flex-wrap gap-3">
         <li v-for="id in entry.photos" :key="id">
           <label class="block space-y-1 text-sm">
