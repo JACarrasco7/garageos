@@ -43,6 +43,8 @@ class ModelPageService
         return [
             'brand' => $brandName,
             'model' => $modelName,
+            'url' => VehicleModelPage::url($brandName, $modelName),
+            'forum_url' => route('community.index', ['brand' => $brandName, 'search' => $modelName]),
             'categories' => ForumTopic::CATEGORIES,
             'topics' => $this->topics($brandKey, $modelKey),
             'cars' => $this->cars($brandKey, $modelKey),

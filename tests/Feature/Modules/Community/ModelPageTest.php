@@ -28,6 +28,8 @@ test('la página del modelo pide sesión y, sin contenido, ofrece abrir un tema 
             ->component('Models/Show')
             ->where('brand', 'Seat')
             ->where('model', 'Leon')
+            ->where('url', route('models.show', ['brand' => 'seat', 'model' => 'leon']))
+            ->where('forum_url', route('community.index', ['brand' => 'Seat', 'search' => 'Leon']))
             ->where('meta.title', 'Seat Leon')
             ->where('meta.private', true)
             ->has('topics.data', 0)

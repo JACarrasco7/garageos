@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
 
@@ -78,4 +79,19 @@ test('una ruta se guarda, se recomienda una vez y se puede ver sin cuenta', func
     auth()->logout();
     $this->get(route('trips.routes.show', $trip))->assertOk()->assertInertia(fn ($page) => $page->where('trip.author', null));
     $this->post(route('trips.routes.mark', $trip), ['kind' => 'saved'])->assertRedirect(route('login'));
+});
+
+test('solo se comparte una ruta que no está oculta', function () {
+    $trip = TripRoute::create([...$this->route, 'user_id' => $this->owner->id]);
+
+    $this->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.shareable', true)
+        ->where('trip.title', 'Vuelta a la sierra'));
+
+    $trip->forceFill(['hidden_at' => now()])->save();
+    $this->get(route('trips.routes.show', $trip))->assertNotFound();
+
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    actingAs($moderator)->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.shareable', false));
 });
