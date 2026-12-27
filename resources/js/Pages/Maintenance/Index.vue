@@ -10,6 +10,7 @@ import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Button } from '@/Components/ui/button'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { euros } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 import { Wrench, FileText, Plus } from 'lucide-vue-next'
 
 interface Vehicle {
@@ -50,11 +51,18 @@ const vehicleName = (id: number) => {
   return vehicle ? `${vehicle.brand} ${vehicle.model}` : ''
 }
 
-const remove = (entry: MaintenanceEntry) => {
+const { confirm } = useConfirm()
+
+const remove = async (entry: MaintenanceEntry) => {
   const invoice = entry.document_id || entry.photos.length ? ' También se borran su factura y sus fotos.' : ''
-  if (window.confirm(`¿Borrar «${entry.title}»?${invoice}`)) {
-    router.delete(route('maintenance.destroy', entry.id), { preserveScroll: true })
-  }
+  const confirmed = await confirm({
+    title: 'Borrar mantenimiento',
+    message: `¿Borrar «${entry.title}»?${invoice}`,
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('maintenance.destroy', entry.id), { preserveScroll: true })
 }
 
 const search = ref('')

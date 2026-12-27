@@ -9,6 +9,7 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm, today } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Issue {
   id: number
@@ -60,10 +61,17 @@ const submit = () => {
 
 const closeIssue = (issue: Issue) => router.put(route('issues.close', issue.id), {}, keep)
 const reopenIssue = (issue: Issue) => router.put(route('issues.reopen', issue.id), {}, keep)
-const removeIssue = (issue: Issue) => {
-  if (window.confirm(`¿Borrar la avería «${issue.title}»?`)) {
-    router.delete(route('issues.destroy', issue.id), keep)
-  }
+const { confirm } = useConfirm()
+
+const removeIssue = async (issue: Issue) => {
+  const confirmed = await confirm({
+    title: 'Borrar avería',
+    message: `¿Borrar la avería «${issue.title}»?`,
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('issues.destroy', issue.id), keep)
 }
 </script>
 

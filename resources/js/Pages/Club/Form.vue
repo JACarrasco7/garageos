@@ -4,6 +4,7 @@ import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
+import { useConfirm } from '@/Composables/useConfirm'
 import WebLayout from '@/layouts/WebLayout.vue'
 
 const props = defineProps<{
@@ -15,10 +16,17 @@ const props = defineProps<{
 
 const form = useForm({ body: props.car?.body ?? '' })
 const save = () => form.put(route('club.save', props.vehicle.id))
-const remove = () => {
-  if (window.confirm('Dejará de verse en el club y se pierden sus «me gusta». El coche y su historial siguen igual.')) {
-    router.delete(route('club.destroy', props.vehicle.id))
-  }
+const { confirm } = useConfirm()
+
+const remove = async () => {
+  const confirmed = await confirm({
+    title: 'Quitar del club',
+    message: 'Dejará de verse en el club y se pierden sus «me gusta». El coche y su historial siguen igual.',
+    confirmLabel: 'Quitar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('club.destroy', props.vehicle.id))
 }
 </script>
 

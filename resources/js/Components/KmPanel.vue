@@ -6,6 +6,7 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatDate, formatKm, today } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   vehicleId: number
@@ -30,10 +31,17 @@ const save = () =>
     },
   })
 
-const remove = (id: number) => {
-  if (window.confirm('¿Borrar esta lectura?')) {
-    router.delete(route('vehicles.km.destroy', id), { preserveScroll: true, preserveState: true })
-  }
+const { confirm } = useConfirm()
+
+const remove = async (id: number) => {
+  const confirmed = await confirm({
+    title: 'Borrar lectura',
+    message: '¿Borrar esta lectura?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('vehicles.km.destroy', id), { preserveScroll: true, preserveState: true })
 }
 </script>
 

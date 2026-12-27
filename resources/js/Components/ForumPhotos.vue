@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { X } from 'lucide-vue-next'
+import { useConfirm } from '@/Composables/useConfirm'
 
 defineProps<{ photos: { id: number; url: string }[]; editable: boolean }>()
 
-const remove = (id: number) => {
-  if (window.confirm('¿Borrar esta foto?')) router.delete(route('community.photos.destroy', id), { preserveScroll: true, preserveState: true })
+const { confirm } = useConfirm()
+
+const remove = async (id: number) => {
+  const confirmed = await confirm({
+    title: 'Borrar foto',
+    message: '¿Borrar esta foto?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('community.photos.destroy', id), { preserveScroll: true, preserveState: true })
 }
 </script>
 

@@ -17,6 +17,7 @@ import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Separator } from '@/Components/ui/separator'
+import { useConfirm } from '@/Composables/useConfirm'
 import {
   ArrowLeft,
   Pencil,
@@ -94,6 +95,7 @@ const props = defineProps<{
 }>()
 
 const copied = ref(false)
+const { confirm, prompt } = useConfirm()
 
 // Solo en la ficha del dueño: qué datos se rellenaron al elegir un motor del catálogo.
 const fromCatalog = (field: DataOriginField) => props.vehicle.data_origin?.[field] === 'catalogo'
@@ -134,14 +136,19 @@ const copyLink = async () => {
     copied.value = true
     setTimeout(() => (copied.value = false), 2000)
   } catch {
-    window.prompt('Copia el enlace:', props.shareUrl)
+    prompt({ title: 'Copia el enlace', text: props.shareUrl })
   }
 }
 
-const regenerateLink = () => {
-  if (window.confirm('El enlace actual dejará de funcionar. ¿Crear uno nuevo?')) {
-    router.post(route('vehicles.share.regenerate', props.vehicle.id), {}, { preserveScroll: true, preserveState: true })
-  }
+const regenerateLink = async () => {
+  const confirmed = await confirm({
+    title: 'Crear enlace nuevo',
+    message: 'El enlace actual dejará de funcionar. ¿Crear uno nuevo?',
+    confirmLabel: 'Crear enlace nuevo',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.post(route('vehicles.share.regenerate', props.vehicle.id), {}, { preserveScroll: true, preserveState: true })
 }
 
 const tabs = [
@@ -165,10 +172,14 @@ const openTab = (id: string) => {
 
 const activate = () => router.put(route('vehicles.activate', props.vehicle.id), {}, { preserveScroll: true })
 
-const deactivate = () => {
-  if (window.confirm('El coche dejará de aparecer como activo. No se borra nada y puedes volver a activarlo.')) {
-    router.delete(route('vehicles.destroy', props.vehicle.id))
-  }
+const deactivate = async () => {
+  const confirmed = await confirm({
+    title: 'Desactivar coche',
+    message: 'El coche dejará de aparecer como activo. No se borra nada y puedes volver a activarlo.',
+    confirmLabel: 'Desactivar',
+  })
+  if (!confirmed) return
+  router.delete(route('vehicles.destroy', props.vehicle.id))
 }
 
 const ecoLabelColors: Record<string, string> = {

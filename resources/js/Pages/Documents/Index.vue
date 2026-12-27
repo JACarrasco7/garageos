@@ -6,6 +6,7 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Document {
   id: number
@@ -45,10 +46,17 @@ const vehicleName = (id: number) => {
   return vehicle ? `${vehicle.brand} ${vehicle.model}` : ''
 }
 
-const remove = (document: Document) => {
-  if (window.confirm(`¿Borrar «${document.title}»? El fichero no se puede recuperar.`)) {
-    router.delete(route('documents.destroy', document.id), { preserveScroll: true })
-  }
+const { confirm } = useConfirm()
+
+const remove = async (document: Document) => {
+  const confirmed = await confirm({
+    title: 'Borrar documento',
+    message: `¿Borrar «${document.title}»? El fichero no se puede recuperar.`,
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('documents.destroy', document.id), { preserveScroll: true })
 }
 </script>
 

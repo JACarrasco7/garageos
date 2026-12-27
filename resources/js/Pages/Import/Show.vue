@@ -9,6 +9,7 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { fuelTypes } from '@/lib/vehicle'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Step {
   id: string
@@ -88,13 +89,27 @@ const upload = (step: Step, event: Event) => {
     { ...keep, onFinish: () => (input.value = '') },
   )
 }
-const removeDocument = (id: number) => {
-  if (window.confirm('¿Borrar este papel?')) router.delete(route('import.documents.destroy', id), keep)
+const { confirm } = useConfirm()
+
+const removeDocument = async (id: number) => {
+  const confirmed = await confirm({
+    title: 'Borrar papel',
+    message: '¿Borrar este papel?',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('import.documents.destroy', id), keep)
 }
-const removeImport = () => {
-  if (window.confirm('¿Borrar esta importación con sus papeles? No se puede deshacer.')) {
-    router.delete(route('imports.destroy', props.import.id))
-  }
+const removeImport = async () => {
+  const confirmed = await confirm({
+    title: 'Borrar importación',
+    message: '¿Borrar esta importación con sus papeles? No se puede deshacer.',
+    confirmLabel: 'Borrar',
+    destructive: true,
+  })
+  if (!confirmed) return
+  router.delete(route('imports.destroy', props.import.id))
 }
 </script>
 
