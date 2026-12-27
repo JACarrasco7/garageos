@@ -27,6 +27,10 @@
       "confirmar": true,
       "min": 15
     },
+    "probar-copia": {
+      "cmd": ["php", "scripts/probar-copia.php"],
+      "min": 10
+    },
     "humo-local": {
       "cmd": [
         "php",
