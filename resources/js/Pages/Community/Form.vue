@@ -12,13 +12,14 @@ import { Textarea } from '@/Components/ui/textarea'
 const props = defineProps<{
   categories: Record<string, string>
   vehicles: { id: number; brand: string; model: string }[]
+  initial?: { brand: string; model: string }
   topic?: { id: number; category: string; brand: string | null; model: string | null; title: string; body: string }
 }>()
 
 const form = useForm({
   category: props.topic?.category ?? 'averias',
-  brand: props.topic?.brand ?? '',
-  model: props.topic?.model ?? '',
+  brand: props.topic?.brand ?? props.initial?.brand ?? '',
+  model: props.topic?.model ?? props.initial?.model ?? '',
   title: props.topic?.title ?? '',
   body: props.topic?.body ?? '',
   photos: [] as File[],

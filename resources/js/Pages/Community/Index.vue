@@ -29,6 +29,7 @@ const props = defineProps<{
   categories: Record<string, string>
   filters: { search?: string; category?: string; brand?: string; solved?: boolean }
   myBrands: string[]
+  myModels: { label: string; url: string }[]
 }>()
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
@@ -91,6 +92,9 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
           @click="filter({ solved: filters.solved ? undefined : true })"
         >
           Resueltos
+        </Button>
+        <Button v-for="item in myModels" :key="item.url" as-child size="sm" variant="outline">
+          <Link :href="item.url">Mi {{ item.label }}</Link>
         </Button>
       </div>
 

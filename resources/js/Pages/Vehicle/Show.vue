@@ -31,6 +31,7 @@ import {
   Camera,
   CarFront,
   ClipboardList,
+  Users,
   Plus,
   Receipt,
 } from 'lucide-vue-next'
@@ -78,6 +79,7 @@ interface Vehicle {
 const props = defineProps<{
   vehicle: Vehicle
   cover: string | null
+  modelPageUrl: string
   shareUrl: string
   qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
@@ -367,6 +369,7 @@ const ecoLabelColors: Record<string, string> = {
             { label: 'Gastos', href: route('expenses.index', props.vehicle.id), icon: Wallet },
             { label: 'Enseñarlo en el club', href: route('club.edit', props.vehicle.id), icon: CarFront },
             { label: `Foro de ${props.vehicle.brand}`, href: route('community.index', { brand: props.vehicle.brand }), icon: MessagesSquare },
+            { label: `Página de tu ${props.vehicle.brand} ${props.vehicle.model}`, href: props.modelPageUrl, icon: Users },
           ]"
           :key="item.label"
           :href="item.href"
