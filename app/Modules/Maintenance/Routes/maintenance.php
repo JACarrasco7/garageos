@@ -61,5 +61,9 @@ Route::middleware(['web', 'auth'])->group(function () {
 // Directorio público
 Route::middleware('web')->group(function () {
     Route::get('/workshops', [PublicWorkshopController::class, 'index'])->name('workshops.public');
+    Route::get('/workshops/{workshop}/google-reviews', [PublicWorkshopController::class, 'googleReviews'])
+        ->whereNumber('workshop')
+        ->middleware('throttle:10,1')
+        ->name('workshops.google-reviews');
     Route::get('/workshops/{workshop}', [PublicWorkshopController::class, 'show'])->whereNumber('workshop')->name('workshops.public.show');
 });
