@@ -7,6 +7,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\DeepSeekKey;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -67,10 +68,16 @@ test('lee la factura y devuelve fecha, km, coste, tipo, título y taller', funct
         $userContent = $request['messages'][1]['content'] ?? [];
         $imageUrl = collect($userContent)->firstWhere('type', 'image_url')['image_url']['url'] ?? null;
 
+        $prompt = (string) ($request['messages'][0]['content'] ?? '');
+
         return $request->url() === 'https://api.deepseek.com/chat/completions'
             && $request->hasHeader('Authorization', 'Bearer sk-test-secret-key')
             && $request['model'] === 'deepseek-flash'
             && ($request['response_format']['type'] ?? null) === 'json_object'
+            && ($request['thinking']['type'] ?? null) === 'disabled'
+            && $request['max_tokens'] === 1024
+            && str_contains($prompt, 'mayor importe')
+            && str_contains($prompt, 'resuma')
             && str_starts_with((string) $imageUrl, 'data:image/jpeg;base64,');
     });
 });
@@ -188,6 +195,77 @@ test('si el proveedor falla la clave no aparece en la respuesta', function () {
     $response->assertStatus(503)
         ->assertJsonPath('message', 'El lector de facturas no responde ahora mismo. Prueba de nuevo o rellena los datos a mano.');
     expect($response->getContent())->not->toContain('sk-test-secret-key');
+});
+
+test('avisa en el registro si el proveedor responde con error sin filtrar el cuerpo ni la clave', function () {
+    Log::spy();
+
+    Http::fake([
+        'api.deepseek.com/*' => Http::response([
+            'error' => ['message' => 'Invalid key sk-test-secret-key'],
+            'usage' => ['prompt_tokens' => 900],
+        ], 401),
+    ]);
+
+    ($this->readInvoice)()->assertStatus(503);
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) {
+        $logged = json_encode([$message, $context], JSON_UNESCAPED_UNICODE);
+
+        return $context['status'] === 401
+            && array_key_exists('finish_reason', $context)
+            && $context['usage'] === ['prompt_tokens' => 900]
+            && ! str_contains($logged, 'sk-test-secret-key');
+    });
+});
+
+test('avisa en el registro si el modelo devuelve contenido vacío con el motivo y el consumo', function () {
+    Log::spy();
+
+    $usage = ['prompt_tokens' => 1200, 'completion_tokens' => 1024, 'total_tokens' => 2224];
+
+    Http::fake([
+        'api.deepseek.com/*' => Http::response([
+            'choices' => [['message' => ['content' => ''], 'finish_reason' => 'length']],
+            'usage' => $usage,
+        ]),
+    ]);
+
+    ($this->readInvoice)()
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'No se ha podido leer la factura. Prueba con otra foto o rellena los datos a mano.');
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) use ($usage) {
+        return $context['status'] === 200
+            && $context['finish_reason'] === 'length'
+            && $context['usage'] === $usage;
+    });
+});
+
+test('avisa en el registro si la respuesta no es JSON y no guarda el contenido del modelo', function () {
+    Log::spy();
+
+    $content = 'Factura de Talleres Pérez con sk-test-secret-key';
+
+    Http::fake([
+        'api.deepseek.com/*' => Http::response([
+            'choices' => [['message' => ['content' => $content], 'finish_reason' => 'stop']],
+            'usage' => ['prompt_tokens' => 900, 'completion_tokens' => 300, 'total_tokens' => 1200],
+        ]),
+    ]);
+
+    ($this->readInvoice)()->assertStatus(422);
+
+    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) use ($content) {
+        $logged = json_encode([$message, $context], JSON_UNESCAPED_UNICODE);
+
+        return $context['status'] === 200
+            && $context['finish_reason'] === 'stop'
+            && $context['usage'] === ['prompt_tokens' => 900, 'completion_tokens' => 300, 'total_tokens' => 1200]
+            && ! str_contains($logged, $content)
+            && ! str_contains($logged, 'Talleres Pérez')
+            && ! str_contains($logged, 'sk-test-secret-key');
+    });
 });
 
 test('un usuario ajeno no puede leer la factura de este coche', function () {
