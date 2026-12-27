@@ -18,6 +18,7 @@ const props = defineProps<{
       rating: number | null
       reviews_count: number
       distance_km: number | null
+      attribution: string | null
     }[]
     prev_page_url: string | null
     next_page_url: string | null
@@ -207,6 +208,7 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             <span>
               <span class="block text-lg font-semibold">{{ workshop.name }}</span>
               <span class="text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
+              <span v-if="workshop.attribution" class="block text-xs text-muted-foreground">Datos de {{ workshop.attribution }}</span>
               <span v-if="workshop.distance_km !== null" class="block text-sm text-muted-foreground">
                 a {{ km(workshop.distance_km) }} km
               </span>

@@ -62,7 +62,7 @@ class WorkshopSearch
         $query = $this->filtered()
             ->whereNotNull('lat')
             ->whereNotNull('lng')
-            ->select(['id', 'name', 'city', 'lat', 'lng']);
+            ->select(['id', 'name', 'city', 'lat', 'lng', 'source']);
 
         $lat = $this->criteria['lat'];
         $lng = $this->criteria['lng'];
@@ -214,6 +214,7 @@ class WorkshopSearch
             'rating' => $workshop->reviews_avg_rating === null ? null : round((float) $workshop->reviews_avg_rating, 1),
             'reviews_count' => (int) ($workshop->reviews_count ?? 0),
             'distance_km' => $distance === null ? null : round((float) $distance, 1),
+            'attribution' => $workshop->attribution(),
         ];
     }
 
@@ -223,6 +224,7 @@ class WorkshopSearch
             ...$workshop->only(['id', 'name', 'city']),
             'lat' => (float) $workshop->lat,
             'lng' => (float) $workshop->lng,
+            'attribution' => $workshop->attribution(),
         ];
     }
 }
