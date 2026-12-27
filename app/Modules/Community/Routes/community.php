@@ -3,8 +3,8 @@
 use App\Modules\Community\Http\Controllers\ClubController;
 use App\Modules\Community\Http\Controllers\FollowController;
 use App\Modules\Community\Http\Controllers\ForumPhotoController;
-use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ModelPageController;
+use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
 use App\Modules\Community\Http\Controllers\SolutionController;
 use App\Modules\Community\Http\Controllers\TopicController;
