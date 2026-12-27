@@ -27,6 +27,13 @@ const props = defineProps<{
   }
   workshops?: { id: number; name: string; city: string | null }[]
   issues?: { id: number; title: string; reported_date: string }[]
+  initial?: {
+    type?: string
+    issue_id?: number
+    title?: string
+    description?: string | null
+    km_at_service?: number
+  } | null
 }>()
 
 const cancelUrl = computed(() => route('maintenance.vehicle.index', props.vehicle.id))
@@ -38,15 +45,15 @@ const askedTitle = params.get('title') ?? ''
 const initialType = asked && asked in maintenanceTypes ? asked : 'aceite'
 
 const form = useForm({
-  type: props.entry?.type ?? initialType,
-  title: props.entry?.title ?? askedTitle,
-  description: props.entry?.description ?? '',
-  km_at_service: props.entry?.km_at_service ?? props.vehicle.current_km,
+  type: props.entry?.type ?? props.initial?.type ?? initialType,
+  title: props.entry?.title ?? props.initial?.title ?? askedTitle,
+  description: props.entry?.description ?? props.initial?.description ?? '',
+  km_at_service: props.entry?.km_at_service ?? props.initial?.km_at_service ?? props.vehicle.current_km,
   service_date: props.entry?.service_date ?? today(),
   cost: props.entry?.cost ?? '',
   notes: props.entry?.notes ?? '',
   workshop_id: props.entry?.workshop_id ?? null,
-  issue_id: props.entry?.issue_id ?? null,
+  issue_id: props.entry?.issue_id ?? props.initial?.issue_id ?? null,
   invoice: null as File | null,
   photos: [] as File[],
   remove_photos: [] as number[],

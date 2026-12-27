@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { router, useForm } from '@inertiajs/vue3'
+import { Link, router, useForm } from '@inertiajs/vue3'
 import { Plus } from 'lucide-vue-next'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -139,6 +139,9 @@ const removeIssue = (issue: Issue) => {
             </div>
           </div>
           <div class="flex shrink-0 flex-wrap justify-end gap-2">
+            <Button v-if="issue.is_open" as-child size="sm" variant="outline">
+              <Link :href="route('community.create', { issue: issue.id })">Preguntar en el foro</Link>
+            </Button>
             <Button v-if="issue.is_open" type="button" size="sm" @click="closeIssue(issue)">Cerrar</Button>
             <Button v-else type="button" size="sm" variant="outline" @click="reopenIssue(issue)">Reabrir</Button>
             <Button type="button" size="sm" variant="ghost" @click="removeIssue(issue)">Borrar</Button>

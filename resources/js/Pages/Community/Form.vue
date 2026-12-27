@@ -12,16 +12,37 @@ import { Textarea } from '@/Components/ui/textarea'
 const props = defineProps<{
   categories: Record<string, string>
   vehicles: { id: number; brand: string; model: string }[]
-  initial?: { brand: string; model: string }
-  topic?: { id: number; category: string; brand: string | null; model: string | null; title: string; body: string }
+  initial?: {
+    issue_id?: number | null
+    category?: string
+    brand: string
+    model: string
+    engine?: string
+    km?: number | null
+    title?: string
+    body?: string
+  }
+  topic?: {
+    id: number
+    category: string
+    brand: string | null
+    model: string | null
+    engine: string | null
+    km: number | null
+    title: string
+    body: string
+  }
 }>()
 
 const form = useForm({
-  category: props.topic?.category ?? 'averias',
+  category: props.topic?.category ?? props.initial?.category ?? 'averias',
   brand: props.topic?.brand ?? props.initial?.brand ?? '',
   model: props.topic?.model ?? props.initial?.model ?? '',
-  title: props.topic?.title ?? '',
-  body: props.topic?.body ?? '',
+  engine: props.topic?.engine ?? props.initial?.engine ?? '',
+  km: props.topic?.km ?? props.initial?.km ?? '',
+  title: props.topic?.title ?? props.initial?.title ?? '',
+  body: props.topic?.body ?? props.initial?.body ?? '',
+  issue_id: props.topic ? null : (props.initial?.issue_id ?? null),
   photos: [] as File[],
 })
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
@@ -61,6 +82,21 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
               <Button v-for="vehicle in vehicles" :key="vehicle.id" type="button" size="sm" variant="outline" @click="useVehicle(vehicle)">
                 Mi {{ vehicle.brand }} {{ vehicle.model }}
               </Button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <Label for="engine">Motor (opcional)</Label>
+                <Input id="engine" v-model="form.engine" maxlength="80" placeholder="1.6 TDI 115 CV" />
+                <p v-if="form.errors.engine" class="text-sm text-destructive">{{ form.errors.engine }}</p>
+              </div>
+              <div class="space-y-2">
+                <Label for="km">Kilómetros (opcional)</Label>
+                <Input id="km" v-model="form.km" type="number" inputmode="numeric" min="0" />
+                <p v-if="form.errors.km" class="text-sm text-destructive">{{ form.errors.km }}</p>
+              </div>
             </div>
           </div>
 

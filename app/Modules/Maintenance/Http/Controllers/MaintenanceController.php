@@ -12,6 +12,7 @@ use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Maintenance\Support\IssueJobDraft;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,14 +73,17 @@ class MaintenanceController extends Controller
         ];
     }
 
-    public function create(Vehicle $vehicle): Response
+    public function create(Request $request, Vehicle $vehicle): Response
     {
         $this->authorize('update', $vehicle->garage);
+
+        $asked = $request->validate(['issue' => ['nullable', 'integer', 'min:1']]);
 
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $vehicle,
             'workshops' => $this->workshops(),
             'issues' => $this->issueOptions($vehicle),
+            'initial' => IssueJobDraft::forVehicle($vehicle, $asked['issue'] ?? null),
         ]);
     }
 

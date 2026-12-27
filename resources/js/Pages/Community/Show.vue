@@ -11,7 +11,7 @@ import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
-import { formatDate } from '@/lib/format'
+import { formatDate, formatKm } from '@/lib/format'
 
 interface Post {
   photos: { id: number; url: string }[]
@@ -38,6 +38,8 @@ const props = defineProps<{
     body: string
     brand: string | null
     model: string | null
+    engine: string | null
+    km: number | null
     model_url: string | null
     author: string
     author_url: string | null
@@ -53,6 +55,7 @@ const props = defineProps<{
   solution: Reply | null
   replies: { data: Reply[]; prev_page_url: string | null; next_page_url: string | null }
   canModerate: boolean
+  issue: { id: number; vehicle_id: number; title: string; km: number; url: string } | null
 }>()
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
@@ -116,6 +119,8 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
                 · <Link v-if="topic.model_url" :href="topic.model_url" class="underline">{{ topic.brand }} {{ topic.model }}</Link>
                 <template v-else>{{ topic.brand }} {{ topic.model }}</template>
               </template>
+              <template v-if="topic.engine"> · {{ topic.engine }}</template>
+              <template v-if="topic.km != null"> · {{ formatKm(topic.km) }}</template>
               <template v-if="topic.car">
                 · <Link v-if="topic.car.id" :href="route('club.show', topic.car.id)" class="underline">su {{ topic.car.name }}</Link>
                 <span v-else>su {{ topic.car.name }}</span>
@@ -163,6 +168,17 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
             <button type="button" class="underline text-muted-foreground" @click="clearSolution">Quitar solución</button>
           </div>
         </article>
+      </PageCard>
+
+      <PageCard v-if="issue && topic.solved" title="¿Lo guardamos en el historial del coche?" class-name="ring-2 ring-primary">
+        <div class="space-y-3 pt-2">
+          <p class="text-sm text-muted-foreground">
+            Guarda esta solución como trabajo de tu coche y la avería «{{ issue.title }}» quedará cerrada.
+          </p>
+          <Button as-child>
+            <Link :href="issue.url">Guardar como trabajo y cerrar la avería</Link>
+          </Button>
+        </div>
       </PageCard>
 
       <PageCard v-if="replies.data.length" :title="`${topic.replies_count} ${topic.replies_count === 1 ? 'respuesta' : 'respuestas'}`">
