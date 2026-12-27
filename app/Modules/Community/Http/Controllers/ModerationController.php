@@ -7,6 +7,7 @@ use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Maintenance\Models\WorkshopReview;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ class ModerationController extends Controller
         'route' => TripRoute::class,
         'meetup' => Meetup::class,
         'car' => ClubCar::class,
+        'review' => WorkshopReview::class,
     ];
 
     public function report(Request $request): RedirectResponse
@@ -52,6 +54,7 @@ class ModerationController extends Controller
             'reports' => ContentReport::whereNull('resolved_at')
                 ->with(['reporter:id,name', 'reportable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
                     ForumReply::class => ['topic:id,slug'],
+                    WorkshopReview::class => ['workshop:id,name'],
                 ])])
                 ->oldest()
                 ->limit(100)
@@ -64,8 +67,14 @@ class ModerationController extends Controller
                     'type' => array_search($report->reportable::class, self::TYPES, true),
                     'content_id' => $report->reportable->id,
                     'url' => $this->urlOf($report->reportable),
-                    'title' => $report->reportable instanceof ClubCar ? $report->reportable->name() : $report->reportable->title,
-                    'body' => $report->reportable->body ?? $report->reportable->description,
+                    'title' => match (true) {
+                        $report->reportable instanceof ClubCar => $report->reportable->name(),
+                        $report->reportable instanceof WorkshopReview => 'Opinión en '.$report->reportable->workshop->name,
+                        default => $report->reportable->title,
+                    },
+                    'body' => $report->reportable instanceof WorkshopReview
+                        ? $report->reportable->comment
+                        : ($report->reportable->body ?? $report->reportable->description),
                     'author' => $report->reportable->authorName(),
                 ])->values(),
         ]);
@@ -79,6 +88,7 @@ class ModerationController extends Controller
             TripRoute::class => route('trips.routes.show', $content),
             Meetup::class => route('trips.meetups.show', $content),
             ClubCar::class => route('club.show', $content),
+            WorkshopReview::class => route('workshops.public.show', $content->workshop_id),
         };
     }
 

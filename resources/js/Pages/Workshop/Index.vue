@@ -1,24 +1,112 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import WorkshopMap, { type Place } from '@/Components/WorkshopMap.vue'
 
 const props = defineProps<{
   workshops: {
-    data: { id: number; name: string; city: string | null; province: string | null; rating: number | null; reviews_count: number }[]
+    data: {
+      id: number
+      name: string
+      city: string | null
+      province: string | null
+      rating: number | null
+      reviews_count: number
+      distance_km: number | null
+    }[]
     prev_page_url: string | null
     next_page_url: string | null
   }
-  search: string | null
+  filters: {
+    search: string | null
+    service: string | null
+    brand: string | null
+    min_rating: number | null
+    distance: number | null
+    sort: 'rating' | 'distance'
+    lat: number | null
+    lng: number | null
+  }
+  services: string[]
+  brands: string[]
   places: Place[]
 }>()
 
-const query = ref(props.search ?? '')
-const find = () => router.get(route('workshops.public'), query.value ? { search: query.value } : {}, { preserveState: true })
+const form = reactive({
+  search: props.filters.search ?? '',
+  service: props.filters.service ?? 'any',
+  brand: props.filters.brand ?? 'any',
+  min_rating: props.filters.min_rating === null ? 'any' : String(props.filters.min_rating),
+  distance: props.filters.distance === null ? 'any' : String(props.filters.distance),
+  sort: props.filters.sort,
+})
+const location = ref<{ lat: number; lng: number } | null>(
+  props.filters.lat !== null && props.filters.lng !== null ? { lat: props.filters.lat, lng: props.filters.lng } : null,
+)
+const locating = ref(false)
+const locationError = ref('')
+
+const find = () => {
+  const query: Record<string, string | number> = {}
+  if (form.search.trim()) query.search = form.search.trim()
+  if (form.service !== 'any') query.service = form.service
+  if (form.brand !== 'any') query.brand = form.brand
+  if (form.min_rating !== 'any') query.min_rating = form.min_rating
+  if (form.distance !== 'any' && location.value) query.distance = form.distance
+  if (form.sort !== 'rating') query.sort = form.sort
+  if (location.value) {
+    query.lat = location.value.lat
+    query.lng = location.value.lng
+  }
+  router.get(route('workshops.public'), query, { preserveState: true, preserveScroll: true })
+}
+
+const useLocation = () => {
+  if (!('geolocation' in navigator)) {
+    locationError.value = 'Tu navegador no puede compartir la ubicación.'
+    return
+  }
+  locating.value = true
+  locationError.value = ''
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      locating.value = false
+      location.value = {
+        lat: Math.round(position.coords.latitude * 1000) / 1000,
+        lng: Math.round(position.coords.longitude * 1000) / 1000,
+      }
+      find()
+    },
+    () => {
+      locating.value = false
+      locationError.value = 'No hemos podido saber dónde estás. Puedes buscar por servicio, marca o nombre.'
+    },
+    { timeout: 10000, maximumAge: 300000 },
+  )
+}
+
+const clearLocation = () => {
+  location.value = null
+  form.distance = 'any'
+  if (form.sort === 'distance') form.sort = 'rating'
+  find()
+}
+
+const hasFilters = computed(
+  () =>
+    Boolean(form.search.trim()) ||
+    form.service !== 'any' ||
+    form.brand !== 'any' ||
+    form.min_rating !== 'any' ||
+    form.distance !== 'any' ||
+    location.value !== null,
+)
+const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDigits: 1 })
 </script>
 
 <template>
@@ -31,23 +119,97 @@ const find = () => router.get(route('workshops.public'), query.value ? { search:
       <h1 class="text-4xl font-bold">Talleres</h1>
       <p class="text-lg text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>
 
-      <form class="flex items-end gap-2" @submit.prevent="find">
-        <div class="flex-1 space-y-1">
+      <form class="space-y-4 rounded-xl border border-border bg-card p-4" @submit.prevent="find">
+        <div class="space-y-1">
           <Label for="search">Nombre, ciudad o provincia</Label>
-          <Input id="search" v-model="query" type="search" maxlength="100" />
+          <Input id="search" v-model="form.search" type="search" maxlength="100" />
         </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div v-if="services.length" class="space-y-1">
+            <Label for="service">Servicio</Label>
+            <Select v-model="form.service">
+              <SelectTrigger id="service" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Cualquiera</SelectItem>
+                <SelectItem v-for="service in services" :key="service" :value="service">{{ service }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div v-if="brands.length" class="space-y-1">
+            <Label for="brand">Marca</Label>
+            <Select v-model="form.brand">
+              <SelectTrigger id="brand" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Cualquiera</SelectItem>
+                <SelectItem v-for="brand in brands" :key="brand" :value="brand">{{ brand }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-1">
+            <Label for="min_rating">Nota mínima</Label>
+            <Select v-model="form.min_rating">
+              <SelectTrigger id="min_rating" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Cualquiera</SelectItem>
+                <SelectItem value="3">3 o más</SelectItem>
+                <SelectItem value="4">4 o más</SelectItem>
+                <SelectItem value="4.5">4,5 o más</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div class="space-y-1">
+            <Label for="distance">Distancia</Label>
+            <Select v-model="form.distance" :disabled="!location">
+              <SelectTrigger id="distance" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="any">Cualquiera</SelectItem>
+                <SelectItem value="5">Hasta 5 km</SelectItem>
+                <SelectItem value="10">Hasta 10 km</SelectItem>
+                <SelectItem value="25">Hasta 25 km</SelectItem>
+                <SelectItem value="50">Hasta 50 km</SelectItem>
+                <SelectItem value="100">Hasta 100 km</SelectItem>
+              </SelectContent>
+            </Select>
+            <p v-if="!location" class="text-sm text-muted-foreground">Pulsa «Cerca de mí» para usar la distancia.</p>
+          </div>
+          <div class="space-y-1">
+            <Label for="sort">Ordenar por</Label>
+            <Select v-model="form.sort">
+              <SelectTrigger id="sort" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="rating">Mejor valorados</SelectItem>
+                <SelectItem v-if="location" value="distance">Más cercanos</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" :disabled="locating" @click="useLocation">
+            {{ locating ? 'Buscando…' : location ? 'Cambiar mi ubicación' : 'Cerca de mí' }}
+          </Button>
+          <Button v-if="location" type="button" variant="ghost" size="sm" @click="clearLocation">Quitar ubicación</Button>
+          <span v-if="location" class="text-sm text-muted-foreground">
+            Tu ubicación solo se usa para esta búsqueda; no la guardamos.
+          </span>
+        </div>
+        <p v-if="locationError" class="text-sm text-destructive">{{ locationError }}</p>
         <Button type="submit">Buscar</Button>
       </form>
 
       <WorkshopMap v-if="places.length" :places="places" linked />
 
-      <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">Todavía no hay talleres aquí.</p>
+      <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">
+        {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
+      </p>
       <ul v-else class="divide-y divide-border">
         <li v-for="workshop in workshops.data" :key="workshop.id">
           <Link :href="route('workshops.public.show', workshop.id)" class="flex justify-between gap-4 py-5">
             <span>
               <span class="block text-lg font-semibold">{{ workshop.name }}</span>
               <span class="text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
+              <span v-if="workshop.distance_km !== null" class="block text-sm text-muted-foreground">
+                a {{ km(workshop.distance_km) }} km
+              </span>
             </span>
             <span class="shrink-0 text-right text-muted-foreground">
               <template v-if="workshop.rating !== null">

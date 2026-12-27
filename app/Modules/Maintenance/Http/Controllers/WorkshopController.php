@@ -5,6 +5,8 @@ namespace App\Modules\Maintenance\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Http\Requests\ManageWorkshopReplyRequest;
+use App\Modules\Maintenance\Http\Requests\SaveWorkshopRequest;
+use App\Modules\Maintenance\Http\Requests\UpdateWorkshopProfileRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
@@ -21,10 +23,11 @@ class WorkshopController extends Controller
 
         return Inertia::render('Workshop/Mine', [
             'workshop' => $workshop ? [
-                ...$workshop->only(['id', 'name', 'address', 'city', 'province', 'phone', 'email', 'description', 'is_verified']),
+                ...$workshop->only(['id', 'name', 'address', 'city', 'province', 'phone', 'email', 'website', 'opening_hours', 'description', 'is_verified']),
                 'lat' => $workshop->lat === null ? null : (float) $workshop->lat,
                 'lng' => $workshop->lng === null ? null : (float) $workshop->lng,
                 'services' => implode(', ', $workshop->services ?? []),
+                'brands' => implode(', ', $workshop->brands ?? []),
             ] : null,
             // El taller solo ve lo necesario para reconocer el trabajo: ni costes, ni notas, ni quién es el dueño.
             'jobs' => $workshop?->is_verified
@@ -40,21 +43,9 @@ class WorkshopController extends Controller
         ]);
     }
 
-    public function save(Request $request): RedirectResponse
+    public function save(SaveWorkshopRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'address' => ['required', 'string', 'max:200'],
-            'city' => ['required', 'string', 'max:100'],
-            'province' => ['nullable', 'string', 'max:100'],
-            'phone' => ['required', 'string', 'max:20'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'services' => ['nullable', 'string', 'max:500'],
-            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
-            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
-        ]);
-        $validated['services'] = str($validated['services'] ?? '')->explode(',')->map(fn ($service) => trim($service))->filter()->values()->all();
+        $validated = $this->withLists($request->validated());
 
         $workshop = Workshop::firstOrNew(['user_id' => $request->user()->id])->fill($validated);
 
@@ -71,6 +62,32 @@ class WorkshopController extends Controller
         $workshop->save();
 
         return back()->with('success', $workshop->is_verified ? 'Taller guardado.' : 'Taller guardado. Saldrá en el directorio cuando lo comprobemos.');
+    }
+
+    /**
+     * El dueño actualiza lo que enseña su ficha sin tocar los datos con los que se dio de alta.
+     */
+    public function updateProfile(UpdateWorkshopProfileRequest $request, Workshop $workshop): RedirectResponse
+    {
+        $workshop->update($this->withLists($request->validated()));
+
+        return back()->with('success', 'Ficha actualizada.');
+    }
+
+    private function withLists(array $data): array
+    {
+        foreach (['services', 'brands'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = collect(explode(',', (string) $data[$field]))
+                    ->map(fn (string $item) => trim($item))
+                    ->filter()
+                    ->unique(fn (string $item) => mb_strtolower($item))
+                    ->values()
+                    ->all();
+            }
+        }
+
+        return $data;
     }
 
     /**

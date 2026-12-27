@@ -22,11 +22,14 @@ class Workshop extends Model
         'lng',
         'phone',
         'email',
+        'website',
+        'opening_hours',
         'is_verified',
         'rating',
         'description',
         'logo',
         'services',
+        'brands',
     ];
 
     protected $casts = [
@@ -34,6 +37,7 @@ class Workshop extends Model
         'lng' => 'decimal:7',
         'is_verified' => 'boolean',
         'services' => 'array',
+        'brands' => 'array',
     ];
 
     /**
@@ -47,6 +51,14 @@ class Workshop extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(WorkshopReview::class);
+    }
+
+    /**
+     * Reseñas que ve el público: las ocultas por moderación no cuentan.
+     */
+    public function visibleReviews(): HasMany
+    {
+        return $this->reviews()->whereNull('hidden_at');
     }
 
     /**

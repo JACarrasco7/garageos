@@ -3,12 +3,15 @@
 namespace App\Modules\Maintenance\Models;
 
 use App\Models\User;
+use App\Modules\Community\Models\Concerns\Moderated;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WorkshopReview extends Model
 {
+    use Moderated;
+
     protected $fillable = [
         'workshop_id',
         'user_id',
@@ -23,6 +26,7 @@ class WorkshopReview extends Model
     protected $casts = [
         'rating' => 'integer',
         'cost' => 'decimal:2',
+        'hidden_at' => 'datetime',
     ];
 
     public function workshop(): BelongsTo
