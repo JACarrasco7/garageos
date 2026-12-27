@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -11,6 +12,7 @@ import { formatDate } from '@/lib/format'
 
 interface Topic {
   id: number
+  slug: string
   title: string
   category: string
   brand: string | null
@@ -22,11 +24,15 @@ interface Topic {
 }
 
 const props = defineProps<{
+  meta: { title: string; description: string }
   topics: { data: Topic[]; prev_page_url: string | null; next_page_url: string | null }
   categories: Record<string, string>
   filters: { search?: string; category?: string; brand?: string; solved?: boolean }
   myBrands: string[]
 }>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 
 const search = ref(props.filters.search ?? '')
 
@@ -38,12 +44,14 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
 </script>
 
 <template>
-  <Head title="Comunidad" />
+  <Head :title="meta.title">
+    <meta name="description" :content="meta.description" />
+  </Head>
 
-  <WebLayout>
-    <template #header>Comunidad</template>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Comunidad</template>
 
-    <div class="mx-auto max-w-4xl space-y-6">
+    <div class="mx-auto max-w-4xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <form class="flex min-w-64 flex-1 items-end gap-2" @submit.prevent="filter({ search })">
           <div class="flex-1 space-y-1">
@@ -92,7 +100,7 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
         </p>
         <ul v-else class="divide-y divide-border pt-2">
           <li v-for="topic in topics.data" :key="topic.id">
-            <Link :href="route('community.show', topic.id)" class="flex items-start justify-between gap-4 py-4">
+            <Link :href="route('community.show', topic.slug)" class="flex items-start justify-between gap-4 py-4">
               <span class="min-w-0">
                 <span class="flex flex-wrap items-center gap-2">
                   <span class="font-medium text-foreground">{{ topic.title }}</span>
@@ -118,5 +126,5 @@ const toggle = (key: 'category' | 'brand', value: string) => filter({ [key]: pro
         <Button v-if="topics.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="topics.next_page_url">Más antiguos</Link></Button>
       </div>
     </div>
-  </WebLayout>
+  </component>
 </template>

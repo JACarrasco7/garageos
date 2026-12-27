@@ -10,6 +10,7 @@ use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -49,7 +50,9 @@ class ModerationController extends Controller
 
         return Inertia::render('Community/Reports', [
             'reports' => ContentReport::whereNull('resolved_at')
-                ->with(['reporter:id,name', 'reportable'])
+                ->with(['reporter:id,name', 'reportable' => fn (MorphTo $morphTo) => $morphTo->morphWith([
+                    ForumReply::class => ['topic:id,slug'],
+                ])])
                 ->oldest()
                 ->limit(100)
                 ->get()
@@ -72,7 +75,7 @@ class ModerationController extends Controller
     {
         return match ($content::class) {
             ForumTopic::class => route('community.show', $content),
-            ForumReply::class => route('community.show', $content->topic_id),
+            ForumReply::class => route('community.show', $content->topic),
             TripRoute::class => route('trips.routes.show', $content),
             Meetup::class => route('trips.meetups.show', $content),
             ClubCar::class => route('club.show', $content),

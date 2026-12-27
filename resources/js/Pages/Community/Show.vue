@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
@@ -14,7 +15,7 @@ import { formatDate } from '@/lib/format'
 
 interface Post {
   photos: { id: number; url: string }[]
-  car: { id: number; name: string } | null
+  car: { id?: number; name: string } | null
 }
 
 interface Reply extends Post {
@@ -28,8 +29,10 @@ interface Reply extends Post {
 }
 
 const props = defineProps<{
+  meta: { title: string; description: string }
   topic: Post & {
     id: number
+    slug: string
     title: string
     body: string
     brand: string | null
@@ -48,6 +51,10 @@ const props = defineProps<{
   replies: { data: Reply[]; prev_page_url: string | null; next_page_url: string | null }
   canModerate: boolean
 }>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
+const loginUrl = computed(() => route('community.enter', props.topic.slug))
 
 const form = useForm({ body: '', photos: [] as File[] })
 const photoError = computed(() => Object.entries(form.errors).find(([field]) => field.startsWith('photos'))?.[1])
@@ -81,12 +88,14 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
 </script>
 
 <template>
-  <Head :title="topic.title" />
+  <Head :title="meta.title">
+    <meta name="description" :content="meta.description" />
+  </Head>
 
-  <WebLayout>
-    <template #header>Comunidad</template>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Comunidad</template>
 
-    <div class="mx-auto max-w-3xl space-y-6">
+    <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <Link :href="route('community.index')" class="block w-fit text-sm text-primary underline">Todos los temas</Link>
 
       <PageCard>
@@ -99,25 +108,34 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
             <p class="text-sm text-muted-foreground">
               {{ topic.author }} · {{ formatDate(topic.created_at) }}
               <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>
-              <template v-if="topic.car"> · <Link :href="route('club.show', topic.car.id)" class="underline">su {{ topic.car.name }}</Link></template>
+              <template v-if="topic.car">
+                · <Link v-if="topic.car.id" :href="route('club.show', topic.car.id)" class="underline">su {{ topic.car.name }}</Link>
+                <span v-else>su {{ topic.car.name }}</span>
+              </template>
             </p>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ topic.body }}</p>
           <ForumPhotos :photos="topic.photos" :editable="topic.mine" />
           <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            <button type="button" class="underline" @click="toggleFollow">
-              {{ topic.following ? 'Dejar de seguir' : 'Seguir' }}
-            </button>
-            <template v-if="topic.mine">
-              <Link :href="route('community.edit', topic.id)" class="underline">Editar</Link>
-              <button v-if="!topic.replies_count" type="button" class="underline" @click="removeTopic">Borrar</button>
-            </template>
-            <ReportButton v-else type="topic" :id="topic.id" />
-            <template v-if="canModerate">
-              <button type="button" class="underline" @click="setLocked(!topic.locked)">{{ topic.locked ? 'Abrir' : 'Cerrar' }}</button>
-              <button type="button" class="underline" @click="setHidden('topic', topic.id, !topic.hidden)">
-                {{ topic.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+            <template v-if="loggedIn">
+              <button type="button" class="underline" @click="toggleFollow">
+                {{ topic.following ? 'Dejar de seguir' : 'Seguir' }}
               </button>
+              <template v-if="topic.mine">
+                <Link :href="route('community.edit', topic.id)" class="underline">Editar</Link>
+                <button v-if="!topic.replies_count" type="button" class="underline" @click="removeTopic">Borrar</button>
+              </template>
+              <ReportButton v-else type="topic" :id="topic.id" />
+              <template v-if="canModerate">
+                <button type="button" class="underline" @click="setLocked(!topic.locked)">{{ topic.locked ? 'Abrir' : 'Cerrar' }}</button>
+                <button type="button" class="underline" @click="setHidden('topic', topic.id, !topic.hidden)">
+                  {{ topic.hidden ? 'Volver a mostrar' : 'Ocultar' }}
+                </button>
+              </template>
+            </template>
+            <template v-else>
+              <Link :href="loginUrl" class="underline">Entrar para seguir</Link>
+              <Link :href="loginUrl" class="underline">Entrar para denunciar</Link>
             </template>
           </div>
         </article>
@@ -146,7 +164,10 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
           >
             <p class="text-sm text-muted-foreground">
               <strong class="text-foreground">{{ reply.author }}</strong> · {{ formatDate(reply.created_at) }}
-              <template v-if="reply.car"> · <Link :href="route('club.show', reply.car.id)" class="underline">su {{ reply.car.name }}</Link></template>
+              <template v-if="reply.car">
+                · <Link v-if="reply.car.id" :href="route('club.show', reply.car.id)" class="underline">su {{ reply.car.name }}</Link>
+                <span v-else>su {{ reply.car.name }}</span>
+              </template>
               <template v-if="reply.hidden"> · oculta</template>
               <Badge v-if="reply.solution" variant="secondary" class="ml-1">Esto lo solucionó</Badge>
             </p>
@@ -167,7 +188,8 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
                   <button type="button" class="underline" @click="startEdit(reply)">Editar</button>
                   <button type="button" class="underline" @click="removeReply(reply.id)">Borrar</button>
                 </template>
-                <ReportButton v-else type="reply" :id="reply.id" />
+                <ReportButton v-else-if="loggedIn" type="reply" :id="reply.id" />
+                <Link v-else :href="loginUrl" class="underline">Entrar para denunciar</Link>
                 <template v-if="topic.can_mark_solution && !reply.hidden">
                   <button v-if="reply.solution" type="button" class="underline" @click="clearSolution">Quitar solución</button>
                   <button v-else type="button" class="underline" @click="markSolution(reply)">Esto lo solucionó</button>
@@ -186,15 +208,19 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
       </PageCard>
 
       <PageCard v-if="!topic.locked" title="Responder">
-        <form class="space-y-3" @submit.prevent="send">
+        <form v-if="loggedIn" class="space-y-3" @submit.prevent="send">
           <Label for="body" class="sr-only">Tu respuesta</Label>
           <Textarea id="body" v-model="form.body" rows="4" maxlength="10000" required />
           <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
           <PhotoPicker v-model="form.photos" :error="photoError" />
           <Button type="submit" :disabled="form.processing">Publicar</Button>
         </form>
+        <div v-else class="space-y-3 pt-2">
+          <p class="text-sm text-muted-foreground">Entra con tu cuenta para responder a este tema.</p>
+          <Button as-child><Link :href="loginUrl">Entrar para responder</Link></Button>
+        </div>
       </PageCard>
       <p v-else class="text-center text-sm text-muted-foreground">Este tema está cerrado.</p>
     </div>
-  </WebLayout>
+  </component>
 </template>

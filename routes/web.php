@@ -5,6 +5,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
+use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Guides\Models\Guide;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -22,7 +23,12 @@ Route::get('/sitemap.xml', function () {
     $urls = Guide::published()->latest('updated_at')->get()
         ->map(fn (Guide $guide) => ['loc' => route('guides.show', $guide->slug), 'lastmod' => $guide->updated_at->toDateString()])
         ->prepend(['loc' => route('guides.index')])
-        ->prepend(['loc' => url('/')]);
+        ->prepend(['loc' => url('/')])
+        ->concat(
+            ForumTopic::visible()->latest('last_activity_at')->get(['id', 'slug', 'last_activity_at'])
+                ->map(fn (ForumTopic $topic) => ['loc' => route('community.show', $topic), 'lastmod' => $topic->last_activity_at->toDateString()])
+                ->prepend(['loc' => route('community.index')])
+        );
 
     return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
 });

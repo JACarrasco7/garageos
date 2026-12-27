@@ -7,6 +7,7 @@ use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class ForumTopic extends Model
 {
@@ -21,7 +22,10 @@ class ForumTopic extends Model
         'general' => 'Charla',
     ];
 
-    protected $fillable = ['user_id', 'category', 'brand', 'model', 'title', 'body', 'last_activity_at'];
+    /** Rutas que ya existen en el foro y no pueden ser la dirección de un tema. */
+    private const RESERVED_SLUGS = ['new', 'reports'];
+
+    protected $fillable = ['user_id', 'category', 'brand', 'model', 'title', 'slug', 'body', 'last_activity_at'];
 
     protected $casts = [
         'replies_count' => 'integer',
@@ -49,6 +53,42 @@ class ForumTopic extends Model
     public function isSolved(): bool
     {
         return $this->solution_reply_id !== null;
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /** La dirección legible manda; los enlaces antiguos con número siguen llegando. */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if ($field !== null) {
+            return parent::resolveRouteBinding($value, $field);
+        }
+
+        return static::query()->where('slug', $value)->first()
+            ?? (ctype_digit((string) $value) ? static::query()->find($value) : null);
+    }
+
+    public static function uniqueSlug(string $title, ?int $exceptId = null): string
+    {
+        $base = trim(Str::slug($title), '-');
+
+        if ($base === '' || is_numeric($base)) {
+            $base = $base === '' ? 'tema' : 'tema-'.$base;
+        }
+
+        $base = mb_substr($base, 0, 150);
+        $slug = $base;
+        $suffix = 1;
+
+        while (in_array($slug, self::RESERVED_SLUGS, true)
+            || self::where('slug', $slug)->whereKeyNot($exceptId ?? 0)->exists()) {
+            $slug = $base.'-'.(++$suffix);
+        }
+
+        return $slug;
     }
 
     public function markSolvedBy(ForumReply $reply): void
@@ -87,6 +127,12 @@ class ForumTopic extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (self $topic) {
+            if (blank($topic->slug)) {
+                $topic->slug = self::uniqueSlug($topic->title);
+            }
+        });
+
         static::deleting(fn (self $topic) => $topic->replies()->get()->each->delete());
     }
 }
