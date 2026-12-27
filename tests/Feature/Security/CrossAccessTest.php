@@ -415,6 +415,7 @@ beforeEach(function () {
         'maintenance.invoice' => ['GET', route('maintenance.invoice', $this->entry)],
         'maintenance.vehicle.index' => ['GET', route('maintenance.vehicle.index', $this->vehicle)],
         'maintenance.store' => ['POST', route('maintenance.store', $this->vehicle)],
+        'maintenance.invoice.read' => ['POST', route('maintenance.invoice.read', $this->vehicle)],
         'maintenance-plan.store' => ['POST', route('maintenance-plan.store', $this->vehicle)],
         'maintenance-plan.propose' => ['POST', route('maintenance-plan.propose', $this->vehicle)],
         'maintenance-plan.update' => ['PUT', route('maintenance-plan.update', ['vehicle' => $this->vehicle, 'interval' => $this->interval])],
