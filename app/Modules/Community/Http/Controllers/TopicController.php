@@ -7,6 +7,7 @@ use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Services\ForumFollowService;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\VehicleModelPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ use Inertia\Response;
 class TopicController extends Controller
 {
     private const INDEX_META = [
-        'title' => 'Foro de coches · GarageOS',
+        'title' => 'Foro de coches',
         'description' => 'Preguntas y respuestas sobre averías, mantenimiento y modificaciones de coches, contadas por sus dueños.',
     ];
 
@@ -54,12 +55,22 @@ class TopicController extends Controller
             ->withQueryString()
             ->through(fn (ForumTopic $topic) => $this->summary($topic));
 
+        $vehicles = $this->ownVehicles($request);
+
         return Inertia::render('Community/Index', [
             'meta' => self::INDEX_META,
             'topics' => $topics,
             'categories' => ForumTopic::CATEGORIES,
             'filters' => $filters,
-            'myBrands' => $this->ownVehicles($request)->pluck('brand')->unique()->values(),
+            'myBrands' => $vehicles->pluck('brand')->unique()->values(),
+            'myModels' => $vehicles
+                ->map(fn (Vehicle $vehicle) => [
+                    'label' => "{$vehicle->brand} {$vehicle->model}",
+                    'url' => VehicleModelPage::url($vehicle->brand, $vehicle->model),
+                ])
+                ->filter(fn (array $item) => $item['url'] !== null)
+                ->unique('url')
+                ->values(),
         ]);
     }
 
@@ -94,12 +105,13 @@ class TopicController extends Controller
 
         return Inertia::render('Community/Show', [
             'meta' => [
-                'title' => "{$topic->title} · Foro de GarageOS",
+                'title' => "{$topic->title} · Foro",
                 'description' => Str::limit(Str::squish($topic->body), 155),
                 'private' => $topic->hidden_at !== null,
             ],
             'topic' => [
                 ...$this->summary($topic),
+                'model_url' => VehicleModelPage::url($topic->brand, $topic->model),
                 'body' => $topic->body,
                 'photos' => $topic->photoList(),
                 'car' => $this->carOf($topic, $withCarLink),
@@ -125,9 +137,18 @@ class TopicController extends Controller
 
     public function create(Request $request): Response
     {
+        $initial = $request->validate([
+            'brand' => ['nullable', 'string', 'max:50'],
+            'model' => ['nullable', 'string', 'max:80'],
+        ]);
+
         return Inertia::render('Community/Form', [
             'categories' => ForumTopic::CATEGORIES,
             'vehicles' => $this->ownVehicles($request),
+            'initial' => [
+                'brand' => $initial['brand'] ?? '',
+                'model' => $initial['model'] ?? '',
+            ],
         ]);
     }
 
@@ -193,13 +214,7 @@ class TopicController extends Controller
 
     private function summary(ForumTopic $topic): array
     {
-        return [
-            ...$topic->only(['id', 'slug', 'title', 'category', 'brand', 'model', 'replies_count']),
-            'solved' => $topic->isSolved(),
-            'author' => $topic->authorShortName(),
-            'created_at' => $topic->created_at->toIso8601String(),
-            'last_activity_at' => $topic->last_activity_at->toIso8601String(),
-        ];
+        return $topic->summaryData();
     }
 
     private function replyData(ForumReply $reply, ForumTopic $topic, ?int $userId, bool $withCarLink): array

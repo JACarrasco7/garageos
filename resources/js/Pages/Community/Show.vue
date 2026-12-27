@@ -37,6 +37,7 @@ const props = defineProps<{
     body: string
     brand: string | null
     model: string | null
+    model_url: string | null
     author: string
     created_at: string
     locked: boolean
@@ -107,7 +108,10 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
             </div>
             <p class="text-sm text-muted-foreground">
               {{ topic.author }} · {{ formatDate(topic.created_at) }}
-              <template v-if="topic.brand"> · {{ topic.brand }} {{ topic.model }}</template>
+              <template v-if="topic.brand">
+                · <Link v-if="topic.model_url" :href="topic.model_url" class="underline">{{ topic.brand }} {{ topic.model }}</Link>
+                <template v-else>{{ topic.brand }} {{ topic.model }}</template>
+              </template>
               <template v-if="topic.car">
                 · <Link v-if="topic.car.id" :href="route('club.show', topic.car.id)" class="underline">su {{ topic.car.name }}</Link>
                 <span v-else>su {{ topic.car.name }}</span>

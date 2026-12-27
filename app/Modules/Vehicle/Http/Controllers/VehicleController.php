@@ -15,6 +15,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
+use App\Support\VehicleModelPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -79,6 +80,7 @@ class VehicleController extends Controller
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
             'cover' => $vehicle->coverUrl(),
+            'modelPageUrl' => VehicleModelPage::url($vehicle->brand, $vehicle->model),
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
             'qr' => ShareQr::dataUri($vehicle),
             'transfer' => $transfer ? [

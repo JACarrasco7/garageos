@@ -53,13 +53,13 @@ test('el indice y el tema se leen sin sesion, con titulo, descripcion y direccio
         ->where('topics.data.0.id', $this->topic->id)
         ->where('topics.data.0.slug', 'tirones-en-frio-al-arrancar')
         ->where('topics.data.0.author', 'María')
-        ->where('meta.title', 'Foro de coches · GarageOS'));
+        ->where('meta.title', 'Foro de coches'));
     $index->assertDontSee(['Tema oculto por moderacion', 'María García López', 'maria@example.test', '1234ABC']);
 
     $indexHead = (string) str($index->getContent())->before('</head>');
     expect($indexHead)
         ->toContain('<meta name="description" content="Preguntas y respuestas sobre averías')
-        ->toContain('<meta property="og:title" content="Foro de coches · GarageOS">')
+        ->toContain('<meta property="og:title" content="Foro de coches">')
         ->not->toContain('noindex');
 
     $show = $this->get(route('community.show', $this->topic))->assertOk();
@@ -77,13 +77,13 @@ test('el indice y el tema se leen sin sesion, con titulo, descripcion y direccio
         ->where('replies.data.0.car', ['name' => 'Seat León'])
         ->where('replies.data.0.mine', false)
         ->where('canModerate', false)
-        ->where('meta.title', 'Tirones en frío al arrancar · Foro de GarageOS')
+        ->where('meta.title', 'Tirones en frío al arrancar · Foro')
         ->where('meta.description', 'El coche tiembla a 2.000 vueltas y pierde aceite por la junta.'));
     $show->assertDontSee(['María García López', 'carlos@example.test', 'maria@example.test', '1234ABC', '187654', 'Esto no debe verse.']);
 
     $showHead = (string) str($show->getContent())->before('</head>');
     expect($showHead)
-        ->toContain('<meta property="og:title" content="Tirones en frío al arrancar · Foro de GarageOS">')
+        ->toContain('<meta property="og:title" content="Tirones en frío al arrancar · Foro">')
         ->toContain('<meta name="description" content="El coche tiembla a 2.000 vueltas')
         ->not->toContain('noindex');
 

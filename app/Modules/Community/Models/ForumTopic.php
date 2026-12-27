@@ -55,6 +55,20 @@ class ForumTopic extends Model
         return $this->solution_reply_id !== null;
     }
 
+    /**
+     * Lo que se enseña de un tema en los listados: nada que identifique al autor.
+     */
+    public function summaryData(): array
+    {
+        return [
+            ...$this->only(['id', 'slug', 'title', 'category', 'brand', 'model', 'replies_count']),
+            'solved' => $this->isSolved(),
+            'author' => $this->authorShortName(),
+            'created_at' => $this->created_at->toIso8601String(),
+            'last_activity_at' => $this->last_activity_at->toIso8601String(),
+        ];
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
