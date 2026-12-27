@@ -6,7 +6,9 @@ use App\Enums\FuelType;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenanceInterval;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\KmForecast;
 use App\Modules\Vehicle\Support\KmTimeline;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
 
@@ -168,15 +170,14 @@ class MaintenancePlan
             ->orderByDesc('id')
             ->get(['id', 'type', 'title', 'km_at_service', 'service_date']);
 
-        $perYear = $timeline->forecastPerYear();
+        $forecast = KmForecast::fromTimeline($timeline);
         $latestReadingKm = $timeline->latestKm() ?? 0;
         $baseKm = max($vehicle->current_km, $latestReadingKm);
-        $arrivalFor = self::arrivalResolver($perYear, $baseKm);
 
-        $built = $items->map(function (MaintenanceInterval $item) use ($entries, $arrivalFor) {
+        $built = $items->map(function (MaintenanceInterval $item) use ($entries, $forecast, $baseKm) {
             $last = $entries->first(fn (MaintenanceEntry $entry) => self::entryMatches($entry, $item));
             $next = $last ? self::nextDue($item, $last) : ['km' => null, 'date' => null];
-            $arrival = $arrivalFor($next['km']);
+            $expected = self::expectedDate($item, $next, $forecast, $baseKm);
 
             return [
                 'id' => $item->id,
@@ -192,24 +193,15 @@ class MaintenancePlan
                 'last_date' => $last?->service_date->toDateString(),
                 'next_km' => $next['km'],
                 'next_date' => $next['date'],
-                'expected_date' => $arrival?->toDateString(),
-                'expected_label' => $arrival ? self::monthYear($arrival) : null,
+                'expected_date' => $expected?->toDateString(),
+                'expected_label' => $expected ? self::monthYear($expected) : null,
             ];
         });
-
-        $targetKm = $built->pluck('next_km')
-            ->filter(fn (?int $km) => $km !== null && $km > $baseKm)
-            ->min();
-        $arrival = $arrivalFor($targetKm);
 
         return [
             'items' => $built->values()->all(),
             'forecast' => [
-                'km_per_year' => $perYear,
-                'base_km' => $baseKm,
-                'target_km' => $targetKm,
-                'arrival_date' => $arrival?->toDateString(),
-                'arrival_label' => $arrival ? self::monthYear($arrival) : null,
+                'km_per_month' => $forecast->kmPerMonth(),
             ],
             'task_types' => self::TASK_LABELS,
         ];
@@ -220,16 +212,26 @@ class MaintenancePlan
         return self::MONTHS[$date->month].' de '.$date->year;
     }
 
-    private static function arrivalResolver(?int $perYear, int $baseKm): \Closure
+    /**
+     * Cuándo tocará la tarea: por km según el ritmo del coche o por tiempo, lo que llegue antes.
+     *
+     * @param  array{km: ?int, date: ?string}  $next
+     */
+    private static function expectedDate(MaintenanceInterval $item, array $next, KmForecast $forecast, int $baseKm): ?CarbonInterface
     {
-        return function (?int $targetKm) use ($perYear, $baseKm): ?CarbonInterface {
-            if (! $targetKm || ! $perYear || $perYear <= 0 || $targetKm <= $baseKm) {
-                return null;
-            }
+        if (! $item->interval_km || ! $next['km'] || $next['km'] <= $baseKm || $forecast->kmPerMonth() === null) {
+            return null;
+        }
 
-            $days = (int) ceil(($targetKm - $baseKm) / $perYear * 365);
+        $byKm = $forecast->arrivalFor($next['km'], $baseKm);
+        $byTime = $next['date'] ? CarbonImmutable::parse($next['date']) : null;
 
-            return today()->addDays($days);
+        $expected = match (true) {
+            $byKm === null => $byTime,
+            $byTime === null => $byKm,
+            default => $byKm->lt($byTime) ? $byKm : $byTime,
         };
+
+        return $expected && ! $expected->lt(today()) ? $expected : null;
     }
 }
