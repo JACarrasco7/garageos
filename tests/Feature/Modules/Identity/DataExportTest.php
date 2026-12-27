@@ -53,6 +53,37 @@ it('genera y descarga una copia con sus datos y ficheros, sin los de otros', fun
         ->assertDownload($filename);
 });
 
+it('incluye las piezas y medidas de sus coches y no las de otros', function () {
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['plate' => '1234BBB']);
+    $vehicle->parts = [
+        'oil_spec' => 'ACEITE-MIO',
+        'oil_liters' => 5.5,
+        'filter_oil' => 'FILTRO-MIO',
+        'notes' => 'NOTA-MIA',
+    ];
+    $vehicle->save();
+
+    $other = Vehicle::factory()->for(Garage::factory()->for(User::factory()->create()))->create(['plate' => '9999ZZZ']);
+    $other->parts = ['oil_spec' => 'ACEITE-AJENO'];
+    $other->save();
+
+    actingAs($this->user)->get(route('data-export.export'))->assertOk();
+
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path("exports/{$filename}"));
+
+    $csv = $zip->getFromName('piezas.csv');
+
+    expect($csv)->toContain('1234BBB')
+        ->toContain('ACEITE-MIO')
+        ->toContain('FILTRO-MIO')
+        ->toContain('NOTA-MIA')
+        ->not->toContain('ACEITE-AJENO');
+
+    $zip->close();
+});
+
 it('no permite descargar la copia de otro usuario', function () {
     $other = User::factory()->create();
     $filename = "user-data-{$other->id}-".now()->format('Y-m-d').'.zip';

@@ -11,6 +11,7 @@ import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
+import VehicleParts from '@/Components/VehicleParts.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -74,6 +75,7 @@ interface Vehicle {
     doors: number | null
     seats: number | null
   } | null
+  parts: InstanceType<typeof VehicleParts>['$props']['parts']
 }
 
 const props = defineProps<{
@@ -360,6 +362,9 @@ const ecoLabelColors: Record<string, string> = {
           <p v-else class="text-muted-foreground">No hay especificaciones registradas.</p>
         </CardContent>
       </PageCard>
+
+      <!-- Tab: Piezas y medidas -->
+      <VehicleParts v-show="activeTab === 'info'" :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" class="parts-tab" />
 
       <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Link
