@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\DeepSeekKey;
+
 return [
 
     /*
@@ -63,7 +65,7 @@ return [
     ],
 
     'deepseek' => [
-        'api_key' => \App\Support\DeepSeekKey::resolve(env('DEEPSEEK_API_KEY'), env('DEEPSEEK_KEY_FILE')),
+        'api_key' => DeepSeekKey::resolve(env('DEEPSEEK_API_KEY'), env('DEEPSEEK_KEY_FILE')),
         'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
         'model' => env('DEEPSEEK_MODEL', 'deepseek-flash'),
         'timeout' => (int) env('DEEPSEEK_TIMEOUT', 30),
