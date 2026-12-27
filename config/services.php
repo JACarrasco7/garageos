@@ -56,6 +56,11 @@ return [
         'base_url' => env('SCRAPERAPI_BASE_URL', 'https://api.scraperapi.com'),
     ],
 
+    'google_places' => [
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
+        'daily_limit' => (int) env('GOOGLE_PLACES_DAILY_LIMIT', 30),
+    ],
+
     'mistral' => [
         'api_key' => env('MISTRAL_API_KEY'),
         'model' => env('MISTRAL_MODEL', 'mistral-small-latest'),

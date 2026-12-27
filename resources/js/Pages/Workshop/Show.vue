@@ -54,7 +54,24 @@ const props = defineProps<{
   isOwner: boolean
   canClaim: boolean
   myClaim: { status: 'pending' | 'approved' | 'rejected'; date: string } | null
+  googleReviewsEnabled: boolean
 }>()
+
+type GoogleReview = {
+  author: { name: string; photo_url: string | null; profile_url: string | null }
+  rating: number | null
+  relative_date: string | null
+  text: string | null
+  url: string | null
+}
+type GoogleReviews = {
+  source: string
+  ordered_by: string
+  rating: number | null
+  user_rating_count: number | null
+  google_maps_uri: string | null
+  reviews: GoogleReview[]
+}
 
 const place = [props.workshop.address, props.workshop.city, props.workshop.province].filter(Boolean).join(', ')
 // Con el punto marcado se va exacto; sin él, se busca por nombre y dirección.
@@ -109,6 +126,32 @@ const profileForm = useForm({
 const saveProfile = () => profileForm.put(route('workshops.profile', props.workshop.id), { preserveScroll: true })
 
 const pageErrors = computed(() => usePage().props.errors as Record<string, string>)
+
+const googleReviews = ref<GoogleReviews | null>(null)
+const googleReviewsLoading = ref(false)
+const googleReviewsError = ref('')
+const GOOGLE_REVIEWS_ERROR = 'No se han podido cargar las reseñas de Google. Inténtalo de nuevo.'
+const loadGoogleReviews = async () => {
+  googleReviewsLoading.value = true
+  googleReviewsError.value = ''
+  try {
+    const response = await fetch(route('workshops.google-reviews', props.workshop.id), {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    })
+    const data = await response.json().catch(() => ({}))
+    if (!response.ok) {
+      googleReviewsError.value = typeof data.message === 'string' ? data.message : GOOGLE_REVIEWS_ERROR
+      return
+    }
+    googleReviews.value = data as GoogleReviews
+  } catch {
+    googleReviewsError.value = GOOGLE_REVIEWS_ERROR
+  } finally {
+    googleReviewsLoading.value = false
+  }
+}
+
 const claimForm = useForm({ message: '', phone: '', email: '' })
 const sendClaim = () =>
   claimForm.post(route('workshops.claim', props.workshop.id), {
@@ -294,6 +337,68 @@ const sendClaim = () =>
             <Button v-else-if="isOwner" type="button" size="sm" variant="outline" @click="editReply(review)">Responder</Button>
           </li>
         </ul>
+      </section>
+
+      <section v-if="googleReviewsEnabled" class="space-y-4 rounded-xl border border-border bg-card p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <h2 class="text-2xl font-semibold">Reseñas en Google</h2>
+            <p class="text-sm text-muted-foreground">Son las opiniones de la ficha de Google del taller, aparte de las de GarageOS.</p>
+          </div>
+          <Button v-if="!googleReviews" type="button" :disabled="googleReviewsLoading" @click="loadGoogleReviews">
+            {{ googleReviewsLoading ? 'Buscando...' : 'Ver reseñas de Google' }}
+          </Button>
+        </div>
+        <p v-if="googleReviewsError" class="text-sm text-destructive">{{ googleReviewsError }}</p>
+        <template v-if="googleReviews">
+          <p class="text-sm text-muted-foreground">
+            <template v-if="googleReviews.rating !== null">
+              {{ googleReviews.rating.toLocaleString('es-ES') }} de 5
+              <template v-if="googleReviews.user_rating_count !== null">· {{ googleReviews.user_rating_count }} reseñas</template> ·
+            </template>
+            Fuente: Google Maps. Ordenadas por relevancia.
+          </p>
+          <p v-if="!googleReviews.reviews.length" class="text-muted-foreground">Google no tiene reseñas escritas de este taller.</p>
+          <ul class="divide-y divide-border">
+            <li v-for="(review, index) in googleReviews.reviews" :key="index" class="space-y-2 py-4">
+              <div class="flex items-center gap-3">
+                <img
+                  v-if="review.author.photo_url"
+                  :src="review.author.photo_url"
+                  :alt="`Foto de ${review.author.name}`"
+                  class="h-9 w-9 rounded-full"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+                <div>
+                  <p class="font-medium">
+                    <a
+                      v-if="review.author.profile_url"
+                      :href="review.author.profile_url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="underline"
+                    >{{ review.author.name }}</a>
+                    <template v-else>{{ review.author.name }}</template>
+                  </p>
+                  <p class="text-sm text-muted-foreground">
+                    <template v-if="review.rating !== null">{{ review.rating.toLocaleString('es-ES') }} de 5 · </template>
+                    {{ review.relative_date }}
+                  </p>
+                </div>
+              </div>
+              <p v-if="review.text" class="whitespace-pre-line break-words">{{ review.text }}</p>
+              <p v-if="review.url" class="text-sm">
+                <a :href="review.url" target="_blank" rel="noopener noreferrer" class="text-primary underline">Ver reseña en Google Maps</a>
+              </p>
+            </li>
+          </ul>
+          <p v-if="googleReviews.google_maps_uri" class="text-sm">
+            <a :href="googleReviews.google_maps_uri" target="_blank" rel="noopener noreferrer" class="text-primary underline">
+              Ver este taller en Google Maps
+            </a>
+          </p>
+        </template>
       </section>
 
       <form v-if="canReview" class="space-y-4 rounded-xl border border-border bg-card p-6" @submit.prevent="save">

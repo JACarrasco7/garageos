@@ -11,12 +11,14 @@ use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Modules\Maintenance\Services\GooglePlacesReviews;
 use App\Modules\Maintenance\Support\WorkshopFilterOptions;
 use App\Modules\Maintenance\Support\WorkshopPicker;
 use App\Modules\Maintenance\Support\WorkshopSearch;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -45,7 +47,7 @@ class PublicWorkshopController extends Controller
         ]);
     }
 
-    public function show(ShowWorkshopRequest $request, Workshop $workshop): Response
+    public function show(ShowWorkshopRequest $request, Workshop $workshop, GooglePlacesReviews $googlePlaces): Response
     {
         $userId = $request->user()?->id;
         abort_unless($workshop->is_verified || ($userId !== null && $workshop->user_id === $userId) || $request->user()?->isSuperAdmin(), 404);
@@ -119,7 +121,24 @@ class PublicWorkshopController extends Controller
                 'status' => $myClaim->status,
                 'date' => $myClaim->created_at->toDateString(),
             ] : null,
+            'googleReviewsEnabled' => $googlePlaces->configured(),
         ]);
+    }
+
+    public function googleReviews(Request $request, Workshop $workshop, GooglePlacesReviews $googlePlaces): JsonResponse
+    {
+        $userId = $request->user()?->id;
+        abort_unless($workshop->is_verified || ($userId !== null && $workshop->user_id === $userId) || $request->user()?->isSuperAdmin(), 404);
+
+        $result = $googlePlaces->reviewsFor($workshop);
+
+        return match ($result['status']) {
+            'unavailable' => response()->json(['message' => 'Las reseñas de Google no están disponibles.'], 503),
+            'not_found' => response()->json(['message' => 'No hemos encontrado este taller en Google.'], 404),
+            'limit_reached' => response()->json(['message' => 'Hoy ya no podemos consultar más reseñas de Google. Inténtalo mañana.'], 429),
+            'error' => response()->json(['message' => 'Google no ha respondido. Inténtalo un poco más tarde.'], 502),
+            default => response()->json($result),
+        };
     }
 
     public function review(SaveWorkshopReviewRequest $request, Workshop $workshop): RedirectResponse
