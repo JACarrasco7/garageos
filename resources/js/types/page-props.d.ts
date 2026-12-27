@@ -15,4 +15,5 @@ export type PageProps<
     unreadAlerts?: number;
     assistant?: boolean;
     invoiceReader?: boolean;
+    aiInvoiceConsentAt?: string | null;
 };

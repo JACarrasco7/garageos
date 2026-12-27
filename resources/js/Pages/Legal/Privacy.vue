@@ -51,8 +51,8 @@ defineProps<{
             Si escribes al asistente, tu mensaje se envía a Mistral AI, que genera la respuesta. No le mandes datos personales.
           </li>
           <li v-if="invoiceReader">
-            Si pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los datos. Solo se envía si
-            pulsas ese botón.
+            Si aceptas el permiso y pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los
+            datos; puedes retirar el permiso cuando quieras en «Configuración».
           </li>
           <li v-if="googleReviews">
             Si pulsas «Ver reseñas de Google», la app pide a Google las reseñas del taller y tu navegador carga las fotos de sus autores

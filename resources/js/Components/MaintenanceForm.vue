@@ -4,6 +4,7 @@ import { Link, useForm, usePage } from '@inertiajs/vue3'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
+import { useConfirm } from '@/Composables/useConfirm'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -57,7 +58,16 @@ const initialValues = {
 }
 
 const page = usePage()
+const { confirm } = useConfirm()
 const canReadInvoice = computed(() => Boolean(page.props.invoiceReader))
+const hasInvoiceConsent = ref(Boolean(page.props.aiInvoiceConsentAt))
+
+watch(
+  () => page.props.aiInvoiceConsentAt,
+  (value) => {
+    hasInvoiceConsent.value = Boolean(value)
+  },
+)
 
 const form = useForm({
   type: initialValues.type,
@@ -79,6 +89,7 @@ const form = useForm({
 
 const redacted = ref(false)
 const readingInvoice = ref(false)
+const savingConsent = ref(false)
 const invoiceReadError = ref('')
 const invoiceReadDone = ref(false)
 const filledFields = ref<string[]>([])
@@ -246,6 +257,11 @@ const applyInvoiceData = (data: Record<string, unknown> | null) => {
   if (filled.includes('title') || filled.includes('workshop_name')) more.value = true
 }
 
+const jsonHeaders = () => ({
+  Accept: 'application/json',
+  'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+})
+
 const readInvoice = async () => {
   if (!form.invoice || !form.invoice.type.startsWith('image/') || readingInvoice.value) return
 
@@ -262,10 +278,7 @@ const readInvoice = async () => {
     const response = await fetch(route('maintenance.invoice.read', props.vehicle.id), {
       method: 'POST',
       credentials: 'include',
-      headers: {
-        Accept: 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-      },
+      headers: jsonHeaders(),
       body,
     })
     const payload = await response.json().catch(() => null)
@@ -273,6 +286,7 @@ const readInvoice = async () => {
     if (request !== invoiceReadRequest) return
 
     if (!response.ok) {
+      if (response.status === 403) hasInvoiceConsent.value = false
       const invoiceError = payload?.errors?.invoice
       const message = typeof invoiceError === 'string'
         ? invoiceError
@@ -292,6 +306,39 @@ const readInvoice = async () => {
   } finally {
     if (request === invoiceReadRequest) readingInvoice.value = false
   }
+}
+
+const requestInvoiceRead = async () => {
+  if (!form.invoice || !form.invoice.type.startsWith('image/') || readingInvoice.value || savingConsent.value) return
+
+  if (!hasInvoiceConsent.value) {
+    const accepted = await confirm({
+      title: 'Leer la factura con IA',
+      message: 'La foto se enviará a DeepSeek, una empresa de China, para leer la factura. Tapa antes nombres, matrícula y otros datos personales. Puedes retirar el permiso en Configuración.',
+      confirmLabel: 'Aceptar y leer',
+      link: { href: route('privacy'), label: 'Política de privacidad' },
+    })
+    if (!accepted) return
+
+    savingConsent.value = true
+    invoiceReadError.value = ''
+    try {
+      const response = await fetch(route('ai-invoice-consent.store'), {
+        method: 'POST',
+        credentials: 'include',
+        headers: jsonHeaders(),
+      })
+      if (!response.ok) throw new Error(`Error ${response.status}`)
+      hasInvoiceConsent.value = true
+    } catch {
+      invoiceReadError.value = 'No se pudo guardar el permiso. Inténtalo de nuevo o rellena los datos a mano.'
+      return
+    } finally {
+      savingConsent.value = false
+    }
+  }
+
+  await readInvoice()
 }
 
 const submit = () => {
@@ -383,11 +430,11 @@ const submit = () => {
         <span v-if="redacted">Hecho: se guardará con los datos tapados.</span>
       </div>
       <div v-if="canReadInvoice && form.invoice?.type.startsWith('image/')" class="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
-        <Button type="button" variant="outline" :disabled="readingInvoice" @click="readInvoice">
-          {{ readingInvoice ? 'Leyendo la factura…' : 'Leer la factura' }}
+        <Button type="button" variant="outline" :disabled="readingInvoice || savingConsent" @click="requestInvoiceRead">
+          {{ readingInvoice || savingConsent ? 'Leyendo la factura…' : 'Leer la factura' }}
         </Button>
         <p class="text-xs text-muted-foreground">
-          La foto se envía a un servicio de IA externo (DeepSeek, en China) para leerla. Tapa antes tu nombre, dirección y matrícula si no quieres enviarlos.
+          La foto se envía a un servicio de IA externo (DeepSeek, en China) para leerla. La primera vez te pediremos permiso. Tapa antes tu nombre, dirección y matrícula si no quieres enviarlos.
         </p>
         <p v-if="invoiceReadError" class="text-sm text-destructive" role="alert">{{ invoiceReadError }}</p>
         <p v-if="filledFields.length" class="text-sm" role="status">

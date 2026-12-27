@@ -27,6 +27,16 @@ watch(
         <DialogDescription>{{ confirmState.message }}</DialogDescription>
       </DialogHeader>
 
+      <a
+        v-if="confirmState.linkHref"
+        :href="confirmState.linkHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-sm font-medium text-primary underline underline-offset-2"
+      >
+        {{ confirmState.linkLabel }}
+      </a>
+
       <Input
         v-if="confirmState.mode === 'prompt'"
         ref="input"

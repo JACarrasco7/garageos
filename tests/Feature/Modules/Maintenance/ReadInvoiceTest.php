@@ -17,7 +17,7 @@ beforeEach(function () {
         'services.deepseek.daily_limit' => 20,
     ]);
 
-    $this->user = User::factory()->create();
+    $this->user = User::factory()->create(['ai_invoice_consent_at' => now()]);
     $this->vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['current_km' => 50000]);
     $this->photo = fn () => UploadedFile::fake()->image('factura.jpg', 200, 200);
 
@@ -273,6 +273,33 @@ test('un usuario ajeno no puede leer la factura de este coche', function () {
     $other = User::factory()->create();
 
     ($this->readInvoice)($other)->assertForbidden();
+
+    Http::assertNothingSent();
+});
+
+test('sin permiso no llama a DeepSeek y responde 403 con un mensaje claro', function () {
+    $this->user->forceFill(['ai_invoice_consent_at' => null])->save();
+    $this->user->refresh();
+    Http::fake();
+
+    ($this->readInvoice)()
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Para leer la factura con IA, acepta antes el permiso.');
+
+    Http::assertNothingSent();
+});
+
+test('retirar el permiso impide volver a leer la factura', function () {
+    $this->actingAs($this->user)
+        ->delete(route('ai-invoice-consent.destroy'))
+        ->assertRedirect();
+
+    expect($this->user->fresh()->ai_invoice_consent_at)->toBeNull();
+    Http::fake();
+
+    ($this->readInvoice)($this->user->fresh())
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Para leer la factura con IA, acepta antes el permiso.');
 
     Http::assertNothingSent();
 });

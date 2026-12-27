@@ -41,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'assistant' => filled(config('services.mistral.api_key')),
             'invoiceReader' => filled(config('services.deepseek.api_key')),
+            'aiInvoiceConsentAt' => fn () => $request->user()?->ai_invoice_consent_at?->toIso8601String(),
             'unreadAlerts' => fn () => $request->user()?->notifications()->whereNull('read_at')->count() ?? 0,
         ];
     }

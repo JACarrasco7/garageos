@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'profile_hidden'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'profile_hidden'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -33,6 +33,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'gdpr_consent' => 'boolean',
             'gdpr_consent_at' => 'timestamp',
+            'ai_invoice_consent_at' => 'datetime',
             'profile_hidden' => 'boolean',
         ];
     }
@@ -90,6 +91,21 @@ class User extends Authenticatable
     public function contact(): HasOne
     {
         return $this->hasOne(Contact::class);
+    }
+
+    public function hasAiInvoiceConsent(): bool
+    {
+        return $this->ai_invoice_consent_at !== null;
+    }
+
+    public function grantAiInvoiceConsent(): void
+    {
+        $this->forceFill(['ai_invoice_consent_at' => now()])->save();
+    }
+
+    public function revokeAiInvoiceConsent(): void
+    {
+        $this->forceFill(['ai_invoice_consent_at' => null])->save();
     }
 
     // ─── Helper methods for role checking ───

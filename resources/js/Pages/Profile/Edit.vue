@@ -1,15 +1,18 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { Button } from '@/Components/ui/button';
 import PageCard from '@/Components/PageCard.vue';
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
+import { useConfirm } from '@/Composables/useConfirm';
 import { usePwaInstall } from '@/Composables/usePwaInstall';
-import { User, Lock, Download, Eye, Smartphone, Share2 } from 'lucide-vue-next';
+import { formatDate } from '@/lib/format';
+import { User, Lock, Download, Eye, Smartphone, Share2, Sparkles } from 'lucide-vue-next';
 
 const props = defineProps<{
     mustVerifyEmail?: boolean;
@@ -17,13 +20,36 @@ const props = defineProps<{
     profileHidden?: boolean;
 }>();
 
-const user = (usePage().props.auth as any).user;
+const page = usePage();
+const user = (page.props.auth as any).user;
+const aiInvoiceConsentAt = computed(() => (page.props.aiInvoiceConsentAt as string | null | undefined) ?? null);
+const hasAiInvoiceConsent = computed(() => Boolean(aiInvoiceConsentAt.value));
+const { confirm } = useConfirm();
+const revokingAiConsent = ref(false);
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
 const { installed: appInstalled, canInstall, isIos, install: installApp } = usePwaInstall();
 
 const toggleProfile = (hidden: boolean) => {
     visibilityForm.hidden = hidden;
     visibilityForm.patch(route('profile.visibility'), { preserveScroll: true });
+};
+
+const revokeAiConsent = async () => {
+    const accepted = await confirm({
+        title: 'Retirar permiso de lectura con IA',
+        message: 'Si retiras el permiso, la próxima vez que quieras leer una factura con IA tendrás que aceptarlo de nuevo.',
+        confirmLabel: 'Retirar permiso',
+        destructive: true,
+    });
+    if (!accepted) return;
+
+    revokingAiConsent.value = true;
+    router.delete(route('ai-invoice-consent.destroy'), {
+        preserveScroll: true,
+        onFinish: () => {
+            revokingAiConsent.value = false;
+        },
+    });
 };
 </script>
 
@@ -134,6 +160,35 @@ const toggleProfile = (hidden: boolean) => {
                             Desde el menú de tu navegador elige «Instalar aplicación» o «Añadir a pantalla de inicio».
                         </p>
                     </template>
+                </CardContent>
+            </PageCard>
+
+            <PageCard>
+                <template #title>
+                    <CardHeader class="pb-3">
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Sparkles class="h-5 w-5" />
+                            Leer facturas con IA
+                        </CardTitle>
+                    </CardHeader>
+                </template>
+
+                <CardContent>
+                    <template v-if="hasAiInvoiceConsent">
+                        <p class="mb-2 text-sm text-muted-foreground">
+                            Has dado permiso para enviar fotos de facturas a DeepSeek (una empresa de China) solo para leerlas.
+                            <span v-if="aiInvoiceConsentAt" class="block text-xs">Aceptado el {{ formatDate(aiInvoiceConsentAt) }}.</span>
+                        </p>
+                        <Button variant="outline" :disabled="revokingAiConsent" @click="revokeAiConsent">
+                            {{ revokingAiConsent ? 'Retirando…' : 'Retirar permiso' }}
+                        </Button>
+                    </template>
+                    <p v-else class="text-sm text-muted-foreground">
+                        No has dado permiso para leer facturas con IA. Te lo pediremos la primera vez que pulses «Leer la factura».
+                    </p>
+                    <p class="mt-3 text-xs text-muted-foreground">
+                        <a :href="route('privacy')" class="text-primary underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+                    </p>
                 </CardContent>
             </PageCard>
 
