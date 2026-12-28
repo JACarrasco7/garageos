@@ -184,7 +184,7 @@ const leave = async () => {
             Lo que le han hecho al coche. Sin costes ni facturas: eso lo guarda su dueño.
           </p>
           <Button type="button" size="sm" @click="showMaintenanceForm = !showMaintenanceForm">
-            <Wrench class="h-4 w-4" /> {{ showMaintenanceForm ? 'Cancelar' : 'Apuntar un mantenimiento' }}
+            <Wrench v-if="!showMaintenanceForm" class="h-4 w-4" /> {{ showMaintenanceForm ? 'Cancelar' : 'Apuntar un mantenimiento' }}
           </Button>
         </div>
 
@@ -251,7 +251,7 @@ const leave = async () => {
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p class="max-w-prose text-sm text-muted-foreground">Fallos que tiene el coche ahora mismo.</p>
           <Button type="button" size="sm" @click="showIssueForm = !showIssueForm">
-            <AlertTriangle class="h-4 w-4" /> {{ showIssueForm ? 'Cancelar' : 'Apuntar una avería' }}
+            <AlertTriangle v-if="!showIssueForm" class="h-4 w-4" /> {{ showIssueForm ? 'Cancelar' : 'Apuntar una avería' }}
           </Button>
         </div>
 
