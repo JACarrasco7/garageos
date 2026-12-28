@@ -40,7 +40,7 @@ class Meetup extends Model
 
     public function attendees(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'meetup_attendees')->withTimestamps();
+        return $this->belongsToMany(User::class, 'meetup_attendees')->withPivot('club_car_id')->withTimestamps();
     }
 
     public static function photoRules(): array
