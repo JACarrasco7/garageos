@@ -1,5 +1,7 @@
 const EARTH_RADIUS_KM = 6371
 
+export const MAX_ROUTE_TITLE_LENGTH = 150
+
 /** Distancia en línea recta entre dos coordenadas [latitud, longitud]. */
 export const distanceKm = (from: [number, number], to: [number, number]) => {
   const radians = (degrees: number) => (degrees * Math.PI) / 180

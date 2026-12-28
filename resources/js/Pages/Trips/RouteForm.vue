@@ -8,7 +8,8 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
-import { GPX_MAX_BYTES, GpxImportError, MAX_GPX_POINTS, parseGpx, reducePoints } from '@/lib/gpx'
+import { GPX_MAX_BYTES, GpxImportError, MAX_GPX_POINTS, gpxName, parseGpx, reducePoints } from '@/lib/gpx'
+import { MAX_ROUTE_TITLE_LENGTH } from '@/lib/trips'
 
 const props = defineProps<{
   trip?: { id: number; title: string; description: string | null; region: string; points: [number, number][]; tags: string[] }
@@ -51,9 +52,14 @@ const importGpx = async (event: Event) => {
 
   try {
     if (file.size > GPX_MAX_BYTES) throw new GpxImportError('El GPX es demasiado grande (máximo 5 MB).')
-    const parsed = parseGpx(await file.text())
+    const content = await file.text()
+    const parsed = parseGpx(content)
     const points = reducePoints(parsed, MAX_GPX_POINTS)
     form.points = points
+    if (!form.title.trim()) {
+      const name = gpxName(content, MAX_ROUTE_TITLE_LENGTH)
+      if (name) form.title = name
+    }
     form.clearErrors('points')
     await nextTick()
     mapRef.value?.fit()
@@ -106,7 +112,7 @@ const importGpx = async (event: Event) => {
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
               <Label for="title">Nombre</Label>
-              <Input id="title" v-model="form.title" maxlength="150" required />
+              <Input id="title" v-model="form.title" :maxlength="MAX_ROUTE_TITLE_LENGTH" required />
               <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
             </div>
             <div class="space-y-2">
