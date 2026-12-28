@@ -19,7 +19,7 @@ class UpdateVehicleRequest extends FormRequest
     {
         return [
             'garage_id' => ['required', ...$this->ownGarageRule()],
-            'plate' => ['required', 'string', 'max:10'],
+            'plate' => $this->plateRules($this->route('vehicle')),
             'vin' => ['nullable', 'string', 'max:17', Rule::unique('vehicles', 'vin')->ignore($this->route('vehicle'))],
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],

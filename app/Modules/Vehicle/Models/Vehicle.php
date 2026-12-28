@@ -77,6 +77,20 @@ class Vehicle extends Model
         });
     }
 
+    public static function normalizePlate(string $plate): string
+    {
+        return Str::upper(str_replace([' ', '-'], '', $plate));
+    }
+
+    public static function plateInUseByUser(int $userId, string $plate, ?int $ignoreId = null): bool
+    {
+        return static::query()
+            ->whereHas('garage', fn ($query) => $query->where('user_id', $userId))
+            ->when($ignoreId !== null, fn ($query) => $query->where('id', '!=', $ignoreId))
+            ->pluck('plate')
+            ->contains(fn (string $existing) => static::normalizePlate($existing) === $plate);
+    }
+
     public function garage(): BelongsTo
     {
         return $this->belongsTo(Garage::class);

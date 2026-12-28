@@ -142,3 +142,51 @@ test('las pantallas de alta abren y la dirección antigua lleva a la nueva', fun
     $this->get('/m/dashboard')->assertRedirect('/dashboard');
     $this->get('/vehicles/wizard')->assertRedirect('/vehicles/create');
 });
+
+test('no se repite la matrícula entre los coches del mismo usuario', function () {
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '1234-abc'])
+        ->assertSessionHasErrors(['plate' => 'Ya tienes un coche con esa matrícula.']);
+
+    expect(Vehicle::count())->toBe(1);
+});
+
+test('otro usuario sí puede tener un coche con la misma matrícula', function () {
+    $otro = User::factory()->create();
+
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+    actingAs($otro)->post(route('vehicles.store'), [...$this->payload, 'plate' => '1234 abc'])->assertSessionHasNoErrors();
+
+    expect(Vehicle::count())->toBe(2);
+});
+
+test('al editar se conserva la propia matrícula, pero no se puede poner la de otro coche', function () {
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+    $coche = Vehicle::sole();
+    actingAs($this->user)->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF'])->assertSessionHasNoErrors();
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $coche->garage_id, 'brand' => 'Seat'])
+        ->assertSessionHasNoErrors();
+    expect($coche->fresh()->brand)->toBe('Seat');
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $coche->garage_id, 'plate' => '5678 def'])
+        ->assertSessionHasErrors(['plate' => 'Ya tienes un coche con esa matrícula.']);
+
+    expect($coche->fresh()->plate)->toBe('1234ABC');
+});
+
+test('si ya había matrículas repetidas, se pueden seguir editando los demás campos', function () {
+    $garaje = Garage::factory()->create(['user_id' => $this->user->id]);
+    $coche = Vehicle::factory()->create(['garage_id' => $garaje->id, 'plate' => '1234ABC']);
+    Vehicle::factory()->create(['garage_id' => $garaje->id, 'plate' => '1234ABC']);
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [...$this->payload, 'garage_id' => $garaje->id, 'plate' => '1234-abc', 'brand' => 'Seat'])
+        ->assertSessionHasNoErrors();
+
+    expect($coche->fresh()->brand)->toBe('Seat');
+});

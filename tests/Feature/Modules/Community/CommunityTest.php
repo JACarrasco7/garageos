@@ -97,3 +97,34 @@ test('al borrar una cuenta, sus temas siguen sin su nombre', function () {
     actingAs($this->other)->get(route('community.show', $this->topic))
         ->assertInertia(fn ($page) => $page->where('topic.author', 'Cuenta borrada')->where('topic.mine', false));
 });
+
+test('flujo completo: se denuncia una respuesta y un moderador la oculta para todos', function () {
+    $reply = $this->topic->replies()->create(['user_id' => $this->author->id, 'body' => 'Respuesta ofensiva']);
+
+    actingAs($this->other)
+        ->post(route('community.reports.store'), ['type' => 'reply', 'id' => $reply->id, 'reason' => 'Insultos'])
+        ->assertSessionHas('success', 'Denuncia enviada');
+
+    actingAs($this->other)->get(route('community.show', $this->topic))
+        ->assertInertia(fn ($page) => $page->has('replies.data', 1));
+
+    actingAs($this->other)->get(route('community.reports.index'))->assertForbidden();
+    actingAs($this->moderator)->get(route('community.reports.index'))->assertInertia(fn ($page) => $page
+        ->has('reports', 1)
+        ->where('reports.0.type', 'reply')
+        ->where('reports.0.reason', 'Insultos')
+        ->where('reports.0.body', 'Respuesta ofensiva'));
+
+    actingAs($this->moderator)
+        ->put(route('community.visibility', ['type' => 'reply', 'id' => $reply->id]), ['hidden' => true])
+        ->assertSessionHas('success', 'Oculto para todos.');
+
+    expect($reply->fresh()->hidden_at)->not->toBeNull()
+        ->and(ContentReport::whereNull('resolved_at')->count())->toBe(0);
+
+    actingAs($this->other)->get(route('community.show', $this->topic))
+        ->assertInertia(fn ($page) => $page->has('replies.data', 0));
+    actingAs($this->other)
+        ->post(route('community.reports.store'), ['type' => 'reply', 'id' => $reply->id, 'reason' => 'Otra'])
+        ->assertNotFound();
+});
