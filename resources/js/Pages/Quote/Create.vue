@@ -57,9 +57,13 @@ const submit = () =>
           <p>Necesitas tener un coche en tu garaje para pedir presupuesto.</p>
           <Button as-child size="sm"><Link :href="route('vehicles.create')">Añadir un coche</Link></Button>
         </div>
-        <p v-else-if="!props.workshops.length" class="text-sm text-muted-foreground">
-          Todavía no hay talleres disponibles para pedir presupuesto.
-        </p>
+        <div v-else-if="!props.workshops.length" class="space-y-3 text-sm text-muted-foreground">
+          <p>Todavía no hay talleres disponibles para pedir presupuesto.</p>
+          <p>
+            Puedes consultar los talleres del directorio en
+            <Link :href="route('workshops.public')" class="text-primary underline">Talleres</Link>.
+          </p>
+        </div>
         <form v-else class="space-y-5" @submit.prevent="submit">
           <div class="space-y-1">
             <Label for="workshop_id">Taller</Label>
@@ -74,6 +78,10 @@ const submit = () =>
                 {{ workshop.name }}{{ workshop.city ? ` · ${workshop.city}` : '' }}
               </option>
             </select>
+            <p class="text-sm text-muted-foreground">
+              Solo aparecen los talleres que aceptan presupuestos en línea; puedes ver todos en
+              <Link :href="route('workshops.public')" class="text-primary underline">Talleres</Link>.
+            </p>
             <p v-if="form.errors.workshop_id" class="text-sm text-destructive">{{ form.errors.workshop_id }}</p>
           </div>
 
