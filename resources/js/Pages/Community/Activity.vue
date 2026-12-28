@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
-import { Activity, CalendarPlus, CarFront, MessageSquarePlus, Route as RouteIcon } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
+import { Activity, CalendarPlus, CarFront, MessageSquarePlus, Route as RouteIcon, Search } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import SegmentedTabs from '@/Components/SegmentedTabs.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 import { formatDate } from '@/lib/format'
 
 interface ActivityItem {
@@ -37,6 +39,13 @@ const sections = computed(() => [
 ])
 
 const hasActivity = computed(() => sections.value.length > 0)
+
+const search = ref('')
+
+const openSearch = () => {
+  const term = search.value.trim()
+  router.get(route('community.search'), term ? { q: term } : {})
+}
 </script>
 
 <template>
@@ -48,6 +57,16 @@ const hasActivity = computed(() => sections.value.length > 0)
     <template #header>Actividad reciente</template>
 
     <div class="mx-auto max-w-4xl space-y-6">
+      <form class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end" role="search" @submit.prevent="openSearch">
+        <div class="min-w-0 flex-1 space-y-1">
+          <Label for="community-search">Buscar en la comunidad</Label>
+          <Input id="community-search" v-model="search" type="search" maxlength="100" placeholder="Temas, rutas, quedadas, coches…" />
+        </div>
+        <Button type="submit" variant="outline" class="w-full sm:w-auto">
+          <Search class="h-4 w-4" aria-hidden="true" />Buscar
+        </Button>
+      </form>
+
       <div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
         <Button as-child variant="outline" class="w-full sm:w-auto">
           <Link :href="route('community.create')"><MessageSquarePlus class="h-4 w-4" aria-hidden="true" />Abrir un tema</Link>

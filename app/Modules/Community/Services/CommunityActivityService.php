@@ -119,12 +119,10 @@ class CommunityActivityService
      */
     private function topics(User $viewer, ?array $authorIds = null): Collection
     {
-        $query = $this->visibleAuthors(
-            ForumTopic::visible()
-                ->select(['id', 'user_id', 'slug', 'title', 'brand', 'created_at'])
-                ->with('author:id,name'),
-            $viewer,
-        );
+        $query = ForumTopic::visible()
+            ->withVisibleAuthor($viewer)
+            ->select(['id', 'user_id', 'slug', 'title', 'brand', 'created_at'])
+            ->with('author:id,name');
 
         return $this->onlyAuthors($query, $authorIds, 'forum_topics.user_id')
             ->latest('created_at')
@@ -150,14 +148,12 @@ class CommunityActivityService
      */
     private function replies(User $viewer, ?array $authorIds = null): Collection
     {
-        $query = $this->visibleAuthors(
-            ForumReply::query()
-                ->select(['id', 'topic_id', 'user_id', 'created_at'])
-                ->whereNull('forum_replies.hidden_at')
-                ->whereHas('topic', fn (Builder $query) => $query->whereNull('forum_topics.hidden_at'))
-                ->with(['author:id,name', 'topic:id,slug,title,brand']),
-            $viewer,
-        );
+        $query = ForumReply::query()
+            ->withVisibleAuthor($viewer)
+            ->select(['id', 'topic_id', 'user_id', 'created_at'])
+            ->whereNull('forum_replies.hidden_at')
+            ->whereHas('topic', fn (Builder $query) => $query->whereNull('forum_topics.hidden_at'))
+            ->with(['author:id,name', 'topic:id,slug,title,brand']);
 
         return $this->onlyAuthors($query, $authorIds, 'forum_replies.user_id')
             ->latest('forum_replies.created_at')
@@ -184,12 +180,10 @@ class CommunityActivityService
      */
     private function routes(User $viewer, ?array $authorIds = null): Collection
     {
-        $query = $this->visibleAuthors(
-            TripRoute::visible()
-                ->select(['id', 'user_id', 'title', 'created_at'])
-                ->with('author:id,name'),
-            $viewer,
-        );
+        $query = TripRoute::visible()
+            ->withVisibleAuthor($viewer)
+            ->select(['id', 'user_id', 'title', 'created_at'])
+            ->with('author:id,name');
 
         return $this->onlyAuthors($query, $authorIds, 'trip_routes.user_id')
             ->latest('created_at')
@@ -211,14 +205,12 @@ class CommunityActivityService
      */
     private function meetups(User $viewer, ?array $authorIds = null): Collection
     {
-        $query = $this->visibleAuthors(
-            Meetup::visible()
-                ->select(['id', 'user_id', 'title', 'starts_at', 'created_at'])
-                ->whereNull('cancelled_at')
-                ->where('starts_at', '>=', now())
-                ->with('author:id,name'),
-            $viewer,
-        );
+        $query = Meetup::visible()
+            ->withVisibleAuthor($viewer)
+            ->select(['id', 'user_id', 'title', 'starts_at', 'created_at'])
+            ->whereNull('cancelled_at')
+            ->where('starts_at', '>=', now())
+            ->with('author:id,name');
 
         return $this->onlyAuthors($query, $authorIds, 'meetups.user_id')
             ->latest('created_at')
@@ -241,12 +233,10 @@ class CommunityActivityService
      */
     private function cars(User $viewer, ?array $authorIds = null): Collection
     {
-        $query = $this->visibleAuthors(
-            ClubCar::visible()
-                ->select(['id', 'vehicle_id', 'user_id', 'created_at'])
-                ->with(['author:id,name', 'vehicle:id,brand,model']),
-            $viewer,
-        );
+        $query = ClubCar::visible()
+            ->withVisibleAuthor($viewer)
+            ->select(['id', 'vehicle_id', 'user_id', 'created_at'])
+            ->with(['author:id,name', 'vehicle:id,brand,model']);
 
         return $this->onlyAuthors($query, $authorIds, 'club_cars.user_id')
             ->latest('created_at')
@@ -261,19 +251,6 @@ class CommunityActivityService
                 $car->created_at,
                 $car->vehicle->brand,
             ));
-    }
-
-    /**
-     * @template TBuilder of Builder
-     *
-     * @param  TBuilder  $query
-     * @return TBuilder
-     */
-    private function visibleAuthors(Builder $query, User $viewer): Builder
-    {
-        return $query->whereDoesntHave('author', fn (Builder $author) => $author
-            ->where('profile_hidden', true)
-            ->where('id', '!=', $viewer->id));
     }
 
     /** @return array<string, string> */
