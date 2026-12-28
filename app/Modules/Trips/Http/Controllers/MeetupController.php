@@ -8,6 +8,7 @@ use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Community\Services\UserFollowNotifier;
+use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
 use App\Modules\Trips\Http\Requests\AttendMeetupRequest;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
@@ -19,12 +20,13 @@ use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MeetupController extends Controller
 {
+    use StoresPhotos;
+
     public function __construct(
         private readonly CommentService $comments,
         private readonly UserFollowNotifier $followNotifier,
@@ -161,17 +163,15 @@ class MeetupController extends Controller
         abort_unless($meetup->canUploadPhotosBy($userId), 403);
 
         $data = $request->validate(Meetup::photoRules());
-
-        $left = $meetup->photosLeftFor($userId);
-        if (count($data['photos']) > $left) {
-            throw ValidationException::withMessages([
-                'photos' => $left === 0
-                    ? 'Ya has subido tus '.Meetup::MAX_PHOTOS_PER_ATTENDEE.' fotos en esta quedada.'
-                    : "Solo puedes subir {$left} foto".($left === 1 ? '' : 's').' más: el máximo es '.Meetup::MAX_PHOTOS_PER_ATTENDEE.' por persona.',
-            ]);
-        }
-
-        DB::transaction(fn () => $meetup->addPhotos($data['photos'], $userId));
+        $this->addPhotosWithinLimit(
+            $meetup,
+            $data['photos'],
+            $userId,
+            Meetup::MAX_PHOTOS_PER_ATTENDEE,
+            $meetup->photosLeftFor($userId),
+            'esta quedada',
+            'por persona',
+        );
 
         return back()->with('success', 'Fotos añadidas.');
     }

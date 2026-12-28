@@ -18,9 +18,28 @@ trait HasPhotos
         'photos.*' => self::PHOTO_ITEM_RULES,
     ];
 
+    public static function photoRulesFor(int $max): array
+    {
+        return [
+            'photos' => ['required', 'array', 'min:1', 'max:'.$max],
+            'photos.*' => self::PHOTO_ITEM_RULES,
+        ];
+    }
+
     public function photos(): MorphMany
     {
         return $this->morphMany(ForumPhoto::class, 'photoable')->orderBy('id');
+    }
+
+    public function remainingPhotos(int $limit, ?int $userId = null): int
+    {
+        $photos = $this->photos();
+
+        if ($userId !== null) {
+            $photos->where('user_id', $userId);
+        }
+
+        return max(0, $limit - $photos->count());
     }
 
     /**
@@ -53,6 +72,8 @@ trait HasPhotos
 
     protected static function bootHasPhotos(): void
     {
-        static::deleting(fn (self $content) => $content->photos()->get()->each->delete());
+        static::deleting(function (self $content): void {
+            $content->photos()->get()->each->delete();
+        });
     }
 }

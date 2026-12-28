@@ -45,10 +45,7 @@ class Meetup extends Model
 
     public static function photoRules(): array
     {
-        return [
-            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_PHOTOS_PER_ATTENDEE],
-            'photos.*' => self::PHOTO_ITEM_RULES,
-        ];
+        return self::photoRulesFor(self::MAX_PHOTOS_PER_ATTENDEE);
     }
 
     public function canUploadPhotosBy(int $userId): bool
@@ -61,6 +58,6 @@ class Meetup extends Model
 
     public function photosLeftFor(int $userId): int
     {
-        return max(0, self::MAX_PHOTOS_PER_ATTENDEE - $this->photos()->where('user_id', $userId)->count());
+        return $this->remainingPhotos(self::MAX_PHOTOS_PER_ATTENDEE, $userId);
     }
 }

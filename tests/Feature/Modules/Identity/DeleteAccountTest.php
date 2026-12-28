@@ -3,11 +3,13 @@
 namespace Tests\Feature\Modules\Identity;
 
 use App\Models\User;
+use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use Illuminate\Support\Facades\Storage;
@@ -161,6 +163,24 @@ it('no borra la cuenta si tiene una suscripción de pago activa', function () {
     expect(Vehicle::find($this->vehicle->id))->not->toBeNull();
     $this->assertAuthenticatedAs($this->user);
     Storage::disk('local')->assertExists($this->documentPath);
+});
+
+it('al borrar la cuenta borra las fotos de sus rutas', function () {
+    $trip = TripRoute::create([
+        'user_id' => $this->user->id,
+        'title' => 'Ruta con fotos',
+        'region' => 'Huelva',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    Storage::disk('local')->put('forum/ruta.jpg', 'foto');
+    $photo = $trip->photos()->create(['file_path' => 'forum/ruta.jpg', 'user_id' => $this->user->id]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    expect(ForumPhoto::find($photo->id))->toBeNull();
+    Storage::disk('local')->assertMissing('forum/ruta.jpg');
 });
 
 it('al borrar la cuenta borra sus seguimientos en los dos sentidos sin tocar los ajenos', function () {

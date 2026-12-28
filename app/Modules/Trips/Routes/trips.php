@@ -15,6 +15,7 @@ Route::middleware(['web', 'auth'])->prefix('trips')->name('trips.')->group(funct
         Route::get('/{route}/edit', [TripRouteController::class, 'edit'])->name('edit');
         Route::put('/{route}', [TripRouteController::class, 'update'])->name('update');
         Route::delete('/{route}', [TripRouteController::class, 'destroy'])->name('destroy');
+        Route::post('/{route}/photos', [TripRouteController::class, 'storePhotos'])->name('photos.store')->middleware('throttle:10,1');
     });
 
     Route::prefix('meetups')->name('meetups.')->group(function () {

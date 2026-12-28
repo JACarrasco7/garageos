@@ -3,6 +3,7 @@
 namespace App\Modules\Trips\Models;
 
 use App\Modules\Community\Models\Concerns\HasComments;
+use App\Modules\Community\Models\Concerns\HasPhotos;
 use App\Modules\Community\Models\Concerns\Moderated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -14,9 +15,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class TripRoute extends Model
 {
     use HasComments;
+    use HasPhotos;
     use Moderated;
 
     public const MAX_POINTS = 25;
+
+    public const MAX_PHOTOS_PER_ROUTE = 8;
 
     public const TAGS = ['curvas', 'miradores', 'buen firme', 'dónde comer', 'puerto de montaña', 'costa'];
 
@@ -50,6 +54,21 @@ class TripRoute extends Model
     public function recommendations(): HasMany
     {
         return $this->marks()->where('kind', TripRouteMark::RECOMMENDED);
+    }
+
+    public static function photoRules(): array
+    {
+        return self::photoRulesFor(self::MAX_PHOTOS_PER_ROUTE);
+    }
+
+    public function canUploadPhotosBy(int $userId): bool
+    {
+        return $this->user_id === $userId && $this->hidden_at === null;
+    }
+
+    public function photosLeft(): int
+    {
+        return $this->remainingPhotos(self::MAX_PHOTOS_PER_ROUTE);
     }
 
     public function scopeOfLength(Builder $query, ?string $length): Builder

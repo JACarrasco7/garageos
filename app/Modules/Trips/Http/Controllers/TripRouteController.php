@@ -5,6 +5,7 @@ namespace App\Modules\Trips\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Community\Services\UserFollowNotifier;
+use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Models\TripRouteMark;
 use App\Modules\Trips\Support\GpxExporter;
@@ -19,6 +20,8 @@ use Inertia\Response;
 
 class TripRouteController extends Controller
 {
+    use StoresPhotos;
+
     public function __construct(
         private readonly CommentService $comments,
         private readonly UserFollowNotifier $followNotifier,
@@ -69,6 +72,8 @@ class TripRouteController extends Controller
 
         $user = $request->user();
         $kinds = $user ? $route->marks()->where('user_id', $user->id)->pluck('kind') : collect();
+        $route->load('photos')->loadCount('recommendations');
+        $canUploadPhotos = $user !== null && $route->canUploadPhotosBy($user->id);
 
         return Inertia::render('Trips/RouteShow', [
             'meta' => [
@@ -76,12 +81,16 @@ class TripRouteController extends Controller
                 'description' => Str::limit($route->description ?: 'Mírala en el mapa y ábrela en Google Maps.', 160),
             ],
             'trip' => [
-                ...$this->present($route->loadCount('recommendations')),
+                ...$this->present($route),
                 'description' => $route->description,
                 'shareable' => $route->hidden_at === null,
                 'mine' => $user !== null && $route->user_id === $user->id,
                 'saved' => $kinds->contains(TripRouteMark::SAVED),
                 'recommended' => $kinds->contains(TripRouteMark::RECOMMENDED),
+                'photos' => $route->photoList($user?->id, $canModerate),
+                'canUploadPhotos' => $canUploadPhotos,
+                'photosLeft' => $canUploadPhotos ? $route->photosLeft() : 0,
+                'photoLimit' => TripRoute::MAX_PHOTOS_PER_ROUTE,
             ],
             'comments' => $this->comments->listing($route, $user, $canModerate),
             'canModerate' => $canModerate,
@@ -157,6 +166,27 @@ class TripRouteController extends Controller
         $route->delete();
 
         return redirect()->route('trips.routes.index')->with('success', 'Ruta borrada.');
+    }
+
+    public function storePhotos(Request $request, TripRoute $route): RedirectResponse
+    {
+        abort_if($route->hidden_at && ! Gate::allows('moderate-community'), 404);
+
+        $userId = $request->user()->id;
+        abort_unless($route->canUploadPhotosBy($userId), 403);
+
+        $data = $request->validate(TripRoute::photoRules());
+        $this->addPhotosWithinLimit(
+            $route,
+            $data['photos'],
+            $userId,
+            TripRoute::MAX_PHOTOS_PER_ROUTE,
+            $route->photosLeft(),
+            'esta ruta',
+            'por ruta',
+        );
+
+        return back()->with('success', 'Fotos añadidas.');
     }
 
     private function validated(Request $request): array

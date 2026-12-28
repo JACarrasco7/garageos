@@ -488,6 +488,7 @@ beforeEach(function () {
         'trips.routes.update' => ['PUT', route('trips.routes.update', $this->tripRoute)],
         'trips.routes.destroy' => ['DELETE', route('trips.routes.destroy', $this->tripRoute)],
         'trips.routes.edit' => ['GET', route('trips.routes.edit', $this->tripRoute)],
+        'trips.routes.photos.store' => ['POST', route('trips.routes.photos.store', $this->tripRoute)],
     ];
 
     $this->publicByDesign = [

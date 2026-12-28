@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { Bookmark, Download, ThumbsUp } from 'lucide-vue-next'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import CommentSection from '@/Components/CommentSection.vue'
+import ForumPhotos from '@/Components/ForumPhotos.vue'
+import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
@@ -30,6 +32,10 @@ const props = defineProps<{
     mine: boolean
     saved: boolean
     recommended: boolean
+    photos: { id: number; url: string; mine?: boolean; hidden?: boolean }[]
+    canUploadPhotos: boolean
+    photosLeft: number
+    photoLimit: number
   }
   comments: {
     data: { id: number; body: string; author: string; author_url: string | null; created_at: string; mine: boolean; hidden: boolean }[]
@@ -57,6 +63,16 @@ const remove = async () => {
   if (!confirmed) return
   router.delete(route('trips.routes.destroy', props.trip.id))
 }
+
+const photoForm = useForm({ photos: [] as File[] })
+const photoError = computed(() => Object.entries(photoForm.errors).find(([field]) => field.startsWith('photos'))?.[1])
+
+const uploadPhotos = () =>
+  photoForm.post(route('trips.routes.photos.store', props.trip.id), {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: () => photoForm.reset(),
+  })
 </script>
 
 <template>
@@ -103,6 +119,20 @@ const remove = async () => {
             </template>
             <span v-else-if="loggedIn" class="text-sm text-muted-foreground"><ReportButton type="route" :id="trip.id" /></span>
           </div>
+        </div>
+      </PageCard>
+
+      <PageCard v-if="trip.photos.length || trip.canUploadPhotos" title="Fotos de la ruta">
+        <div class="space-y-4 pt-2">
+          <ForumPhotos :photos="trip.photos" :reportable="loggedIn" :can-moderate="canModerate" />
+          <template v-if="trip.canUploadPhotos">
+            <p v-if="trip.photosLeft === 0" class="text-sm text-muted-foreground">Ya has subido tus {{ trip.photoLimit }} fotos.</p>
+            <form v-else class="space-y-3 border-t border-border pt-4" @submit.prevent="uploadPhotos">
+              <p class="text-sm text-muted-foreground">Puedes subir hasta {{ trip.photoLimit }} fotos por ruta. Te quedan {{ trip.photosLeft }}.</p>
+              <PhotoPicker v-model="photoForm.photos" :max="Math.min(trip.photoLimit, trip.photosLeft)" :error="photoError" />
+              <Button type="submit" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</Button>
+            </form>
+          </template>
         </div>
       </PageCard>
 

@@ -49,6 +49,8 @@ trait Moderated
 
     protected static function bootModerated(): void
     {
-        static::deleting(fn (self $content) => $content->reports()->delete());
+        static::deleting(function (self $content): void {
+            $content->reports()->delete();
+        });
     }
 }
