@@ -48,6 +48,9 @@ class AcceptVehicleTransferAction
                 'notes' => null,
                 ...($transfer->include_invoices ? [] : ['cost' => null]),
             ]);
+            $vehicle->kmHistory()->update(['notes' => null]);
+            $parts = $vehicle->parts ?? [];
+            unset($parts['notes']);
             $vehicle->expenses()->delete();
             $vehicle->issues()->get()->each->delete();
             $vehicle->members()->delete();
@@ -55,6 +58,7 @@ class AcceptVehicleTransferAction
             $vehicle->alertRules()->where('type', 'seguro')->update(['trigger_date' => null, 'last_triggered' => null]);
             MarketplaceListing::where('vehicle_id', $vehicle->id)->where('status', 'active')->update(['status' => 'sold']);
 
+            $vehicle->parts = $parts === [] ? null : $parts;
             $vehicle->update([
                 'garage_id' => $newOwner->defaultGarage()->id,
                 'qr_token' => Str::random(64),

@@ -185,6 +185,57 @@ test('cada uno ve solo sus presupuestos y el formulario preselecciona coche y ta
     actingAs($other)->get(route('quotes.index'))->assertInertia(fn ($page) => $page->has('quotes.data', 0));
 });
 
+test('flujo completo: el cliente pide presupuesto, el taller contesta y el cliente lo ve', function () {
+    actingAs($this->client)->get(route('quotes.create', ['workshop' => $this->workshop->id]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Quote/Create')
+            ->where('defaults.workshop_id', $this->workshop->id)
+            ->has('workshops', 1));
+
+    actingAs($this->client)->post(route('quotes.store'), $this->quoteData)
+        ->assertRedirect(route('quotes.index'))
+        ->assertSessionHas('success', 'Presupuesto pedido. Te avisamos cuando el taller responda.');
+
+    actingAs($this->client)->get(route('quotes.index'))
+        ->assertInertia(fn ($page) => $page->component('Quote/Index')
+            ->where('quotes.data.0.status', 'pending')
+            ->where('quotes.data.0.amount', null));
+    $quote = WorkshopQuote::sole();
+
+    actingAs($this->owner)->get(route('workshops.mine'))
+        ->assertInertia(fn ($page) => $page->component('Workshop/Mine')
+            ->where('quotes.data.0.status', 'pending')
+            ->where('quotes.data.0.client', $this->client->name));
+
+    actingAs($this->owner)->put(route('quotes.respond', $quote), [
+        'amount' => 199.99,
+        'response_note' => 'Te lo dejamos el martes.',
+    ])->assertSessionHasNoErrors()
+        ->assertSessionHas('success', 'Presupuesto enviado.');
+
+    actingAs($this->client)->get(route('quotes.index'))
+        ->assertInertia(fn ($page) => $page
+            ->where('quotes.data.0.status', 'answered')
+            ->where('quotes.data.0.amount', 199.99)
+            ->where('quotes.data.0.response_note', 'Te lo dejamos el martes.')
+            ->where('quotes.data.0.workshop.name', 'Talleres Pepe'));
+    expect(Notification::where('user_id', $this->client->id)->sole()->type)->toBe('taller');
+
+    $other = User::factory()->create();
+    actingAs($other)->get(route('quotes.index'))
+        ->assertInertia(fn ($page) => $page->has('quotes.data', 0));
+    actingAs($other)->put(route('quotes.respond', $quote), ['amount' => 10])->assertForbidden();
+});
+
+test('el taller sin presupuestos ve un estado vacío claro', function () {
+    actingAs($this->owner)->get(route('workshops.mine'))
+        ->assertInertia(fn ($page) => $page->component('Workshop/Mine')
+            ->has('quotes.data', 0));
+
+    $mine = file_get_contents(resource_path('js/Pages/Workshop/Mine.vue'));
+    expect($mine)->toContain('Todavía no te ha pedido presupuesto nadie.');
+});
+
 test('la respuesta exige un importe positivo y una nota razonable', function () {
     actingAs($this->client)->post(route('quotes.store'), $this->quoteData);
     $quote = WorkshopQuote::sole();
@@ -196,4 +247,13 @@ test('la respuesta exige un importe positivo y una nota razonable', function () 
 
     expect($quote->fresh()->status)->toBe(WorkshopQuote::STATUS_PENDING)
         ->and(Notification::count())->toBe(0);
+});
+
+test('pedir presupuesto explica que solo salen talleres que lo reciben y enlaza al directorio también si está vacío', function () {
+    $create = file_get_contents(resource_path('js/Pages/Quote/Create.vue'));
+
+    expect($create)
+        ->toContain('Solo aparecen los talleres que aceptan presupuestos en línea')
+        ->toContain('Todavía no hay talleres disponibles para pedir presupuesto.')
+        ->and(substr_count($create, "route('workshops.public')"))->toBeGreaterThanOrEqual(2);
 });

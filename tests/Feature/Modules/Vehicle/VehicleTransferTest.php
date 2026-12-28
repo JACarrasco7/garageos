@@ -5,6 +5,7 @@ use App\Modules\Alerts\Models\Notification;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use Illuminate\Support\Facades\Storage;
 
@@ -55,6 +56,58 @@ test('el comprador recibe el historial y no lo personal del vendedor', function 
 
     Storage::disk('local')->assertMissing(['documents/factura.pdf', 'documents/seguro.pdf']);
     Storage::disk('local')->assertExists('documents/itv.pdf');
+    actingAs($this->seller)->get(route('vehicles.show', $vehicle))->assertForbidden();
+});
+
+test('flujo completo: el comprador acepta y recibe ficha, fotos, km y mantenimientos sin lo privado', function () {
+    Storage::fake('public');
+    $photo = VehiclePhoto::factory()->create(['vehicle_id' => $this->vehicle->id, 'category' => 'lateral']);
+    Storage::disk('public')->put($photo->file_path, 'foto');
+    $this->vehicle->kmHistory()->create([
+        'km' => 1000, 'recorded_at' => '2025-12-01', 'source' => 'manual', 'notes' => 'Nota privada del vendedor',
+    ]);
+    $this->vehicle->parts = ['oil_spec' => '5W-30', 'notes' => 'Nota privada de piezas'];
+    $this->vehicle->save();
+    $kmCount = $this->vehicle->kmHistory()->count();
+    $transfer = ($this->offer)(false);
+
+    actingAs($this->buyer)->get(route('transfers.show', $transfer->token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vehicle/Transfer')
+            ->where('vehicle.plate', $this->vehicle->plate)
+            ->where('isOwner', false)
+            ->where('summary.entries', 1));
+
+    actingAs($this->buyer)->post(route('transfers.accept', $transfer->token))
+        ->assertRedirect(route('vehicles.show', $this->vehicle));
+
+    actingAs($this->buyer)->get(route('vehicles.show', $this->vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vehicle/Show')
+            ->where('vehicle.brand', $this->vehicle->brand)
+            ->where('vehicle.model', $this->vehicle->model)
+            ->where('vehicle.current_km', $this->vehicle->current_km)
+            ->has('vehicle.photos', 1)
+            ->has('vehicle.maintenance_entries', 1)
+            ->where('vehicle.maintenance_entries.0.title', 'Aceite')
+            ->where('vehicle.maintenance_entries.0.notes', null)
+            ->where('vehicle.maintenance_entries.0.cost', null));
+
+    $vehicle = $this->vehicle->fresh();
+    expect($vehicle->garage->user_id)->toBe($this->buyer->id)
+        ->and(VehiclePhoto::find($photo->id))->not->toBeNull()
+        ->and($vehicle->kmHistory()->count())->toBe($kmCount)
+        ->and($vehicle->kmHistory()->whereNotNull('notes')->count())->toBe(0)
+        ->and($vehicle->parts)->toBe(['oil_spec' => '5W-30'])
+        ->and($vehicle->expenses()->count())->toBe(0)
+        ->and($vehicle->documents()->pluck('type')->all())->toBe(['itv'])
+        ->and($vehicle->maintenanceEntries()->sole()->notes)->toBeNull();
+    Storage::disk('public')->assertExists($photo->file_path);
+    Storage::disk('local')->assertMissing(['documents/factura.pdf', 'documents/seguro.pdf']);
+    Storage::disk('local')->assertExists('documents/itv.pdf');
+    actingAs($this->buyer)->get(route('transfers.show', $transfer->token))->assertNotFound();
     actingAs($this->seller)->get(route('vehicles.show', $vehicle))->assertForbidden();
 });
 

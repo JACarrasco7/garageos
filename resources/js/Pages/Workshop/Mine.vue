@@ -137,8 +137,11 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
         </ul>
       </PageCard>
 
-      <PageCard v-if="quotes?.data.length" title="Presupuestos que te piden">
-        <ul class="divide-y divide-border">
+      <PageCard v-if="quotes" title="Presupuestos que te piden">
+        <p v-if="!quotes.data.length" class="text-sm text-muted-foreground">
+          Todavía no te ha pedido presupuesto nadie. Cuando alguien te lo pida, lo verás aquí y podrás contestarle.
+        </p>
+        <ul v-else class="divide-y divide-border">
           <li v-for="quote in quotes.data" :key="quote.id" class="space-y-2 py-4 text-sm first:pt-0 last:pb-0">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div class="space-y-0.5">

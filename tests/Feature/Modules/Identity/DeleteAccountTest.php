@@ -4,11 +4,13 @@ namespace Tests\Feature\Modules\Identity;
 
 use App\Models\User;
 use App\Modules\Community\Models\ForumPhoto;
+use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
@@ -181,6 +183,72 @@ it('al borrar la cuenta borra las fotos de sus rutas', function () {
 
     expect(ForumPhoto::find($photo->id))->toBeNull();
     Storage::disk('local')->assertMissing('forum/ruta.jpg');
+});
+
+it('flujo completo: al borrar la cuenta no quedan coches, fotos ni rutas y el foro dice Cuenta borrada', function () {
+    $other = User::factory()->create(['name' => 'Otra Persona']);
+
+    $route = TripRoute::create([
+        'user_id' => $this->user->id,
+        'title' => 'Ruta propia',
+        'region' => 'Huelva',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    Storage::disk('local')->put('forum/ruta-propia.jpg', 'foto');
+    $routePhoto = $route->photos()->create(['file_path' => 'forum/ruta-propia.jpg', 'user_id' => $this->user->id]);
+
+    $otherRoute = TripRoute::create([
+        'user_id' => $other->id,
+        'title' => 'Ruta ajena',
+        'region' => 'Huelva',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    Storage::disk('local')->put('forum/ruta-ajena.jpg', 'foto');
+    $otherRoutePhoto = $otherRoute->photos()->create(['file_path' => 'forum/ruta-ajena.jpg', 'user_id' => $other->id]);
+
+    $meetup = Meetup::create([
+        'user_id' => $this->user->id,
+        'title' => 'Quedada propia',
+        'description' => 'Salida de prueba',
+        'place' => 'Plaza',
+        'city' => 'Huelva',
+        'starts_at' => now()->subDay(),
+    ]);
+    $meetup->attendees()->attach([$this->user->id, $other->id]);
+    Storage::disk('local')->put('forum/quedada-ajena.jpg', 'foto');
+    $otherAttendeePhoto = $meetup->photos()->create(['file_path' => 'forum/quedada-ajena.jpg', 'user_id' => $other->id]);
+
+    $topic = ForumTopic::create([
+        'user_id' => $this->user->id,
+        'category' => 'general',
+        'title' => 'Tema propio',
+        'body' => 'Texto que se queda sin nombre',
+        'last_activity_at' => now(),
+    ]);
+    $reply = $topic->replies()->create(['user_id' => $this->user->id, 'body' => 'Respuesta propia']);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    $this->assertGuest();
+    expect(User::find($this->user->id))->toBeNull()
+        ->and(Vehicle::find($this->vehicle->id))->toBeNull()
+        ->and(TripRoute::find($route->id))->toBeNull()
+        ->and(Meetup::find($meetup->id))->toBeNull()
+        ->and(ForumPhoto::find($routePhoto->id))->toBeNull()
+        ->and(ForumPhoto::find($otherAttendeePhoto->id))->toBeNull()
+        ->and(ForumTopic::find($topic->id))->not->toBeNull()
+        ->and(ForumTopic::find($topic->id)->user_id)->toBeNull()
+        ->and($reply->fresh()->user_id)->toBeNull()
+        ->and(TripRoute::find($otherRoute->id))->not->toBeNull()
+        ->and(ForumPhoto::find($otherRoutePhoto->id))->not->toBeNull();
+    Storage::disk('local')->assertMissing(['forum/ruta-propia.jpg', 'forum/quedada-ajena.jpg']);
+    Storage::disk('local')->assertExists('forum/ruta-ajena.jpg');
+
+    actingAs($other)->get(route('community.show', $topic->fresh()))
+        ->assertInertia(fn ($page) => $page->where('topic.author', 'Cuenta borrada'))
+        ->assertDontSee($this->user->name);
 });
 
 it('al borrar la cuenta borra sus seguimientos en los dos sentidos sin tocar los ajenos', function () {

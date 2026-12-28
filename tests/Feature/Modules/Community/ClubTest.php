@@ -118,6 +118,69 @@ test('en el foro se suben fotos, el autor enlaza su coche y solo él las borra',
     Storage::disk('local')->assertMissing($photo->file_path);
 });
 
+test('una cuenta recién creada publica su coche en el club y lo quita', function () {
+    $this->post('/register', [
+        'name' => 'Nueva Persona',
+        'email' => 'nueva@example.com',
+        'password' => 'password',
+        'gdpr_consent' => '1',
+    ])->assertRedirect(route('vehicles.create', absolute: false));
+    $user = User::where('email', 'nueva@example.com')->sole();
+
+    actingAs($user)->get(route('club.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Club/Index')->has('mine', 0)->has('cars.data', 0));
+
+    actingAs($user)->post(route('vehicles.store'), [
+        'plate' => '7777KKK',
+        'brand' => 'Seat',
+        'model' => 'León',
+        'year' => 2020,
+        'fuel_type' => 'gasolina',
+        'current_km' => 40000,
+    ])->assertSessionHasNoErrors();
+    $vehicle = Vehicle::where('plate', '7777KKK')->sole();
+
+    actingAs($user)->get(route('club.index'))
+        ->assertInertia(fn ($page) => $page->has('mine', 1)->where('mine.0.id', $vehicle->id));
+    actingAs($user)->get(route('club.edit', $vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Club/Form')->has('photos', 0));
+
+    actingAs($user)->put(route('club.save', $vehicle), ['body' => 'Mi primer coche'])
+        ->assertSessionHasErrors(['photos' => 'Sube antes una foto del coche.']);
+    expect(ClubCar::count())->toBe(0);
+
+    actingAs($user)->post(route('vehicles.photos.store', $vehicle), [
+        'files' => [UploadedFile::fake()->image('coche.jpg')],
+        'category' => 'principal',
+    ])->assertSessionHasNoErrors();
+
+    actingAs($user)->put(route('club.save', $vehicle), ['body' => 'Mi primer coche'])
+        ->assertRedirect();
+    $car = ClubCar::sole();
+
+    actingAs($user)->get(route('club.show', $car))
+        ->assertInertia(fn ($page) => $page->component('Club/Show')
+            ->where('car.mine', true)
+            ->where('car.vehicle_id', $vehicle->id)
+            ->where('car.author', 'Nueva'));
+    actingAs($this->other)->get(route('club.show', $car))
+        ->assertInertia(fn ($page) => $page->where('car.mine', false)->where('car.vehicle_id', null));
+    actingAs($this->other)->get(route('club.index'))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 1));
+
+    actingAs($this->other)->delete(route('club.destroy', $vehicle))->assertForbidden();
+    actingAs($user)->delete(route('club.destroy', $vehicle))
+        ->assertRedirect(route('vehicles.show', $vehicle));
+
+    expect(ClubCar::count())->toBe(0);
+    actingAs($this->other)->get(route('club.index'))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 0));
+    actingAs($user)->get(route('club.index'))
+        ->assertInertia(fn ($page) => $page->has('mine', 1)->where('mine.0.id', $vehicle->id));
+});
+
 test('al borrar la cuenta se van su coche del club y sus fotos del foro', function () {
     publicarEnClub();
     $topic = ForumTopic::create(['user_id' => $this->owner->id, 'category' => 'general', 'title' => 'Hola', 'body' => 'Hola a todos', 'last_activity_at' => now()]);

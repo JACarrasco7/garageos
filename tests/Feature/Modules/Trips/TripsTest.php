@@ -471,6 +471,53 @@ test('las fotos de una quedada se denuncian, moderan y no las borra cualquiera',
     expect(ForumPhoto::count())->toBe(0);
 });
 
+test('flujo completo de fotos de una quedada: subir, ver, borrar y no puede quien no debe', function () {
+    actingAs($this->owner)->post(route('trips.meetups.store'), $this->meetup)->assertSessionHasNoErrors();
+    $meetup = Meetup::sole();
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup))->assertSessionHas('success');
+
+    $this->travel(2)->weeks();
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Trips/MeetupShow')
+            ->where('meetup.past', true)
+            ->where('meetup.canUploadPhotos', true)
+            ->has('meetup.photos', 0));
+
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $meetup), [
+        'photos' => [UploadedFile::fake()->image('quedada.jpg')],
+    ])->assertSessionHasNoErrors();
+    $photo = ForumPhoto::sole();
+    Storage::disk('local')->assertExists($photo->file_path);
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page->has('meetup.photos', 1)
+            ->where('meetup.photos.0.id', $photo->id)
+            ->where('meetup.photos.0.mine', true)
+            ->where('meetup.photosLeft', 2));
+    $this->get(route('community.photos.show', $photo))->assertOk();
+
+    $stranger = User::factory()->create();
+    actingAs($stranger)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page->has('meetup.photos', 1)
+            ->where('meetup.photos.0.mine', false)
+            ->where('meetup.canUploadPhotos', false));
+    actingAs($stranger)->post(route('trips.meetups.photos.store', $meetup), [
+        'photos' => [UploadedFile::fake()->image('intrusa.jpg')],
+    ])->assertForbidden();
+    actingAs($stranger)->delete(route('community.photos.destroy', $photo))->assertForbidden();
+    expect(ForumPhoto::count())->toBe(1);
+
+    $path = $photo->file_path;
+    actingAs($this->guest)->delete(route('community.photos.destroy', $photo))
+        ->assertSessionHas('success', 'Foto borrada.');
+    expect(ForumPhoto::count())->toBe(0);
+    Storage::disk('local')->assertMissing($path);
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page->has('meetup.photos', 0));
+});
+
 test('el día antes se avisa en la app a los apuntados, organizador incluido, de las quedadas de mañana', function () {
     Mail::fake();
 
