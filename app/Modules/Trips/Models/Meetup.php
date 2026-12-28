@@ -48,6 +48,25 @@ class Meetup extends Model
         return self::photoRulesFor(self::MAX_PHOTOS_PER_ATTENDEE);
     }
 
+    public function isFull(): bool
+    {
+        return $this->max_attendees !== null && $this->attendees_count >= $this->max_attendees;
+    }
+
+    public function isShareable(): bool
+    {
+        return $this->cancelled_at === null && $this->hidden_at === null;
+    }
+
+    public function shareText(): string
+    {
+        return implode(' · ', [
+            $this->title,
+            $this->starts_at->locale('es')->isoFormat('dddd, D [de] MMMM, HH:mm'),
+            $this->city,
+        ]);
+    }
+
     public function canUploadPhotosBy(int $userId): bool
     {
         return $this->cancelled_at === null

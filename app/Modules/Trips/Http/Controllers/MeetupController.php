@@ -48,6 +48,7 @@ class MeetupController extends Controller
             ->whereNull('cancelled_at')
             ->when($past, fn ($query) => $query->where('starts_at', '<', now()), fn ($query) => $query->where('starts_at', '>=', now()))
             ->when($city, fn ($query) => $query->whereRaw('LOWER(city) LIKE ?', [$like]))
+            ->with(['photos' => fn ($query) => $query->whereNull('hidden_at')])
             ->withCount('attendees')
             ->withExists(['attendees as going' => fn ($query) => $query->where('users.id', $userId)])
             ->orderBy('starts_at', $past ? 'desc' : 'asc')
@@ -121,6 +122,8 @@ class MeetupController extends Controller
                 ...$this->present($meetup),
                 'description' => $meetup->description,
                 'cancelled' => $meetup->cancelled_at !== null,
+                'shareable' => $meetup->isShareable(),
+                'share_text' => $meetup->shareText(),
                 'past' => $meetup->starts_at->isPast(),
                 'mine' => $meetup->user_id === $userId,
                 'going' => $going,
@@ -307,6 +310,8 @@ class MeetupController extends Controller
         return [
             ...$meetup->only(['id', 'title', 'place', 'city', 'max_attendees', 'attendees_count']),
             'starts_at' => $meetup->starts_at->format('Y-m-d\TH:i'),
+            'full' => $meetup->isFull(),
+            'photo' => $meetup->coverPhotoUrl(),
         ];
     }
 

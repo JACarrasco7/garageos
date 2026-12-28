@@ -21,7 +21,9 @@ const props = defineProps<{
     starts_at: string
     max_attendees: number | null
     attendees_count: number
+    full: boolean
     going: boolean
+    photo: string | null
   }[]
   tab: Tab
   city: string | null
@@ -95,6 +97,13 @@ const emptyMessage = computed(() => {
         <ul v-else class="divide-y divide-border pt-2">
           <li v-for="meetup in meetups" :key="meetup.id">
             <Link :href="route('trips.meetups.show', meetup.id)" class="flex justify-between gap-4 py-4">
+              <img
+                v-if="meetup.photo"
+                :src="meetup.photo"
+                :alt="`Foto de ${meetup.title}`"
+                loading="lazy"
+                class="h-20 w-28 shrink-0 rounded-lg object-cover"
+              />
               <span class="min-w-0">
                 <span class="block break-words font-medium text-foreground">{{ meetup.title }}</span>
                 <span class="block text-sm text-muted-foreground first-letter:uppercase">{{ formatDateTime(meetup.starts_at) }}</span>
@@ -102,6 +111,7 @@ const emptyMessage = computed(() => {
               </span>
               <span class="shrink-0 text-right text-sm text-muted-foreground">
                 <span class="block">{{ meetup.attendees_count }}{{ meetup.max_attendees ? ` de ${meetup.max_attendees}` : '' }} {{ meetup.attendees_count === 1 ? 'apuntado' : 'apuntados' }}</span>
+                <span v-if="meetup.full" class="block font-medium text-destructive">Completa</span>
                 <span v-if="meetup.going" class="block font-medium text-primary">Vas</span>
               </span>
             </Link>
