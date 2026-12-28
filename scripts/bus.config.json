@@ -7,6 +7,10 @@
   "verificar": null,
   "publicar": null,
   "ordenes": {
+    "build-largo": {
+      "cmd": ["npm", "run", "build"],
+      "min": 25
+    },
     "migrar-local": {
       "cmd": [
         "php",
