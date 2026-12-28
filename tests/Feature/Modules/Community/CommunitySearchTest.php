@@ -155,13 +155,11 @@ test('escapa los comodines % y _ en la búsqueda', function () {
 
     $this->get(route('community.search', ['q' => '100%']))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->where('groups', fn ($groups) =>
-            communitySearchGroupItems($groups, 'topics')->pluck('title')->all() === ['100% aceite']));
+        ->assertInertia(fn ($page) => $page->where('groups', fn ($groups) => communitySearchGroupItems($groups, 'topics')->pluck('title')->all() === ['100% aceite']));
 
     $this->get(route('community.search', ['q' => 'a_b']))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->where('groups', fn ($groups) =>
-            communitySearchGroupItems($groups, 'topics')->pluck('title')->all() === ['a_b']));
+        ->assertInertia(fn ($page) => $page->where('groups', fn ($groups) => communitySearchGroupItems($groups, 'topics')->pluck('title')->all() === ['a_b']));
 });
 
 test('agrupa por tipo, de lo más reciente a lo más antiguo y con 10 por grupo', function () {
