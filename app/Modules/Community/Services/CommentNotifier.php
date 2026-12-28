@@ -19,17 +19,17 @@ class CommentNotifier
 
         $payload = match ($commentable::class) {
             TripRoute::class => [
-                'title' => "{$commenter->name} ha comentado en tu ruta",
+                'title' => "{$commenter->shortName()} ha comentado en tu ruta",
                 'body' => $commentable->title,
                 'url' => route('trips.routes.show', $commentable, false),
             ],
             Meetup::class => [
-                'title' => "{$commenter->name} ha comentado en tu quedada",
+                'title' => "{$commenter->shortName()} ha comentado en tu quedada",
                 'body' => $commentable->title,
                 'url' => route('trips.meetups.show', $commentable, false),
             ],
             ClubCar::class => [
-                'title' => "{$commenter->name} ha comentado en tu coche",
+                'title' => "{$commenter->shortName()} ha comentado en tu coche",
                 'body' => $commentable->name(),
                 'url' => route('club.show', $commentable, false),
             ],

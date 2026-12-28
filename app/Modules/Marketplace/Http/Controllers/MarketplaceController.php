@@ -74,7 +74,7 @@ class MarketplaceController extends Controller
             'listing' => [
                 ...ListingPresenter::card($listing),
                 'description' => $listing->description,
-                'seller' => $listing->user->name,
+                'seller' => $listing->user->shortName(),
                 'photos' => $vehicle?->photos
                     ->reject(fn (VehiclePhoto $photo) => $photo->isPrivate())
                     ->take(12)->map->url->values() ?? [],

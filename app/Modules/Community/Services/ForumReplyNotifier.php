@@ -25,7 +25,7 @@ class ForumReplyNotifier
             Notification::create([
                 'user_id' => $userId,
                 'type' => 'comunidad',
-                'title' => "{$replier->name} ha respondido a un tema que sigues",
+                'title' => "{$replier->shortName()} ha respondido a un tema que sigues",
                 'body' => $topic->title,
                 'channel' => 'in_app',
                 'data' => ['url' => route('community.show', $topic, false)],

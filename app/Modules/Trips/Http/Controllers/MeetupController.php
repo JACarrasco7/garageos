@@ -84,7 +84,7 @@ class MeetupController extends Controller
             ->keyBy('id');
 
         $attendees = $meetup->attendees->map(fn (User $user) => [
-            'name' => $user->name,
+            'name' => $user->shortName(),
             'car' => ($car = $clubCars->get($user->pivot->club_car_id))
                 ? ['id' => $car->id, 'name' => $car->name(), 'url' => route('club.show', $car)]
                 : null,
@@ -127,7 +127,7 @@ class MeetupController extends Controller
                 'past' => $meetup->starts_at->isPast(),
                 'mine' => $meetup->user_id === $userId,
                 'going' => $going,
-                'author' => $meetup->authorName(),
+                'author' => $meetup->authorShortName(),
                 'attendees' => $attendees,
                 'carsGoing' => $carsGoing,
                 'myCars' => $myCars,

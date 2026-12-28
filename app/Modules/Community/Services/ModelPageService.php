@@ -82,7 +82,7 @@ class ModelPageService
                     'id' => $car->id,
                     'name' => $car->name(),
                     'year' => $car->vehicle->year,
-                    'author' => $car->authorName(),
+                    'author' => $car->authorShortName(),
                     'photo' => $photo?->url,
                     'likes' => $car->likes_count,
                 ];

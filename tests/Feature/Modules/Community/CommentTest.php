@@ -218,6 +218,11 @@ test('comentar avisa al dueño de ruta, quedada o coche, nunca a uno mismo ni de
 
     $notifications = Notification::where('user_id', $this->owner->id)->where('type', 'comentario')->get();
     expect($notifications)->toHaveCount(3)
+        ->and($notifications->pluck('title')->all())->toBe([
+            'Beto ha comentado en tu ruta',
+            'Beto ha comentado en tu quedada',
+            'Beto ha comentado en tu coche',
+        ])
         ->and($notifications->pluck('data')->pluck('url')->all())->toContain(
             route('trips.routes.show', $this->route, false),
             route('trips.meetups.show', $this->meetup, false),

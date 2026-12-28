@@ -93,7 +93,7 @@ class PublicWorkshopController extends Controller
                 ...$review->only(['id', 'rating', 'comment', 'work_type', 'reply']),
                 'cost' => $review->cost === null ? null : (float) $review->cost,
                 'vehicle' => $review->vehicle ? $review->vehicle->only(['brand', 'model']) : null,
-                'author' => $review->user->name,
+                'author' => $review->user->shortName(),
                 'date' => $review->updated_at->toDateString(),
                 'is_client' => in_array($review->user_id, $clients, true),
                 'is_mine' => $userId !== null && $userId === $review->user_id,

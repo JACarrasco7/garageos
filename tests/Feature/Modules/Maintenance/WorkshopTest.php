@@ -89,6 +89,16 @@ test('un taller nuevo no sale en el directorio hasta que lo publica administraci
     $this->get(route('workshops.public', ['search' => 'sevilla']))->assertInertia(fn ($page) => $page->has('workshops.data', 1));
 });
 
+test('la reseña pública enseña solo el nombre corto de quien opina, no el apellido', function () {
+    $reviewer = User::factory()->create(['name' => 'Cliente Apellido']);
+    actingAs($reviewer)->post(route('workshops.review', $this->workshop), ['rating' => 5, 'comment' => 'Muy bien']);
+
+    auth()->logout();
+    $this->get(route('workshops.public.show', $this->workshop))
+        ->assertInertia(fn ($page) => $page->where('reviews.0.author', 'Cliente'))
+        ->assertDontSee('Cliente Apellido');
+});
+
 test('cada persona opina una vez, y el dueño no se puntúa', function () {
     actingAs($this->client)->post(route('workshops.review', $this->workshop), ['rating' => 5, 'comment' => 'Bien']);
     $this->post(route('workshops.review', $this->workshop), ['rating' => 4]);
