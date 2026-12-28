@@ -4,6 +4,7 @@ import { Head, Link } from '@inertiajs/vue3'
 import { Activity, CalendarPlus, CarFront, MessageSquarePlus, Route as RouteIcon } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import SegmentedTabs from '@/Components/SegmentedTabs.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
@@ -15,13 +16,20 @@ interface ActivityItem {
   author: string
   url: string
   when: string
+  replies_count?: number
 }
 
 const props = defineProps<{
   meta: { title: string; description: string }
+  tab: 'all' | 'following'
   brandBlocks: { brand: string; items: ActivityItem[] }[]
   items: ActivityItem[]
 }>()
+
+const tabs = computed(() => [
+  { label: 'Todo', href: route('community.activity'), active: props.tab === 'all' },
+  { label: 'Gente que sigo', href: route('community.activity', { tab: 'following' }), active: props.tab === 'following' },
+])
 
 const sections = computed(() => [
   ...props.brandBlocks.map((block) => ({ title: `De tu ${block.brand}`, items: block.items })),
@@ -55,14 +63,25 @@ const hasActivity = computed(() => sections.value.length > 0)
         </Button>
       </div>
 
+      <SegmentedTabs label="Ver actividad" :items="tabs" />
+
       <PageCard v-if="!hasActivity">
         <div class="flex flex-col items-center gap-3 py-10 text-center">
           <Activity class="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-          <h2 class="text-lg font-semibold text-foreground">Aún no hay actividad</h2>
-          <p class="max-w-md text-sm text-muted-foreground">
-            Abre un tema en el foro, dibuja una ruta, organiza una quedada o enseña tu coche en el club. Lo que pase después saldrá aquí.
-          </p>
-          <Button as-child variant="outline"><Link :href="route('community.index')">Ir al foro</Link></Button>
+          <template v-if="tab === 'following'">
+            <h2 class="text-lg font-semibold text-foreground">Nada de la gente que sigues</h2>
+            <p class="max-w-md text-sm text-muted-foreground">
+              Aquí verás lo que publiquen las personas que sigues. Entra en el perfil de alguien y pulsa «Seguir» para seguirlo.
+            </p>
+            <Button as-child variant="outline"><Link :href="route('community.index')">Ir al foro</Link></Button>
+          </template>
+          <template v-else>
+            <h2 class="text-lg font-semibold text-foreground">Aún no hay actividad</h2>
+            <p class="max-w-md text-sm text-muted-foreground">
+              Abre un tema en el foro, dibuja una ruta, organiza una quedada o enseña tu coche en el club. Lo que pase después saldrá aquí.
+            </p>
+            <Button as-child variant="outline"><Link :href="route('community.index')">Ir al foro</Link></Button>
+          </template>
         </div>
       </PageCard>
 
@@ -77,7 +96,10 @@ const hasActivity = computed(() => sections.value.length > 0)
                     <Badge variant="secondary">{{ item.type_label }}</Badge>
                     <span class="break-words font-medium text-foreground">{{ item.title }}</span>
                   </span>
-                  <span class="block text-sm text-muted-foreground">{{ item.author }}</span>
+                  <span class="block text-sm text-muted-foreground">
+                    {{ item.author }}
+                    <template v-if="item.replies_count"> · {{ item.replies_count }} {{ item.replies_count === 1 ? 'respuesta' : 'respuestas' }}</template>
+                  </span>
                 </span>
                 <span class="shrink-0 text-right text-sm text-muted-foreground">{{ formatDate(item.when) }}</span>
               </Link>

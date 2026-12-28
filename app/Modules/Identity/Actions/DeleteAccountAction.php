@@ -8,6 +8,7 @@ use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
@@ -52,6 +53,9 @@ class DeleteAccountAction
             $user->garages()->delete();
             $user->notifications()->delete();
             $user->subscriptions()->delete();
+            UserFollow::where('follower_id', $user->id)
+                ->orWhere('followed_id', $user->id)
+                ->delete();
             $user->forceDelete();
         });
 

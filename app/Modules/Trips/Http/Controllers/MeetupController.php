@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Services\CommentService;
+use App\Modules\Community\Services\UserFollowNotifier;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Support\IcsExporter;
@@ -21,7 +22,10 @@ use Inertia\Response;
 
 class MeetupController extends Controller
 {
-    public function __construct(private readonly CommentService $comments) {}
+    public function __construct(
+        private readonly CommentService $comments,
+        private readonly UserFollowNotifier $followNotifier,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -151,6 +155,7 @@ class MeetupController extends Controller
     {
         $meetup = Meetup::create([...$this->validated($request), 'user_id' => $request->user()->id]);
         $meetup->attendees()->attach($request->user()->id);
+        $this->followNotifier->notifyMeetup($meetup);
 
         return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada publicada.');
     }

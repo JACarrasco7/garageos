@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
+import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Badge } from '@/Components/ui/badge'
@@ -45,15 +46,27 @@ interface Solution {
   topic: { id: number; slug: string; title: string }
 }
 
-defineProps<{
+const props = defineProps<{
   meta: { title: string; description: string }
-  profile: { id: number; name: string; hidden: boolean; mine: boolean }
+  profile: { id: number; name: string; hidden: boolean; mine: boolean; following: boolean; followers_count: number }
   cars: Paginated<Car>
   routes: Paginated<TripRouteItem>
   topics: Paginated<Topic>
   solutions: Paginated<Solution>
   categories: Record<string, string>
 }>()
+
+const followProcessing = ref(false)
+
+const toggleFollow = () => {
+  followProcessing.value = true
+  const options = { preserveScroll: true, onFinish: () => (followProcessing.value = false) }
+  if (props.profile.following) {
+    router.delete(route('profile.unfollow', props.profile.id), options)
+  } else {
+    router.post(route('profile.follow', props.profile.id), {}, options)
+  }
+}
 </script>
 
 <template>
@@ -65,13 +78,26 @@ defineProps<{
     <template #header>Perfil</template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <header class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="min-w-0">
           <p class="text-sm text-muted-foreground">Aficionado</p>
-          <h1 class="text-3xl font-bold text-foreground">{{ profile.name }}</h1>
+          <h1 class="break-words text-3xl font-bold text-foreground">{{ profile.name }}</h1>
+          <p class="text-sm text-muted-foreground">
+            {{ profile.followers_count }} {{ profile.followers_count === 1 ? 'seguidor' : 'seguidores' }}
+          </p>
         </div>
-        <Button v-if="profile.mine" as-child size="sm" variant="outline">
+        <Button v-if="profile.mine" as-child size="sm" variant="outline" class="w-full shrink-0 sm:w-auto">
           <Link :href="route('profile.edit')">Configurar mi perfil</Link>
+        </Button>
+        <Button
+          v-else
+          size="sm"
+          :variant="profile.following ? 'outline' : 'default'"
+          :disabled="followProcessing"
+          class="w-full shrink-0 sm:w-auto"
+          @click="toggleFollow"
+        >
+          {{ followProcessing ? 'Guardando…' : profile.following ? 'Siguiendo' : 'Seguir' }}
         </Button>
       </header>
 

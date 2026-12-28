@@ -83,6 +83,7 @@ test('la actividad pide sesión y agrupa primero lo de la marca del usuario', fu
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->component('Community/Activity')
+            ->where('tab', 'all')
             ->where('brandBlocks', fn ($blocks) => $blocks->count() === 1
                 && $blocks[0]['brand'] === 'Seat'
                 && collect($blocks[0]['items'])->pluck('title')->all() === ['Seat Ibiza', 'Tema de Seat']
@@ -92,8 +93,11 @@ test('la actividad pide sesión y agrupa primero lo de la marca del usuario', fu
             ->where('brandBlocks.0.items.0.url', route('club.show', $car))
             ->where('brandBlocks.0.items.0.when', $car->created_at->toIso8601String())
             ->where('brandBlocks.0.items.1.url', route('community.show', $seatTopic->slug))
-            ->where('items', fn ($items) => $items->pluck('title')->all() === ['Tema de BMW', 'Quedada del sábado', 'Ruta por la sierra', 'Tema de BMW']
-                && $items->pluck('type')->all() === ['reply', 'meetup', 'route', 'topic'])
+            ->where('items', fn ($items) => $items->pluck('title')->all() === ['Tema de BMW', 'Quedada del sábado', 'Ruta por la sierra']
+                && $items->pluck('type')->all() === ['reply', 'meetup', 'route']
+                && $items[0]['replies_count'] === 1)
+            ->where('items.0.author', 'Ana')
+            ->where('items.0.when', $reply->created_at->toIso8601String())
             ->where('items.1.when', $startsAt->toIso8601String())
             ->where('items.2.url', route('trips.routes.show', $route))
             ->where('items.1.url', route('trips.meetups.show', $meetup))
@@ -148,9 +152,10 @@ test('no salen temas, respuestas, rutas, quedadas ni coches ocultos o cancelados
 
                 expect($titles)->toContain('Tema bueno', 'Seat Bueno', 'Ruta buena', 'Quedada buena')
                     ->not->toContain('Tema oculto', 'Tema padre oculto', 'Ruta oculta', 'Quedada cancelada', 'Quedada oculta', 'Quedada pasada', 'Seat Oculto')
-                    ->and(array_count_values($titles)['Tema bueno'])->toBe(2)
+                    ->and(array_count_values($titles)['Tema bueno'])->toBe(1)
+                    ->and($items->firstWhere('title', 'Tema bueno')['replies_count'])->toBe(1)
                     ->and($types)->toContain('reply')
-                    ->and(count($titles))->toBe(5);
+                    ->and(count($titles))->toBe(4);
 
                 return true;
             }));
@@ -193,8 +198,8 @@ test('los elementos salen del más reciente al más antiguo y como mucho son 20'
     $this->get(route('community.activity'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('items', fn ($items) => $items->pluck('type')->all() === ['reply', 'route', 'meetup', 'topic']
-                && $items->pluck('title')->all() === ['Tema antiguo', 'Ruta intermedia', 'Quedada intermedia', 'Tema antiguo']));
+            ->where('items', fn ($items) => $items->pluck('type')->all() === ['reply', 'route', 'meetup']
+                && $items->pluck('title')->all() === ['Tema antiguo', 'Ruta intermedia', 'Quedada intermedia']));
 
     foreach (range(1, 25) as $index) {
         activityTopic($this->author, ['title' => "Tema nuevo {$index}"], now()->subMinutes(30 - $index));
@@ -243,4 +248,70 @@ test('la actividad no hace una consulta por cada elemento', function () {
     }
 
     expect($queries())->toBe($baseline);
+});
+
+test('las respuestas de un mismo tema salen en una sola entrada con la última y su número', function () {
+    $topic = activityTopic($this->author, ['title' => 'Tema con respuestas'], now()->subHour());
+    $firstAuthor = User::factory()->create(['name' => 'Beto Uno']);
+    $lastAuthor = User::factory()->create(['name' => 'Carla Última']);
+
+    $first = $topic->replies()->create(['user_id' => $firstAuthor->id, 'body' => 'Primera.']);
+    activityItemAt($first, now()->subMinutes(30));
+    $second = $topic->replies()->create(['user_id' => $firstAuthor->id, 'body' => 'Segunda.']);
+    activityItemAt($second, now()->subMinutes(20));
+    $lastAt = now()->subMinutes(5)->startOfSecond();
+    $last = $topic->replies()->create(['user_id' => $lastAuthor->id, 'body' => 'Tercera.']);
+    activityItemAt($last, $lastAt);
+
+    $this->actingAs($this->viewer);
+
+    $this->get(route('community.activity'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('items', fn ($items) => $items->count() === 1
+                && $items[0]['type'] === 'reply'
+                && $items[0]['title'] === 'Tema con respuestas'
+                && $items[0]['author'] === 'Carla'
+                && $items[0]['replies_count'] === 3
+                && $items[0]['when'] === $lastAt->toIso8601String()));
+});
+
+test('si el tema nuevo y sus respuestas entran a la vez sale una sola entrada', function () {
+    $when = now()->subMinute()->startOfSecond();
+    $topic = activityTopic($this->author, ['title' => 'Tema recién nacido'], $when);
+    $reply = $topic->replies()->create(['user_id' => $this->author->id, 'body' => 'Respuesta inmediata.']);
+    activityItemAt($reply, $when);
+
+    $this->actingAs($this->viewer);
+
+    $this->get(route('community.activity'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('items', fn ($items) => $items->count() === 1
+                && $items[0]['title'] === 'Tema recién nacido'
+                && $items[0]['type'] === 'reply'
+                && $items[0]['replies_count'] === 1));
+});
+
+test('el límite de 20 se aplica después de agrupar respuestas del mismo tema', function () {
+    $topic = activityTopic($this->author, ['title' => 'Tema agrupado'], now()->subHours(3));
+
+    foreach (range(1, 15) as $index) {
+        $reply = $topic->replies()->create(['user_id' => $this->author->id, 'body' => "Respuesta {$index}."]);
+        activityItemAt($reply, now()->subMinutes(60 - $index));
+    }
+
+    foreach (range(1, 19) as $index) {
+        activityTopic($this->author, ['title' => "Otro tema {$index}"], now()->subMinutes(100 + $index));
+    }
+
+    $this->actingAs($this->viewer);
+
+    $this->get(route('community.activity'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('items', fn ($items) => $items->count() === 20
+                && $items[0]['title'] === 'Tema agrupado'
+                && $items[0]['replies_count'] === 15
+                && $items->pluck('title')->contains('Otro tema 1')));
 });
