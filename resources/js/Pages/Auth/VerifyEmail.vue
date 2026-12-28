@@ -30,12 +30,12 @@ const verificationLinkSent = computed(
             </div>
 
             <div class="text-sm text-muted-foreground">
-                Gracias por registrarte. Recibe un email con el enlace de verificación
-                o solicita otro si no lo recibiste.
+                Gracias por registrarte. Te hemos enviado un correo con el enlace para verificar tu cuenta.
+                Si no lo encuentras, pide que te lo enviemos de nuevo.
             </div>
 
             <div
-                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-600 dark:text-green-400"
+                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300"
                 v-if="verificationLinkSent"
             >
                 Se ha enviado un nuevo enlace de verificación a tu email.
