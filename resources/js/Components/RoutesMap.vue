@@ -9,6 +9,7 @@ type Point = [number, number]
 const props = defineProps<{ routes: RouteMapItem[] }>()
 
 const SPAIN: Point = [40.2, -3.7]
+const OVERVIEW_MAX_ZOOM = 9
 const container = ref<HTMLElement | null>(null)
 let map: any = null
 let layer: any = null
@@ -54,7 +55,7 @@ const fit = () => {
     map.setView(SPAIN, 5)
     return
   }
-  map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 13 })
+  map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: OVERVIEW_MAX_ZOOM })
 }
 
 onMounted(() => {

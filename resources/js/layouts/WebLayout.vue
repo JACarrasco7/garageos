@@ -26,7 +26,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="relative flex h-dvh w-full overflow-hidden bg-background">
+    <div class="relative flex h-dvh w-full overflow-clip bg-background">
         <!-- Sidebar (desktop) - glass premium -->
         <aside :class="[
             'hidden md:flex h-full z-30 shrink-0 border-r border-border bg-sidebar transition-[width] duration-300',
