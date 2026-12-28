@@ -43,7 +43,7 @@ class TripRouteController extends Controller
 
         return Inertia::render('Trips/Routes', [
             'routes' => TripRoute::visible()
-                ->with('author:id,name')
+                ->with(['author:id,name', 'photos' => fn ($query) => $query->whereNull('hidden_at')])
                 ->withCount('recommendations')
                 ->when($onlySaved, fn ($query) => $query->whereHas('marks', fn ($q) => $q
                     ->where('user_id', $request->user()->id)->where('kind', TripRouteMark::SAVED)))
@@ -223,6 +223,7 @@ class TripRouteController extends Controller
             'author' => auth()->check() ? $route->authorName() : null,
             'author_id' => auth()->check() ? $route->user_id : null,
             'recommendations' => $route->recommendations_count,
+            'photo' => $route->coverPhotoUrl(),
         ];
     }
 }

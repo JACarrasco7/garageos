@@ -70,6 +70,15 @@ trait HasPhotos
         ])->values()->all();
     }
 
+    public function coverPhotoUrl(): ?string
+    {
+        $photo = $this->relationLoaded('photos')
+            ? $this->photos->first(fn (ForumPhoto $photo) => $photo->hidden_at === null)
+            : $this->photos()->whereNull('hidden_at')->first();
+
+        return $photo?->url();
+    }
+
     protected static function bootHasPhotos(): void
     {
         static::deleting(function (self $content): void {

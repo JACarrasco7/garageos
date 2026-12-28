@@ -109,6 +109,54 @@ const rawCoordinate = (value: string | null) => {
   return Number(value)
 }
 
+const XML_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
+
+const decodeXmlEntities = (value: string) =>
+  value.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, entity: string) => {
+    if (!entity.startsWith('#')) return XML_ENTITIES[entity] ?? match
+
+    const hex = entity[1].toLowerCase() === 'x'
+    const code = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10)
+    return Number.isInteger(code) && code >= 1 && code <= 0x10ffff ? String.fromCodePoint(code) : ''
+  })
+
+const decodeXmlText = (value: string) =>
+  value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>|([^<]+)/g, (_, cdata: string | undefined, text: string | undefined) =>
+    cdata !== undefined ? cdata : decodeXmlEntities(text ?? ''),
+  )
+
+const gpxElementName = (content: string, element: string): string | null => {
+  const blocks = content.matchAll(
+    new RegExp(`<((?:[\\w.-]+:)?)${element}\\b[^>]*>([\\s\\S]*?)<\\/\\1${element}>`, 'gi'),
+  )
+
+  for (const [, prefix, body] of blocks) {
+    const match = new RegExp(`<${prefix}name\\b[^>]*>([\\s\\S]*?)<\\/${prefix}name>`, 'i').exec(body)
+    if (!match) continue
+
+    const name = decodeXmlText(match[1]).replace(/\s+/g, ' ').trim()
+    if (name) return name
+  }
+
+  return null
+}
+
+/**
+ * Devuelve el nombre del GPX (track, ruta o metadata), limpio y recortado a `maxLength`.
+ */
+export const gpxName = (content: string, maxLength: number): string | null => {
+  if (!Number.isInteger(maxLength) || maxLength < 1) {
+    throw new RangeError('maxLength debe ser al menos 1')
+  }
+
+  for (const element of ['trk', 'rte', 'metadata']) {
+    const name = gpxElementName(content, element)
+    if (name) return name.slice(0, maxLength).trim()
+  }
+
+  return null
+}
+
 /**
  * Lee un GPX en el navegador y devuelve sus puntos como [latitud, longitud].
  */

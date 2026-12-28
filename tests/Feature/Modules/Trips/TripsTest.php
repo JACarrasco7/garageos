@@ -842,3 +842,44 @@ test('borrar una ruta borra sus fotos y sus ficheros', function () {
         Storage::disk('local')->assertMissing($path);
     }
 });
+
+test('la lista de rutas usa la primera foto visible como portada y no enseña las ocultas', function () {
+    $withPhotos = TripRoute::create([...$this->route, 'user_id' => $this->owner->id]);
+    $onlyHidden = TripRoute::create([...$this->route, 'title' => 'Solo oculta', 'user_id' => $this->owner->id]);
+    $noPhotos = TripRoute::create([...$this->route, 'title' => 'Sin fotos', 'user_id' => $this->owner->id]);
+
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $withPhotos), [
+        'photos' => [UploadedFile::fake()->image('primera.jpg'), UploadedFile::fake()->image('segunda.jpg')],
+    ])->assertSessionHasNoErrors();
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $onlyHidden), [
+        'photos' => [UploadedFile::fake()->image('oculta.jpg')],
+    ])->assertSessionHasNoErrors();
+
+    [$first, $second] = $withPhotos->photos()->get()->all();
+    $first->forceFill(['hidden_at' => now()])->save();
+    $onlyHidden->photos()->first()->forceFill(['hidden_at' => now()])->save();
+
+    $withPhotos->forceFill(['created_at' => now()->subMinutes(2)])->save();
+    $onlyHidden->forceFill(['created_at' => now()->subMinute()])->save();
+
+    $this->get(route('trips.routes.index'))->assertInertia(fn ($page) => $page
+        ->has('routes', 3)
+        ->where('routes.0.id', $noPhotos->id)
+        ->where('routes.0.photo', null)
+        ->where('routes.1.id', $onlyHidden->id)
+        ->where('routes.1.photo', null)
+        ->where('routes.2.id', $withPhotos->id)
+        ->where('routes.2.photo', route('community.photos.show', $second)));
+});
+
+test('la portada de una ruta visible muestra su primera foto visible', function () {
+    $trip = TripRoute::create([...$this->route, 'user_id' => $this->owner->id]);
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('portada.jpg'), UploadedFile::fake()->image('otra.jpg')],
+    ])->assertSessionHasNoErrors();
+    $photos = $trip->photos()->get();
+
+    $this->get(route('trips.routes.index'))->assertInertia(fn ($page) => $page
+        ->where('routes.0.id', $trip->id)
+        ->where('routes.0.photo', route('community.photos.show', $photos->first())));
+});

@@ -23,6 +23,7 @@ interface TripRouteItem {
   tags: string[]
   author: string
   recommendations: number
+  photo: string | null
 }
 
 const props = defineProps<{
@@ -236,6 +237,13 @@ const viewTabs = computed(() => [
             <ul class="divide-y divide-border pt-2">
               <li v-for="item in routesWithDistance" :key="item.id">
                 <Link :href="route('trips.routes.show', item.id)" class="flex justify-between gap-4 py-4">
+                  <img
+                    v-if="item.photo"
+                    :src="item.photo"
+                    :alt="`Foto de ${item.title}`"
+                    loading="lazy"
+                    class="h-20 w-28 shrink-0 rounded-lg object-cover"
+                  />
                   <span class="min-w-0">
                     <span class="block break-words font-medium text-foreground">{{ item.title }}</span>
                     <span class="block text-sm text-muted-foreground">{{ item.region }} · {{ item.author }}<template v-if="item.recommendations"> · {{ item.recommendations }} {{ item.recommendations === 1 ? 'recomendación' : 'recomendaciones' }}</template></span>
