@@ -272,7 +272,7 @@ test('las opiniones de clientes con trabajo confirmado salen primero', function 
 
     $this->get(route('workshops.public.show', $workshop))->assertInertia(fn ($page) => $page
         ->has('reviews', 2)
-        ->where('reviews.0.author', 'Cliente Fiel')
+        ->where('reviews.0.author', 'Cliente')
         ->where('reviews.0.is_client', true)
         ->where('reviews.1.author', 'Visitante')
         ->where('reviews.1.is_client', false));
