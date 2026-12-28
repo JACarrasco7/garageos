@@ -84,7 +84,7 @@ const deleteAccount = () => {
           <p class="text-sm text-muted-foreground">
             Descarga una copia de todos tus datos en un ZIP: tablas que se abren con Excel y los documentos que has subido.
           </p>
-          <Button @click="exportData" :disabled="exporting" class="border border-input bg-card">
+          <Button variant="default" @click="exportData" :disabled="exporting">
             {{ exporting ? 'Generando...' : 'Exportar datos' }}
           </Button>
           <p v-if="exportError" class="text-sm text-destructive">{{ exportError }}</p>
