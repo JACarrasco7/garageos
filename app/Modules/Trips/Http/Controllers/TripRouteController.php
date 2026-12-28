@@ -4,6 +4,7 @@ namespace App\Modules\Trips\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Community\Services\CommentService;
+use App\Modules\Community\Services\UserFollowNotifier;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Models\TripRouteMark;
 use App\Modules\Trips\Support\GpxExporter;
@@ -18,7 +19,10 @@ use Inertia\Response;
 
 class TripRouteController extends Controller
 {
-    public function __construct(private readonly CommentService $comments) {}
+    public function __construct(
+        private readonly CommentService $comments,
+        private readonly UserFollowNotifier $followNotifier,
+    ) {}
 
     public function index(Request $request): Response
     {
@@ -132,6 +136,7 @@ class TripRouteController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $route = TripRoute::create([...$this->validated($request), 'user_id' => $request->user()->id]);
+        $this->followNotifier->notifyRoute($route);
 
         return redirect()->route('trips.routes.show', $route)->with('success', 'Ruta guardada.');
     }

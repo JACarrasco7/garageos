@@ -3,6 +3,7 @@
 namespace Tests\Feature\Modules\Identity;
 
 use App\Models\User;
+use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -98,6 +99,30 @@ it('incluye el permiso de lectura de facturas con IA y su fecha', function () {
     expect($csv)->toContain('Lectura de facturas con IA')
         ->toContain('Sí')
         ->toContain('2026-12-27');
+
+    $zip->close();
+});
+
+it('incluye a quién sigue y no a quién no sigue ni los seguimientos de otros', function () {
+    $followed = User::factory()->create(['name' => 'Alicia Seguida']);
+    $notFollowed = User::factory()->create(['name' => 'Bruno No Seguido']);
+    $otherUser = User::factory()->create();
+
+    UserFollow::create(['follower_id' => $this->user->id, 'followed_id' => $followed->id]);
+    UserFollow::create(['follower_id' => $notFollowed->id, 'followed_id' => $this->user->id]);
+    UserFollow::create(['follower_id' => $otherUser->id, 'followed_id' => $notFollowed->id]);
+
+    actingAs($this->user)->get(route('data-export.export'))->assertOk();
+
+    $filename = "user-data-{$this->user->id}-".now()->format('Y-m-d').'.zip';
+    $zip = new ZipArchive;
+    $zip->open(Storage::disk('local')->path("exports/{$filename}"));
+
+    $csv = $zip->getFromName('siguiendo.csv');
+
+    expect($csv)->toContain('Alicia')
+        ->not->toContain('Seguida')
+        ->not->toContain('Bruno');
 
     $zip->close();
 });

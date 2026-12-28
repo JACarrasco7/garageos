@@ -12,6 +12,7 @@ use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
 use App\Modules\Community\Http\Controllers\SolutionController;
 use App\Modules\Community\Http\Controllers\TopicController;
+use App\Modules\Community\Http\Controllers\UserFollowController;
 use App\Modules\Community\Models\Comment;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,16 @@ Route::middleware(['web', 'auth'])->get('/modelos/{brand}/{model}', [ModelPageCo
 Route::middleware(['web', 'auth'])->get('/perfil/{user}', [MemberProfileController::class, 'show'])
     ->whereNumber('user')
     ->name('profile.show');
+
+// Seguir a otro aficionado desde su perfil.
+Route::middleware(['web', 'auth'])->group(function () {
+    Route::post('/perfil/{user}/seguir', [UserFollowController::class, 'store'])
+        ->whereNumber('user')
+        ->name('profile.follow');
+    Route::delete('/perfil/{user}/seguir', [UserFollowController::class, 'destroy'])
+        ->whereNumber('user')
+        ->name('profile.unfollow');
+});
 
 Route::middleware(['web'])->prefix('community')->name('community.')->group(function () {
     // Leer el foro no pide cuenta, pero lleva freno al spam.

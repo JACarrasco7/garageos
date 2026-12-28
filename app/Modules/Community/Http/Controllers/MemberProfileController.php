@@ -5,13 +5,17 @@ namespace App\Modules\Community\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Community\Services\MemberProfileService;
+use App\Modules\Community\Services\UserFollowService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MemberProfileController extends Controller
 {
-    public function __construct(private readonly MemberProfileService $profiles) {}
+    public function __construct(
+        private readonly MemberProfileService $profiles,
+        private readonly UserFollowService $follows,
+    ) {}
 
     public function show(Request $request, User $user): Response
     {
@@ -32,6 +36,8 @@ class MemberProfileController extends Controller
                 'name' => $shortName,
                 'hidden' => (bool) $user->profile_hidden,
                 'mine' => $isOwner,
+                'following' => ! $isOwner && $this->follows->isFollowing($request->user(), $user),
+                'followers_count' => $user->followers()->count(),
             ],
             ...$this->profiles->build($user),
         ]);

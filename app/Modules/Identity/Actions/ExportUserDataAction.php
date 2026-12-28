@@ -3,6 +3,7 @@
 namespace App\Modules\Identity\Actions;
 
 use App\Models\User;
+use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
@@ -45,6 +46,21 @@ class ExportUserDataAction
                 $user->hasAiInvoiceConsent() ? 'Sí' : 'No',
                 $user->ai_invoice_consent_at?->toIso8601String(),
             ]],
+        ));
+
+        $followed = UserFollow::query()
+            ->where('follower_id', $user->id)
+            ->with('followed:id,name')
+            ->latest('id')
+            ->get()
+            ->filter(fn (UserFollow $follow) => $follow->followed !== null);
+
+        $zip->addFromString('siguiendo.csv', $this->csv(
+            ['Nombre', 'Desde'],
+            $followed->map(fn (UserFollow $follow) => [
+                $follow->followed->shortName(),
+                $follow->created_at?->format('Y-m-d'),
+            ])->all(),
         ));
 
         $zip->addFromString('coches.csv', $this->csv(

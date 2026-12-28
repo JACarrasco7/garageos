@@ -3,6 +3,7 @@
 namespace Tests\Feature\Modules\Identity;
 
 use App\Models\User;
+use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
@@ -160,4 +161,24 @@ it('no borra la cuenta si tiene una suscripción de pago activa', function () {
     expect(Vehicle::find($this->vehicle->id))->not->toBeNull();
     $this->assertAuthenticatedAs($this->user);
     Storage::disk('local')->assertExists($this->documentPath);
+});
+
+it('al borrar la cuenta borra sus seguimientos en los dos sentidos sin tocar los ajenos', function () {
+    $followed = User::factory()->create();
+    $follower = User::factory()->create();
+    $unrelatedA = User::factory()->create();
+    $unrelatedB = User::factory()->create();
+
+    UserFollow::create(['follower_id' => $this->user->id, 'followed_id' => $followed->id]);
+    UserFollow::create(['follower_id' => $follower->id, 'followed_id' => $this->user->id]);
+    UserFollow::create(['follower_id' => $unrelatedA->id, 'followed_id' => $unrelatedB->id]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    expect(UserFollow::where('follower_id', $this->user->id)->orWhere('followed_id', $this->user->id)->count())->toBe(0)
+        ->and(UserFollow::where('follower_id', $unrelatedA->id)->where('followed_id', $unrelatedB->id)->exists())->toBeTrue();
+    expect(User::find($followed->id))->not->toBeNull()
+        ->and(User::find($follower->id))->not->toBeNull();
 });

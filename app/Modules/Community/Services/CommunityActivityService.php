@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Community\Models\UserFollow;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -21,6 +22,12 @@ class CommunityActivityService
 
     public const PER_SOURCE = 20;
 
+    public const TAB_ALL = 'all';
+
+    public const TAB_FOLLOWING = 'following';
+
+    public const TABS = [self::TAB_ALL, self::TAB_FOLLOWING];
+
     public const TYPES = [
         'topic' => 'Tema del foro',
         'reply' => 'Respuesta del foro',
@@ -35,14 +42,19 @@ class CommunityActivityService
      *     items: array<int, array<string, mixed>>
      * }
      */
-    public function feed(User $viewer): array
+    public function feed(User $viewer, bool $onlyFollowing = false): array
     {
+        $authorIds = $onlyFollowing ? $this->followedAuthorIds($viewer) : null;
+
+        if ($authorIds === []) {
+            return ['brandBlocks' => [], 'items' => []];
+        }
+
         $recent = collect()
-            ->concat($this->topics($viewer))
-            ->concat($this->replies($viewer))
-            ->concat($this->routes($viewer))
-            ->concat($this->meetups($viewer))
-            ->concat($this->cars($viewer))
+            ->concat($this->forumItems($viewer, $authorIds))
+            ->concat($this->routes($viewer, $authorIds))
+            ->concat($this->meetups($viewer, $authorIds))
+            ->concat($this->cars($viewer, $authorIds))
             ->sort(fn (array $left, array $right) => [$right['at'], $right['id']] <=> [$left['at'], $left['id']])
             ->take(self::LIMIT)
             ->values();
@@ -73,63 +85,113 @@ class CommunityActivityService
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function topics(User $viewer): Collection
+    private function forumItems(User $viewer, ?array $authorIds): Collection
     {
-        return $this->visibleAuthors(
+        $topics = $this->topics($viewer, $authorIds)->keyBy('topic_id');
+        $replies = $this->replies($viewer, $authorIds)
+            ->groupBy('topic_id')
+            ->map(fn (Collection $group) => [...$group->first(), 'replies_count' => $group->count()]);
+
+        // El tema nuevo y sus respuestas comparten una sola entrada.
+        return $replies->values()->concat($topics->except($replies->keys()->all())->values());
+    }
+
+    /** @return array<int, int> */
+    private function followedAuthorIds(User $viewer): array
+    {
+        return UserFollow::query()
+            ->where('follower_id', $viewer->id)
+            ->pluck('followed_id')
+            ->all();
+    }
+
+    /**
+     * @param  array<int, int>|null  $authorIds
+     */
+    private function onlyAuthors(Builder $query, ?array $authorIds, string $column): Builder
+    {
+        return $authorIds === null ? $query : $query->whereIn($column, $authorIds);
+    }
+
+    /**
+     * @param  array<int, int>|null  $authorIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function topics(User $viewer, ?array $authorIds = null): Collection
+    {
+        $query = $this->visibleAuthors(
             ForumTopic::visible()
                 ->select(['id', 'user_id', 'slug', 'title', 'brand', 'created_at'])
                 ->with('author:id,name'),
             $viewer,
-        )
+        );
+
+        return $this->onlyAuthors($query, $authorIds, 'forum_topics.user_id')
             ->latest('created_at')
             ->latest('id')
             ->limit(self::PER_SOURCE)
             ->get()
-            ->map(fn (ForumTopic $topic) => $this->item(
-                'topic',
-                $topic->title,
-                $topic,
-                route('community.show', $topic->slug),
-                $topic->created_at,
-                $topic->brand,
-            ));
+            ->map(fn (ForumTopic $topic) => [
+                ...$this->item(
+                    'topic',
+                    $topic->title,
+                    $topic,
+                    route('community.show', $topic->slug),
+                    $topic->created_at,
+                    $topic->brand,
+                ),
+                'topic_id' => $topic->id,
+            ]);
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function replies(User $viewer): Collection
+    /**
+     * @param  array<int, int>|null  $authorIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function replies(User $viewer, ?array $authorIds = null): Collection
     {
-        return $this->visibleAuthors(
+        $query = $this->visibleAuthors(
             ForumReply::query()
                 ->select(['id', 'topic_id', 'user_id', 'created_at'])
                 ->whereNull('forum_replies.hidden_at')
                 ->whereHas('topic', fn (Builder $query) => $query->whereNull('forum_topics.hidden_at'))
                 ->with(['author:id,name', 'topic:id,slug,title,brand']),
             $viewer,
-        )
+        );
+
+        return $this->onlyAuthors($query, $authorIds, 'forum_replies.user_id')
             ->latest('forum_replies.created_at')
             ->latest('forum_replies.id')
             ->limit(self::PER_SOURCE)
             ->get()
             ->filter(fn (ForumReply $reply) => $reply->topic !== null)
-            ->map(fn (ForumReply $reply) => $this->item(
-                'reply',
-                $reply->topic->title,
-                $reply,
-                route('community.show', $reply->topic->slug),
-                $reply->created_at,
-                $reply->topic->brand,
-            ));
+            ->map(fn (ForumReply $reply) => [
+                ...$this->item(
+                    'reply',
+                    $reply->topic->title,
+                    $reply,
+                    route('community.show', $reply->topic->slug),
+                    $reply->created_at,
+                    $reply->topic->brand,
+                ),
+                'topic_id' => $reply->topic_id,
+            ]);
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function routes(User $viewer): Collection
+    /**
+     * @param  array<int, int>|null  $authorIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function routes(User $viewer, ?array $authorIds = null): Collection
     {
-        return $this->visibleAuthors(
+        $query = $this->visibleAuthors(
             TripRoute::visible()
                 ->select(['id', 'user_id', 'title', 'created_at'])
                 ->with('author:id,name'),
             $viewer,
-        )
+        );
+
+        return $this->onlyAuthors($query, $authorIds, 'trip_routes.user_id')
             ->latest('created_at')
             ->latest('id')
             ->limit(self::PER_SOURCE)
@@ -143,17 +205,22 @@ class CommunityActivityService
             ));
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function meetups(User $viewer): Collection
+    /**
+     * @param  array<int, int>|null  $authorIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function meetups(User $viewer, ?array $authorIds = null): Collection
     {
-        return $this->visibleAuthors(
+        $query = $this->visibleAuthors(
             Meetup::visible()
                 ->select(['id', 'user_id', 'title', 'starts_at', 'created_at'])
                 ->whereNull('cancelled_at')
                 ->where('starts_at', '>=', now())
                 ->with('author:id,name'),
             $viewer,
-        )
+        );
+
+        return $this->onlyAuthors($query, $authorIds, 'meetups.user_id')
             ->latest('created_at')
             ->latest('id')
             ->limit(self::PER_SOURCE)
@@ -168,15 +235,20 @@ class CommunityActivityService
             ));
     }
 
-    /** @return Collection<int, array<string, mixed>> */
-    private function cars(User $viewer): Collection
+    /**
+     * @param  array<int, int>|null  $authorIds
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function cars(User $viewer, ?array $authorIds = null): Collection
     {
-        return $this->visibleAuthors(
+        $query = $this->visibleAuthors(
             ClubCar::visible()
                 ->select(['id', 'vehicle_id', 'user_id', 'created_at'])
                 ->with(['author:id,name', 'vehicle:id,brand,model']),
             $viewer,
-        )
+        );
+
+        return $this->onlyAuthors($query, $authorIds, 'club_cars.user_id')
             ->latest('created_at')
             ->latest('id')
             ->limit(self::PER_SOURCE)
@@ -253,7 +325,7 @@ class CommunityActivityService
         $result = [];
 
         foreach ($items as $item) {
-            $result[] = [
+            $presented = [
                 'type' => $item['type'],
                 'type_label' => $item['type_label'],
                 'title' => $item['title'],
@@ -261,6 +333,12 @@ class CommunityActivityService
                 'url' => $item['url'],
                 'when' => $item['when'],
             ];
+
+            if (isset($item['replies_count'])) {
+                $presented['replies_count'] = $item['replies_count'];
+            }
+
+            $result[] = $presented;
         }
 
         return $result;
