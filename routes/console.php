@@ -12,6 +12,7 @@ Artisan::command('inspire', function () {
 // En el servidor hace falta una tarea cada minuto: php artisan schedule:run
 Schedule::job(new EvaluateAlertsJob)->dailyAt('08:00')->name('avisos-de-vehiculos')->withoutOverlapping();
 Schedule::command('import:check-plates-expiry')->dailyAt('08:10');
+Schedule::command('meetups:remind')->dailyAt('09:00')->name('recordatorio-quedadas')->withoutOverlapping();
 Schedule::command('backup:run')->dailyAt('02:00');
 Schedule::command('backup:clean')->dailyAt('03:00');
 Schedule::command('backup:monitor')->dailyAt('04:00');

@@ -10,6 +10,7 @@ use App\Modules\Alerts\Support\ItvCalendar;
 use App\Modules\Documents\Events\DocumentProcessed;
 use App\Modules\Documents\Listeners\CreateAlertFromDocument;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Trips\Models\Meetup;
 use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
@@ -240,5 +241,73 @@ test('las fechas se pueden pasar al calendario', function () {
 
     expect(substr_count($calendar, 'BEGIN:VEVENT'))->toBe(2)
         ->and($calendar)->toContain("DTSTART;VALUE=DATE:20270301\r\n", "DTEND;VALUE=DATE:20270302\r\n", 'SUMMARY:ITV · Seat León', 'Tensor\\, polea\\;')
+        ->and(collect(explode("\r\n", $calendar))->max(fn ($line) => strlen($line)))->toBeLessThanOrEqual(75);
+});
+
+test('la pantalla de avisos enseña las quedadas apuntadas en los próximos 30 días con enlace', function () {
+    $base = ['user_id' => $this->user->id, 'description' => 'Salida', 'place' => 'Plaza', 'city' => 'Aracena', 'max_attendees' => null];
+
+    $next = Meetup::create([...$base, 'title' => 'Desayuno', 'starts_at' => now()->addDays(3)->setTime(9, 0)]);
+    $next->attendees()->attach($this->user->id);
+    $later = Meetup::create([...$base, 'title' => 'Ruta larga', 'starts_at' => now()->addDays(10)->setTime(9, 0)]);
+    $later->attendees()->attach($this->user->id);
+
+    $notMine = Meetup::create([...$base, 'title' => 'De otros', 'starts_at' => now()->addDays(2)->setTime(9, 0)]);
+    $notMine->attendees()->attach(User::factory()->create()->id);
+    $cancelled = Meetup::create([...$base, 'title' => 'Cancelada', 'starts_at' => now()->addDays(4)->setTime(9, 0), 'cancelled_at' => now()]);
+    $cancelled->attendees()->attach($this->user->id);
+    $hidden = Meetup::create([...$base, 'title' => 'Oculta', 'starts_at' => now()->addDays(5)->setTime(9, 0)]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+    $hidden->attendees()->attach($this->user->id);
+    $far = Meetup::create([...$base, 'title' => 'Lejana', 'starts_at' => now()->addDays(31)->setTime(9, 0)]);
+    $far->attendees()->attach($this->user->id);
+    $past = Meetup::create([...$base, 'title' => 'Pasada', 'starts_at' => now()->subDay()->setTime(9, 0)]);
+    $past->attendees()->attach($this->user->id);
+
+    actingAs($this->user)->get(route('alerts.index'))->assertInertia(fn ($page) => $page
+        ->has('upcoming', 2)
+        ->where('upcoming.0.key', 'meetup-'.$next->id)
+        ->where('upcoming.0.title', 'Quedada · Desayuno')
+        ->where('upcoming.0.date', '2026-06-18')
+        ->where('upcoming.0.vehicle_id', null)
+        ->where('upcoming.0.url', route('trips.meetups.show', $next, false))
+        ->where('upcoming.1.title', 'Quedada · Ruta larga')
+        ->where('upcoming.1.date', '2026-06-25'));
+});
+
+test('el calendario de avisos incluye las quedadas apuntadas en los próximos 30 días', function () {
+    $base = ['user_id' => $this->user->id, 'description' => 'Salida', 'place' => 'Plaza Alta', 'city' => 'Aracena', 'max_attendees' => null];
+
+    $meetup = Meetup::create([...$base, 'title' => 'Desayuno, ruta', 'starts_at' => now()->addDays(3)->setTime(9, 30)]);
+    $meetup->attendees()->attach($this->user->id);
+
+    $notMine = Meetup::create([...$base, 'title' => 'De otros', 'starts_at' => now()->addDays(2)->setTime(9, 0)]);
+    $notMine->attendees()->attach(User::factory()->create()->id);
+    $cancelled = Meetup::create([...$base, 'title' => 'Cancelada', 'starts_at' => now()->addDays(4)->setTime(9, 0), 'cancelled_at' => now()]);
+    $cancelled->attendees()->attach($this->user->id);
+    $hidden = Meetup::create([...$base, 'title' => 'Oculta', 'starts_at' => now()->addDays(5)->setTime(9, 0)]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+    $hidden->attendees()->attach($this->user->id);
+    $far = Meetup::create([...$base, 'title' => 'Lejana', 'starts_at' => now()->addDays(31)->setTime(9, 0)]);
+    $far->attendees()->attach($this->user->id);
+
+    $calendar = actingAs($this->user)->get(route('alerts.calendar'))
+        ->assertOk()
+        ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
+        ->getContent();
+
+    expect(substr_count($calendar, 'BEGIN:VEVENT'))->toBe(1)
+        ->and($calendar)
+        ->toContain('BEGIN:VTIMEZONE')
+        ->toContain('TZID:Europe/Madrid')
+        ->toContain('UID:quedada-'.$meetup->id.'@')
+        ->toContain("DTSTART;TZID=Europe/Madrid:20260618T093000\r\n")
+        ->toContain('SUMMARY:Quedada · Desayuno\\, ruta')
+        ->toContain('LOCATION:Plaza Alta\\, Aracena')
+        ->toContain('/trips/meetups/'.$meetup->id)
+        ->not->toContain('De otros')
+        ->not->toContain('Cancelada')
+        ->not->toContain('Oculta')
+        ->not->toContain('Lejana')
         ->and(collect(explode("\r\n", $calendar))->max(fn ($line) => strlen($line)))->toBeLessThanOrEqual(75);
 });

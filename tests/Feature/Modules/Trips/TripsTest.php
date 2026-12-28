@@ -6,11 +6,15 @@ use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
+use function Pest\Laravel\travelTo;
 
 beforeEach(function () {
     Storage::fake('local');
@@ -461,4 +465,125 @@ test('las fotos de una quedada se denuncian, moderan y no las borra cualquiera',
 
     actingAs($this->owner)->delete(route('community.photos.destroy', $ownerPhoto))->assertSessionHasNoErrors();
     expect(ForumPhoto::count())->toBe(0);
+});
+
+test('el día antes se avisa en la app a los apuntados, organizador incluido, de las quedadas de mañana', function () {
+    Mail::fake();
+
+    $meetup = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Ruta de mañana',
+        'starts_at' => now()->addDay()->setTime(9, 30),
+    ]);
+    $meetup->attendees()->attach($this->guest->id);
+
+    $otherDay = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Pasado mañana',
+        'starts_at' => now()->addDays(2)->setTime(9, 30),
+    ]);
+    $otherDay->attendees()->attach($this->guest->id);
+
+    $today = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Hoy',
+        'starts_at' => now()->startOfDay()->setTime(0, 5),
+    ]);
+    $today->attendees()->attach($this->guest->id);
+
+    $this->artisan('meetups:remind')->assertSuccessful();
+
+    $notifications = Notification::where('type', 'comunidad')->get();
+    expect($notifications)->toHaveCount(2)
+        ->and($notifications->pluck('user_id')->sort()->values()->all())
+        ->toBe(collect([$this->owner->id, $this->guest->id])->sort()->values()->all())
+        ->and($notifications->every(fn (Notification $notification) => $notification->channel === 'in_app'
+            && $notification->body === 'Ruta de mañana'
+            && $notification->data['url'] === route('trips.meetups.show', $meetup, false)))->toBeTrue();
+
+    Mail::assertNothingSent();
+});
+
+test('el recordatorio de quedadas usa el día de Europe/Madrid', function () {
+    travelTo(CarbonImmutable::parse('2026-07-10 23:30', 'UTC'));
+
+    $tomorrow = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Mañana en Madrid',
+        'starts_at' => '2026-07-12 00:30',
+    ]);
+    $tomorrow->attendees()->attach($this->guest->id);
+
+    $madridToday = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Todavía hoy en Madrid',
+        'starts_at' => '2026-07-11 23:30',
+    ]);
+    $madridToday->attendees()->attach($this->guest->id);
+
+    $this->artisan('meetups:remind')->assertSuccessful();
+
+    expect(Notification::pluck('body')->unique()->values()->all())->toBe(['Mañana en Madrid'])
+        ->and(Notification::count())->toBe(2);
+});
+
+test('el recordatorio no se repite, sí avisa de una fecha nueva y nada si se cancela, oculta o se borra alguien', function () {
+    $meetup = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Quedada recordada',
+        'starts_at' => now()->addDay()->setTime(10, 0),
+    ]);
+    $leaver = User::factory()->create();
+    $meetup->attendees()->attach([$this->owner->id, $this->guest->id, $leaver->id]);
+
+    $cancelled = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Cancelada',
+        'starts_at' => now()->addDay()->setTime(11, 0),
+        'cancelled_at' => now(),
+    ]);
+    $cancelled->attendees()->attach([$this->owner->id, $this->guest->id]);
+
+    $hidden = Meetup::create([
+        ...$this->meetup,
+        'user_id' => $this->owner->id,
+        'title' => 'Oculta',
+        'starts_at' => now()->addDay()->setTime(12, 0),
+    ]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+    $hidden->attendees()->attach([$this->owner->id, $this->guest->id]);
+
+    actingAs($leaver)->delete(route('trips.meetups.leave', $meetup))->assertSessionHas('success');
+
+    $this->artisan('meetups:remind')->assertSuccessful();
+    $this->artisan('meetups:remind')->assertSuccessful();
+
+    expect(Notification::count())->toBe(2)
+        ->and(Notification::pluck('user_id')->sort()->values()->all())
+        ->toBe(collect([$this->owner->id, $this->guest->id])->sort()->values()->all())
+        ->and(Notification::pluck('body')->unique()->values()->all())->toBe(['Quedada recordada']);
+
+    $meetup->update(['starts_at' => now()->addDays(8)->setTime(10, 0)]);
+    travelTo(now()->addDays(7)->setTime(9, 0));
+    $this->artisan('meetups:remind')->assertSuccessful();
+
+    $newDate = now()->addDay()->toDateString();
+    $newReminders = Notification::all()->filter(fn (Notification $notification) => ($notification->data['meetup_date'] ?? null) === $newDate);
+
+    expect(Notification::count())->toBe(4)
+        ->and($newReminders)->toHaveCount(2);
+});
+
+test('el recordatorio de quedadas está programado una vez al día', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($event) => $event->description === 'recordatorio-quedadas');
+
+    expect($event)->not->toBeNull()
+        ->and($event->expression)->toBe('0 9 * * *');
 });
