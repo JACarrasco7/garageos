@@ -3,6 +3,8 @@
 namespace App\Modules\Expenses\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Expenses\Actions\DeleteExpenseAction;
+use App\Modules\Expenses\Actions\SaveExpenseAction;
 use App\Modules\Expenses\Http\Requests\SaveExpenseRequest;
 use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Expenses\Support\ExpenseSummary;
@@ -36,25 +38,25 @@ class ExpenseController extends Controller
         ]);
     }
 
-    public function store(SaveExpenseRequest $request, Vehicle $vehicle): RedirectResponse
+    public function store(SaveExpenseRequest $request, Vehicle $vehicle, SaveExpenseAction $action): RedirectResponse
     {
-        $vehicle->expenses()->create($request->validated());
+        $action->execute($vehicle, $request->validated());
 
         return back()->with('success', 'Gasto guardado.');
     }
 
-    public function update(SaveExpenseRequest $request, VehicleExpense $expense): RedirectResponse
+    public function update(SaveExpenseRequest $request, VehicleExpense $expense, SaveExpenseAction $action): RedirectResponse
     {
-        $expense->update($request->validated());
+        $action->execute($expense->vehicle, $request->validated(), $expense);
 
         return back()->with('success', 'Cambios guardados.');
     }
 
-    public function destroy(VehicleExpense $expense): RedirectResponse
+    public function destroy(VehicleExpense $expense, DeleteExpenseAction $action): RedirectResponse
     {
         Gate::authorize('update', $expense->vehicle->garage);
 
-        $expense->delete();
+        $action->execute($expense);
 
         return back()->with('success', 'Gasto borrado.');
     }

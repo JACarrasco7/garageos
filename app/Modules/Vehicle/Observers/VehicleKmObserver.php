@@ -27,7 +27,8 @@ class VehicleKmObserver
 
         if (! $km
             || $vehicle->kmHistory()->where('km', $km)->exists()
-            || $vehicle->maintenanceEntries()->where('km_at_service', $km)->exists()) {
+            || $vehicle->maintenanceEntries()->where('km_at_service', $km)->exists()
+            || $vehicle->expenses()->where('km', $km)->exists()) {
             return;
         }
 

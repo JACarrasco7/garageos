@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fuelTypes, type DataOrigin, type DataOriginField } from '@/lib/vehicle'
-import { Head, Link, router } from '@inertiajs/vue3'
-import { computed, ref } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import KmPanel from '@/Components/KmPanel.vue'
@@ -161,9 +161,26 @@ const tabs = [
   { id: 'share', label: 'Compartir', icon: Share2 },
 ]
 
+const page = usePage()
+
 // La pestaña va en la dirección (#km) para volver a ella al recargar o enlazarla.
-const fromHash = window.location.hash.slice(1)
-const activeTab = ref(tabs.some((tab) => tab.id === fromHash) ? fromHash : 'info')
+const tabFromHash = () => {
+  const hash = window.location.hash.slice(1)
+  return tabs.some((tab) => tab.id === hash) ? hash : null
+}
+
+const activeTab = ref(tabFromHash() ?? 'info')
+
+// El hash puede cambiar sin recargar: enlaces a otra pestaña de la misma ficha o atrás/adelante.
+const syncTabFromHash = () => {
+  const tab = tabFromHash()
+  if (tab) activeTab.value = tab
+}
+
+const onHashChange = () => syncTabFromHash()
+onMounted(() => window.addEventListener('hashchange', onHashChange))
+onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
+watch(() => page.url, syncTabFromHash)
 
 const openTab = (id: string) => {
   activeTab.value = id

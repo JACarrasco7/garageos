@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import WebLayout from '@/layouts/WebLayout.vue';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
 import { Textarea } from '@/Components/ui/textarea';
-import { Star, MapPin, Wrench, Shield, Calendar } from 'lucide-vue-next';
+import { Star, Shield } from 'lucide-vue-next';
 
 const props = defineProps<{
     provider: {
@@ -30,15 +31,31 @@ const form = useForm({
 });
 
 const submitReview = () => {
-    form.post(`/providers/${props.provider.id}/reviews`);
+    form.post(route('providers.reviews.store', props.provider.id));
 };
 
 const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+const typeLabels: Record<string, string> = {
+    taller: 'Taller mecánico',
+    electricidad: 'Electricidad del coche',
+    pintura: 'Pintura y chapa',
+    neumatica: 'Neumáticos',
+    transmision: 'Transmisión',
+    frenos: 'Frenos',
+};
+
+const typeLabel = (type: string) => typeLabels[type] ?? type;
 </script>
 
 <template>
-    <div class="max-w-4xl mx-auto py-8">
-        <Link href="/providers" class="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-4">
+    <Head :title="props.provider.business_name" />
+
+    <WebLayout>
+        <template #header>Proveedores</template>
+
+        <div class="mx-auto max-w-4xl space-y-6">
+        <Link :href="route('providers.index')" class="inline-flex items-center text-sm text-muted-foreground hover:text-foreground">
             ← Volver a proveedores
         </Link>
 
@@ -59,14 +76,14 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
             </CardHeader>
             <CardContent>
                 <div class="flex items-center gap-4 mb-4">
-                    <Badge variant="secondary">{{ provider.type }}</Badge>
+                    <Badge variant="secondary">{{ typeLabel(provider.type) }}</Badge>
                     <div v-if="provider.is_verified" class="flex items-center gap-1 text-green-600">
                         <Shield class="w-4 h-4" />
                         <span class="text-sm">Verificado</span>
                     </div>
                     <div v-if="provider.rating > 0" class="flex items-center gap-1">
                         <Star class="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span class="text-sm">{{ provider.rating }} ({{ provider.review_count }} reseñas)</span>
+                        <span class="text-sm">{{ provider.rating }} ({{ provider.review_count }} opiniones)</span>
                     </div>
                 </div>
 
@@ -118,7 +135,7 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 
         <Card>
             <CardHeader>
-                <CardTitle class="text-lg">Reseñas</CardTitle>
+                <CardTitle class="text-lg">Opiniones</CardTitle>
             </CardHeader>
             <CardContent>
                 <div class="space-y-4 mb-4">
@@ -138,7 +155,7 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
                 <form @submit.prevent="submitReview">
                     <Card>
                         <CardHeader>
-                            <CardTitle class="text-lg">Escribir reseña</CardTitle>
+                            <CardTitle class="text-lg">Dejar tu opinión</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-3">
                             <div>
@@ -157,12 +174,13 @@ const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
                                 <Textarea v-model="form.comment" rows="3" class="mt-1" />
                             </div>
                             <Button type="submit" :disabled="form.processing">
-                                Enviar reseña
+                                Enviar opinión
                             </Button>
                         </CardContent>
                     </Card>
                 </form>
             </CardContent>
         </Card>
-    </div>
+        </div>
+    </WebLayout>
 </template>
