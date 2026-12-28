@@ -6,17 +6,17 @@ import { formatDate, formatKm, today } from '@/lib/format'
 
 defineProps<{
   items: {
+    key: string
     id: number
-    vehicle_id: number
+    vehicle_id: number | null
     title: string
     date: string | null
     km: number | null
     km_left: number | null
     stage: 'proxima' | 'vencida' | null
+    url: string
   }[]
 }>()
-
-const vehicleUrl = (id: number) => route('vehicles.show', id) + '#alerts'
 
 const relative = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
 const timeLeft = (date: string) => {
@@ -37,11 +37,11 @@ const kmLeft = (left: number) => (left > 0 ? `faltan ${formatKm(left)}` : left =
       </Button>
     </div>
     <p v-if="!items.length" class="mt-3 text-sm text-muted-foreground">
-      Nada con fecha todavía. Pon la ITV, el seguro o el aceite en la pestaña Avisos de cada coche.
+      Nada con fecha todavía. Pon la ITV, el seguro o el aceite en la pestaña Avisos de cada coche, o apúntate a una quedada.
     </p>
     <ul v-else class="mt-2 divide-y divide-border">
-      <li v-for="item in items" :key="item.id">
-        <Link :href="vehicleUrl(item.vehicle_id)" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 text-sm hover:underline">
+      <li v-for="item in items" :key="item.key">
+        <Link :href="item.url" class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 text-sm hover:underline">
           <span class="font-medium">{{ item.title }}</span>
           <span class="tabular-nums" :class="item.stage === 'vencida' ? 'text-destructive' : 'text-muted-foreground'">
             <template v-if="item.date">{{ formatDate(item.date) }}, {{ timeLeft(item.date) }}</template>

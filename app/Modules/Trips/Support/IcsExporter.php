@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class IcsExporter
 {
-    private const TIMEZONE = 'Europe/Madrid';
+    public const TIMEZONE = 'Europe/Madrid';
 
     private const TIMEZONE_BLOCK = [
         'BEGIN:VTIMEZONE',
@@ -58,6 +58,12 @@ class IcsExporter
         $slug = Str::slug($meetup->title);
 
         return ($slug !== '' ? $slug : 'quedada').'.ics';
+    }
+
+    /** @return list<string> */
+    public static function timezoneBlock(): array
+    {
+        return self::TIMEZONE_BLOCK;
     }
 
     private static function escape(string $value): string
