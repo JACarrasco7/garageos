@@ -13,6 +13,7 @@ import {
     HelpCircle,
     BookOpen,
     MessagesSquare,
+    Activity,
     Route,
     Store,
     Bell,
@@ -59,6 +60,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
     {
         label: 'Comunidad',
         items: [
+            { title: 'Actividad', route: 'community.activity', icon: Activity },
             { title: 'Club', route: 'club.index', icon: CarFront },
             { title: 'Foro', route: 'community.index', icon: MessagesSquare },
             { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
@@ -85,6 +87,9 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
 const isActive = (routeName: string) => {
     try {
         const path = page.url;
+        if (routeName === 'community.activity') {
+            return path === '/comunidad' || path.startsWith('/comunidad/');
+        }
         const section = routeName.split('.')[0];
         return path === '/' + section || path.startsWith('/' + section + '/');
     } catch {

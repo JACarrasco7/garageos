@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Community\Http\Controllers\ActivityController;
 use App\Modules\Community\Http\Controllers\ClubController;
 use App\Modules\Community\Http\Controllers\CommentController;
 use App\Modules\Community\Http\Controllers\FollowController;
@@ -22,6 +23,9 @@ Route::middleware(['web', 'auth'])->name('club.')->group(function () {
     Route::put('/vehicles/{vehicle}/club', [ClubController::class, 'save'])->name('save')->middleware('throttle:10,1');
     Route::delete('/vehicles/{vehicle}/club', [ClubController::class, 'destroy'])->name('destroy');
 });
+
+// La actividad reciente de la comunidad: solo para quien tiene cuenta.
+Route::middleware(['web', 'auth'])->get('/comunidad', [ActivityController::class, 'index'])->name('community.activity');
 
 // La página de un modelo: solo para quien tiene cuenta.
 Route::middleware(['web', 'auth'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
