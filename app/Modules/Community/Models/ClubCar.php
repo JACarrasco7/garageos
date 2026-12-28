@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Community\Models\Concerns\HasComments;
 use App\Modules\Community\Models\Concerns\Moderated;
 use App\Modules\Vehicle\Models\Vehicle;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -30,6 +31,12 @@ class ClubCar extends Model
     public function likes(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'club_car_likes');
+    }
+
+    /** Coches que el usuario tiene publicados y visibles en el club. */
+    public function scopeOwnedBy(Builder $query, int $userId): Builder
+    {
+        return $query->visible()->where('user_id', $userId);
     }
 
     public function name(): string

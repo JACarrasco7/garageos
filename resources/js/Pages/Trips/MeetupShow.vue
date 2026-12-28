@@ -10,6 +10,7 @@ import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import { Button } from '@/Components/ui/button'
+import { Label } from '@/Components/ui/label'
 import { formatDateTime } from '@/lib/trips'
 import { useConfirm } from '@/Composables/useConfirm'
 
@@ -23,7 +24,11 @@ const props = defineProps<{
     starts_at: string
     max_attendees: number | null
     attendees_count: number
-    attendees: string[]
+    attendees: { name: string; car: { id: number; name: string; url: string } | null }[]
+    carsGoing: { id: number; name: string; url: string }[]
+    myCars: { id: number; name: string }[]
+    myCarId: number | null
+    publishCarUrl: string | null
     cancelled: boolean
     past: boolean
     mine: boolean
@@ -52,6 +57,14 @@ const keep = { preserveScroll: true }
 const attend = () => router.post(route('trips.meetups.attend', props.meetup.id), {}, keep)
 const leave = () => router.delete(route('trips.meetups.leave', props.meetup.id), keep)
 const { confirm } = useConfirm()
+
+const carForm = useForm({ club_car_id: props.meetup.myCarId })
+const carError = computed(() => carForm.errors.club_car_id)
+const chooseCar = (event: Event) => {
+  const value = (event.target as HTMLSelectElement).value
+  carForm.club_car_id = value ? Number(value) : null
+  carForm.post(route('trips.meetups.attend', props.meetup.id), { preserveScroll: true, preserveState: true })
+}
 
 const cancel = async () => {
   const confirmed = await confirm({
@@ -111,11 +124,49 @@ const uploadPhotos = () =>
             </template>
             <span v-else class="text-sm text-muted-foreground"><ReportButton type="meetup" :id="meetup.id" /></span>
           </div>
+
+          <div v-if="meetup.going && !meetup.cancelled && !meetup.past" class="space-y-2">
+            <template v-if="meetup.myCars.length">
+              <Label for="club_car">¿Con qué coche vas?</Label>
+              <select
+                id="club_car"
+                :value="meetup.myCarId ?? ''"
+                :disabled="carForm.processing"
+                class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                @change="chooseCar"
+              >
+                <option value="">Sin decir coche</option>
+                <option v-for="car in meetup.myCars" :key="car.id" :value="car.id">{{ car.name }}</option>
+              </select>
+              <p v-if="carError" class="text-sm text-destructive">{{ carError }}</p>
+            </template>
+            <p v-else-if="meetup.publishCarUrl" class="text-sm text-muted-foreground">
+              ¿Quieres decir con qué coche vas?
+              <Link :href="meetup.publishCarUrl" class="text-primary underline">Publica uno en el club</Link>
+            </p>
+          </div>
         </div>
       </PageCard>
 
       <PageCard :title="`Apuntados: ${meetup.attendees_count}${meetup.max_attendees ? ` de ${meetup.max_attendees}` : ''}`">
-        <p class="break-words">{{ meetup.attendees.join(', ') || 'Todavía nadie.' }}</p>
+        <div class="space-y-2">
+          <p v-if="meetup.carsGoing.length" class="text-sm text-muted-foreground">
+            Coches que van:
+            <template v-for="(car, index) in meetup.carsGoing" :key="car.id">
+              <span v-if="index">, </span>
+              <Link :href="car.url" class="text-primary underline">{{ car.name }}</Link>
+            </template>
+          </p>
+          <ul v-if="meetup.attendees.length" class="space-y-1">
+            <li v-for="(person, index) in meetup.attendees" :key="index" class="break-words">
+              {{ person.name }}
+              <template v-if="person.car">
+                · <Link :href="person.car.url" class="text-primary underline">{{ person.car.name }}</Link>
+              </template>
+            </li>
+          </ul>
+          <p v-else>Todavía nadie.</p>
+        </div>
       </PageCard>
 
       <PageCard v-if="meetup.past || meetup.photos.length" title="Fotos de la quedada">

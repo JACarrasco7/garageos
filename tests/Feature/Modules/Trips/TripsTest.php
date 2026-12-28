@@ -2,10 +2,13 @@
 
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumPhoto;
+use App\Modules\Identity\Models\Garage;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
@@ -586,4 +589,143 @@ test('el recordatorio de quedadas está programado una vez al día', function ()
 
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('0 9 * * *');
+});
+
+function clubCarParaQuedada(User $user, string $brand = 'Seat', string $model = 'Ibiza'): ClubCar
+{
+    $vehicle = Vehicle::factory()->create([
+        'garage_id' => Garage::factory()->create(['user_id' => $user->id])->id,
+        'brand' => $brand,
+        'model' => $model,
+    ]);
+
+    return ClubCar::create(['vehicle_id' => $vehicle->id, 'user_id' => $user->id])->load('vehicle');
+}
+
+test('un apuntado elige su coche del club y se ve en la ficha', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+    $car = clubCarParaQuedada($this->guest, 'Alfa Romeo', 'Brera');
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $car->id])
+        ->assertSessionHasNoErrors()->assertSessionHas('success');
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.car.id', $car->id)
+            ->where('meetup.attendees.0.car.name', 'Alfa Romeo Brera')
+            ->where('meetup.attendees.0.car.url', route('club.show', $car))
+            ->where('meetup.carsGoing.0.name', 'Alfa Romeo Brera')
+            ->where('meetup.myCarId', $car->id)
+            ->has('meetup.myCars', 1))
+        ->assertDontSee([$car->vehicle->plate, $car->vehicle->vin]);
+
+    $other = clubCarParaQuedada($this->guest, 'Seat', 'Ibiza');
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $other->id])
+        ->assertSessionHasNoErrors()->assertSessionHas('success', 'Coche guardado.');
+    expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBe($other->id);
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => null])
+        ->assertSessionHasNoErrors();
+    expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBeNull();
+});
+
+test('solo se elige un coche propio publicado y no oculto', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+    $own = clubCarParaQuedada($this->guest, 'Seat', 'Ibiza');
+    $foreign = clubCarParaQuedada($this->owner, 'BMW', 'E30');
+    $hidden = clubCarParaQuedada($this->guest, 'Audi', 'A4');
+    $hidden->forceFill(['hidden_at' => now()])->save();
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $own->id])->assertSessionHasNoErrors();
+
+    foreach ([$foreign->id, $hidden->id, 999999] as $invalidId) {
+        actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $invalidId])
+            ->assertSessionHasErrors(['club_car_id' => 'Elige un coche tuyo que esté publicado en el club.']);
+    }
+
+    expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBe($own->id);
+
+    $stranger = User::factory()->create();
+    actingAs($stranger)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $own->id])
+        ->assertSessionHasErrors('club_car_id');
+    expect($meetup->attendees()->where('users.id', $stranger->id)->exists())->toBeFalse();
+});
+
+test('si el coche se oculta o se quita del club, deja de mostrarse y la persona sigue apuntada', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+    $car = clubCarParaQuedada($this->guest, 'Alfa Romeo', 'Brera');
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $car->id])->assertSessionHasNoErrors();
+
+    $car->forceFill(['hidden_at' => now()])->save();
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.going', true)
+            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.car', null)
+            ->has('meetup.carsGoing', 0)
+            ->where('meetup.myCars', [])
+            ->where('meetup.myCarId', null))
+        ->assertDontSee('Alfa Romeo Brera');
+
+    $car->forceFill(['hidden_at' => null])->save();
+    $car->delete();
+
+    expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBeNull();
+    actingAs($this->owner)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.car', null)
+            ->has('meetup.carsGoing', 0))
+        ->assertDontSee('Alfa Romeo Brera');
+});
+
+test('al desapuntarse se pierde el coche elegido', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+    $car = clubCarParaQuedada($this->guest);
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $car->id])->assertSessionHasNoErrors();
+    actingAs($this->guest)->delete(route('trips.meetups.leave', $meetup))->assertSessionHas('success');
+
+    expect($meetup->attendees()->count())->toBe(0);
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup))->assertSessionHasNoErrors();
+
+    expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBeNull();
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.attendees.0.car', null)
+            ->has('meetup.carsGoing', 0));
+});
+
+test('sin coches publicados ofrece publicar uno en el club', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+    $vehicle = Vehicle::factory()->create([
+        'garage_id' => Garage::factory()->create(['user_id' => $this->guest->id])->id,
+    ]);
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup))->assertSessionHasNoErrors();
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.myCars', [])
+            ->where('meetup.myCarId', null)
+            ->where('meetup.publishCarUrl', route('club.edit', $vehicle)));
+});
+
+test('no se cambia el coche si la quedada ya paso o esta cancelada', function () {
+    $car = clubCarParaQuedada($this->guest, 'Alfa Romeo', 'Brera');
+    $other = clubCarParaQuedada($this->guest, 'Seat', 'Ibiza');
+    $past = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id, 'starts_at' => now()->subDay()]);
+    $cancelled = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id, 'cancelled_at' => now()]);
+
+    actingAs($this->guest)->post(route('trips.meetups.attend', $past), ['club_car_id' => $car->id])->assertSessionHas('error');
+
+    $cancelled->attendees()->attach($this->guest->id, ['club_car_id' => $car->id]);
+    actingAs($this->guest)->post(route('trips.meetups.attend', $cancelled), ['club_car_id' => $other->id])->assertSessionHas('error');
+
+    expect($past->attendees()->count())->toBe(0)
+        ->and($cancelled->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBe($car->id);
 });

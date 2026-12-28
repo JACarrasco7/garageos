@@ -5,11 +5,14 @@ namespace App\Modules\Trips\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Community\Services\UserFollowNotifier;
+use App\Modules\Trips\Http\Requests\AttendMeetupRequest;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Support\IcsExporter;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -71,6 +74,46 @@ class MeetupController extends Controller
         $userId = $request->user()->id;
         $meetup->load(['author:id,name', 'route', 'attendees:id,name', 'photos'])->loadCount('attendees');
 
+        $clubCars = ClubCar::visible()
+            ->with('vehicle:id,brand,model')
+            ->whereIn('id', $meetup->attendees->pluck('pivot.club_car_id')->filter()->unique())
+            ->get()
+            ->keyBy('id');
+
+        $attendees = $meetup->attendees->map(fn (User $user) => [
+            'name' => $user->name,
+            'car' => ($car = $clubCars->get($user->pivot->club_car_id))
+                ? ['id' => $car->id, 'name' => $car->name(), 'url' => route('club.show', $car)]
+                : null,
+        ]);
+        $carsGoing = $attendees->pluck('car')->filter()->unique('id')->values();
+
+        $going = $meetup->attendees->contains('id', $userId);
+        $canChooseCar = $going && ! $meetup->cancelled_at && ! $meetup->starts_at->isPast();
+        $myCars = collect();
+        $myCarId = null;
+        $publishCarUrl = null;
+
+        if ($canChooseCar) {
+            $myCars = ClubCar::ownedBy($userId)
+                ->with('vehicle:id,brand,model')
+                ->get()
+                ->map(fn (ClubCar $car) => ['id' => $car->id, 'name' => $car->name()])
+                ->values();
+
+            $myAttendee = $meetup->attendees->firstWhere('id', $userId);
+            $myCar = $myCars->firstWhere('id', $myAttendee?->pivot->club_car_id);
+            $myCarId = $myCar['id'] ?? null;
+
+            if ($myCars->isEmpty()) {
+                $vehicle = Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $userId))
+                    ->active()
+                    ->whereNotIn('id', ClubCar::select('vehicle_id'))
+                    ->first(['id']);
+                $publishCarUrl = $vehicle ? route('club.edit', $vehicle) : route('vehicles.create');
+            }
+        }
+
         return Inertia::render('Trips/MeetupShow', [
             'meetup' => [
                 ...$this->present($meetup),
@@ -78,9 +121,13 @@ class MeetupController extends Controller
                 'cancelled' => $meetup->cancelled_at !== null,
                 'past' => $meetup->starts_at->isPast(),
                 'mine' => $meetup->user_id === $userId,
-                'going' => $meetup->attendees->contains('id', $userId),
+                'going' => $going,
                 'author' => $meetup->authorName(),
-                'attendees' => $meetup->attendees->pluck('name'),
+                'attendees' => $attendees,
+                'carsGoing' => $carsGoing,
+                'myCars' => $myCars,
+                'myCarId' => $myCarId,
+                'publishCarUrl' => $publishCarUrl,
                 'photos' => $meetup->photoList($userId, $canModerate),
                 'canUploadPhotos' => $meetup->canUploadPhotosBy($userId),
                 'photosLeft' => $meetup->photosLeftFor($userId),
@@ -187,29 +234,45 @@ class MeetupController extends Controller
         return back()->with('success', 'Quedada cancelada. Hemos avisado a los apuntados.');
     }
 
-    public function attend(Request $request, Meetup $meetup): RedirectResponse
+    public function attend(AttendMeetupRequest $request, Meetup $meetup): RedirectResponse
     {
-        $joined = DB::transaction(function () use ($request, $meetup) {
+        $data = $request->validated();
+
+        $result = DB::transaction(function () use ($request, $meetup, $data) {
             $meetup = Meetup::visible()->lockForUpdate()->findOrFail($meetup->id);
 
             if ($meetup->cancelled_at || $meetup->starts_at->isPast()) {
-                return false;
+                return 'closed';
+            }
+
+            $userId = $request->user()->id;
+            $alreadyGoing = $meetup->attendees()->where('users.id', $userId)->exists();
+
+            if ($alreadyGoing) {
+                if (array_key_exists('club_car_id', $data)) {
+                    $meetup->attendees()->updateExistingPivot($userId, ['club_car_id' => $data['club_car_id']]);
+                }
+
+                return 'updated';
             }
 
             $full = $meetup->max_attendees && $meetup->attendees()->count() >= $meetup->max_attendees;
 
-            if ($full && ! $meetup->attendees()->where('users.id', $request->user()->id)->exists()) {
-                return false;
+            if ($full) {
+                return 'full';
             }
 
-            $meetup->attendees()->syncWithoutDetaching([$request->user()->id]);
+            $meetup->attendees()->attach($userId, ['club_car_id' => $data['club_car_id'] ?? null]);
 
-            return true;
+            return 'joined';
         });
 
-        return $joined
-            ? back()->with('success', 'Te esperan. Si no puedes ir, bórrate para dejar el sitio.')
-            : back()->with('error', 'Ya no admite más gente.');
+        return match ($result) {
+            'joined' => back()->with('success', 'Te esperan. Si no puedes ir, bórrate para dejar el sitio.'),
+            'updated' => back()->with('success', 'Coche guardado.'),
+            'closed' => back()->with('error', 'La quedada ya no admite cambios.'),
+            default => back()->with('error', 'Ya no admite más gente.'),
+        };
     }
 
     public function leave(Request $request, Meetup $meetup): RedirectResponse
