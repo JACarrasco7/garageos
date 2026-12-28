@@ -2,6 +2,7 @@
 
 namespace App\Modules\Vehicle\Support;
 
+use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -36,7 +37,15 @@ class KmTimeline
             'label' => $entry->title,
         ]);
 
-        $sorted = $manual->concat($services)
+        $expenses = $vehicle->expenses()->whereNotNull('km')->get()->map(fn (VehicleExpense $expense) => [
+            'id' => null,
+            'date' => $expense->spent_at->toDateString(),
+            'km' => $expense->km,
+            'source' => 'gasto',
+            'label' => $expense->notes ?: 'Gasto',
+        ]);
+
+        $sorted = $manual->concat($services)->concat($expenses)
             ->filter(fn (array $reading) => $reading['km'] > 0)
             ->sortBy([['date', 'asc'], ['km', 'asc']])
             ->values();
@@ -83,6 +92,14 @@ class KmTimeline
             'min' => $this->consistent()->where('date', '<', $day)->max('km'),
             'max' => $this->consistent()->where('date', '>', $day)->min('km'),
         ];
+    }
+
+    /**
+     * Si después de esa fecha ya hay una lectura con más kilómetros.
+     */
+    public function hasHigherReadingAfter(string $date, int $km): bool
+    {
+        return $this->consistent()->contains(fn (array $reading) => $reading['date'] > $date && $reading['km'] > $km);
     }
 
     public function toArray(): array
