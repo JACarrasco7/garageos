@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { Image as ImageIcon } from 'lucide-vue-next'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
@@ -15,6 +17,7 @@ const props = defineProps<{
 }>()
 
 const form = useForm({ body: props.car?.body ?? '' })
+const photosError = computed(() => (form.errors as Record<string, string>).photos)
 const save = () => form.put(route('club.save', props.vehicle.id))
 const { confirm } = useConfirm()
 
@@ -37,50 +40,69 @@ const remove = async () => {
     <template #header>{{ vehicle.brand }} {{ vehicle.model }} en el club</template>
 
     <div class="mx-auto max-w-2xl space-y-6">
-      <p v-if="car?.hidden_at" class="rounded-lg border border-destructive p-4 text-sm text-destructive">
+      <p v-if="car?.hidden_at" class="rounded-lg border border-destructive bg-destructive/10 p-4 text-sm text-destructive">
         Un moderador lo ha ocultado. Si crees que es un error, escríbenos.
       </p>
 
       <PageCard title="Fotos">
-        <div class="space-y-3">
-          <div v-if="photos.length" class="flex flex-wrap gap-2">
-            <img v-for="photo in photos" :key="photo" :src="photo" alt="" class="h-20 w-20 rounded-lg object-cover" />
-          </div>
-          <p v-else class="text-sm">Hace falta al menos una foto del coche.</p>
+        <div class="space-y-4">
+          <ul v-if="photos.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <li v-for="(photo, index) in photos" :key="photo" class="overflow-hidden rounded-lg border border-border bg-muted">
+              <img
+                :src="photo"
+                :alt="`Foto ${index + 1} de ${vehicle.brand} ${vehicle.model}`"
+                loading="lazy"
+                class="aspect-[4/3] w-full object-cover"
+              />
+            </li>
+          </ul>
+          <p v-else class="flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+            <ImageIcon class="h-5 w-5 shrink-0" aria-hidden="true" /> Hace falta al menos una foto del coche.
+          </p>
+          <p v-if="photosError" role="alert" class="text-sm text-destructive">{{ photosError }}</p>
           <p class="text-sm text-muted-foreground">Salen las que no son privadas. Si no quieres que se vea la matrícula, tápala antes de subirlas.</p>
-          <Button as-child size="sm" variant="outline">
+          <Button as-child class="h-11" variant="outline">
             <Link :href="route('vehicles.photos.index', vehicle.id)">{{ photos.length ? 'Cambiar fotos' : 'Subir fotos' }}</Link>
           </Button>
         </div>
       </PageCard>
 
       <PageCard title="Qué lleva hecho">
-        <div class="space-y-3">
+        <div class="space-y-4">
           <ul v-if="mods.length" class="divide-y divide-border">
-            <li v-for="mod in mods" :key="mod.id" class="flex justify-between gap-4 py-2">
-              <span>{{ mod.title }}</span><span class="tabular-nums text-muted-foreground">{{ mod.year }}</span>
+            <li v-for="mod in mods" :key="mod.id" class="flex justify-between gap-4 py-3">
+              <span class="min-w-0 break-words">{{ mod.title }}</span>
+              <span class="shrink-0 tabular-nums text-muted-foreground">{{ mod.year }}</span>
             </li>
           </ul>
           <p class="text-sm text-muted-foreground">Salen los trabajos que apuntes como «Modificación», con sus detalles y sin lo que costaron.</p>
-          <Button as-child size="sm" variant="outline">
+          <Button as-child class="h-11" variant="outline">
             <Link :href="route('maintenance.create', { vehicle: vehicle.id, type: 'modificacion' })">Apuntar una modificación</Link>
           </Button>
         </div>
       </PageCard>
 
-      <form v-if="!car?.hidden_at" class="space-y-4" @submit.prevent="save">
-        <div class="space-y-2">
-          <Label for="body">Su historia (opcional)</Label>
-          <Textarea id="body" v-model="form.body" rows="6" maxlength="3000" placeholder="Cómo llegó a ti, qué le has hecho y qué le falta" />
-          <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
-        </div>
-        <p class="text-sm text-muted-foreground">
-          Lo ve quien tenga cuenta en GarageOS, con tu nombre, la marca, el modelo, el año y la potencia. Nunca la matrícula escrita, los km ni tus gastos.
-        </p>
-        <p v-if="(form.errors as Record<string, string>).photos" role="alert" class="text-sm text-destructive">{{ (form.errors as Record<string, string>).photos }}</p>
-        <div class="flex flex-wrap justify-end gap-3">
-          <Button v-if="car" type="button" variant="ghost" @click="remove">Quitar del club</Button>
-          <Button type="submit" :disabled="form.processing || !photos.length">{{ car ? 'Guardar' : 'Enseñarlo en el club' }}</Button>
+      <form v-if="!car?.hidden_at" class="space-y-6" @submit.prevent="save">
+        <PageCard title="Su historia">
+          <div class="space-y-2">
+            <Label for="body">Su historia (opcional)</Label>
+            <Textarea
+              id="body"
+              v-model="form.body"
+              rows="6"
+              maxlength="3000"
+              placeholder="Cómo llegó a ti, qué le has hecho y qué le falta"
+              :aria-invalid="form.errors.body ? true : undefined"
+            />
+            <p v-if="form.errors.body" class="text-sm text-destructive">{{ form.errors.body }}</p>
+            <p class="text-sm text-muted-foreground">
+              Lo ve quien tenga cuenta en GarageOS, con tu nombre, la marca, el modelo, el año y la potencia. Nunca la matrícula escrita, los km ni tus gastos.
+            </p>
+          </div>
+        </PageCard>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button v-if="car" type="button" variant="ghost" class="h-11" @click="remove">Quitar del club</Button>
+          <Button type="submit" class="h-11" :disabled="form.processing || !photos.length">{{ car ? 'Guardar' : 'Enseñarlo en el club' }}</Button>
         </div>
       </form>
     </div>
