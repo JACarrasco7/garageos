@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { Heart } from 'lucide-vue-next'
 import CommentSection from '@/Components/CommentSection.vue'
 import PageCard from '@/Components/PageCard.vue'
+import PhotoViewer from '@/Components/PhotoViewer.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
 import WebLayout from '@/layouts/WebLayout.vue'
@@ -42,6 +43,14 @@ const props = defineProps<{
 
 const current = ref(0)
 const thumbRefs = ref<HTMLButtonElement[]>([])
+const viewer = ref<InstanceType<typeof PhotoViewer> | null>(null)
+const viewerPhotos = computed(() =>
+  props.car.photos.map((url, index) => ({
+    url,
+    alt: `${props.car.name}, foto ${index + 1} de ${props.car.photos.length}`,
+  })),
+)
+const openPhoto = (event: MouseEvent) => viewer.value?.open(current.value, event.currentTarget as HTMLElement)
 const keep = { preserveScroll: true, preserveState: true }
 const like = () => router.post(route('club.like', props.car.id), {}, keep)
 const setHidden = (hidden: boolean) => router.put(route('community.visibility', { type: 'car', id: props.car.id }), { hidden }, keep)
@@ -89,15 +98,15 @@ const remove = async () => {
       <p v-if="car.hidden" class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive">Oculto por moderación.</p>
 
       <section v-if="car.photos.length" class="space-y-3" :aria-label="`Fotos de ${car.name}`">
-        <a
-          :href="car.photos[current]"
-          target="_blank"
-          rel="noopener"
+        <button
+          type="button"
+          aria-haspopup="dialog"
           class="block aspect-[3/2] max-h-[65dvh] w-full overflow-hidden rounded-xl border border-border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          @click="openPhoto"
           @keydown="move($event, current)"
         >
           <img :src="car.photos[current]" :alt="`${car.name}, foto ${current + 1} de ${car.photos.length}`" class="h-full w-full object-cover" />
-        </a>
+        </button>
         <div
           v-if="car.photos.length > 1"
           class="flex gap-2 overflow-x-auto pb-1"
@@ -120,6 +129,8 @@ const remove = async () => {
           </button>
         </div>
       </section>
+
+      <PhotoViewer ref="viewer" :photos="viewerPhotos" :label="`Fotos de ${car.name}`" @change="current = $event" />
 
       <PageCard>
         <div class="space-y-5 pt-5">
