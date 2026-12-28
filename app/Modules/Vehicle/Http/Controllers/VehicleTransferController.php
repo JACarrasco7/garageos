@@ -51,7 +51,7 @@ class VehicleTransferController extends Controller
         return Inertia::render('Vehicle/Transfer', [
             'token' => $token,
             'vehicle' => $vehicle->only(['plate', 'brand', 'model', 'year', 'current_km']),
-            'from' => $transfer->from->name,
+            'from' => $transfer->from->shortName(),
             'isOwner' => $transfer->from_user_id === $request->user()->id,
             'includeInvoices' => $transfer->include_invoices,
             'expiresAt' => $transfer->expires_at->toDateString(),

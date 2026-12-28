@@ -612,7 +612,7 @@ test('un apuntado elige su coche del club y se ve en la ficha', function () {
 
     actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
         ->assertInertia(fn ($page) => $page
-            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.name', $this->guest->shortName())
             ->where('meetup.attendees.0.car.id', $car->id)
             ->where('meetup.attendees.0.car.name', 'Alfa Romeo Brera')
             ->where('meetup.attendees.0.car.url', route('club.show', $car))
@@ -664,7 +664,7 @@ test('si el coche se oculta o se quita del club, deja de mostrarse y la persona 
     actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
         ->assertInertia(fn ($page) => $page
             ->where('meetup.going', true)
-            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.name', $this->guest->shortName())
             ->where('meetup.attendees.0.car', null)
             ->has('meetup.carsGoing', 0)
             ->where('meetup.myCars', [])
@@ -677,10 +677,30 @@ test('si el coche se oculta o se quita del club, deja de mostrarse y la persona 
     expect($meetup->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBeNull();
     actingAs($this->owner)->get(route('trips.meetups.show', $meetup))
         ->assertInertia(fn ($page) => $page
-            ->where('meetup.attendees.0.name', $this->guest->name)
+            ->where('meetup.attendees.0.name', $this->guest->shortName())
             ->where('meetup.attendees.0.car', null)
             ->has('meetup.carsGoing', 0))
         ->assertDontSee('Alfa Romeo Brera');
+});
+
+test('la quedada y la ruta enseñan solo el nombre corto de su autor y de los apuntados', function () {
+    $owner = User::factory()->create(['name' => 'Ana Dueña']);
+    $guest = User::factory()->create(['name' => 'Beto Otro']);
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $owner->id]);
+
+    actingAs($guest)->post(route('trips.meetups.attend', $meetup))->assertSessionHasNoErrors();
+    actingAs($guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.author', 'Ana')
+            ->where('meetup.attendees.0.name', 'Beto'))
+        ->assertDontSee('Ana Dueña');
+
+    actingAs($owner)->post(route('trips.routes.store'), $this->route)->assertSessionHasNoErrors();
+    $route = TripRoute::sole();
+
+    actingAs($guest)->get(route('trips.routes.show', $route))
+        ->assertInertia(fn ($page) => $page->where('trip.author', 'Ana'))
+        ->assertDontSee('Ana Dueña');
 });
 
 test('al desapuntarse se pierde el coche elegido', function () {

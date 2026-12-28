@@ -51,6 +51,19 @@ test('enseña fotos, historia y modificaciones, y nada que identifique o cueste'
     $this->get(route('club.index', ['search' => 'golf']))->assertInertia(fn ($page) => $page->has('cars.data', 0));
 });
 
+test('el club enseña solo el nombre corto del dueño del coche', function () {
+    $this->owner->forceFill(['name' => 'Ana Ruiz'])->save();
+    $car = publicarEnClub();
+
+    actingAs($this->other)->get(route('club.index'))
+        ->assertInertia(fn ($page) => $page->where('cars.data.0.author', 'Ana'))
+        ->assertDontSee('Ana Ruiz');
+
+    actingAs($this->other)->get(route('club.show', $car))
+        ->assertInertia(fn ($page) => $page->where('car.author', 'Ana'))
+        ->assertDontSee('Ana Ruiz');
+});
+
 test('sin foto no se publica, y nadie publica el coche de otro', function () {
     actingAs($this->other)->put(route('club.save', $this->vehicle), ['body' => 'Mío'])->assertForbidden();
 

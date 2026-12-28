@@ -151,7 +151,7 @@ test('reúne temas resueltos primero, coches del club, guías y talleres del mod
             ->has('cars.data', 1)
             ->where('cars.data.0.id', $car->id)
             ->where('cars.data.0.name', 'Seat León')
-            ->where('cars.data.0.author', 'Ana Ruiz')
+            ->where('cars.data.0.author', 'Ana')
             ->where('cars.data.0.likes', 0)
             ->where('cars.data.0.photo', fn ($url) => str_contains($url, 'publica.jpg'))
             ->has('guides.data', 1)
@@ -163,7 +163,7 @@ test('reúne temas resueltos primero, coches del club, guías y talleres del mod
             ->where('workshops.data.0.reviews_count', 1))
         ->assertDontSee([
             '1234ABC', '187654', '150123', '345.67', 'nota privada', 'Mi León de siempre.',
-            'privada.jpg', $this->owner->email,
+            'privada.jpg', $this->owner->email, 'Ana Ruiz',
         ]);
 });
 

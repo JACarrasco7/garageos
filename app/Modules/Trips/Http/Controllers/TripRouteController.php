@@ -220,7 +220,7 @@ class TripRouteController extends Controller
             ...$route->only(['id', 'title', 'region', 'points', 'distance_km']),
             'tags' => $route->tags ?? [],
             // El nombre solo lo ve quien tiene cuenta.
-            'author' => auth()->check() ? $route->authorName() : null,
+            'author' => auth()->check() ? $route->authorShortName() : null,
             'author_id' => auth()->check() ? $route->user_id : null,
             'recommendations' => $route->recommendations_count,
             'photo' => $route->coverPhotoUrl(),

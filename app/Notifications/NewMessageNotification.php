@@ -22,7 +22,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
 
     public function toFcm($notifiable): array
     {
-        $sender = $this->message->sender->name;
+        $sender = $this->message->sender->shortName();
         $preview = strlen($this->message->content) > 50
             ? substr($this->message->content, 0, 50).'...'
             : $this->message->content;
@@ -46,7 +46,7 @@ class NewMessageNotification extends Notification implements ShouldQueue
             'type' => 'message',
             'conversation_id' => $this->message->conversation_id,
             'message_id' => $this->message->id,
-            'sender' => $this->message->sender->name,
+            'sender' => $this->message->sender->shortName(),
             'content' => $this->message->content,
         ];
     }

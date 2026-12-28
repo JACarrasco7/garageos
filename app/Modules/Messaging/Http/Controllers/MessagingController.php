@@ -28,7 +28,7 @@ class MessagingController extends Controller
             ->map(fn (Conversation $conversation) => [
                 'id' => $conversation->id,
                 'title' => $conversation->listing?->title ?? $conversation->subject,
-                'with' => $conversation->getOtherUser($userId)->name,
+                'with' => $conversation->getOtherUser($userId)->shortName(),
                 'last' => $conversation->latestMessage?->content,
                 'last_at' => $conversation->last_message_at?->toIso8601String(),
                 'unread' => $conversation->unread_count,
@@ -50,7 +50,7 @@ class MessagingController extends Controller
                 'id' => $conversation->id,
                 'title' => $conversation->listing?->title ?? $conversation->subject,
                 'listing_id' => $conversation->listing?->id,
-                'with' => $conversation->getOtherUser($userId)->name,
+                'with' => $conversation->getOtherUser($userId)->shortName(),
             ],
             'messages' => $conversation->messages->map(fn (Message $message) => [
                 'id' => $message->id,
@@ -148,7 +148,7 @@ class MessagingController extends Controller
         Notification::create([
             'user_id' => $conversation->getOtherUser($sender->id)->id,
             'type' => 'mensaje',
-            'title' => "Mensaje de {$sender->name}",
+            'title' => "Mensaje de {$sender->shortName()}",
             'body' => $conversation->subject ?? 'Nuevo mensaje',
             'channel' => 'in_app',
             'data' => ['url' => route('messaging.show', $conversation, false)],

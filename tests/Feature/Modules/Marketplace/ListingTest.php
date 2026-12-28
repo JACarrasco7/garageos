@@ -69,7 +69,7 @@ test('comprador y vendedor hablan, y un tercero no lee la conversación', functi
     expect(Notification::where('user_id', $this->seller->id)->where('type', 'mensaje')->count())->toBe(1);
 
     actingAs($this->seller)->get(route('messaging.index'))
-        ->assertInertia(fn ($page) => $page->where('conversations.0.unread', 1)->where('conversations.0.with', $this->buyer->name));
+        ->assertInertia(fn ($page) => $page->where('conversations.0.unread', 1)->where('conversations.0.with', $this->buyer->shortName()));
     $this->post(route('messaging.reply', $conversation), ['message' => 'Sí']);
 
     actingAs($this->buyer)->get(route('messaging.show', $conversation))
@@ -77,4 +77,29 @@ test('comprador y vendedor hablan, y un tercero no lee la conversación', functi
         ->assertDontSee('vendedor@ejemplo.es');
 
     actingAs(User::factory()->create())->get(route('messaging.show', $conversation))->assertForbidden();
+});
+
+test('anuncio, conversación y aviso de mensaje enseñan solo el nombre corto', function () {
+    $seller = User::factory()->create(['name' => 'Vendedor Apellido']);
+    $buyer = User::factory()->create(['name' => 'Comprador Apellido']);
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($seller))->create(['brand' => 'Seat', 'model' => 'León']);
+
+    actingAs($seller)->post(route('marketplace.store-listing'), [...$this->data, 'vehicle_id' => $vehicle->id])->assertSessionHasNoErrors();
+    $listing = MarketplaceListing::sole();
+
+    actingAs($buyer)->get(route('marketplace.show-listing', $listing))
+        ->assertInertia(fn ($page) => $page->where('listing.seller', 'Vendedor'))
+        ->assertDontSee('Vendedor Apellido');
+
+    actingAs($buyer)->post(route('messaging.store'), ['listing_id' => $listing->id, 'message' => '¿Sigue a la venta?']);
+    $conversation = Conversation::sole();
+
+    $notification = Notification::where('user_id', $seller->id)->where('type', 'mensaje')->sole();
+    expect($notification->title)->toBe('Mensaje de Comprador');
+
+    actingAs($seller)->get(route('messaging.index'))
+        ->assertInertia(fn ($page) => $page->where('conversations.0.with', 'Comprador'));
+    actingAs($seller)->get(route('messaging.show', $conversation))
+        ->assertInertia(fn ($page) => $page->where('conversation.with', 'Comprador'))
+        ->assertDontSee('Comprador Apellido');
 });

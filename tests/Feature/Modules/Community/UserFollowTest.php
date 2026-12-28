@@ -159,7 +159,7 @@ test('cuando alguien a quien sigo publica una ruta o una quedada avisa solo a su
     $routeNotification = Notification::where('user_id', $this->viewer->id)->sole();
     expect($routeNotification->type)->toBe('comunidad')
         ->and($routeNotification->channel)->toBe('in_app')
-        ->and($routeNotification->title)->toContain('ruta')
+        ->and($routeNotification->title)->toBe('Ana ha publicado una ruta nueva')
         ->and($routeNotification->body)->toBe('Ruta de la sierra')
         ->and($routeNotification->data['url'])->toContain('/trips/routes/')
         ->and(Notification::where('user_id', $this->author->id)->count())->toBe(0)
@@ -176,7 +176,7 @@ test('cuando alguien a quien sigo publica una ruta o una quedada avisa solo a su
     expect(Notification::where('user_id', $this->viewer->id)->count())->toBe(2);
     $meetupNotification = Notification::where('user_id', $this->viewer->id)->latest('id')->first();
     expect($meetupNotification->type)->toBe('comunidad')
-        ->and($meetupNotification->title)->toContain('quedada')
+        ->and($meetupNotification->title)->toBe('Ana ha publicado una quedada nueva')
         ->and($meetupNotification->body)->toBe('Quedada del sábado')
         ->and($meetupNotification->data['url'])->toContain('/trips/meetups/');
 });

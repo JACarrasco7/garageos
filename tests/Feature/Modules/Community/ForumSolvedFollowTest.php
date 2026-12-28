@@ -211,6 +211,17 @@ test('una respuesta nueva avisa a quien sigue el tema, no a quien la escribe ni 
         ->and(Notification::where('user_id', $this->other->id)->count())->toBe(0);
 });
 
+test('el aviso de respuesta lleva el nombre corto de quien responde, no el apellido', function () {
+    $this->other->forceFill(['name' => 'Beto Otro'])->save();
+    actingAs($this->follower)->post(route('community.follow', $this->topic));
+
+    responder($this->topic, $this->other);
+
+    $notification = Notification::where('user_id', $this->follower->id)->sole();
+    expect($notification->title)->toBe('Beto ha respondido a un tema que sigues')
+        ->and($notification->title)->not->toContain('Otro');
+});
+
 test('si el tema esta oculto no se avisa a nadie', function () {
     actingAs($this->follower)->post(route('community.follow', $this->topic));
     $reply = $this->topic->replies()->create(['user_id' => $this->other->id, 'body' => 'Creada antes de ocultar.']);
