@@ -58,7 +58,7 @@ class ExportUserDataAction
         $zip->addFromString('siguiendo.csv', $this->csv(
             ['Nombre', 'Desde'],
             $followed->map(fn (UserFollow $follow) => [
-                $follow->followed->name,
+                $follow->followed->shortName(),
                 $follow->created_at?->format('Y-m-d'),
             ])->all(),
         ));

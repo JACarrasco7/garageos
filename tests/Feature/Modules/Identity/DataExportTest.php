@@ -120,8 +120,9 @@ it('incluye a quién sigue y no a quién no sigue ni los seguimientos de otros',
 
     $csv = $zip->getFromName('siguiendo.csv');
 
-    expect($csv)->toContain('Alicia Seguida')
-        ->not->toContain('Bruno No Seguido');
+    expect($csv)->toContain('Alicia')
+        ->not->toContain('Seguida')
+        ->not->toContain('Bruno');
 
     $zip->close();
 });
