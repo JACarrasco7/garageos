@@ -10,6 +10,7 @@ use App\Modules\Community\Http\Controllers\MemberProfileController;
 use App\Modules\Community\Http\Controllers\ModelPageController;
 use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
+use App\Modules\Community\Http\Controllers\SearchController;
 use App\Modules\Community\Http\Controllers\SolutionController;
 use App\Modules\Community\Http\Controllers\TopicController;
 use App\Modules\Community\Http\Controllers\UserFollowController;
@@ -27,6 +28,11 @@ Route::middleware(['web', 'auth'])->name('club.')->group(function () {
 
 // La actividad reciente de la comunidad: solo para quien tiene cuenta.
 Route::middleware(['web', 'auth'])->get('/comunidad', [ActivityController::class, 'index'])->name('community.activity');
+
+// El buscador común de la comunidad, con freno al spam.
+Route::middleware(['web', 'auth'])->get('/comunidad/buscar', [SearchController::class, 'index'])
+    ->middleware('throttle:community-search')
+    ->name('community.search');
 
 // La página de un modelo: solo para quien tiene cuenta.
 Route::middleware(['web', 'auth'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');

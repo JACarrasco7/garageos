@@ -32,5 +32,8 @@ class CommunityServiceProvider extends ServiceProvider
 
         RateLimiter::for('forum-helpful', fn (Request $request) => Limit::perMinute(30)
             ->by('forum-helpful:'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('community-search', fn (Request $request) => Limit::perMinute(30)
+            ->by('community-search:'.($request->user()?->id ?? $request->ip())));
     }
 }

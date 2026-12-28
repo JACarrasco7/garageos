@@ -28,6 +28,14 @@ trait Moderated
         return $query->whereNull('hidden_at');
     }
 
+    /** Lo de perfiles ocultos no sale para los demás; su dueño sí lo ve. */
+    public function scopeWithVisibleAuthor(Builder $query, User $viewer): Builder
+    {
+        return $query->whereDoesntHave('author', fn (Builder $author) => $author
+            ->where('profile_hidden', true)
+            ->where('id', '!=', $viewer->id));
+    }
+
     public function authorName(): string
     {
         return $this->author?->name ?? 'Cuenta borrada';
