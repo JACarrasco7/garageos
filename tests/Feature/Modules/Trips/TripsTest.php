@@ -12,6 +12,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
@@ -882,4 +883,141 @@ test('la portada de una ruta visible muestra su primera foto visible', function 
     $this->get(route('trips.routes.index'))->assertInertia(fn ($page) => $page
         ->where('routes.0.id', $trip->id)
         ->where('routes.0.photo', route('community.photos.show', $photos->first())));
+});
+
+test('la ficha de una quedada comparte título, día, hora y ciudad sin apuntados ni coches', function () {
+    travelTo(CarbonImmutable::parse('2026-12-28 10:00'));
+    $meetup = Meetup::create([
+        ...$this->meetup,
+        'title' => 'Desayuno y ruta',
+        'city' => 'Aracena',
+        'starts_at' => CarbonImmutable::parse('2027-01-09 09:30'),
+        'user_id' => $this->owner->id,
+    ]);
+    $car = clubCarParaQuedada($this->guest, 'Alfa Romeo', 'Brera');
+    actingAs($this->guest)->post(route('trips.meetups.attend', $meetup), ['club_car_id' => $car->id])
+        ->assertSessionHasNoErrors();
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.shareable', true)
+            ->where('meetup.share_text', fn (string $text) => $text === 'Desayuno y ruta · sábado, 9 de enero, 09:30 · Aracena'
+                && ! str_contains($text, $this->guest->name)
+                && ! str_contains($text, 'Alfa Romeo Brera')));
+});
+
+test('una quedada cancelada u oculta no se comparte y sigue pidiendo cuenta', function () {
+    $meetup = Meetup::create([...$this->meetup, 'user_id' => $this->owner->id]);
+
+    auth()->logout();
+    $this->get(route('trips.meetups.show', $meetup))->assertRedirect(route('login'));
+
+    actingAs($this->owner)->post(route('trips.meetups.cancel', $meetup));
+    actingAs($this->owner)->get(route('trips.meetups.show', $meetup))
+        ->assertInertia(fn ($page) => $page->where('meetup.shareable', false));
+
+    $hidden = Meetup::create([...$this->meetup, 'title' => 'Quedada oculta', 'user_id' => $this->owner->id]);
+    $hidden->forceFill(['hidden_at' => now()])->save();
+
+    actingAs($this->guest)->get(route('trips.meetups.show', $hidden))->assertNotFound();
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    actingAs($moderator)->get(route('trips.meetups.show', $hidden))
+        ->assertInertia(fn ($page) => $page
+            ->where('meetup.cancelled', false)
+            ->where('meetup.shareable', false));
+});
+
+test('la lista de quedadas dice cuántos van, marca completa, vas y la portada de las pasadas', function () {
+    $full = Meetup::create([
+        ...$this->meetup, 'title' => 'Llena', 'city' => 'Huelva', 'max_attendees' => 2,
+        'starts_at' => now()->addDays(2), 'user_id' => $this->owner->id,
+    ]);
+    $full->attendees()->attach([$this->owner->id, $this->guest->id]);
+    $open = Meetup::create([
+        ...$this->meetup, 'title' => 'Abierta', 'max_attendees' => null,
+        'starts_at' => now()->addDays(3), 'user_id' => $this->owner->id,
+    ]);
+    $open->attendees()->attach($this->guest->id);
+
+    $pastWithPhotos = Meetup::create([
+        ...$this->meetup, 'title' => 'Pasada con fotos', 'starts_at' => now()->subDay(), 'user_id' => $this->owner->id,
+    ]);
+    $pastWithPhotos->attendees()->attach($this->owner->id);
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $pastWithPhotos), [
+        'photos' => [UploadedFile::fake()->image('oculta.jpg'), UploadedFile::fake()->image('portada.jpg')],
+    ])->assertSessionHasNoErrors();
+    [$hiddenPhoto, $coverPhoto] = $pastWithPhotos->photos()->get()->all();
+    $hiddenPhoto->forceFill(['hidden_at' => now()])->save();
+
+    $pastOnlyHidden = Meetup::create([
+        ...$this->meetup, 'title' => 'Pasada solo oculta', 'starts_at' => now()->subDays(2), 'user_id' => $this->owner->id,
+    ]);
+    $pastOnlyHidden->attendees()->attach($this->owner->id);
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $pastOnlyHidden), [
+        'photos' => [UploadedFile::fake()->image('oculta.jpg')],
+    ])->assertSessionHasNoErrors();
+    $pastOnlyHidden->photos()->first()->forceFill(['hidden_at' => now()])->save();
+
+    $pastWithoutPhotos = Meetup::create([
+        ...$this->meetup, 'title' => 'Pasada sin fotos', 'starts_at' => now()->subDays(3), 'user_id' => $this->owner->id,
+    ]);
+
+    actingAs($this->guest)->get(route('trips.meetups.index'))->assertInertia(fn ($page) => $page
+        ->has('meetups', 2)
+        ->where('meetups.0.id', $full->id)
+        ->where('meetups.0.attendees_count', 2)
+        ->where('meetups.0.max_attendees', 2)
+        ->where('meetups.0.full', true)
+        ->where('meetups.0.going', true)
+        ->where('meetups.1.id', $open->id)
+        ->where('meetups.1.attendees_count', 1)
+        ->where('meetups.1.max_attendees', null)
+        ->where('meetups.1.full', false)
+        ->where('meetups.1.going', true));
+
+    actingAs($this->owner)->get(route('trips.meetups.index'))->assertInertia(fn ($page) => $page
+        ->where('meetups.0.going', true)
+        ->where('meetups.1.going', false));
+
+    actingAs($this->guest)->get(route('trips.meetups.index', ['tab' => 'past']))->assertInertia(fn ($page) => $page
+        ->has('meetups', 3)
+        ->where('meetups.0.id', $pastWithPhotos->id)
+        ->where('meetups.0.photo', route('community.photos.show', $coverPhoto))
+        ->where('meetups.1.id', $pastOnlyHidden->id)
+        ->where('meetups.1.photo', null)
+        ->where('meetups.2.id', $pastWithoutPhotos->id)
+        ->where('meetups.2.photo', null));
+});
+
+test('la lista de quedadas con fotos no hace una consulta por cada quedada', function () {
+    $this->actingAs($this->owner);
+
+    $addPastMeetup = function (int $daysAgo): void {
+        $meetup = Meetup::create([
+            ...$this->meetup,
+            'title' => "Pasada hace {$daysAgo} días",
+            'starts_at' => now()->subDays($daysAgo),
+            'user_id' => $this->owner->id,
+        ]);
+        $meetup->addPhotos([UploadedFile::fake()->image("foto-{$daysAgo}.jpg")], $this->owner->id);
+    };
+
+    $queries = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get(route('trips.meetups.index', ['tab' => 'past']))->assertOk();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $count;
+    };
+
+    $addPastMeetup(1);
+    $baseline = $queries();
+
+    foreach (range(2, 6) as $daysAgo) {
+        $addPastMeetup($daysAgo);
+    }
+
+    expect($queries())->toBe($baseline);
 });

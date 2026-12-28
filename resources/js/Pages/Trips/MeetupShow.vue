@@ -9,6 +9,7 @@ import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import RouteMap from '@/Components/RouteMap.vue'
+import ShareButtons from '@/Components/ShareButtons.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { formatDateTime } from '@/lib/trips'
@@ -30,6 +31,9 @@ const props = defineProps<{
     myCarId: number | null
     publishCarUrl: string | null
     cancelled: boolean
+    shareable: boolean
+    share_text: string
+    full: boolean
     past: boolean
     mine: boolean
     going: boolean
@@ -49,7 +53,7 @@ const props = defineProps<{
   canModerate: boolean
 }>()
 
-const full = computed(() => props.meetup.max_attendees !== null && props.meetup.attendees_count >= props.meetup.max_attendees)
+const full = computed(() => props.meetup.full)
 const mapsUrl = computed(
   () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${props.meetup.place}, ${props.meetup.city}`)}`,
 )
@@ -107,10 +111,16 @@ const uploadPhotos = () =>
               <a :href="mapsUrl" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center text-primary underline">Cómo llegar</a>
             </p>
             <p class="text-sm text-muted-foreground">Organiza {{ meetup.author }}</p>
-            <div v-if="!meetup.cancelled" class="mt-2">
+            <div v-if="!meetup.cancelled" class="mt-2 flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
               <Button as-child variant="outline">
                 <a :href="route('trips.meetups.ics', meetup.id)" download><CalendarPlus class="h-4 w-4" /> Añadir al calendario</a>
               </Button>
+              <ShareButtons
+                v-if="meetup.shareable"
+                :url="route('trips.meetups.show', meetup.id)"
+                :title="meetup.title"
+                :text="meetup.share_text"
+              />
             </div>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ meetup.description }}</p>

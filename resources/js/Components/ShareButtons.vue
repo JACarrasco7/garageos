@@ -4,13 +4,13 @@ import { Link2, Send, Share2 } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
 import { copyText, telegramShareUrl } from '@/lib/share'
 
-const props = defineProps<{ url: string; title: string }>()
+const props = defineProps<{ url: string; title: string; text?: string }>()
 
 const canShare = ref(false)
 const copied = ref(false)
 let resetTimer: ReturnType<typeof setTimeout> | undefined
 
-const telegramUrl = computed(() => telegramShareUrl(props.url, props.title))
+const telegramUrl = computed(() => telegramShareUrl(props.url, props.text ?? props.title))
 
 onMounted(() => {
   canShare.value = typeof navigator.share === 'function'
@@ -26,7 +26,7 @@ const copy = async () => {
 
 const share = async () => {
   if (!navigator.share) return
-  await navigator.share({ title: props.title, url: props.url }).catch(() => undefined)
+  await navigator.share({ title: props.title, ...(props.text ? { text: props.text } : {}), url: props.url }).catch(() => undefined)
 }
 </script>
 
