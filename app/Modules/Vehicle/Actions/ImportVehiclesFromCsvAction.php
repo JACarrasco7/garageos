@@ -28,7 +28,7 @@ class ImportVehiclesFromCsvAction
     public function execute(User $user, string $path): array
     {
         $garageIds = $user->garages()->pluck('id');
-        $plates = Vehicle::whereIn('garage_id', $garageIds)->pluck('plate')->map($this->normalizePlate(...))->all();
+        $plates = Vehicle::whereIn('garage_id', $garageIds)->pluck('plate')->map(Vehicle::normalizePlate(...))->all();
         $limit = $user->getVehicleLimit();
         $total = count($plates);
         $result = ['imported' => 0, 'skipped' => 0];
@@ -90,7 +90,7 @@ class ImportVehiclesFromCsvAction
     private function clean(array $row): array
     {
         return [
-            'plate' => $this->normalizePlate($row['plate'] ?? ''),
+            'plate' => Vehicle::normalizePlate($row['plate'] ?? ''),
             'brand' => $row['brand'] ?? '',
             'model' => $row['model'] ?? '',
             'year' => $row['year'] ?? '',
@@ -109,10 +109,5 @@ class ImportVehiclesFromCsvAction
             'fuel_type' => [Rule::enum(FuelType::class)->except(FuelType::Other)],
             'current_km' => ['integer', 'min:0', 'max:9999999'],
         ])->passes();
-    }
-
-    private function normalizePlate(string $plate): string
-    {
-        return Str::upper(str_replace([' ', '-'], '', $plate));
     }
 }

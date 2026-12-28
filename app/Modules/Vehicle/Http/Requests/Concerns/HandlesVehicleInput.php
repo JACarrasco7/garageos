@@ -3,7 +3,9 @@
 namespace App\Modules\Vehicle\Http\Requests\Concerns;
 
 use App\Enums\FuelType;
+use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
+use Closure;
 use Illuminate\Validation\Rule;
 
 /**
@@ -22,7 +24,7 @@ trait HandlesVehicleInput
     {
         if (is_string($this->input('plate'))) {
             // «1234 bbb» y «1234BBB» son la misma matrícula.
-            $this->merge(['plate' => mb_strtoupper(str_replace([' ', '-'], '', $this->input('plate')))]);
+            $this->merge(['plate' => Vehicle::normalizePlate($this->input('plate'))]);
         }
 
         $sent = $this->only(self::SPEC_FIELDS);
@@ -38,6 +40,36 @@ trait HandlesVehicleInput
     protected function ownGarageRule(): array
     {
         return [Rule::exists('garages', 'id')->where('user_id', $this->user()->id)];
+    }
+
+    /**
+     * La misma matrícula no puede repetirse entre los coches de un usuario.
+     * Al editar se permite conservar la que ya tenía, aunque hubiera repetidos de antes.
+     *
+     * @return array<int, mixed>
+     */
+    protected function plateRules(?Vehicle $vehicle = null): array
+    {
+        return [
+            'required',
+            'string',
+            'max:10',
+            function (string $attribute, mixed $value, Closure $fail) use ($vehicle): void {
+                if (! is_string($value)) {
+                    return;
+                }
+
+                $plate = Vehicle::normalizePlate($value);
+
+                if ($vehicle !== null && Vehicle::normalizePlate($vehicle->plate) === $plate) {
+                    return;
+                }
+
+                if (Vehicle::plateInUseByUser($this->user()->id, $plate, $vehicle?->id)) {
+                    $fail('Ya tienes un coche con esa matrícula.');
+                }
+            },
+        ];
     }
 
     protected function fuelTypeRules(): array

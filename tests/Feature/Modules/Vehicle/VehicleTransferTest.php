@@ -159,3 +159,41 @@ test('respeta el límite de coches del comprador y solo el dueño puede ofrecerl
     actingAs($this->buyer)->post(route('transfers.accept', $transfer->token))->assertSessionHasErrors('transfer');
     actingAs($this->buyer)->post(route('vehicles.transfer.store', $this->vehicle), ['include_invoices' => false])->assertForbidden();
 });
+
+test('un traspaso para un correo sin cuenta pide registrarse y no filtra datos hasta aceptar', function () {
+    $transfer = ($this->offer)(true);
+    auth()->logout();
+
+    $this->get(route('transfers.show', $transfer->token))
+        ->assertRedirect(route('login'))
+        ->assertDontSee($this->vehicle->plate)
+        ->assertDontSee($this->seller->email);
+
+    $this->post('/register', [
+        'name' => 'Comprador Nuevo',
+        'email' => 'nuevo@ejemplo.test',
+        'password' => 'password',
+        'gdpr_consent' => '1',
+    ])->assertRedirect(route('transfers.show', $transfer->token));
+    $this->assertAuthenticated();
+
+    $this->get(route('transfers.show', $transfer->token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vehicle/Transfer')
+            ->where('vehicle.plate', $this->vehicle->plate)
+            ->where('isOwner', false))
+        ->assertDontSee($this->seller->email)
+        ->assertDontSee('privada')
+        ->assertDontSee('9000')
+        ->assertDontSee('multa');
+
+    $this->post(route('transfers.accept', $transfer->token))
+        ->assertRedirect(route('vehicles.show', $this->vehicle));
+
+    $recipient = User::where('email', 'nuevo@ejemplo.test')->sole();
+    expect($this->vehicle->fresh()->garage->user_id)->toBe($recipient->id)
+        ->and($this->vehicle->fresh()->maintenanceEntries()->sole()->notes)->toBeNull()
+        ->and($this->vehicle->fresh()->expenses()->count())->toBe(0);
+    actingAs($this->seller)->get(route('vehicles.show', $this->vehicle))->assertForbidden();
+});

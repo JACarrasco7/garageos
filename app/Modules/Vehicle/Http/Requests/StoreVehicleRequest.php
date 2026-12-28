@@ -27,7 +27,7 @@ class StoreVehicleRequest extends FormRequest
     {
         return [
             'garage_id' => ['nullable', ...$this->ownGarageRule()],
-            'plate' => ['required', 'string', 'max:10'],
+            'plate' => $this->plateRules(),
             'vin' => ['nullable', 'string', 'max:17', 'unique:vehicles,vin'],
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],

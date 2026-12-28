@@ -39,3 +39,20 @@ test('users can logout', function () {
     $this->assertGuest();
     $response->assertRedirect('/');
 });
+
+test('demasiados intentos fallidos de entrada se frenan con un aviso en español', function () {
+    $user = User::factory()->create();
+
+    for ($intento = 0; $intento < 5; $intento++) {
+        $this->post('/login', ['email' => $user->email, 'password' => 'wrong-password'])
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+
+    expect(session('errors')->first('email'))
+        ->toContain('Demasiados intentos. Vuelve a probar en ')
+        ->toContain(' segundos.');
+    $this->assertGuest();
+});
