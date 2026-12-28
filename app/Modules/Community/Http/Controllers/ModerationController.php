@@ -126,6 +126,7 @@ class ModerationController extends Controller
     {
         return match (true) {
             $photo->photoable instanceof Meetup => 'Foto en la quedada '.$photo->photoable->title,
+            $photo->photoable instanceof TripRoute => 'Foto en la ruta '.$photo->photoable->title,
             $photo->photoable instanceof ForumReply => 'Foto en una respuesta del foro',
             $photo->photoable instanceof ForumTopic => 'Foto en el tema '.$photo->photoable->title,
             default => 'Foto',

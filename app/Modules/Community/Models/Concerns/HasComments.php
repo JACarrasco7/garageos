@@ -17,6 +17,8 @@ trait HasComments
 
     protected static function bootHasComments(): void
     {
-        static::deleting(fn (self $content) => $content->comments()->get()->each->delete());
+        static::deleting(function (self $content): void {
+            $content->comments()->get()->each->delete();
+        });
     }
 }

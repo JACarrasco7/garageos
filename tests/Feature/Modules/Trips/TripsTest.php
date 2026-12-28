@@ -729,3 +729,116 @@ test('no se cambia el coche si la quedada ya paso o esta cancelada', function ()
     expect($past->attendees()->count())->toBe(0)
         ->and($cancelled->attendees()->where('users.id', $this->guest->id)->first()->pivot->club_car_id)->toBe($car->id);
 });
+
+test('el autor sube hasta ocho fotos a su ruta y las borra, y otro no puede', function () {
+    actingAs($this->owner)->post(route('trips.routes.store'), $this->route)->assertSessionHasNoErrors();
+    $trip = TripRoute::sole();
+
+    auth()->logout();
+    $this->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertRedirect(route('login'));
+
+    actingAs($this->guest)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertForbidden();
+
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('a.gif')],
+    ])->assertSessionHasErrors('photos.0');
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [])->assertSessionHasErrors('photos');
+
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => array_map(fn (int $i) => UploadedFile::fake()->image("f{$i}.jpg"), range(1, 8)),
+    ])->assertSessionHasNoErrors();
+    expect($trip->photos()->count())->toBe(8);
+    Storage::disk('local')->assertExists(ForumPhoto::first()->file_path);
+
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('extra.jpg')],
+    ])->assertSessionHasErrors('photos');
+    expect($trip->photos()->count())->toBe(8);
+
+    actingAs($this->owner)->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.canUploadPhotos', true)
+        ->where('trip.photosLeft', 0)
+        ->where('trip.photoLimit', 8)
+        ->has('trip.photos', 8)
+        ->where('trip.photos.0.mine', true));
+
+    auth()->logout();
+    $this->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.canUploadPhotos', false)
+        ->where('trip.mine', false)
+        ->has('trip.photos', 8)
+        ->missing('trip.photos.0.mine'));
+
+    actingAs($this->guest)->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page
+        ->where('trip.canUploadPhotos', false)
+        ->has('trip.photos', 8)
+        ->where('trip.photos.0.mine', false));
+
+    $photo = ForumPhoto::first();
+    $path = $photo->file_path;
+    actingAs($this->guest)->delete(route('community.photos.destroy', $photo))->assertForbidden();
+    actingAs($this->owner)->delete(route('community.photos.destroy', $photo))->assertSessionHasNoErrors();
+    expect(ForumPhoto::find($photo->id))->toBeNull();
+    Storage::disk('local')->assertMissing($path);
+});
+
+test('las fotos de una ruta oculta no se sirven a terceros', function () {
+    actingAs($this->owner)->post(route('trips.routes.store'), $this->route)->assertSessionHasNoErrors();
+    $trip = TripRoute::sole();
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+    ])->assertSessionHasNoErrors();
+    $photo = ForumPhoto::sole();
+    $url = route('community.photos.show', $photo);
+
+    $this->get($url)->assertOk();
+
+    actingAs($this->guest)->post(route('community.reports.store'), [
+        'type' => 'photo', 'id' => $photo->id, 'reason' => 'No corresponde',
+    ])->assertSessionHasNoErrors();
+
+    $trip->forceFill(['hidden_at' => now()])->save();
+    $this->get($url)->assertNotFound();
+    actingAs($this->guest)->get($url)->assertNotFound();
+    actingAs($this->owner)->get($url)->assertNotFound();
+    actingAs($this->guest)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('b.jpg')],
+    ])->assertNotFound();
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('c.jpg')],
+    ])->assertNotFound();
+
+    $moderator = User::factory()->create()->assignRole(Role::findOrCreate('admin'));
+    actingAs($moderator)->get($url)->assertOk();
+    actingAs($moderator)->get(route('trips.routes.show', $trip))->assertInertia(fn ($page) => $page->has('trip.photos', 1));
+    actingAs($moderator)->get(route('community.reports.index'))->assertInertia(fn ($page) => $page
+        ->has('reports', 1)
+        ->where('reports.0.title', 'Foto en la ruta Vuelta a la sierra'));
+});
+
+test('borrar una ruta borra sus fotos y sus ficheros', function () {
+    actingAs($this->owner)->post(route('trips.routes.store'), $this->route)->assertSessionHasNoErrors();
+    $trip = TripRoute::sole();
+    actingAs($this->owner)->post(route('trips.routes.photos.store', $trip), [
+        'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.png')],
+    ])->assertSessionHasNoErrors();
+    $paths = ForumPhoto::pluck('file_path')->all();
+    expect($paths)->toHaveCount(2);
+
+    foreach ($paths as $path) {
+        Storage::disk('local')->assertExists($path);
+    }
+
+    actingAs($this->owner)->delete(route('trips.routes.destroy', $trip))->assertSessionHas('success');
+
+    expect(TripRoute::find($trip->id))->toBeNull()
+        ->and(ForumPhoto::count())->toBe(0);
+
+    foreach ($paths as $path) {
+        Storage::disk('local')->assertMissing($path);
+    }
+});
