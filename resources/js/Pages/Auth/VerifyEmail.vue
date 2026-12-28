@@ -21,24 +21,24 @@ const verificationLinkSent = computed(
 
 <template>
     <AuthCardLayout>
-        <Head title="Verificar email" />
+        <Head title="Verificar correo electrónico" />
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">Verifica tu email</h2>
-                <p class="text-sm text-muted-foreground mt-1">Antes de continuar, confirma tu email</p>
+                <h2 class="text-2xl font-bold text-foreground">Verifica tu correo electrónico</h2>
+                <p class="text-sm text-muted-foreground mt-1">Antes de continuar, confirma tu correo electrónico</p>
             </div>
 
             <div class="text-sm text-muted-foreground">
-                Gracias por registrarte. Recibe un email con el enlace de verificación
-                o solicita otro si no lo recibiste.
+                Gracias por registrarte. Te hemos enviado un correo con el enlace para verificar tu cuenta.
+                Si no lo encuentras, pide que te lo enviemos de nuevo.
             </div>
 
             <div
-                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-600 dark:text-green-400"
+                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300"
                 v-if="verificationLinkSent"
             >
-                Se ha enviado un nuevo enlace de verificación a tu email.
+                Se ha enviado un nuevo enlace de verificación a tu correo electrónico.
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -47,7 +47,7 @@ const verificationLinkSent = computed(
                     class="w-full"
                     :disabled="form.processing"
                 >
-                    Reenviar email de verificación
+                    Reenviar correo de verificación
                 </Button>
 
                 <Link

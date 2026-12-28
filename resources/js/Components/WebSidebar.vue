@@ -21,6 +21,7 @@ import {
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
+import { isActivePath } from '@/lib/nav';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import {
     DropdownMenu,
@@ -86,12 +87,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
 
 const isActive = (routeName: string) => {
     try {
-        const path = page.url;
-        if (routeName === 'community.activity') {
-            return path === '/comunidad' || path.startsWith('/comunidad/');
-        }
-        const section = routeName.split('.')[0];
-        return path === '/' + section || path.startsWith('/' + section + '/');
+        return isActivePath(page.url, new URL(route(routeName), window.location.origin).pathname);
     } catch {
         return false;
     }

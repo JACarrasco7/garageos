@@ -82,7 +82,7 @@ const removeIssue = async (issue: Issue) => {
         Ruidos y fallos que tiene el coche. No salen en el enlace para compradores ni en el informe en PDF.
       </p>
       <Button type="button" size="sm" @click="showForm ? (showForm = false) : openForm()">
-        <Plus class="h-4 w-4" /> {{ showForm ? 'Cancelar' : 'Apuntar una avería' }}
+        <Plus v-if="!showForm" class="h-4 w-4" /> {{ showForm ? 'Cancelar' : 'Apuntar una avería' }}
       </Button>
     </div>
 

@@ -213,3 +213,15 @@ test('las averías no salen en el enlace público ni en el informe en PDF', func
     $text = (new Parser)->parseContent($pdf->getContent())->getText();
     expect($text)->not->toContain('Fuga de aceite confidencial');
 });
+
+test('al mostrar Cancelar no sale el icono del botón de apuntar', function () {
+    $issues = file_get_contents(resource_path('js/Components/VehicleIssues.vue'));
+    $shared = file_get_contents(resource_path('js/Pages/Vehicle/Shared/Show.vue'));
+
+    expect($issues)
+        ->toContain('<Plus v-if="!showForm"')
+        ->not->toContain('<Plus class="h-4 w-4" /> {{ showForm');
+    expect($shared)
+        ->toContain('<Wrench v-if="!showMaintenanceForm"')
+        ->toContain('<AlertTriangle v-if="!showIssueForm"');
+});
