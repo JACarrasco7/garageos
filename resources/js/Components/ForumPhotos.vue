@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { router } from '@inertiajs/vue3'
 import { X } from 'lucide-vue-next'
+import PhotoViewer from '@/Components/PhotoViewer.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { useConfirm } from '@/Composables/useConfirm'
 
@@ -16,6 +18,11 @@ const props = withDefaults(
 
 const { confirm } = useConfirm()
 const keep = { preserveScroll: true, preserveState: true }
+
+const viewer = ref<InstanceType<typeof PhotoViewer> | null>(null)
+const viewerPhotos = computed(() => props.photos.map((photo, index) => ({ url: photo.url, alt: `Foto ${index + 1}` })))
+const openPhoto = (index: number, event: MouseEvent) =>
+  viewer.value?.open(index, event.currentTarget as HTMLElement)
 
 const canRemove = (photo: { mine?: boolean }) => photo.mine ?? props.editable
 
@@ -38,7 +45,12 @@ const setHidden = (id: number, hidden: boolean) =>
   <ul v-if="photos.length" class="flex flex-wrap gap-3">
     <li v-for="(photo, index) in photos" :key="photo.id" class="space-y-1.5">
       <div class="relative w-fit">
-        <a :href="photo.url" target="_blank" rel="noopener">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          class="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          @click="openPhoto(index, $event)"
+        >
           <img
             :src="photo.url"
             :alt="`Foto ${index + 1}`"
@@ -46,7 +58,7 @@ const setHidden = (id: number, hidden: boolean) =>
             class="h-32 w-40 rounded-lg object-cover"
             :class="{ 'opacity-50': photo.hidden }"
           />
-        </a>
+        </button>
         <button
           v-if="canRemove(photo)"
           type="button"
@@ -66,4 +78,6 @@ const setHidden = (id: number, hidden: boolean) =>
       </div>
     </li>
   </ul>
+
+  <PhotoViewer ref="viewer" :photos="viewerPhotos" label="Fotos" />
 </template>

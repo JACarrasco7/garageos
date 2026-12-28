@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { router, useForm } from '@inertiajs/vue3'
 import { Image as ImageIcon, Lock, Star, Trash2 } from 'lucide-vue-next'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
+import PhotoViewer from '@/Components/PhotoViewer.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -23,6 +24,16 @@ const props = defineProps<{
 const publicCategories = computed(() => props.categories.filter((category) => !category.private))
 const privateCategories = computed(() => props.categories.filter((category) => category.private))
 const isPrivate = (photo: Photo) => privateCategories.value.some((category) => category.value === photo.category)
+
+const viewer = ref<InstanceType<typeof PhotoViewer> | null>(null)
+const viewerPhotos = computed(() =>
+  props.photos.map((photo, index) => ({
+    url: photo.url,
+    alt: `Foto del coche ${index + 1} de ${props.photos.length}`,
+  })),
+)
+const openPhoto = (index: number, event: MouseEvent) =>
+  viewer.value?.open(index, event.currentTarget as HTMLElement)
 
 // La portada es la primera que puede ver un comprador.
 const cover = computed(() => props.photos.find((photo) => !isPrivate(photo))?.id)
@@ -106,9 +117,14 @@ const remove = async (photo: Photo) => {
     </div>
 
     <ul v-else class="grid grid-cols-2 gap-4 md:grid-cols-3">
-      <li v-for="photo in photos" :key="photo.id" class="overflow-hidden rounded-xl border border-border bg-card">
-        <a :href="photo.url" target="_blank" rel="noopener" class="relative block aspect-[4/3]">
-          <img :src="photo.thumbnail_url" alt="Foto del coche" loading="lazy" class="h-full w-full object-cover" />
+      <li v-for="(photo, index) in photos" :key="photo.id" class="overflow-hidden rounded-xl border border-border bg-card">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          class="relative block aspect-[4/3] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          @click="openPhoto(index, $event)"
+        >
+          <img :src="photo.thumbnail_url" :alt="viewerPhotos[index].alt" loading="lazy" class="h-full w-full object-cover" />
           <span
             v-if="photo.id === cover || isPrivate(photo)"
             class="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-black/75 px-2 py-1 text-xs font-medium text-white"
@@ -116,7 +132,7 @@ const remove = async (photo: Photo) => {
             <component :is="isPrivate(photo) ? Lock : Star" class="h-3 w-3" />
             {{ isPrivate(photo) ? 'Solo tú' : 'Portada' }}
           </span>
-        </a>
+        </button>
         <div class="flex items-center gap-1 p-2">
           <select
             :value="photo.category"
@@ -143,5 +159,7 @@ const remove = async (photo: Photo) => {
         </div>
       </li>
     </ul>
+
+    <PhotoViewer ref="viewer" :photos="viewerPhotos" label="Fotos del coche" />
   </div>
 </template>
