@@ -27,6 +27,32 @@ test('se puede dar de alta un modelo que no está en el catálogo', function () 
     expect(Vehicle::sole()->model)->toBe('Un modelo que no está en la lista');
 });
 
+test('el alta pide marca, modelo y año seguidos y no despliega la ficha técnica al elegir motor', function () {
+    $form = file_get_contents(resource_path('js/Components/VehicleForm.vue'));
+    $brandModel = file_get_contents(resource_path('js/Components/BrandModelFields.vue'));
+
+    $brandPosition = strpos($form, '<BrandModelFields');
+    $yearPosition = strpos($form, '<Label for="year">Año</Label>');
+    $enginePosition = strpos($form, '¿Qué motor lleva?');
+
+    expect($brandPosition)->not->toBeFalse()
+        ->and($yearPosition)->toBeGreaterThan($brandPosition)
+        ->and($enginePosition)->toBeGreaterThan($yearPosition)
+        ->and($form)->toContain(':columns="3"');
+
+    expect($brandModel)
+        ->toContain('columns?: 2 | 3')
+        ->toContain("columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'")
+        ->toContain('<slot />');
+
+    $applyEngine = substr($form, strpos($form, 'const applyEngine'));
+    $applyEngine = substr($applyEngine, 0, strpos($applyEngine, 'const trackOrigin'));
+
+    expect($applyEngine)
+        ->toContain("form.data_origin[field] = 'catalogo'")
+        ->not->toContain('showMore.value = true');
+});
+
 test('sin garaje se crea el suyo, y el segundo coche va al mismo', function () {
     Garage::factory()->create();
 

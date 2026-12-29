@@ -6,7 +6,9 @@ import 'leaflet/dist/leaflet.css'
 
 export type Place = { id?: number; name: string; city?: string | null; lat: number; lng: number; attribution?: string | null }
 
-const props = defineProps<{ places: Place[]; editable?: boolean; linked?: boolean }>()
+const props = withDefaults(defineProps<{ places: Place[]; editable?: boolean; linked?: boolean; heightClass?: string }>(), {
+  heightClass: 'h-72',
+})
 const emit = defineEmits<{ pick: [lat: number, lng: number] }>()
 
 const container = ref<HTMLElement | null>(null)
@@ -69,7 +71,7 @@ onBeforeUnmount(() => map?.remove())
 <template>
   <div>
     <!-- z-0 deja el mapa por debajo del menú móvil. -->
-    <div ref="container" class="relative z-0 h-72 w-full rounded-xl" role="application" aria-label="Mapa de talleres" />
+    <div ref="container" :class="['relative z-0 w-full rounded-xl', props.heightClass]" role="application" aria-label="Mapa de talleres" />
     <p v-if="attributions.length" class="mt-1 text-xs text-muted-foreground">Datos de {{ attributions.join(', ') }}</p>
   </div>
 </template>

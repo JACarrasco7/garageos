@@ -215,16 +215,16 @@ const ecoLabelColors: Record<string, string> = {
       Mis coches
     </template>
 
-    <div class="max-w-4xl space-y-6">
+    <div class="mx-auto max-w-4xl space-y-6">
       <div class="space-y-4">
         <Link
           :href="route('vehicles.photos.index', props.vehicle.id)"
           class="block overflow-hidden rounded-2xl"
           :aria-label="props.cover ? 'Ver las fotos' : 'Añadir una foto del coche'"
         >
-          <img v-if="props.cover" :src="props.cover" alt="" class="aspect-[16/9] w-full object-cover sm:aspect-[21/9]" />
-          <span v-else class="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-input bg-card text-muted-foreground">
-            <Camera class="h-6 w-6" />
+          <img v-if="props.cover" :src="props.cover" alt="" class="h-44 w-full object-cover sm:h-56" />
+          <span v-else class="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-input bg-card text-muted-foreground">
+            <Camera class="h-5 w-5" />
             <span class="text-sm font-medium">Añadir una foto del coche</span>
           </span>
         </Link>
@@ -277,17 +277,10 @@ const ecoLabelColors: Record<string, string> = {
         </button>
       </div>
 
-      <section v-show="activeTab === 'info'" v-if="lastJob" class="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
-        <ServiceStamp :date="lastJob.service_date" :km="lastJob.km_at_service" />
-        <div class="min-w-0 flex-1">
-          <p class="text-sm text-muted-foreground">Lo último que le hiciste</p>
-          <p class="font-medium">{{ lastJob.title }}</p>
-          <button type="button" class="text-sm font-medium text-primary underline" @click="openTab('maintenance')">Ver el historial</button>
-        </div>
-      </section>
-
-      <!-- Tab: Información -->
-      <PageCard v-show="activeTab === 'info'" class="data-tab">
+      <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+        <div class="min-w-0 space-y-6">
+          <!-- Tab: Información -->
+          <PageCard v-show="activeTab === 'info'" class="data-tab">
         <template #title>
           <CardHeader class="pb-3">
             <CardTitle class="flex items-center gap-2 text-lg font-semibold">
@@ -396,7 +389,7 @@ const ecoLabelColors: Record<string, string> = {
       <!-- Tab: Piezas y medidas -->
       <VehicleParts v-show="activeTab === 'info'" :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" class="parts-tab" />
 
-      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2">
         <Link
           v-for="item in [
             { label: 'Fotos', href: route('vehicles.photos.index', props.vehicle.id), icon: ImageIcon },
@@ -543,6 +536,38 @@ const ecoLabelColors: Record<string, string> = {
       <PageCard v-show="activeTab === 'share'" title="He vendido el coche">
         <TransferPanel :vehicle-id="props.vehicle.id" :transfer="props.transfer" />
       </PageCard>
+        </div>
+
+        <aside class="space-y-4 lg:sticky lg:top-0">
+          <PageCard title="Último trabajo">
+            <div v-if="lastJob" class="space-y-3 text-sm">
+              <div class="flex items-center gap-3">
+                <ServiceStamp :date="lastJob.service_date" :km="lastJob.km_at_service" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm text-muted-foreground">Lo último que le hiciste</p>
+                  <p class="font-medium">{{ lastJob.title }}</p>
+                </div>
+              </div>
+              <button type="button" class="text-sm font-medium text-primary underline" @click="openTab('maintenance')">Ver el historial</button>
+            </div>
+            <p v-else class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>
+          </PageCard>
+
+          <PageCard title="Compartir">
+            <div class="space-y-3 text-sm">
+              <p class="text-muted-foreground">Enlace para que un comprador vea el historial del coche.</p>
+              <div class="flex items-center gap-3">
+                <img :src="props.qr" alt="Código QR del enlace" class="h-20 w-20 shrink-0 rounded-lg bg-white" />
+                <p class="min-w-0 flex-1 break-all rounded-lg bg-muted p-2 text-xs">{{ props.shareUrl }}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <Button type="button" size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
+                <Button type="button" size="sm" variant="outline" @click="openTab('share')">Más opciones</Button>
+              </div>
+            </div>
+          </PageCard>
+        </aside>
+      </div>
 
       <Separator />
 

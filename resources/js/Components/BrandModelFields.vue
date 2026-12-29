@@ -18,9 +18,11 @@ const props = withDefaults(defineProps<{
     model: string;
     errors?: { brand?: string; model?: string };
     modelHint?: string;
+    columns?: 2 | 3;
 }>(), {
     errors: () => ({}),
     modelHint: undefined,
+    columns: 2,
 });
 
 const emit = defineEmits<{
@@ -118,7 +120,7 @@ watch(() => props.brand, (brand) => {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4" :class="columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
     <div class="space-y-2">
       <Label :for="brandInputId">Marca</Label>
       <Input
@@ -158,5 +160,7 @@ watch(() => props.brand, (brand) => {
       <p v-if="modelHint" class="text-sm text-muted-foreground">{{ modelHint }}</p>
       <p v-if="errors?.model" class="text-sm text-destructive">{{ errors.model }}</p>
     </div>
+
+    <slot />
   </div>
 </template>

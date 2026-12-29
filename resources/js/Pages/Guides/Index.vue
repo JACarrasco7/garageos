@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, Link, usePage } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
@@ -8,6 +10,9 @@ defineProps<{
   guides: { id: number; title: string; slug: string; summary: string; published_at: string | null }[]
   canManage: boolean
 }>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 </script>
 
 <template>
@@ -15,11 +20,13 @@ defineProps<{
     <meta name="description" content="Mantenimiento, ITV, papeles y venta entre particulares, explicado claro." />
   </Head>
 
-  <PublicLayout>
-    <div class="mx-auto max-w-3xl px-4 py-8">
-      <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-4xl font-bold">Guías</h1>
-        <Button v-if="canManage" as-child size="sm"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Guías</template>
+
+    <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
+      <div v-if="!loggedIn || canManage" class="flex flex-wrap items-center justify-between gap-3" :class="loggedIn ? '' : 'mb-8'">
+        <h1 v-if="!loggedIn" class="text-4xl font-bold">Guías</h1>
+        <Button v-if="canManage" as-child size="sm" class="ml-auto"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
       </div>
       <p v-if="!guides.length" class="text-muted-foreground">Estamos preparando las primeras.</p>
       <ul class="divide-y divide-border">
@@ -34,5 +41,5 @@ defineProps<{
         </li>
       </ul>
     </div>
-  </PublicLayout>
+  </component>
 </template>
