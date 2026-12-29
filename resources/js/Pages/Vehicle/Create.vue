@@ -4,7 +4,7 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import VehicleForm from '@/Components/VehicleForm.vue'
 
-defineProps<{ garages: { id: number; name: string }[] }>()
+defineProps<{ garages: { id: number; name: string }[]; lookupEnabled?: boolean }>()
 </script>
 
 <template>
@@ -14,7 +14,7 @@ defineProps<{ garages: { id: number; name: string }[] }>()
     <template #header>Añadir un coche</template>
 
     <PageCard title="Datos del coche" class="mx-auto max-w-2xl">
-      <VehicleForm :garages="garages" :cancel-url="route('vehicles.index')" />
+      <VehicleForm :garages="garages" :lookup-enabled="lookupEnabled" :cancel-url="route('vehicles.index')" />
     </PageCard>
   </WebLayout>
 </template>

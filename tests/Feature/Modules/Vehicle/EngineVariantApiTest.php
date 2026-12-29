@@ -161,6 +161,93 @@ test('devuelve una lista vacía si no hay motores', function () {
         ->assertExactJson([]);
 });
 
+test('con year_counts un motor solo sale si suma al menos 3 matriculaciones entre el año anterior y el siguiente', function () {
+    $variant = EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2006, 'year_to' => 2006,
+        'source' => 'dgt', 'registrations' => 40,
+        'year_counts' => ['2015' => 40, '2006' => 1],
+    ]);
+
+    getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2006]))
+        ->assertOk()
+        ->assertJsonCount(0);
+
+    $variant->update(['year_counts' => ['2005' => 2, '2006' => 1]]);
+
+    getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2006]))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.engine_cc', 999);
+});
+
+test('con year_counts agrupa antes de contar y ordena por la suma de la ventana del año', function () {
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2006, 'source' => 'dgt',
+        'registrations' => 900, 'year_counts' => ['2006' => 1],
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2006, 'source' => 'boe',
+        'registrations' => 100, 'year_counts' => ['2006' => 2],
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 1200, 'power_kw' => 80, 'year_from' => 2006, 'source' => 'dgt',
+        'registrations' => 50, 'year_counts' => ['2006' => 30, '2015' => 500],
+    ]);
+
+    getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2006]))
+        ->assertOk()
+        ->assertJsonCount(2)
+        ->assertJsonPath('0.engine_cc', 1200)
+        ->assertJsonPath('1.engine_cc', 999)
+        ->assertJsonPath('1.sources', ['dgt', 'boe']);
+});
+
+test('sin year_counts se sigue filtrando por el rango de años como antes', function () {
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2010, 'year_to' => 2012,
+        'source' => 'dgt', 'registrations' => 10,
+    ]);
+
+    getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2011]))
+        ->assertOk()
+        ->assertJsonCount(1);
+
+    getJson(route('api.vehicles.engines', ['brand' => 'seat', 'model' => 'ibiza', 'year' => 2015]))
+        ->assertOk()
+        ->assertJsonCount(0);
+});
+
+test('con año las sugerencias de modelo quitan los que no tienen motores que cumplan, pero dejan los que no tienen datos', function () {
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Ibiza', 'fuel_type' => 'gasolina',
+        'engine_cc' => 999, 'power_kw' => 70, 'year_from' => 2006, 'source' => 'dgt',
+        'registrations' => 10, 'year_counts' => ['2006' => 3],
+    ]);
+    EngineVariant::factory()->create([
+        'brand' => 'Seat', 'model' => 'Leon', 'fuel_type' => 'gasolina',
+        'engine_cc' => 1400, 'power_kw' => 92, 'year_from' => 2006, 'source' => 'dgt',
+        'registrations' => 10, 'year_counts' => ['2015' => 40, '2006' => 1],
+    ]);
+
+    $models = getJson('/api/vehicles/models/seat?year=2006')->assertOk()->json('*.name');
+
+    expect($models)->toContain('Ibiza', 'Arona')
+        ->not->toContain('Leon');
+
+    expect(getJson('/api/vehicles/models/seat')->assertOk()->json('*.name'))
+        ->toContain('Ibiza', 'Leon', 'Arona');
+});
+
+test('las sugerencias de modelo rechazan un año que no es válido', function () {
+    getJson('/api/vehicles/models/seat?year=1800')->assertStatus(422);
+    getJson('/api/vehicles/models/seat?year=abc')->assertStatus(422);
+});
+
 test('rechaza peticiones sin marca, modelo, año o combustible válidos', function (array $params) {
     getJson(route('api.vehicles.engines', $params))->assertStatus(422);
 })->with([

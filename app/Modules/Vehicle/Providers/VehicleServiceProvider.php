@@ -11,6 +11,8 @@ use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Observers\VehicleKmObserver;
 use App\Modules\Vehicle\Observers\VehiclePhotoObserver;
 use App\Modules\Vehicle\Policies\VehiclePolicy;
+use App\Modules\Vehicle\Services\NullVehicleDataLookup;
+use App\Modules\Vehicle\Services\VehicleDataLookup;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -50,13 +52,21 @@ class VehicleServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        //
+        $this->app->singleton(VehicleDataLookup::class, function ($app) {
+            $driver = config('services.vehicle_lookup.driver', 'null');
+
+            if (is_string($driver) && class_exists($driver) && is_subclass_of($driver, VehicleDataLookup::class)) {
+                return $app->make($driver);
+            }
+
+            return new NullVehicleDataLookup;
+        });
     }
 
     protected function routeConfiguration(): array
     {
         return [
-            'middleware' => ['web', 'auth'],
+            'middleware' => ['web', 'auth', 'verified'],
         ];
     }
 

@@ -47,6 +47,9 @@ return [
     'cochesnet' => [
         'key' => env('SERVICES_COCHESNET_KEY'),
     ],
+    'vehicle_lookup' => [
+        'driver' => env('VEHICLE_LOOKUP_DRIVER', 'null'),
+    ],
     'ocr' => [
         'api_key' => env('OCR_API_KEY'),
     ],

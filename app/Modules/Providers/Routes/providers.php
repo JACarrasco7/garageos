@@ -3,7 +3,7 @@
 use App\Modules\Providers\Http\Controllers\ProviderController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/providers/create', [ProviderController::class, 'create'])->name('providers.create');
     Route::post('/providers', [ProviderController::class, 'store'])->name('providers.store');
     Route::get('/providers/{provider}/edit', [ProviderController::class, 'edit'])->name('providers.edit');

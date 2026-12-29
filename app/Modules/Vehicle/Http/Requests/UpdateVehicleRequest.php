@@ -4,7 +4,6 @@ namespace App\Modules\Vehicle\Http\Requests;
 
 use App\Modules\Vehicle\Http\Requests\Concerns\HandlesVehicleInput;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateVehicleRequest extends FormRequest
 {
@@ -20,7 +19,7 @@ class UpdateVehicleRequest extends FormRequest
         return [
             'garage_id' => ['required', ...$this->ownGarageRule()],
             'plate' => $this->plateRules($this->route('vehicle')),
-            'vin' => ['nullable', 'string', 'max:17', Rule::unique('vehicles', 'vin')->ignore($this->route('vehicle'))],
+            'vin' => $this->vinRules($this->route('vehicle')),
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],
             'year' => ['required', 'integer', 'min:1900', 'max:'.(now()->year + 1)],
@@ -36,6 +35,7 @@ class UpdateVehicleRequest extends FormRequest
     {
         return [
             'garage_id.exists' => 'Ese garaje no es tuyo.',
+            'vin.regex' => 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.',
             'vin.unique' => 'Este número de bastidor ya está registrado.',
             'data_origin.array' => 'El origen de los datos no es válido.',
             'data_origin.*.string' => 'El origen de los datos no es válido.',

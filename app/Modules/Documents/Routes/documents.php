@@ -4,7 +4,7 @@ use App\Modules\Documents\Http\Controllers\CameraCaptureController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::get('/vehicles/{vehicle}/documents', [DocumentController::class, 'indexForVehicle'])->name('documents.vehicle.index');
     Route::get('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'create'])->name('documents.create');

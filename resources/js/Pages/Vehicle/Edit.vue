@@ -7,6 +7,7 @@ import VehicleForm from '@/Components/VehicleForm.vue'
 defineProps<{
   vehicle: { id: number; brand: string; model: string }
   garages: { id: number; name: string }[]
+  lookupEnabled?: boolean
 }>()
 </script>
 
@@ -17,7 +18,7 @@ defineProps<{
     <template #header>Editar {{ vehicle.brand }} {{ vehicle.model }}</template>
 
     <PageCard title="Datos del coche" class="mx-auto max-w-2xl">
-      <VehicleForm :vehicle="vehicle" :garages="garages" :cancel-url="route('vehicles.show', vehicle.id)" />
+      <VehicleForm :vehicle="vehicle" :garages="garages" :lookup-enabled="lookupEnabled" :cancel-url="route('vehicles.show', vehicle.id)" />
     </PageCard>
   </WebLayout>
 </template>

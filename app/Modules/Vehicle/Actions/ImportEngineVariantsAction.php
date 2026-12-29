@@ -18,6 +18,8 @@ class ImportEngineVariantsAction
     /** @var array<string, array<string, int>> */
     private array $existing = [];
 
+    private bool $hasYearCountsColumn = false;
+
     public function __construct(private CarDataService $carData) {}
 
     /**
@@ -36,6 +38,7 @@ class ImportEngineVariantsAction
 
         try {
             [$headings, $separator] = $this->headings($handle);
+            $this->hasYearCountsColumn = in_array('year_counts', $headings, true);
             $line = 1;
 
             while (($values = fgetcsv($handle, null, $separator, '"', '')) !== false) {
@@ -136,6 +139,7 @@ class ImportEngineVariantsAction
             'source' => Str::of((string) ($row['source'] ?? ''))->ascii()->lower()->trim()->value(),
             'source_ref' => $this->nullable($row['source_ref'] ?? ''),
             'registrations' => $registrations === '' ? '0' : $registrations,
+            'year_counts' => $this->nullable($row['year_counts'] ?? ''),
         ];
     }
 
@@ -159,6 +163,13 @@ class ImportEngineVariantsAction
             'source' => ['required', Rule::in(EngineVariant::SOURCES)],
             'source_ref' => ['nullable', 'string', 'max:255'],
             'registrations' => ['required', 'integer', 'min:0', 'max:99999999'],
+            'year_counts' => ['nullable', 'string', function (string $attribute, mixed $value, \Closure $fail): void {
+                try {
+                    $this->parseYearCounts(is_string($value) ? $value : null);
+                } catch (InvalidArgumentException $e) {
+                    $fail($e->getMessage());
+                }
+            }],
         ]);
 
         return array_keys($validator->errors()->toArray());
@@ -181,12 +192,16 @@ class ImportEngineVariantsAction
             'registrations' => (int) $data['registrations'],
         ];
 
+        if ($this->hasYearCountsColumn) {
+            $attributes['year_counts'] = $this->parseYearCounts($data['year_counts']);
+        }
+
         $brandKey = VehicleNameKey::of($attributes['brand']);
         $key = $this->key($attributes);
         $this->existing[$brandKey] ??= $this->loadExisting($attributes['brand']);
 
         if (isset($this->existing[$brandKey][$key])) {
-            EngineVariant::query()->whereKey($this->existing[$brandKey][$key])->update($attributes);
+            EngineVariant::query()->findOrFail($this->existing[$brandKey][$key])->update($attributes);
             $result['updated']++;
 
             return;
@@ -235,5 +250,44 @@ class ImportEngineVariantsAction
         $value = trim((string) $value);
 
         return $value === '' ? null : $value;
+    }
+
+    /**
+     * "2006:34;2007:12" → [2006 => 34, 2007 => 12].
+     *
+     * @return array<int, int>|null
+     */
+    private function parseYearCounts(?string $raw): ?array
+    {
+        $raw = trim((string) $raw);
+
+        if ($raw === '') {
+            return null;
+        }
+
+        $counts = [];
+
+        foreach (explode(';', $raw) as $part) {
+            $part = trim($part);
+
+            if ($part === '') {
+                continue;
+            }
+
+            if (preg_match('/^(\d{4}):(\d+)$/', $part, $matches) !== 1) {
+                throw new InvalidArgumentException('year_counts debe ir como 2006:34;2007:12.');
+            }
+
+            $year = (int) $matches[1];
+            $count = (int) $matches[2];
+
+            if ($year < 1900 || $year > now()->year + 1 || $count > 99999999) {
+                throw new InvalidArgumentException('year_counts tiene un año o un número de matriculaciones fuera de rango.');
+            }
+
+            $counts[$year] = ($counts[$year] ?? 0) + $count;
+        }
+
+        return $counts === [] ? null : $counts;
     }
 }

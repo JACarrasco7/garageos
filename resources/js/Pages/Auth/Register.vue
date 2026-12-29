@@ -12,6 +12,7 @@ const form = useForm({
     name: '',
     email: '',
     password: '',
+    password_confirmation: '',
     gdpr_consent: false,
 });
 
@@ -20,18 +21,19 @@ const submit = () => {
         ...data,
         gdpr_consent: data.gdpr_consent ? '1' : '0',
     })).post(route('register'), {
-        onFinish: () => form.reset('password'),
+        onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
 
 const showPassword = ref(false);
+const showConfirmation = ref(false);
 </script>
 
 <template>
     <AuthCardLayout>
         <Head title="Crear cuenta" />
 
-        <div class="space-y-6">
+        <div class="space-y-5">
             <div class="text-center">
                 <h1 class="text-2xl font-bold text-foreground">Crear cuenta</h1>
                 <p class="text-sm text-muted-foreground mt-1">Gratis. Después añades tu coche con seis datos.</p>
@@ -89,6 +91,30 @@ const showPassword = ref(false);
                     </div>
                     <p class="text-xs text-muted-foreground">Al menos 8 caracteres.</p>
                     <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
+                </div>
+
+                <div class="space-y-2">
+                    <Label for="password_confirmation">Repetir contraseña</Label>
+                    <div class="relative">
+                        <Input
+                            id="password_confirmation"
+                            :type="showConfirmation ? 'text' : 'password'"
+                            v-model="form.password_confirmation"
+                            required
+                            autocomplete="new-password"
+                            class="pr-12"
+                        />
+                        <button
+                            type="button"
+                            class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground"
+                            :aria-label="showConfirmation ? 'Ocultar la contraseña' : 'Ver la contraseña'"
+                            :aria-pressed="showConfirmation"
+                            @click="showConfirmation = !showConfirmation"
+                        >
+                            <component :is="showConfirmation ? EyeOff : Eye" class="h-4 w-4" />
+                        </button>
+                    </div>
+                    <p v-if="form.errors.password_confirmation" class="text-sm text-destructive">{{ form.errors.password_confirmation }}</p>
                 </div>
 
                 <div class="flex items-start space-x-2">

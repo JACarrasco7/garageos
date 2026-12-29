@@ -11,11 +11,38 @@ test('new users can register', function () {
         'name' => 'Test User',
         'email' => 'test@example.com',
         'password' => 'password',
+        'password_confirmation' => 'password',
         'gdpr_consent' => '1',
     ]);
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('vehicles.create', absolute: false));
+
+    expect(auth()->user()->hasVerifiedEmail())->toBeFalse()
+        ->and(auth()->user()->email_verified_at)->toBeNull();
+});
+
+test('registration pide que las dos contraseñas coincidan con un error claro', function () {
+    $this->from('/register')->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'password_confirmation' => 'otra-cosa',
+        'gdpr_consent' => '1',
+    ])->assertSessionHasErrors(['password' => 'Las contraseñas no coinciden.']);
+
+    $this->assertGuest();
+});
+
+test('registration pide repetir la contraseña', function () {
+    $this->post('/register', [
+        'name' => 'Test User',
+        'email' => 'test@example.com',
+        'password' => 'password',
+        'gdpr_consent' => '1',
+    ])->assertSessionHasErrors(['password_confirmation' => 'Repite la contraseña.']);
+
+    $this->assertGuest();
 });
 
 test('registration screen links the terms and the privacy policy', function () {

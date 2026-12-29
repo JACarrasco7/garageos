@@ -27,6 +27,11 @@ trait HandlesVehicleInput
             $this->merge(['plate' => Vehicle::normalizePlate($this->input('plate'))]);
         }
 
+        if (is_string($this->input('vin'))) {
+            $vin = strtoupper(trim($this->input('vin')));
+            $this->merge(['vin' => $vin === '' ? null : $vin]);
+        }
+
         $sent = $this->only(self::SPEC_FIELDS);
 
         if ($sent !== []) {
@@ -76,6 +81,22 @@ trait HandlesVehicleInput
     {
         // `otro` existe en el enum pero no en la columna de la base de datos.
         return ['required', Rule::enum(FuelType::class)->except(FuelType::Other)];
+    }
+
+    /**
+     * El bastidor es opcional; si se escribe, 17 caracteres sin I, O ni Q.
+     *
+     * @return array<int, mixed>
+     */
+    protected function vinRules(?Vehicle $vehicle = null): array
+    {
+        return [
+            'nullable',
+            'string',
+            'max:17',
+            'regex:/^[A-HJ-NPR-Z0-9]{17}$/',
+            Rule::unique('vehicles', 'vin')->ignore($vehicle?->id),
+        ];
     }
 
     /**

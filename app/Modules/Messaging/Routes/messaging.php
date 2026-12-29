@@ -3,7 +3,7 @@
 use App\Modules\Messaging\Http\Controllers\MessagingController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::prefix('messaging')->name('messaging.')->group(function () {
         Route::get('/', [MessagingController::class, 'index'])->name('index');
         Route::post('/', [MessagingController::class, 'store'])->name('store')->middleware('throttle:20,1');

@@ -26,6 +26,32 @@ export interface EngineVariant {
 
 export const fuelLabel = (fuel: string) => (fuelTypes[fuel] ?? fuel).toLowerCase()
 
+export const mergeLookupData = (
+  current: Record<string, unknown>,
+  origins: Partial<Record<DataOriginField, DataOrigin>>,
+  data: Record<string, unknown>,
+  validFuels: Record<string, string> = fuelTypes,
+) => {
+  const values: Partial<Record<DataOriginField, string>> = {};
+  const applied: Partial<Record<DataOriginField, string>> = {};
+
+  for (const field of dataOriginFields) {
+    const raw = data[field];
+    if (raw === null || raw === undefined) continue;
+    const value = String(raw).trim();
+    if (value === '') continue;
+    if (field === 'fuel_type' && !validFuels[value]) continue;
+
+    const currentValue = current[field] === null || current[field] === undefined ? '' : String(current[field]).trim();
+    if (currentValue !== '' && origins[field] !== 'matricula') continue;
+
+    values[field] = value;
+    applied[field] = value;
+  }
+
+  return { values, applied };
+};
+
 export const engineLiters = (cc: number) => (cc / 1000).toFixed(1)
 
 export const engineDescription = (fuel: string | null, cc: number | null, powerHp: number | null) => {

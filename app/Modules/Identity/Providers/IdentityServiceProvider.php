@@ -28,7 +28,7 @@ class IdentityServiceProvider extends ServiceProvider
     protected function routeConfiguration(): array
     {
         return [
-            'middleware' => ['web', 'auth'],
+            'middleware' => ['web', 'auth', 'verified'],
         ];
     }
 }

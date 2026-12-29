@@ -5,7 +5,7 @@ use App\Modules\Marketplace\Http\Controllers\MarketplaceController;
 use App\Modules\Marketplace\Models\SaleReport;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->prefix('marketplace')->name('marketplace.')->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->prefix('marketplace')->name('marketplace.')->group(function () {
     Route::get('/', [MarketplaceController::class, 'index'])->name('index');
     Route::get('/my-listings', [MarketplaceController::class, 'myListings'])->name('my-listings');
 

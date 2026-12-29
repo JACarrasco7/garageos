@@ -5,6 +5,7 @@ use App\Modules\Vehicle\Http\Controllers\SharedVehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleImportController;
 use App\Modules\Vehicle\Http\Controllers\VehicleInviteController;
+use App\Modules\Vehicle\Http\Controllers\VehicleLookupController;
 use App\Modules\Vehicle\Http\Controllers\VehicleMemberController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePartsController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
@@ -16,6 +17,7 @@ Route::get('/vehicles/import', [VehicleImportController::class, 'create'])->name
 Route::post('/vehicles/import', [VehicleImportController::class, 'store'])->name('vehicles.import.store');
 Route::get('/vehicles/export', [VehicleImportController::class, 'export'])->name('vehicles.export');
 Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehicles.create');
+Route::post('/vehicles/lookup', VehicleLookupController::class)->name('vehicles.lookup')->middleware('throttle:10,1');
 // La dirección antigua del alta por pasos.
 Route::redirect('/vehicles/wizard', '/vehicles/create');
 Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicles.store')->middleware('vehicle.limit');
