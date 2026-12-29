@@ -240,7 +240,6 @@ const applyEngine = (engine: EngineVariant) => {
 
   engineApplied.value = applied
   chosenEngineKey.value = engineKey(engine)
-  showMore.value = true
 }
 
 const trackOrigin = (field: DataOriginField, value: string | number | null | undefined) => {
@@ -350,15 +349,13 @@ const submit = () => {
       <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
     </div>
 
-    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" :model-hint="yearHint" />
-
-    <div class="grid gap-4 sm:grid-cols-3">
+    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" :model-hint="yearHint" :columns="3">
       <div class="space-y-2">
         <Label for="year">Año</Label>
         <Input id="year" v-model="form.year" type="number" inputmode="numeric" :min="MIN_ENGINE_YEAR" :max="MAX_ENGINE_YEAR" required />
         <p v-if="error('year')" class="text-sm text-destructive">{{ error('year') }}</p>
       </div>
-    </div>
+    </BrandModelFields>
 
     <section v-if="showEnginePicker" class="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
       <div class="space-y-1">

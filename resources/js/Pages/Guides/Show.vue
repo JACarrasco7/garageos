@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -8,6 +10,9 @@ const props = defineProps<{
   guide: { id: number; title: string; summary: string; published_at: string | null; updated_at: string; html: string }
   canManage: boolean
 }>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 
 const { confirm } = useConfirm()
 
@@ -28,8 +33,10 @@ const remove = async () => {
     <meta name="description" :content="guide.summary" />
   </Head>
 
-  <PublicLayout>
-    <article class="mx-auto max-w-2xl px-4 py-8">
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Guías</template>
+
+    <article class="mx-auto max-w-2xl" :class="loggedIn ? '' : 'px-4 py-8'">
       <Link :href="route('guides.index')" class="text-sm text-primary underline">Todas las guías</Link>
       <h1 class="mt-4 text-4xl font-bold leading-tight">{{ guide.title }}</h1>
       <p class="mt-3 text-lg text-muted-foreground">{{ guide.summary }}</p>
@@ -43,7 +50,7 @@ const remove = async () => {
       <!-- El servidor convierte el Markdown y elimina cualquier HTML escrito a mano. -->
       <div class="guide-body mt-8" v-html="guide.html" />
     </article>
-  </PublicLayout>
+  </component>
 </template>
 
 <style scoped>

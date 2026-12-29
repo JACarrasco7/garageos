@@ -12,6 +12,42 @@ beforeEach(function () {
     $this->data = ['title' => 'Cambiar el aceite', 'summary' => 'Paso a paso', 'body' => "## Antes\n<script>alert(1)</script>\n[malo](javascript:alert(1))"];
 });
 
+test('las guías usan el diseño de la app con sesión y el público sin ella', function () {
+    $guide = Guide::create([
+        'author_id' => $this->admin->id,
+        'title' => 'Guía publicada',
+        'slug' => 'guia-publicada',
+        'summary' => 'Resumen',
+        'body' => 'Texto',
+        'published_at' => now(),
+    ]);
+    $user = User::factory()->create();
+
+    $this->get(route('guides.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Guides/Index')->where('auth.user', null));
+    $this->get(route('guides.show', $guide->slug))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Guides/Show')->where('auth.user', null));
+
+    actingAs($user);
+    $this->get(route('guides.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Guides/Index')->where('auth.user.id', $user->id));
+    $this->get(route('guides.show', $guide->slug))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Guides/Show')->where('auth.user.id', $user->id));
+
+    foreach (['Guides/Index', 'Guides/Show'] as $component) {
+        $vue = file_get_contents(resource_path("js/Pages/{$component}.vue"));
+        expect($vue)
+            ->toContain("import WebLayout from '@/layouts/WebLayout.vue'")
+            ->toContain("import PublicLayout from '@/layouts/PublicLayout.vue'")
+            ->toContain('const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))')
+            ->toContain('<component :is="layout">');
+    }
+});
+
 test('un borrador solo lo ve quien administra, y al publicarlo lo ve cualquiera', function () {
     actingAs($this->admin)->post(route('guides.store'), $this->data)->assertRedirect(route('guides.show', 'cambiar-el-aceite'));
     $guide = Guide::sole();

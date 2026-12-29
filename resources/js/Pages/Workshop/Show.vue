@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
@@ -115,6 +116,7 @@ const deleteReply = (reviewId: number) =>
   router.delete(route('workshops.reviews.reply.destroy', [props.workshop.id, reviewId]), { preserveScroll: true })
 
 const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 const loginUrl = route('login')
 
 const profileForm = useForm({
@@ -163,8 +165,10 @@ const sendClaim = () =>
 <template>
   <Head :title="workshop.name" />
 
-  <PublicLayout>
-    <div class="mx-auto max-w-3xl space-y-8 px-4 py-8">
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Talleres</template>
+
+    <div class="mx-auto space-y-8" :class="loggedIn ? 'max-w-4xl' : 'max-w-3xl px-4 py-8'">
       <Link :href="route('workshops.public')" class="block w-fit text-sm text-primary underline">Todos los talleres</Link>
       <p v-if="!workshop.is_verified" class="rounded-lg bg-muted p-3 text-sm">Pendiente de comprobar: aún no sale en el directorio.</p>
 
@@ -454,5 +458,5 @@ const sendClaim = () =>
         <Button type="submit" :disabled="form.processing || !form.rating">Guardar opinión</Button>
       </form>
     </div>
-  </PublicLayout>
+  </component>
 </template>

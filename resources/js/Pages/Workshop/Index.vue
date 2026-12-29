@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { Head, Link, router } from '@inertiajs/vue3'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -38,6 +39,10 @@ const props = defineProps<{
   places: Place[]
   placesTruncated: boolean
 }>()
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
+const showMoreFilters = ref(false)
 
 const form = reactive({
   search: props.filters.search ?? '',
@@ -116,17 +121,39 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
     <meta name="description" content="Talleres que confirman los trabajos que hacen, con opiniones de sus clientes." />
   </Head>
 
-  <PublicLayout>
-    <div class="mx-auto max-w-3xl space-y-6 px-4 py-8">
-      <h1 class="text-4xl font-bold">Talleres</h1>
-      <p class="text-lg text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Talleres</template>
 
-      <form class="space-y-4 rounded-xl border border-border bg-card p-4" @submit.prevent="find">
-        <div class="space-y-1">
-          <Label for="search">Nombre, ciudad o provincia</Label>
-          <Input id="search" v-model="form.search" type="search" maxlength="100" />
+    <div class="mx-auto max-w-6xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
+      <div class="space-y-1">
+        <h1 v-if="!loggedIn" class="text-3xl font-bold">Talleres</h1>
+        <p class="text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>
+      </div>
+
+      <form class="space-y-3 rounded-xl border border-border bg-card p-4" @submit.prevent="find">
+        <div class="flex flex-col gap-3 md:flex-row md:items-end">
+          <div class="min-w-0 flex-1 space-y-1">
+            <Label for="search">Nombre, ciudad o provincia</Label>
+            <Input id="search" v-model="form.search" type="search" maxlength="100" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <Button type="submit">Buscar</Button>
+            <Button type="button" variant="outline" :disabled="locating" @click="useLocation">
+              {{ locating ? 'Buscando…' : location ? 'Cambiar mi ubicación' : 'Cerca de mí' }}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              class="md:hidden"
+              :aria-expanded="showMoreFilters"
+              aria-controls="more-filters"
+              @click="showMoreFilters = !showMoreFilters"
+            >
+              {{ showMoreFilters ? 'Menos filtros' : 'Más filtros' }}
+            </Button>
+          </div>
         </div>
-        <div class="grid gap-4 sm:grid-cols-2">
+        <div id="more-filters" class="gap-3 sm:grid-cols-2 md:grid-cols-4" :class="showMoreFilters ? 'grid' : 'hidden md:grid'">
           <div v-if="services.length" class="space-y-1">
             <Label for="service">Servicio</Label>
             <Select v-model="form.service">
@@ -185,52 +212,55 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             </Select>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" :disabled="locating" @click="useLocation">
-            {{ locating ? 'Buscando…' : location ? 'Cambiar mi ubicación' : 'Cerca de mí' }}
-          </Button>
+        <div v-if="location || locationError" class="flex flex-wrap items-center gap-3">
           <Button v-if="location" type="button" variant="ghost" size="sm" @click="clearLocation">Quitar ubicación</Button>
           <span v-if="location" class="text-sm text-muted-foreground">
             Tu ubicación solo se usa para esta búsqueda; no la guardamos.
           </span>
+          <p v-if="locationError" class="text-sm text-destructive">{{ locationError }}</p>
         </div>
-        <p v-if="locationError" class="text-sm text-destructive">{{ locationError }}</p>
-        <Button type="submit">Buscar</Button>
       </form>
 
-      <WorkshopMap v-if="places.length" :places="places" linked />
-      <p v-if="placesTruncated" class="text-sm text-muted-foreground" role="status">
-        El mapa solo muestra los primeros {{ places.length }} talleres. Afina la búsqueda para verlos todos.
-      </p>
+      <div class="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <div v-if="places.length" class="space-y-1 lg:sticky lg:top-0">
+          <WorkshopMap :places="places" linked height-class="h-64 lg:h-[26rem]" />
+        </div>
 
-      <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">
-        {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
-      </p>
-      <ul v-else class="divide-y divide-border">
-        <li v-for="workshop in workshops.data" :key="workshop.id">
-          <Link :href="route('workshops.public.show', workshop.id)" class="flex justify-between gap-4 py-5">
-            <span>
-              <span class="block text-lg font-semibold">{{ workshop.name }}</span>
-              <span class="text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
-              <span v-if="workshop.attribution" class="block text-xs text-muted-foreground">Datos de {{ workshop.attribution }}</span>
-              <span v-if="workshop.distance_km !== null" class="block text-sm text-muted-foreground">
-                a {{ km(workshop.distance_km) }} km
-              </span>
-            </span>
-            <span class="shrink-0 text-right text-muted-foreground">
-              <template v-if="workshop.rating !== null">
-                <strong class="text-foreground">{{ workshop.rating.toLocaleString('es-ES') }}</strong> de 5
-                <span class="block text-sm">{{ workshop.reviews_count }} {{ workshop.reviews_count === 1 ? 'opinión' : 'opiniones' }}</span>
-              </template>
-              <template v-else>Sin opiniones</template>
-            </span>
-          </Link>
-        </li>
-      </ul>
+        <div class="space-y-4">
+          <p v-if="placesTruncated" class="text-sm text-muted-foreground" role="status">
+            El mapa solo muestra los primeros {{ places.length }} talleres. Afina la búsqueda para verlos todos.
+          </p>
 
-      <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between">
-        <Button v-if="workshops.prev_page_url" as-child variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
-        <Button v-if="workshops.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
+          <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">
+            {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
+          </p>
+          <ul v-else class="divide-y divide-border">
+            <li v-for="workshop in workshops.data" :key="workshop.id">
+              <Link :href="route('workshops.public.show', workshop.id)" class="flex justify-between gap-4 py-5">
+                <span>
+                  <span class="block text-lg font-semibold">{{ workshop.name }}</span>
+                  <span class="text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
+                  <span v-if="workshop.attribution" class="block text-xs text-muted-foreground">Datos de {{ workshop.attribution }}</span>
+                  <span v-if="workshop.distance_km !== null" class="block text-sm text-muted-foreground">
+                    a {{ km(workshop.distance_km) }} km
+                  </span>
+                </span>
+                <span class="shrink-0 text-right text-muted-foreground">
+                  <template v-if="workshop.rating !== null">
+                    <strong class="text-foreground">{{ workshop.rating.toLocaleString('es-ES') }}</strong> de 5
+                    <span class="block text-sm">{{ workshop.reviews_count }} {{ workshop.reviews_count === 1 ? 'opinión' : 'opiniones' }}</span>
+                  </template>
+                  <template v-else>Sin opiniones</template>
+                </span>
+              </Link>
+            </li>
+          </ul>
+
+          <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between">
+            <Button v-if="workshops.prev_page_url" as-child variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="workshops.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
+          </div>
+        </div>
       </div>
 
       <p class="border-t border-border pt-6">
@@ -238,5 +268,5 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
         <Link :href="route('workshops.mine')" class="text-primary underline">Date de alta</Link>
       </p>
     </div>
-  </PublicLayout>
+  </component>
 </template>

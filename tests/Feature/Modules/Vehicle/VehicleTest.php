@@ -19,6 +19,26 @@ test('user can view vehicles list', function () {
     $response->assertInertia(fn ($page) => $page->has('vehicles'));
 });
 
+test('la ficha del coche se centra, limita la foto y reparte contenido principal y lateral', function () {
+    $vehicle = Vehicle::factory()->create(['garage_id' => $this->garage->id]);
+
+    $this->actingAs($this->user)->get(route('vehicles.show', $vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Vehicle/Show'));
+
+    $show = file_get_contents(resource_path('js/Pages/Vehicle/Show.vue'));
+
+    expect($show)
+        ->toContain('class="mx-auto max-w-4xl space-y-6"')
+        ->toContain('lg:grid-cols-[minmax(0,1fr)_18rem]')
+        ->toContain('<aside')
+        ->toContain('title="Último trabajo"')
+        ->toContain('title="Compartir"')
+        ->toContain('h-44 w-full object-cover sm:h-56')
+        ->toContain('flex h-24 w-full flex-col items-center justify-center')
+        ->not->toContain('aspect-[21/9]');
+});
+
 test('user can create a vehicle', function () {
     $response = $this->actingAs($this->user)
         ->post(route('vehicles.store'), [
