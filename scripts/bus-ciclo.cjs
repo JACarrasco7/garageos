@@ -1376,6 +1376,15 @@ function pasoVigilante(lanzar, sis = sistema) {
     if (!e) return false;
     // Tope del PC entero: sumando los encargos en marcha de los proyectos hermanos.
     if (CONF.maxTotal > 0 && CONF.hermanos.length && activosEnPc() >= CONF.maxTotal) return false;
+    // No empezar si el saldo no da para terminarlo (bus-saldo.cjs): queda pendiente y arranca solo al recargar.
+    if (!sis.motorDe && !e.ventana) {
+        const falta = require('./bus-saldo.cjs').faltaSaldo(motorDe(e.agente), activosEnPc(), CONF.saldoPorEncargo);
+        if (falta) {
+            if (e.aviso !== falta) guardar(Object.assign(e, { aviso: falta }));
+            return false;
+        }
+        if (/^saldo insuficiente/.test(e.aviso || '')) delete e.aviso;
+    }
     try {
         // La ruta de la copia la decide la maquina del vigilante (el revisor puede estar en otra).
         if (e.aislado) {

@@ -1,8 +1,8 @@
 {
   "_nota": "Sin ventana: solo si existe C:/laragon/.bus-clave.json con {\"deepseek\":\"...\"}. Mientras no exista, el bus usa la ventana de VS Code con CLLMs. La clave nunca se escribe en el bus ni en los logs.",
   "bus-deepseek-flash": {
-    "tipo": "openai",
-    "base": "https://api.deepseek.com/v1",
+    "tipo": "anthropic",
+    "base": "https://api.deepseek.com/anthropic",
     "modelo": "deepseek-flash",
     "clave": "../../.bus-clave.json#deepseek",
     "activo": true

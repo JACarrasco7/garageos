@@ -66,6 +66,6 @@
     ]
   },
   "hermanos": "auto",
-  "maxTotal": 2,
+  "maxTotal": 3,
   "ventana": null
 }
