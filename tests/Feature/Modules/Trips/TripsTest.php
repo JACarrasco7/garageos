@@ -518,6 +518,64 @@ test('flujo completo de fotos de una quedada: subir, ver, borrar y no puede quie
         ->assertInertia(fn ($page) => $page->has('meetup.photos', 0));
 });
 
+test('en una quedada pasada el organizador puede borrar fotos de los asistentes, pero un ajeno o sin sesión no', function () {
+    $past = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Quedada pasada', 'city' => 'Huelva',
+        'starts_at' => now()->subDay(),
+    ]);
+    $past->attendees()->attach([$this->owner->id, $this->guest->id]);
+    $stranger = User::factory()->create();
+
+    actingAs($this->guest)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('asistente.jpg')],
+    ])->assertSessionHasNoErrors();
+    $guestPhoto = ForumPhoto::sole();
+
+    actingAs($this->owner)->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('organizador.jpg')],
+    ])->assertSessionHasNoErrors();
+    $ownerPhoto = ForumPhoto::whereKeyNot($guestPhoto->id)->sole();
+
+    $this->app['auth']->forgetGuards();
+    $this->flushSession();
+    $this->delete(route('community.photos.destroy', $guestPhoto))->assertRedirect(route('login'));
+
+    actingAs($stranger)->delete(route('community.photos.destroy', $guestPhoto))->assertForbidden();
+    actingAs($this->guest)->delete(route('community.photos.destroy', $ownerPhoto))->assertForbidden();
+    expect(ForumPhoto::count())->toBe(2);
+
+    actingAs($this->owner)->delete(route('community.photos.destroy', $guestPhoto))
+        ->assertSessionHas('success', 'Foto borrada.');
+    expect(ForumPhoto::find($guestPhoto->id))->toBeNull();
+
+    actingAs($this->owner)->delete(route('community.photos.destroy', $ownerPhoto))
+        ->assertSessionHas('success', 'Foto borrada.');
+    expect(ForumPhoto::count())->toBe(0);
+});
+
+test('las fotos de una quedada rechazan formatos no permitidos y las que pasan de 20 MB', function () {
+    $past = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Quedada pasada', 'city' => 'Huelva',
+        'starts_at' => now()->subDay(),
+    ]);
+    $past->attendees()->attach($this->owner->id);
+    actingAs($this->owner);
+
+    $this->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('animada.gif')],
+    ])->assertSessionHasErrors('photos.0');
+
+    $this->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->create('documento.pdf', 10, 'application/pdf')],
+    ])->assertSessionHasErrors('photos.0');
+
+    $this->post(route('trips.meetups.photos.store', $past), [
+        'photos' => [UploadedFile::fake()->image('grande.jpg')->size(20481)],
+    ])->assertSessionHasErrors('photos.0');
+
+    expect(ForumPhoto::count())->toBe(0);
+});
+
 test('el día antes se avisa en la app a los apuntados, organizador incluido, de las quedadas de mañana', function () {
     Mail::fake();
 

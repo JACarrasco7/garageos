@@ -34,7 +34,7 @@ class StoreVehicleRequest extends FormRequest
             'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
             'fuel_type' => $this->fuelTypeRules(),
             'current_km' => ['required', 'integer', 'min:0'],
-            'photo' => ['nullable', 'image', 'max:20480'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             ...$this->detailRules(),
             ...$this->specRules(),
             ...$this->dataOriginRules(),

@@ -43,7 +43,7 @@ class VehiclePhotoController extends Controller
 
         $validated = $request->validate([
             'files' => ['required', 'array', 'max:10'],
-            'files.*' => ['required', 'image', 'max:20480'],
+            'files.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:20480'],
             'category' => ['required', Rule::in(array_keys(VehiclePhoto::CATEGORIES))],
         ]);
 

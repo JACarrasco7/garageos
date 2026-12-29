@@ -98,6 +98,20 @@ test('la foto del alta queda guardada como principal', function () {
     expect($foto->url)->toContain('/storage/'.$foto->file_path);
 });
 
+test('la foto del alta rechaza formatos no permitidos y las que pasan de 20 MB', function () {
+    Storage::fake('public');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'photo' => UploadedFile::fake()->image('coche.gif')])
+        ->assertSessionHasErrors('photo');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'photo' => UploadedFile::fake()->image('coche.jpg')->size(20481)])
+        ->assertSessionHasErrors('photo');
+
+    expect(Vehicle::count())->toBe(0);
+});
+
 test('un combustible que la base de datos no admite da un error claro', function () {
     actingAs($this->user)
         ->post(route('vehicles.store'), [...$this->payload, 'fuel_type' => 'otro'])
