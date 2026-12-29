@@ -2,7 +2,9 @@
 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
 test('email verification screen can be rendered', function () {
@@ -11,6 +13,31 @@ test('email verification screen can be rendered', function () {
     $response = $this->actingAs($user)->get('/verify-email');
 
     $response->assertStatus(200);
+});
+
+test('la pantalla y el correo de verificación están en español', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->get('/verify-email')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Auth/VerifyEmail'));
+
+    $screen = file_get_contents(resource_path('js/Pages/Auth/VerifyEmail.vue'));
+    expect($screen)->toContain('Verifica tu correo electrónico')
+        ->toContain('Reenviar correo de verificación')
+        ->toContain('Cerrar sesión')
+        ->toContain('Eliminar mi cuenta');
+
+    $mail = (new VerifyEmail)->toMail($user);
+    expect($mail->subject)->toBe('Verifica tu correo electrónico')
+        ->and(implode(' ', $mail->introLines))->toContain('Pulsa el botón de abajo para verificar tu correo electrónico.');
+});
+
+test('los usuarios que ya existían siguen verificados', function () {
+    $user = User::factory()->create();
+
+    expect($user->hasVerifiedEmail())->toBeTrue();
+    $this->actingAs($user)->get('/vehicles')->assertOk();
 });
 
 test('email can be verified', function () {
@@ -43,4 +70,176 @@ test('email is not verified with invalid hash', function () {
     $this->actingAs($user)->get($verificationUrl);
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('sin verificar no se entra en ninguna pantalla privada', function () {
+    $user = User::factory()->unverified()->create();
+
+    foreach (['/vehicles', '/vehicles/create', '/profile', '/comunidad', '/maintenance', '/documents', '/marketplace', '/trips/routes', '/my-data', '/alerts'] as $path) {
+        $this->actingAs($user)->get($path)->assertRedirect(route('verification.notice'));
+    }
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('sin verificar se puede verificar, reenviar, cerrar sesión y borrar la cuenta', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->get('/verify-email')->assertOk();
+
+    Notification::fake();
+    $this->actingAs($user)->post(route('verification.send'))->assertSessionHas('status', 'verification-link-sent');
+    Notification::assertSentTo($user, VerifyEmail::class);
+
+    $this->post('/logout');
+    $this->assertGuest();
+
+    $this->actingAs($user)->delete(route('account.delete'), ['current_password' => 'password'])->assertRedirect('/');
+    $this->assertGuest();
+    expect(User::find($user->id))->toBeNull();
+});
+
+test('el enlace para verificar en local solo sale si el entorno es local y el correo va al log', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->app->detectEnvironment(fn () => 'local');
+    config(['mail.default' => 'array']);
+
+    $this->actingAs($user)->get('/verify-email')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Auth/VerifyEmail')->where('localVerifyUrl', null));
+
+    config(['mail.default' => 'log']);
+
+    $this->actingAs($user)->get('/verify-email')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('localVerifyUrl', fn ($url) => is_string($url)
+            && str_contains($url, 'verify-email/'.$user->id.'/'.sha1($user->email))
+            && str_contains($url, 'signature=')));
+});
+
+test('fuera de local el enlace de verificación nunca sale del servidor', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->app->detectEnvironment(fn () => 'production');
+    config(['mail.default' => 'log']);
+
+    $this->actingAs($user)->get('/verify-email')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('localVerifyUrl', null))
+        ->assertDontSee('signature=');
+});
+
+test('verificar respeta el destino que se quería abrir, también invitaciones y traspasos', function () {
+    $user = User::factory()->unverified()->create();
+    $invitationUrl = url('/invitations/invitacion-de-prueba');
+
+    $this->actingAs($user)->get($invitationUrl)->assertRedirect(route('verification.notice'));
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->addMinutes(60),
+        ['id' => $user->id, 'hash' => sha1($user->email)]
+    );
+
+    $this->get($verificationUrl)->assertRedirect($invitationUrl);
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+});
+
+test('cambiar el correo en el perfil obliga a verificar otra vez y manda el correo nuevo', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch('/profile', [
+        'name' => $user->name,
+        'email' => 'nuevo@example.com',
+    ])->assertSessionHasNoErrors();
+
+    $user->refresh();
+
+    expect($user->email)->toBe('nuevo@example.com')
+        ->and($user->hasVerifiedEmail())->toBeFalse();
+
+    Notification::assertSentTo($user, VerifyEmail::class);
+
+    $this->actingAs($user)->get('/vehicles')->assertRedirect(route('verification.notice'));
+});
+
+test('la pantalla de verificar ofrece cambiar el correo', function () {
+    $screen = file_get_contents(resource_path('js/Pages/Auth/VerifyEmail.vue'));
+
+    expect($screen)->toContain('Cambiar el correo');
+});
+
+test('un usuario sin verificar puede corregir su correo con su contraseña y recibe el enlace nuevo', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create(['email' => 'mal-escrito@example.com']);
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'bien.escrito@example.com',
+        'current_password' => 'password',
+    ])->assertRedirect()
+        ->assertSessionHas('status', 'verification-email-changed');
+
+    $user->refresh();
+
+    expect($user->email)->toBe('bien.escrito@example.com')
+        ->and($user->hasVerifiedEmail())->toBeFalse();
+
+    Notification::assertSentTo($user, VerifyEmail::class);
+
+    $this->actingAs($user)->get('/vehicles')->assertRedirect(route('verification.notice'));
+});
+
+test('cambiar el correo sin verificar valida formato, unicidad y contraseña', function () {
+    Notification::fake();
+    $otro = User::factory()->create(['email' => 'ocupado@example.com']);
+    $user = User::factory()->unverified()->create(['email' => 'original@example.com']);
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'no-es-un-correo',
+        'current_password' => 'password',
+    ])->assertSessionHasErrors('email');
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => $otro->email,
+        'current_password' => 'password',
+    ])->assertSessionHasErrors('email');
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'nuevo@example.com',
+        'current_password' => 'incorrecta',
+    ])->assertSessionHasErrors('current_password');
+
+    expect($user->fresh()->email)->toBe('original@example.com');
+    Notification::assertNothingSent();
+});
+
+test('un usuario ya verificado no puede cambiar el correo desde verificar', function () {
+    $user = User::factory()->create(['email' => 'verificado@example.com']);
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'otro@example.com',
+        'current_password' => 'password',
+    ])->assertForbidden();
+
+    expect($user->fresh()->email)->toBe('verificado@example.com');
+});
+
+test('cambiar el correo sin verificar tiene límite de intentos', function () {
+    $user = User::factory()->unverified()->create();
+
+    for ($i = 0; $i < 6; $i++) {
+        $this->actingAs($user)->post(route('verification.change-email'), [
+            'email' => 'nuevo@example.com',
+            'current_password' => 'incorrecta',
+        ])->assertStatus(302);
+    }
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'nuevo@example.com',
+        'current_password' => 'password',
+    ])->assertStatus(429);
+
+    expect($user->fresh()->email)->not->toBe('nuevo@example.com');
 });

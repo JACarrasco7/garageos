@@ -148,3 +148,55 @@ test('salta la fila con texto que no es UTF-8 y sigue con las demás', function 
 
     expect(EngineVariant::count())->toBe(2);
 });
+
+test('lee la columna opcional year_counts y al repetir actualiza sin duplicar', function () {
+    $csv = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations,year_counts\n"
+        ."seat,ibiza,,gasolina,999,70,110,2006,,dgt,,100,2005:2;2006:34\n";
+
+    $this->artisan('engines:import', ['file' => engineCsvPath($csv)])
+        ->expectsOutputToContain('Motores creados: 1. Actualizados: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(EngineVariant::sole()->year_counts)->toEqual([2005 => 2, 2006 => 34]);
+
+    $csv2 = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations,year_counts\n"
+        ."seat,ibiza,,gasolina,999,70,110,2006,,dgt,,222,2006:50\n";
+
+    $this->artisan('engines:import', ['file' => engineCsvPath($csv2)])
+        ->expectsOutputToContain('Motores creados: 0. Actualizados: 1. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(EngineVariant::count())->toBe(1)
+        ->and(EngineVariant::sole()->registrations)->toBe(222)
+        ->and(EngineVariant::sole()->year_counts)->toEqual([2006 => 50]);
+});
+
+test('descarta filas con year_counts mal escrito y sigue con las demás', function () {
+    $csv = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations,year_counts\n"
+        ."seat,ibiza,,gasolina,999,70,110,2006,,dgt,,100,2005:2;2006:34\n"
+        ."seat,leon,,gasolina,999,70,110,2006,,dgt,,100,2006-34\n"
+        ."seat,arona,,gasolina,999,70,110,2006,,dgt,,100,1800:5\n";
+
+    $this->artisan('engines:import', ['file' => engineCsvPath($csv)])
+        ->expectsOutputToContain('Línea 3:')
+        ->expectsOutputToContain('Línea 4:')
+        ->expectsOutputToContain('Motores creados: 1. Actualizados: 0. Descartados: 2.')
+        ->assertExitCode(0);
+
+    expect(EngineVariant::count())->toBe(1);
+});
+
+test('un CSV sin la columna year_counts no borra los datos anuales que ya hubiera', function () {
+    $withColumn = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations,year_counts\n"
+        ."seat,ibiza,,gasolina,999,70,110,2006,,dgt,,100,2006:34\n";
+    $this->artisan('engines:import', ['file' => engineCsvPath($withColumn)])->assertExitCode(0);
+
+    $withoutColumn = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations\n"
+        ."seat,ibiza,,gasolina,999,70,110,2006,,dgt,,150\n";
+    $this->artisan('engines:import', ['file' => engineCsvPath($withoutColumn)])
+        ->expectsOutputToContain('Motores creados: 0. Actualizados: 1. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(EngineVariant::sole()->year_counts)->toEqual([2006 => 34])
+        ->and(EngineVariant::sole()->registrations)->toBe(150);
+});

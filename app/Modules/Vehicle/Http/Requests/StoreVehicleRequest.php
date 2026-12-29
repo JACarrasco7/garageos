@@ -28,7 +28,7 @@ class StoreVehicleRequest extends FormRequest
         return [
             'garage_id' => ['nullable', ...$this->ownGarageRule()],
             'plate' => $this->plateRules(),
-            'vin' => ['nullable', 'string', 'max:17', 'unique:vehicles,vin'],
+            'vin' => $this->vinRules(),
             'brand' => ['required', 'string', 'max:50'],
             'model' => ['required', 'string', 'max:80'],
             'year' => ['required', 'integer', 'min:1900', 'max:'.(date('Y') + 1)],
@@ -50,6 +50,8 @@ class StoreVehicleRequest extends FormRequest
     {
         return [
             'garage_id.exists' => 'Ese garaje no es tuyo.',
+            'vin.regex' => 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.',
+            'vin.unique' => 'Este número de bastidor ya está registrado.',
             'year.min' => 'El año de fabricación debe ser posterior a 1900.',
             'year.max' => 'El año de fabricación no puede ser futuro.',
             'fuel_type.enum' => 'El tipo de combustible no es válido.',

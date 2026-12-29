@@ -51,7 +51,7 @@ class VehicleImportServiceProvider extends ServiceProvider
             VehicleImportPolicy::class
         );
 
-        Route::middleware(['web', 'auth'])->group(function () {
+        Route::middleware(['web', 'auth', 'verified'])->group(function () {
             // La calculadora va antes de /imports/{import}, que si no se la come.
             Route::get('/imports/calculator', [ImportCalculationController::class, 'index'])->name('imports.calculator.index');
             Route::post('/imports/calculator/preview', [ImportCalculationController::class, 'preview'])->name('imports.calculator.preview');

@@ -16,10 +16,12 @@ interface ModelOption {
 const props = withDefaults(defineProps<{
     brand: string;
     model: string;
+    year?: string | number | null;
     errors?: { brand?: string; model?: string };
     modelHint?: string;
     columns?: 2 | 3;
 }>(), {
+    year: null,
     errors: () => ({}),
     modelHint: undefined,
     columns: 2,
@@ -70,8 +72,11 @@ const loadModels = async (brand: string) => {
         return;
     }
 
+    const year = String(props.year ?? '').trim();
+    const query = /^\d{4}$/.test(year) ? `?year=${year}` : '';
+
     try {
-        const data = await fetchOptions(`/api/vehicles/models/${encodeURIComponent(trimmed)}`);
+        const data = await fetchOptions(`/api/vehicles/models/${encodeURIComponent(trimmed)}${query}`);
         if (request === modelsRequest) {
             models.value = data;
         }
@@ -113,8 +118,10 @@ onMounted(async () => {
 });
 
 // Solo se piden modelos de marcas conocidas: no hay que preguntar en cada letra.
-watch(() => props.brand, (brand) => {
-    if (brands.value.some((option) => sameName(option.name, brand.trim()))) loadModels(brand);
+// Al cambiar el año se refrescan las sugerencias, pero no se borra lo escrito.
+watch(() => [props.brand, props.year], () => {
+    const brand = props.brand.trim();
+    if (brands.value.some((option) => sameName(option.name, brand))) loadModels(brand);
     else models.value = [];
 });
 </script>
@@ -140,6 +147,8 @@ watch(() => props.brand, (brand) => {
       </datalist>
       <p v-if="errors?.brand" class="text-sm text-destructive">{{ errors.brand }}</p>
     </div>
+
+    <slot name="middle" />
 
     <div class="space-y-2">
       <Label :for="modelInputId">Modelo</Label>

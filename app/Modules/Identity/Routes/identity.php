@@ -5,7 +5,7 @@ use App\Modules\Identity\Http\Controllers\DataExportController;
 use App\Modules\Identity\Http\Controllers\GarageController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/ai-invoice-consent', [AiInvoiceConsentController::class, 'store'])->name('ai-invoice-consent.store');
     Route::delete('/ai-invoice-consent', [AiInvoiceConsentController::class, 'destroy'])->name('ai-invoice-consent.destroy');
     Route::get('/my-data', [DataExportController::class, 'index'])->name('data-export.index');
@@ -16,5 +16,4 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/garages/{garage}', [GarageController::class, 'show'])->name('garages.show');
     Route::put('/garages/{garage}', [GarageController::class, 'update'])->name('garages.update');
     Route::delete('/garages/{garage}', [GarageController::class, 'destroy'])->name('garages.destroy');
-    Route::delete('/account', [DataExportController::class, 'deleteAccount'])->name('account.delete');
 });

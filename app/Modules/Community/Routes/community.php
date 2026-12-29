@@ -17,7 +17,7 @@ use App\Modules\Community\Http\Controllers\UserFollowController;
 use App\Modules\Community\Models\Comment;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->name('club.')->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->name('club.')->group(function () {
     Route::get('/club', [ClubController::class, 'index'])->name('index');
     Route::get('/club/{car}', [ClubController::class, 'show'])->whereNumber('car')->name('show');
     Route::post('/club/{car}/like', [ClubController::class, 'like'])->name('like')->middleware('throttle:60,1');
@@ -27,23 +27,23 @@ Route::middleware(['web', 'auth'])->name('club.')->group(function () {
 });
 
 // La actividad reciente de la comunidad: solo para quien tiene cuenta.
-Route::middleware(['web', 'auth'])->get('/comunidad', [ActivityController::class, 'index'])->name('community.activity');
+Route::middleware(['web', 'auth', 'verified'])->get('/comunidad', [ActivityController::class, 'index'])->name('community.activity');
 
 // El buscador común de la comunidad, con freno al spam.
-Route::middleware(['web', 'auth'])->get('/comunidad/buscar', [SearchController::class, 'index'])
+Route::middleware(['web', 'auth', 'verified'])->get('/comunidad/buscar', [SearchController::class, 'index'])
     ->middleware('throttle:community-search')
     ->name('community.search');
 
 // La página de un modelo: solo para quien tiene cuenta.
-Route::middleware(['web', 'auth'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
+Route::middleware(['web', 'auth', 'verified'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
 
 // El perfil de aficionado: solo para quien tiene cuenta y el dueño puede ocultarlo.
-Route::middleware(['web', 'auth'])->get('/perfil/{user}', [MemberProfileController::class, 'show'])
+Route::middleware(['web', 'auth', 'verified'])->get('/perfil/{user}', [MemberProfileController::class, 'show'])
     ->whereNumber('user')
     ->name('profile.show');
 
 // Seguir a otro aficionado desde su perfil.
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::post('/perfil/{user}/seguir', [UserFollowController::class, 'store'])
         ->whereNumber('user')
         ->name('profile.follow');
@@ -63,7 +63,7 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
     Route::get('/similar', [TopicController::class, 'similar'])->middleware('throttle:forum-similar')->name('similar');
 
     // Escribir, seguir, marcar y denunciar: con cuenta.
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/new', [TopicController::class, 'create'])->name('create');
         Route::get('/reports', [ModerationController::class, 'index'])->name('reports.index');
 

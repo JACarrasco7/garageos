@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubscriptionController;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Guides\Models\Guide;
+use App\Modules\Identity\Http\Controllers\DataExportController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -46,7 +47,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+// Borrar la cuenta también debe poder hacerse sin el correo verificado.
+Route::middleware('auth')->delete('/account', [DataExportController::class, 'deleteAccount'])->name('account.delete');
+
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/visibility', [ProfileController::class, 'updateVisibility'])->name('profile.visibility');

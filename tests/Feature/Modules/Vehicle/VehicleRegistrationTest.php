@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Services\VehicleDataLookup;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -229,4 +230,113 @@ test('si ya había matrículas repetidas, se pueden seguir editando los demás c
         ->assertSessionHasNoErrors();
 
     expect($coche->fresh()->brand)->toBe('Seat');
+});
+
+test('el bastidor es opcional, pero si se rellena son 17 caracteres sin I, O ni Q y se guarda en mayúsculas', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'vin' => 'wvwzzz1kzaw000001'])
+        ->assertSessionHasNoErrors();
+
+    expect(Vehicle::sole()->vin)->toBe('WVWZZZ1KZAW000001');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZAW00000I'])
+        ->assertSessionHasErrors(['vin' => 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.']);
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZAW00000O'])
+        ->assertSessionHasErrors('vin');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZ'])
+        ->assertSessionHasErrors('vin');
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZAW000001'])
+        ->assertSessionHasErrors(['vin' => 'Este número de bastidor ya está registrado.']);
+
+    expect(Vehicle::count())->toBe(1);
+});
+
+test('al editar el bastidor no choca consigo mismo pero sí con el de otro coche', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'vin' => 'WVWZZZ1KZAW000001'])
+        ->assertSessionHasNoErrors();
+    $coche = Vehicle::sole();
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [
+            ...$this->payload, 'garage_id' => $coche->garage_id, 'vin' => 'WVWZZZ1KZAW000001', 'brand' => 'Seat',
+        ])
+        ->assertSessionHasNoErrors();
+
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZAW000002'])
+        ->assertSessionHasNoErrors();
+
+    $otro = Vehicle::where('plate', '5678DEF')->sole();
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $otro), [
+            ...$this->payload, 'garage_id' => $otro->garage_id, 'plate' => '5678DEF', 'vin' => 'WVWZZZ1KZAW000001',
+        ])
+        ->assertSessionHasErrors(['vin' => 'Este número de bastidor ya está registrado.']);
+});
+
+test('el botón de rellenar datos solo se enseña si hay proveedor configurado', function () {
+    actingAs($this->user)->get(route('vehicles.create'))
+        ->assertInertia(fn ($page) => $page->where('lookupEnabled', false));
+
+    $this->app->instance(VehicleDataLookup::class, new class implements VehicleDataLookup
+    {
+        public function lookup(?string $plate, ?string $vin): ?array
+        {
+            return null;
+        }
+    });
+
+    actingAs($this->user)->get(route('vehicles.create'))
+        ->assertInertia(fn ($page) => $page->where('lookupEnabled', true));
+});
+
+test('el alta pide marca, año y modelo en ese orden, con matrícula y bastidor arriba', function () {
+    $form = file_get_contents(resource_path('js/Components/VehicleForm.vue'));
+    $brandModel = file_get_contents(resource_path('js/Components/BrandModelFields.vue'));
+
+    $platePosition = strpos($form, 'id="plate"');
+    $vinPosition = strpos($form, 'id="vin"');
+    $brandPosition = strpos($form, '<BrandModelFields');
+    $yearPosition = strpos($form, '<Label for="year">Año</Label>');
+    $enginePosition = strpos($form, '¿Qué motor lleva?');
+
+    expect($platePosition)->not->toBeFalse()
+        ->and($vinPosition)->toBeGreaterThan($platePosition)
+        ->and($brandPosition)->toBeGreaterThan($vinPosition)
+        ->and($yearPosition)->toBeGreaterThan($brandPosition)
+        ->and($enginePosition)->toBeGreaterThan($yearPosition)
+        ->and($form)->toContain('Rellenar datos')
+        ->and($form)->toContain('v-if="lookupEnabled"');
+
+    $brandPositionInFields = strpos($brandModel, ':for="brandInputId"');
+    $yearSlotPosition = strpos($brandModel, '<slot name="middle" />');
+    $modelPositionInFields = strpos($brandModel, ':for="modelInputId"');
+
+    expect($yearSlotPosition)->toBeGreaterThan($brandPositionInFields)
+        ->and($modelPositionInFields)->toBeGreaterThan($yearSlotPosition);
+});
+
+test('el alta manual usa un asistente de tres pasos con atrás, siguiente y saltar', function () {
+    $form = file_get_contents(resource_path('js/Components/VehicleForm.vue'));
+
+    expect($form)
+        ->toContain('Paso {{ wizardStep + 1 }} de 3')
+        ->toContain('>Atrás</Button>')
+        ->toContain('>Siguiente</Button>')
+        ->toContain('>Saltar</Button>')
+        ->toContain("title: 'Motor'")
+        ->toContain("title: 'Ficha'")
+        ->toContain("title: 'Papeles'")
+        ->toContain('openWizard(0)')
+        ->toContain('focusWizard')
+        ->toContain('fieldSteps');
 });

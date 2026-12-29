@@ -12,6 +12,8 @@ use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Services\NullVehicleDataLookup;
+use App\Modules\Vehicle\Services\VehicleDataLookup;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
@@ -51,7 +53,13 @@ class VehicleController extends Controller
     {
         return Inertia::render('Vehicle/Create', [
             'garages' => Garage::where('user_id', auth()->id())->get(['id', 'name']),
+            'lookupEnabled' => $this->lookupEnabled(),
         ]);
+    }
+
+    private function lookupEnabled(): bool
+    {
+        return ! app(VehicleDataLookup::class) instanceof NullVehicleDataLookup;
     }
 
     public function store(StoreVehicleRequest $request, RegisterVehicleAction $action): RedirectResponse
@@ -184,6 +192,7 @@ class VehicleController extends Controller
                 'purchase_date' => $vehicle->purchase_date?->toDateString(),
             ],
             'garages' => $garages,
+            'lookupEnabled' => $this->lookupEnabled(),
         ]);
     }
 

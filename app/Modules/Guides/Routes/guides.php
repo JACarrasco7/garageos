@@ -4,7 +4,7 @@ use App\Modules\Guides\Http\Controllers\GuideController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('web')->prefix('guias')->name('guides.')->group(function () {
-    Route::middleware(['auth', 'can:manage-guides'])->group(function () {
+    Route::middleware(['auth', 'verified', 'can:manage-guides'])->group(function () {
         Route::get('/nueva', [GuideController::class, 'create'])->name('create');
         Route::post('/', [GuideController::class, 'store'])->name('store');
         Route::get('/{guide}/editar', [GuideController::class, 'edit'])->whereNumber('guide')->name('edit');

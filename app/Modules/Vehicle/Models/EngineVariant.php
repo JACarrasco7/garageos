@@ -25,6 +25,7 @@ class EngineVariant extends Model
         'source',
         'source_ref',
         'registrations',
+        'year_counts',
     ];
 
     protected $casts = [
@@ -35,5 +36,6 @@ class EngineVariant extends Model
         'year_from' => 'integer',
         'year_to' => 'integer',
         'registrations' => 'integer',
+        'year_counts' => 'array',
     ];
 }

@@ -7,7 +7,7 @@ use App\Modules\Billing\Http\Controllers\StripeConnectController;
 use App\Modules\Billing\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])->group(function () {
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
     // Stripe Connect
     Route::prefix('stripe/connect')->name('stripe.connect.')->group(function () {
         Route::get('/', [StripeConnectController::class, 'index'])->name('index');

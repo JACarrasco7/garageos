@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link, useForm } from '@inertiajs/vue3'
+import axios from 'axios'
 import { Camera } from 'lucide-vue-next'
 import BrandModelFields from '@/Components/BrandModelFields.vue'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
@@ -16,6 +17,7 @@ import {
   engineLiters,
   fuelLabel,
   fuelTypes,
+  mergeLookupData,
   type DataOrigin,
   type DataOriginField,
   type EngineVariant,
@@ -28,6 +30,7 @@ const props = defineProps<{
   garages: { id: number; name: string }[]
   vehicle?: Fields & { id: number; specs?: Fields | null; data_origin?: Partial<Record<DataOriginField, DataOrigin>> | null }
   cancelUrl: string
+  lookupEnabled?: boolean
 }>()
 
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value))
@@ -86,22 +89,53 @@ const error = (field: string) => {
   const errors = form.errors as Record<string, string | undefined>
   return errors[field] ?? errors[`specs.${field}`]
 }
-const basics: string[] = ['garage_id', 'plate', 'brand', 'model', 'year', 'fuel_type', 'current_km']
-const showMore = ref(Boolean(car))
-const hiddenError = computed(() => Object.keys(form.errors).some((field) => !basics.includes(field)))
+const wizardOpen = ref(false)
+const wizardStep = ref(0)
+const lastWizardStep = 2
+const wizardRef = ref<HTMLElement | null>(null)
 
-const details: { title: string; fields: { name: Field; label: string; type?: string; options?: Record<string, string>; step?: string; hint?: string }[] }[] = [
-  {
-    title: 'Papeles',
-    fields: [
-      { name: 'registration_date', label: 'Primera matriculación', type: 'date', hint: 'Con ella te proponemos la fecha de la ITV.' },
-      { name: 'eco_label', label: 'Etiqueta ambiental', options: ecoLabels },
-      { name: 'vin', label: 'Bastidor' },
-      { name: 'color', label: 'Color' },
-      { name: 'purchase_date', label: 'Fecha de compra', type: 'date' },
-      { name: 'purchase_price', label: 'Precio de compra (€)', type: 'number', step: '0.01', hint: 'Solo lo ves tú.' },
-    ],
-  },
+type FormField = { name: Field; label: string; type?: string; options?: Record<string, string>; step?: string; hint?: string }
+
+const motorFields: FormField[] = [
+  { name: 'fuel_type', label: 'Combustible', options: fuelTypes },
+  { name: 'power_hp', label: 'Potencia (CV)', type: 'number' },
+  { name: 'engine_cc', label: 'Cilindrada (cc)', type: 'number' },
+  { name: 'emissions_co2', label: 'CO₂ (g/km)', type: 'number' },
+]
+
+const fichaFields: FormField[] = [
+  { name: 'commercial_name', label: 'Versión o acabado' },
+  { name: 'generation', label: 'Generación' },
+  { name: 'transmission', label: 'Cambio', options: transmissions },
+  { name: 'drive', label: 'Tracción', options: drives },
+  { name: 'doors', label: 'Puertas', type: 'number' },
+  { name: 'seats', label: 'Asientos', type: 'number' },
+  { name: 'torque_nm', label: 'Par (Nm)', type: 'number' },
+  { name: 'official_consumption', label: 'Consumo oficial (l/100 km)', type: 'number', step: '0.1' },
+]
+
+const paperFields: FormField[] = [
+  { name: 'registration_date', label: 'Primera matriculación', type: 'date', hint: 'Con ella te proponemos la fecha de la ITV.' },
+  { name: 'eco_label', label: 'Etiqueta ambiental', options: ecoLabels },
+  { name: 'color', label: 'Color' },
+  { name: 'purchase_date', label: 'Fecha de compra', type: 'date' },
+  { name: 'purchase_price', label: 'Precio de compra (€)', type: 'number', step: '0.01', hint: 'Solo lo ves tú.' },
+]
+
+const wizardSteps = [
+  { title: 'Motor', fields: motorFields },
+  { title: 'Ficha', fields: fichaFields },
+  { title: 'Papeles', fields: paperFields },
+]
+
+const fieldSteps: Record<string, number> = {
+  fuel_type: 0, power_hp: 0, engine_cc: 0, emissions_co2: 0,
+  commercial_name: 1, generation: 1, transmission: 1, drive: 1, doors: 1, seats: 1, torque_nm: 1, official_consumption: 1,
+  registration_date: 2, eco_label: 2, color: 2, purchase_date: 2, purchase_price: 2,
+}
+
+const details: { title: string; fields: FormField[] }[] = [
+  { title: 'Papeles', fields: paperFields },
   {
     title: 'Ficha técnica',
     fields: [
@@ -145,7 +179,36 @@ const yearHint = computed(() => (validYear.value === null ? ENGINE_YEAR_HINT : u
 const canSearchEngines = computed(() => form.brand.trim() !== '' && form.model.trim() !== '' && validYear.value !== null)
 const visibleEngines = computed(() => (showAllEngines.value ? engines.value : engines.value.slice(0, MAX_VISIBLE_ENGINES)))
 const hasMoreEngines = computed(() => engines.value.length > MAX_VISIBLE_ENGINES)
-const showEnginePicker = computed(() => engines.value.length > 0 && !enginesDismissed.value)
+const showEnginePicker = computed(() => engines.value.length > 0 && !enginesDismissed.value && !wizardOpen.value)
+const currentWizardStep = computed(() => wizardSteps[wizardStep.value])
+
+const focusWizard = () => {
+  nextTick(() => wizardRef.value?.querySelector<HTMLElement>('input, select, textarea')?.focus())
+}
+
+const openWizard = (index = 0) => {
+  wizardOpen.value = true
+  wizardStep.value = index
+  focusWizard()
+}
+
+const goToWizardStep = (index: number) => {
+  wizardStep.value = index
+  focusWizard()
+}
+
+const nextStep = () => {
+  if (wizardStep.value < lastWizardStep) goToWizardStep(wizardStep.value + 1)
+}
+
+const prevStep = () => {
+  if (wizardStep.value > 0) goToWizardStep(wizardStep.value - 1)
+}
+
+const skipStep = () => {
+  if (wizardStep.value < lastWizardStep) goToWizardStep(wizardStep.value + 1)
+  else wizardOpen.value = false
+}
 
 const engineSearchParams = () => {
   const params: Record<string, string | number> = {
@@ -170,6 +233,7 @@ const loadEngines = async (request: number) => {
     if (request !== enginesRequest) return
     engines.value = Array.isArray(data) ? data : []
     reconcileChosenEngine()
+    if (!car && engines.value.length === 0 && canSearchEngines.value && !wizardOpen.value) openWizard(0)
   } catch {
     if (request === enginesRequest) {
       engines.value = []
@@ -242,6 +306,33 @@ const applyEngine = (engine: EngineVariant) => {
   chosenEngineKey.value = engineKey(engine)
 }
 
+const lookupLoading = ref(false)
+const lookupError = ref<string | null>(null)
+const lookupApplied = ref<Partial<Record<DataOriginField, string>> | null>(null)
+
+const applyLookupData = (data: Record<string, unknown>) => {
+  const { values, applied } = mergeLookupData(form as unknown as Record<string, unknown>, form.data_origin, data)
+  for (const [field, value] of Object.entries(values) as [DataOriginField, string][]) {
+    form[field] = value
+    form.data_origin[field] = 'matricula'
+  }
+  lookupApplied.value = applied
+}
+
+const runLookup = async () => {
+  lookupLoading.value = true
+  lookupError.value = null
+  try {
+    const { data } = await axios.post(route('vehicles.lookup'), { plate: form.plate, vin: form.vin })
+    applyLookupData((data ?? {}) as Record<string, unknown>)
+  } catch (error) {
+    const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message
+    lookupError.value = message ?? 'No hemos podido rellenar los datos.'
+  } finally {
+    lookupLoading.value = false
+  }
+}
+
 const trackOrigin = (field: DataOriginField, value: string | number | null | undefined) => {
   if (!filled(value)) {
     delete form.data_origin[field]
@@ -250,6 +341,8 @@ const trackOrigin = (field: DataOriginField, value: string | number | null | und
   if (form.data_origin[field] === 'usuario') return
   // Lo que acaba de rellenar el motor elegido sigue siendo del catálogo.
   if (form.data_origin[field] === 'catalogo' && engineApplied.value?.[field as EngineField] === text(value)) return
+  // Lo rellenado por la consulta de matrícula o bastidor conserva su origen.
+  if (form.data_origin[field] === 'matricula' && lookupApplied.value?.[field] === text(value)) return
   form.data_origin[field] = 'usuario'
 }
 
@@ -259,7 +352,7 @@ for (const field of dataOriginFields) {
 
 const chooseManually = () => {
   enginesDismissed.value = true
-  showMore.value = true
+  openWizard(0)
 }
 
 watch([() => form.brand, () => form.model], () => {
@@ -304,13 +397,21 @@ const summary = computed(() => [
   { label: 'Kilómetros', value: form.current_km !== '' ? formatKm(Number(form.current_km)) : '—' },
 ])
 
+const focusErrorStep = () => {
+  confirming.value = false
+  if (car) return
+  const keys = Object.keys(form.errors).map((key) => key.replace(/^specs\./, ''))
+  const stepIndex = keys.map((key) => fieldSteps[key]).find((index) => index !== undefined)
+  if (stepIndex !== undefined) {
+    enginesDismissed.value = true
+    openWizard(stepIndex)
+  }
+}
+
 const save = () => {
   if (form.processing) return
   const options = {
-    onError: () => {
-      confirming.value = false
-      showMore.value = showMore.value || hiddenError.value
-    },
+    onError: focusErrorStep,
   }
   if (car) form.put(route('vehicles.update', car.id), options)
   else form.post(route('vehicles.store'), options)
@@ -323,7 +424,7 @@ const submit = () => {
 </script>
 
 <template>
-  <form class="space-y-6" @submit.prevent="submit">
+  <form class="space-y-4" @submit.prevent="submit">
     <div v-if="garages.length > 1" class="space-y-2">
       <Label for="garage_id">Garaje</Label>
       <select id="garage_id" v-model="form.garage_id" :class="selectClass">
@@ -333,28 +434,57 @@ const submit = () => {
     </div>
 
     <div class="space-y-2">
-      <Label for="plate">Matrícula</Label>
-      <div class="flex h-14 w-full max-w-72 overflow-hidden rounded-lg border-2 border-input bg-white focus-within:border-primary">
-        <span class="flex w-9 items-end justify-center bg-plate pb-2 font-display text-sm font-semibold text-white" aria-hidden="true">E</span>
-        <input
-          id="plate"
-          v-model="form.plate"
-          required
-          maxlength="10"
-          autocomplete="off"
-          placeholder="1234 BCD"
-          class="min-w-0 flex-1 bg-white px-3 text-center font-display text-2xl font-semibold uppercase tracking-widest text-slate-900 outline-none placeholder:text-slate-300"
-        />
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-2">
+          <Label for="plate">Matrícula</Label>
+          <div class="flex h-14 w-full max-w-72 overflow-hidden rounded-lg border-2 border-input bg-white focus-within:border-primary">
+            <span class="flex w-9 items-end justify-center bg-plate pb-2 font-display text-sm font-semibold text-white" aria-hidden="true">E</span>
+            <input
+              id="plate"
+              v-model="form.plate"
+              required
+              maxlength="10"
+              autocomplete="off"
+              placeholder="1234 BCD"
+              class="min-w-0 flex-1 bg-white px-3 text-center font-display text-2xl font-semibold uppercase tracking-widest text-slate-900 outline-none placeholder:text-slate-300"
+            />
+          </div>
+          <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
+        </div>
+        <div class="space-y-2">
+          <Label for="vin">Bastidor (opcional)</Label>
+          <Input
+            id="vin"
+            v-model="form.vin"
+            maxlength="17"
+            autocomplete="off"
+            placeholder="17 caracteres"
+            class="font-mono uppercase"
+          />
+          <p v-if="error('vin')" class="text-sm text-destructive">{{ error('vin') }}</p>
+        </div>
       </div>
-      <p v-if="error('plate')" class="text-sm text-destructive">{{ error('plate') }}</p>
+      <div v-if="lookupEnabled" class="flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant="outline"
+          :disabled="lookupLoading || (!form.plate.trim() && !form.vin.trim())"
+          @click="runLookup"
+        >
+          {{ lookupLoading ? 'Buscando…' : 'Rellenar datos' }}
+        </Button>
+        <p v-if="lookupError" class="text-sm text-destructive">{{ lookupError }}</p>
+      </div>
     </div>
 
-    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :errors="form.errors" :model-hint="yearHint" :columns="3">
-      <div class="space-y-2">
-        <Label for="year">Año</Label>
-        <Input id="year" v-model="form.year" type="number" inputmode="numeric" :min="MIN_ENGINE_YEAR" :max="MAX_ENGINE_YEAR" required />
-        <p v-if="error('year')" class="text-sm text-destructive">{{ error('year') }}</p>
-      </div>
+    <BrandModelFields v-model:brand="form.brand" v-model:model="form.model" :year="form.year" :errors="form.errors" :model-hint="yearHint" :columns="3">
+      <template #middle>
+        <div class="space-y-2">
+          <Label for="year">Año</Label>
+          <Input id="year" v-model="form.year" type="number" inputmode="numeric" :min="MIN_ENGINE_YEAR" :max="MAX_ENGINE_YEAR" required />
+          <p v-if="error('year')" class="text-sm text-destructive">{{ error('year') }}</p>
+        </div>
+      </template>
     </BrandModelFields>
 
     <section v-if="showEnginePicker" class="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
@@ -381,7 +511,7 @@ const submit = () => {
     </section>
 
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      <div class="space-y-2">
+      <div v-if="vehicle" class="space-y-2">
         <Label for="fuel_type">Combustible</Label>
         <select id="fuel_type" v-model="form.fuel_type" required :class="selectClass">
           <option value="" disabled>Elige uno</option>
@@ -397,8 +527,8 @@ const submit = () => {
     </div>
 
     <div v-if="!vehicle" class="space-y-2">
-      <div class="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-input p-4 text-sm">
-        <img v-if="preview" :src="preview" alt="" class="max-h-48 rounded-lg object-cover" />
+      <div class="flex flex-wrap items-center justify-center gap-3 rounded-xl border-2 border-dashed border-input p-3 text-sm">
+        <img v-if="preview" :src="preview" alt="" class="max-h-24 rounded-lg object-cover" />
         <Camera v-else class="h-6 w-6 text-muted-foreground" />
         <span class="font-medium">{{ preview ? 'Cambiar la foto del coche' : 'Foto del coche (opcional)' }}</span>
         <FileSourcePicker @select="pickPhoto" />
@@ -406,8 +536,47 @@ const submit = () => {
       <p v-if="error('photo')" class="text-sm text-destructive">{{ error('photo') }}</p>
     </div>
 
-    <Button v-if="!showMore" type="button" variant="outline" @click="showMore = true">Añadir más datos</Button>
-    <template v-else>
+    <Button v-if="!vehicle && !wizardOpen" type="button" variant="outline" @click="openWizard(0)">Añadir más datos</Button>
+
+    <section v-if="!vehicle && wizardOpen" ref="wizardRef" class="space-y-3 rounded-xl border border-border p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm text-muted-foreground">Paso {{ wizardStep + 1 }} de 3</p>
+        <p class="font-semibold">{{ currentWizardStep.title }}</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div v-for="field in currentWizardStep.fields" :key="field.name" class="space-y-2">
+          <Label :for="`wizard-${field.name}`">{{ field.label }}</Label>
+          <select
+            v-if="field.options"
+            :id="`wizard-${field.name}`"
+            v-model="form[field.name]"
+            :required="field.name === 'fuel_type'"
+            :class="selectClass"
+          >
+            <option value="" :disabled="field.name === 'fuel_type'">{{ field.name === 'fuel_type' ? 'Elige uno' : 'Sin indicar' }}</option>
+            <option v-for="(label, value) in field.options" :key="value" :value="value">{{ label }}</option>
+          </select>
+          <Input
+            v-else
+            :id="`wizard-${field.name}`"
+            v-model="form[field.name] as string"
+            :type="field.type ?? 'text'"
+            :step="field.step"
+          />
+          <p v-if="field.hint" class="text-xs text-muted-foreground">{{ field.hint }}</p>
+          <p v-if="error(field.name)" class="text-sm text-destructive">{{ error(field.name) }}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <Button type="button" variant="ghost" :disabled="wizardStep === 0" @click="prevStep">Atrás</Button>
+        <div class="flex gap-2">
+          <Button type="button" variant="outline" @click="skipStep">Saltar</Button>
+          <Button v-if="wizardStep < lastWizardStep" type="button" @click="nextStep">Siguiente</Button>
+        </div>
+      </div>
+    </section>
+
+    <template v-if="vehicle">
       <fieldset v-for="group in details" :key="group.title" class="space-y-4 border-t border-border pt-5">
         <legend class="float-left mb-4 w-full font-semibold">{{ group.title }}</legend>
         <div class="clear-both grid gap-4 sm:grid-cols-2">

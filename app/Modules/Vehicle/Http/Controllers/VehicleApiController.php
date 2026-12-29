@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Vehicle\Http\Requests\EngineSearchRequest;
+use App\Modules\Vehicle\Http\Requests\VehicleModelsRequest;
 use App\Modules\Vehicle\Services\CarDataService;
 use App\Modules\Vehicle\Services\EngineCatalogService;
 use Illuminate\Http\JsonResponse;
@@ -20,9 +21,17 @@ class VehicleApiController extends Controller
         return response()->json($this->carDataService->getBrands());
     }
 
-    public function getModels(string $brand): JsonResponse
+    public function getModels(string $brand, VehicleModelsRequest $request): JsonResponse
     {
-        return response()->json($this->carDataService->getModels($brand));
+        $models = $this->carDataService->getModels($brand);
+        $year = $request->validated('year');
+
+        if ($year !== null) {
+            $allowed = $this->engineCatalogService->filterModelsForYear($brand, (int) $year, array_column($models, 'name'));
+            $models = array_values(array_filter($models, fn (array $model) => in_array($model['name'], $allowed, true)));
+        }
+
+        return response()->json($models);
     }
 
     public function getEngines(EngineSearchRequest $request): JsonResponse

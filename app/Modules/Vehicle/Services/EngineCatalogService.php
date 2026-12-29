@@ -13,6 +13,8 @@ class EngineCatalogService
 
     private const MIN_REGISTRATIONS = 3;
 
+    private const YEAR_WINDOW = 1;
+
     public function __construct(private CarDataService $carData) {}
 
     /**
@@ -25,53 +27,7 @@ class EngineCatalogService
         $brandName = $this->carData->normalizeBrandName($brand);
         $modelKey = VehicleNameKey::of($model);
 
-        $variants = EngineVariant::query()
-            ->where('brand', $brandName)
-            ->when($fuel !== null, fn ($query) => $query->where('fuel_type', $fuel))
-            ->when($year !== null, fn ($query) => $query
-                ->where('year_from', '<=', $year)
-                ->where(fn ($query) => $query->whereNull('year_to')->orWhere('year_to', '>=', $year)))
-            ->orderByDesc('registrations')
-            ->orderBy('id')
-            ->cursor();
-
-        $groups = [];
-
-        foreach ($variants as $variant) {
-            if (VehicleNameKey::of($variant->model) !== $modelKey) {
-                continue;
-            }
-
-            $groupKey = $this->groupKey($variant);
-
-            $groups[$groupKey] ??= [
-                'registrations' => 0,
-                'fuel_type' => $variant->fuel_type->value,
-                'engine_cc' => $variant->engine_cc,
-                'power_kw' => $variant->power_kw,
-                'co2' => $variant->co2,
-                'year_from' => $variant->year_from,
-                'year_to' => $variant->year_to,
-                'commercial_name' => $variant->commercial_name,
-                'sources' => [],
-            ];
-
-            $group = &$groups[$groupKey];
-            $group['registrations'] += $variant->registrations;
-            $group['co2'] ??= $variant->co2;
-            $group['commercial_name'] ??= $variant->commercial_name;
-            $group['year_from'] = min($group['year_from'], $variant->year_from);
-            $group['year_to'] = $group['year_to'] === null || $variant->year_to === null
-                ? null
-                : max($group['year_to'], $variant->year_to);
-            $group['sources'][$variant->source] = true;
-            unset($group);
-        }
-
-        $groups = array_filter(
-            $groups,
-            fn (array $group) => $group['registrations'] >= self::MIN_REGISTRATIONS,
-        );
+        $groups = $this->grouped($brandName, $year, $fuel, $modelKey)[$modelKey] ?? [];
 
         uasort($groups, fn (array $a, array $b) => $b['registrations'] <=> $a['registrations']);
 
@@ -92,6 +48,118 @@ class EngineCatalogService
             ],
             array_slice($groups, 0, self::MAX_RESULTS),
         ));
+    }
+
+    /**
+     * Sugerencias de modelo: con año solo quedan los que tienen algún motor que cumple,
+     * salvo los modelos sin ningún dato en engine_variants, que se siguen sugiriendo.
+     *
+     * @param  list<string>  $catalogModels
+     * @return list<string>
+     */
+    public function filterModelsForYear(string $brand, int $year, array $catalogModels): array
+    {
+        $brandName = $this->carData->normalizeBrandName($brand);
+        $groups = $this->grouped($brandName, $year, null, null);
+
+        $withData = EngineVariant::query()
+            ->where('brand', $brandName)
+            ->pluck('model')
+            ->map(fn (string $model) => VehicleNameKey::of($model))
+            ->unique();
+
+        return array_values(array_filter(
+            $catalogModels,
+            function (string $model) use ($withData, $groups): bool {
+                $key = VehicleNameKey::of($model);
+
+                return ! $withData->contains($key) || isset($groups[$key]);
+            },
+        ));
+    }
+
+    /**
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function grouped(string $brandName, ?int $year, ?string $fuel, ?string $modelKey): array
+    {
+        $variants = EngineVariant::query()
+            ->where('brand', $brandName)
+            ->when($fuel !== null, fn ($query) => $query->where('fuel_type', $fuel))
+            ->when($year !== null, fn ($query) => $query->where(fn ($query) => $query
+                ->whereNotNull('year_counts')
+                ->orWhere(fn ($query) => $query
+                    ->where('year_from', '<=', $year)
+                    ->where(fn ($query) => $query->whereNull('year_to')->orWhere('year_to', '>=', $year)))))
+            ->orderBy('id')
+            ->cursor();
+
+        $groups = [];
+
+        foreach ($variants as $variant) {
+            $variantModelKey = VehicleNameKey::of($variant->model);
+
+            if ($modelKey !== null && $variantModelKey !== $modelKey) {
+                continue;
+            }
+
+            $groupKey = $this->groupKey($variant);
+
+            $groups[$variantModelKey][$groupKey] ??= [
+                'registrations' => 0,
+                'fuel_type' => $variant->fuel_type->value,
+                'engine_cc' => $variant->engine_cc,
+                'power_kw' => $variant->power_kw,
+                'co2' => $variant->co2,
+                'year_from' => $variant->year_from,
+                'year_to' => $variant->year_to,
+                'commercial_name' => $variant->commercial_name,
+                'sources' => [],
+            ];
+
+            $group = &$groups[$variantModelKey][$groupKey];
+            $group['registrations'] += $this->registrationCount($variant, $year);
+            $group['co2'] ??= $variant->co2;
+            $group['commercial_name'] ??= $variant->commercial_name;
+            $group['year_from'] = min($group['year_from'], $variant->year_from);
+            $group['year_to'] = $group['year_to'] === null || $variant->year_to === null
+                ? null
+                : max($group['year_to'], $variant->year_to);
+            $group['sources'][$variant->source] = true;
+            unset($group);
+        }
+
+        foreach ($groups as $variantModelKey => $modelGroups) {
+            $groups[$variantModelKey] = array_filter(
+                $modelGroups,
+                fn (array $group) => $group['registrations'] >= self::MIN_REGISTRATIONS,
+            );
+
+            if ($groups[$variantModelKey] === []) {
+                unset($groups[$variantModelKey]);
+            }
+        }
+
+        return $groups;
+    }
+
+    private function registrationCount(EngineVariant $variant, ?int $year): int
+    {
+        if ($year === null || $variant->year_counts === null) {
+            return $variant->registrations;
+        }
+
+        $total = 0;
+
+        foreach ($variant->year_counts as $variantYear => $count) {
+            $variantYear = (int) $variantYear;
+
+            if ($variantYear >= $year - self::YEAR_WINDOW && $variantYear <= $year + self::YEAR_WINDOW) {
+                $total += (int) $count;
+            }
+        }
+
+        return $total;
     }
 
     private function groupKey(EngineVariant $variant): string
