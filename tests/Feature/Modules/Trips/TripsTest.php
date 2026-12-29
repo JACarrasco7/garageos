@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
+use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Models\ContentReport;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Identity\Models\Garage;
@@ -92,6 +93,18 @@ test('una ruta se guarda, se recomienda una vez y se puede ver sin cuenta', func
     auth()->logout();
     $this->get(route('trips.routes.show', $trip))->assertOk()->assertInertia(fn ($page) => $page->where('trip.author', null));
     $this->post(route('trips.routes.mark', $trip), ['kind' => 'saved'])->assertRedirect(route('login'));
+});
+
+test('una cuenta sin verificar lee una ruta pública pero no puede comentarla', function () {
+    $trip = TripRoute::create([...$this->route, 'user_id' => $this->owner->id]);
+    $unverified = User::factory()->unverified()->create();
+
+    actingAs($unverified)->get(route('trips.routes.show', $trip))->assertOk();
+    actingAs($unverified)->post(route('community.comments.store', ['type' => 'route', 'id' => $trip->id]), [
+        'body' => 'Comentario sin verificar.',
+    ])->assertRedirect(route('verification.notice'));
+
+    expect(Comment::count())->toBe(0);
 });
 
 test('solo se comparte una ruta que no está oculta', function () {

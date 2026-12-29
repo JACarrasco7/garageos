@@ -9,8 +9,8 @@ Route::middleware(['web', 'auth', 'verified'])->prefix('trips')->name('trips.')-
         Route::get('/', [TripRouteController::class, 'index'])->name('index');
         Route::get('/new', [TripRouteController::class, 'create'])->name('create');
         Route::post('/', [TripRouteController::class, 'store'])->name('store')->middleware('throttle:10,1');
-        Route::get('/{route}', [TripRouteController::class, 'show'])->name('show')->withoutMiddleware('auth');
-        Route::get('/{route}/gpx', [TripRouteController::class, 'gpx'])->name('gpx')->withoutMiddleware('auth');
+        Route::get('/{route}', [TripRouteController::class, 'show'])->name('show')->withoutMiddleware(['auth', 'verified']);
+        Route::get('/{route}/gpx', [TripRouteController::class, 'gpx'])->name('gpx')->withoutMiddleware(['auth', 'verified']);
         Route::post('/{route}/mark', [TripRouteController::class, 'mark'])->name('mark');
         Route::get('/{route}/edit', [TripRouteController::class, 'edit'])->name('edit');
         Route::put('/{route}', [TripRouteController::class, 'update'])->name('update');
