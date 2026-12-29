@@ -8,6 +8,7 @@ use App\Modules\Community\Models\ClubCar;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Vehicle\Models\VehicleTransfer;
+use App\Support\SecurityLog;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -79,5 +80,7 @@ class AcceptVehicleTransferAction
                 'channel' => 'in_app',
             ]);
         });
+
+        SecurityLog::record(SecurityLog::VEHICLE_TRANSFER_ACCEPTED, $newOwner->id);
     }
 }
