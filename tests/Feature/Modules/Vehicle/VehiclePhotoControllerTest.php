@@ -61,6 +61,24 @@ it('cannot upload more than 10 photos at once', function () {
         ->assertSessionHasErrors('files');
 });
 
+it('rechaza fotos con formatos no permitidos o de más de 20 MB', function () {
+    actingAs($this->user, 'web')
+        ->post(route('vehicles.photos.store', $this->vehicle->id), [
+            'files' => [UploadedFile::fake()->image('animada.gif')],
+            'category' => 'principal',
+        ])
+        ->assertSessionHasErrors('files.0');
+
+    actingAs($this->user, 'web')
+        ->post(route('vehicles.photos.store', $this->vehicle->id), [
+            'files' => [UploadedFile::fake()->image('grande.jpg')->size(20481)],
+            'category' => 'principal',
+        ])
+        ->assertSessionHasErrors('files.0');
+
+    expect(VehiclePhoto::count())->toBe(0);
+});
+
 it('can update photo metadata', function () {
     $photo = VehiclePhoto::factory()->create([
         'vehicle_id' => $this->vehicle->id,

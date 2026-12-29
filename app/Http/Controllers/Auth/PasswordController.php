@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Actions\CloseUserSessionsAction;
 use App\Support\SecurityLog;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -31,6 +33,12 @@ class PasswordController extends Controller
         ])->save();
 
         $closeSessions->closeOthers($user, $request->session()->getId());
+
+        $guard = Auth::guard('web');
+
+        if ($guard instanceof SessionGuard && $request->cookies->has($guard->getRecallerName())) {
+            $guard->login($user, true);
+        }
 
         SecurityLog::record(SecurityLog::PASSWORD_CHANGED, $user->id);
 

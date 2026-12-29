@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -126,5 +127,60 @@ class PasswordUpdateTest extends TestCase
             ->assertRedirect('/profile');
 
         expect(Hash::check('nueva-password', $user->fresh()->password))->toBeTrue();
+    }
+
+    public function test_changing_password_reissues_remember_cookie_for_current_device_and_invalidates_old_ones(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['remember_token' => 'token-viejo'])->save();
+        $guard = Auth::guard('web');
+        $cookieName = $guard->getRecallerName();
+        $oldRecaller = $user->id.'|token-viejo|'.$guard->hashPasswordForCookie($user->password);
+
+        $response = $this->actingAs($user)
+            ->withCookie($cookieName, $oldRecaller)
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'nueva-password',
+                'password_confirmation' => 'nueva-password',
+            ]);
+
+        $response->assertSessionHasNoErrors()->assertRedirect('/profile');
+
+        $fresh = $user->fresh();
+        $newRecaller = $response->getCookie($cookieName)?->getValue();
+
+        expect($fresh->remember_token)->not->toBe('token-viejo')
+            ->and($newRecaller)->toBe($fresh->id.'|'.$fresh->remember_token.'|'.$guard->hashPasswordForCookie($fresh->password));
+
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->withCookie($cookieName, $oldRecaller)->get('/profile')->assertRedirect(route('login'));
+
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $this->withCookie($cookieName, $newRecaller)->get('/profile')->assertOk();
+    }
+
+    public function test_changing_password_does_not_reissue_remember_cookie_when_request_did_not_carry_it(): void
+    {
+        $user = User::factory()->create();
+        $user->forceFill(['remember_token' => 'token-viejo'])->save();
+        $cookieName = Auth::guard('web')->getRecallerName();
+
+        $response = $this->actingAs($user)
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'nueva-password',
+                'password_confirmation' => 'nueva-password',
+            ]);
+
+        $response->assertSessionHasNoErrors()
+            ->assertRedirect('/profile')
+            ->assertCookieMissing($cookieName);
+
+        expect($user->fresh()->remember_token)->not->toBe('token-viejo');
     }
 }

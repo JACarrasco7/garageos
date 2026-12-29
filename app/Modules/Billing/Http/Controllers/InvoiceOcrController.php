@@ -23,7 +23,7 @@ class InvoiceOcrController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'invoice' => ['required', 'file', 'image', 'max:10240'],
+            'invoice' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ]);
 
         $path = Storage::put('temp/ocr', $validated['invoice']);
