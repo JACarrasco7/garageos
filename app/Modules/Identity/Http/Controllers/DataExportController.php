@@ -5,6 +5,7 @@ namespace App\Modules\Identity\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Identity\Actions\DeleteAccountAction;
 use App\Modules\Identity\Actions\ExportUserDataAction;
+use App\Support\SecurityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,8 @@ class DataExportController extends Controller
         $request->session()->regenerateToken();
 
         $action->execute($user);
+
+        SecurityLog::record(SecurityLog::ACCOUNT_DELETED, $user->id);
 
         return redirect('/');
     }

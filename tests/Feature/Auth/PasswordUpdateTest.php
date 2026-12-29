@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -47,5 +48,83 @@ class PasswordUpdateTest extends TestCase
         $response
             ->assertSessionHasErrors('current_password')
             ->assertRedirect('/profile');
+    }
+
+    public function test_changing_password_closes_other_sessions_and_keeps_current_plus_invalidates_remember_me(): void
+    {
+        config()->set('session.driver', 'database');
+
+        $user = User::factory()->create();
+        $user->forceFill(['remember_token' => 'token-viejo'])->save();
+        $otherUser = User::factory()->create();
+        $this->actingAs($user);
+
+        DB::table('sessions')->insert([
+            ['id' => 'sesion-otra-1', 'user_id' => $user->id, 'ip_address' => '10.0.0.1', 'user_agent' => 'navegador', 'payload' => '', 'last_activity' => time()],
+            ['id' => 'sesion-otra-2', 'user_id' => $user->id, 'ip_address' => '10.0.0.2', 'user_agent' => 'movil', 'payload' => '', 'last_activity' => time()],
+            ['id' => 'sesion-ajena', 'user_id' => $otherUser->id, 'ip_address' => '10.0.0.3', 'user_agent' => 'ajeno', 'payload' => '', 'last_activity' => time()],
+        ]);
+
+        $this->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'nueva-password',
+                'password_confirmation' => 'nueva-password',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $currentSessionId = session()->getId();
+
+        expect(DB::table('sessions')->whereIn('id', ['sesion-otra-1', 'sesion-otra-2'])->count())->toBe(0)
+            ->and(DB::table('sessions')->where('id', 'sesion-ajena')->exists())->toBeTrue()
+            ->and(DB::table('sessions')->where('id', $currentSessionId)->where('user_id', $user->id)->exists())->toBeTrue()
+            ->and($user->fresh()->remember_token)->not->toBe('token-viejo')
+            ->and(Hash::check('nueva-password', $user->fresh()->password))->toBeTrue();
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_failed_password_change_does_not_close_other_sessions(): void
+    {
+        config()->set('session.driver', 'database');
+
+        $user = User::factory()->create();
+        $user->forceFill(['remember_token' => 'token-viejo'])->save();
+        $this->actingAs($user);
+
+        DB::table('sessions')->insert([
+            ['id' => 'sesion-otra', 'user_id' => $user->id, 'ip_address' => '10.0.0.1', 'user_agent' => 'navegador', 'payload' => '', 'last_activity' => time()],
+        ]);
+
+        $this->from('/profile')
+            ->put('/password', [
+                'current_password' => 'wrong-password',
+                'password' => 'nueva-password',
+                'password_confirmation' => 'nueva-password',
+            ])
+            ->assertSessionHasErrors('current_password');
+
+        expect(DB::table('sessions')->where('id', 'sesion-otra')->exists())->toBeTrue()
+            ->and($user->fresh()->remember_token)->toBe('token-viejo');
+    }
+
+    public function test_changing_password_works_when_sessions_are_not_stored_in_database(): void
+    {
+        config()->set('session.driver', 'array');
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'password',
+                'password' => 'nueva-password',
+                'password_confirmation' => 'nueva-password',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        expect(Hash::check('nueva-password', $user->fresh()->password))->toBeTrue();
     }
 }

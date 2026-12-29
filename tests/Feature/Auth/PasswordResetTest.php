@@ -3,6 +3,8 @@
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 test('reset password link screen can be rendered', function () {
@@ -87,4 +89,67 @@ test('password can be reset with valid token', function () {
 
         return true;
     });
+});
+
+test('recuperar la contraseña cierra todas las sesiones e invalida el recordarme', function () {
+    Notification::fake();
+    config()->set('session.driver', 'database');
+
+    $user = User::factory()->create();
+    $user->forceFill(['remember_token' => 'token-viejo'])->save();
+    $otherUser = User::factory()->create();
+
+    DB::table('sessions')->insert([
+        ['id' => 'sesion-abierta-1', 'user_id' => $user->id, 'ip_address' => '10.0.0.1', 'user_agent' => 'navegador', 'payload' => '', 'last_activity' => time()],
+        ['id' => 'sesion-abierta-2', 'user_id' => $user->id, 'ip_address' => '10.0.0.2', 'user_agent' => 'movil', 'payload' => '', 'last_activity' => time()],
+        ['id' => 'sesion-ajena', 'user_id' => $otherUser->id, 'ip_address' => '10.0.0.3', 'user_agent' => 'ajeno', 'payload' => '', 'last_activity' => time()],
+    ]);
+
+    $this->post('/forgot-password', ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post('/reset-password', [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'nueva-password',
+            'password_confirmation' => 'nueva-password',
+        ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('login'));
+
+        return true;
+    });
+
+    expect(DB::table('sessions')->where('user_id', $user->id)->count())->toBe(0)
+        ->and(DB::table('sessions')->where('id', 'sesion-ajena')->exists())->toBeTrue()
+        ->and($user->fresh()->remember_token)->not->toBe('token-viejo')
+        ->and(Hash::check('nueva-password', $user->fresh()->password))->toBeTrue();
+});
+
+test('recuperar la contraseña no falla si las sesiones no se guardan en base de datos', function () {
+    Notification::fake();
+    config()->set('session.driver', 'array');
+
+    $user = User::factory()->create();
+
+    $this->post('/forgot-password', ['email' => $user->email]);
+
+    Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        $response = $this->post('/reset-password', [
+            'token' => $notification->token,
+            'email' => $user->email,
+            'password' => 'nueva-password',
+            'password_confirmation' => 'nueva-password',
+        ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('login'));
+
+        return true;
+    });
+
+    expect(Hash::check('nueva-password', $user->fresh()->password))->toBeTrue();
 });

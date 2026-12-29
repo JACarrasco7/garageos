@@ -15,7 +15,11 @@ class SecurityHeadersMiddleware
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-XSS-Protection', '1; mode=block');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $response->headers->set('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');
+        $response->headers->set('Permissions-Policy', 'camera=(), geolocation=(self), microphone=()');
+
+        if ($request->isSecure() && ! app()->environment('local')) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
 
         if (app()->environment('local')) {
             $csp = "default-src 'self'; "
