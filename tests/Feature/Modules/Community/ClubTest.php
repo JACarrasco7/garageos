@@ -123,9 +123,11 @@ test('una cuenta recién creada publica su coche en el club y lo quita', functio
         'name' => 'Nueva Persona',
         'email' => 'nueva@example.com',
         'password' => 'password',
+        'password_confirmation' => 'password',
         'gdpr_consent' => '1',
     ])->assertRedirect(route('vehicles.create', absolute: false));
     $user = User::where('email', 'nueva@example.com')->sole();
+    $user->markEmailAsVerified();
 
     actingAs($user)->get(route('club.index'))
         ->assertOk()

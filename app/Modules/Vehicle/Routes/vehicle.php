@@ -41,8 +41,8 @@ Route::post('/vehicles/{vehicle}/km', [KmController::class, 'store'])->name('veh
 Route::delete('/km/{reading}', [KmController::class, 'destroy'])->name('vehicles.km.destroy');
 Route::post('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'store'])->name('vehicles.transfer.store');
 Route::delete('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'destroy'])->name('vehicles.transfer.destroy');
-Route::get('/transfers/{token}', [VehicleTransferController::class, 'show'])->name('transfers.show');
-Route::post('/transfers/{token}', [VehicleTransferController::class, 'accept'])->name('transfers.accept')->middleware('throttle:10,1');
+Route::get('/transfers/{token}', [VehicleTransferController::class, 'show'])->name('transfers.show')->withoutMiddleware('verified');
+Route::post('/transfers/{token}', [VehicleTransferController::class, 'accept'])->name('transfers.accept')->withoutMiddleware('verified')->middleware('throttle:10,1');
 Route::get('/vehicles/{vehicle}/report', [VehicleController::class, 'generateReport'])->name('vehicles.report');
 
 // Coche compartido con alguien de casa: rutas propias del dueño y del invitado.

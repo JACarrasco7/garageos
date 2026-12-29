@@ -173,6 +173,7 @@ test('un traspaso para un correo sin cuenta pide registrarse y no filtra datos h
         'name' => 'Comprador Nuevo',
         'email' => 'nuevo@ejemplo.test',
         'password' => 'password',
+        'password_confirmation' => 'password',
         'gdpr_consent' => '1',
     ])->assertRedirect(route('transfers.show', $transfer->token));
     $this->assertAuthenticated();
