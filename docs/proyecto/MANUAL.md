@@ -1,0 +1,99 @@
+# Manual de uso
+
+Actualizado: 30/12/2026. Para cualquier persona con cuenta en GarageOS. Los mismos pasos están en la página «Ayuda» de la web.
+
+## 1. Crear la cuenta y entrar
+
+1. Entra en https://garaje-os.on-forge.com y pulsa «Registrarse».
+2. Escribe tu nombre, tu correo y una contraseña; repite la contraseña y acepta las condiciones y la política de privacidad.
+3. Abre el correo que te llega de GarageOS y pulsa el enlace para verificar tu correo.
+4. Vuelve a la web y entra con tu correo y contraseña.
+
+Si olvidas la contraseña, pulsa «¿Olvidaste tu contraseña?» y sigue el enlace del correo. Al cambiarla se cierran las demás sesiones abiertas.
+
+## 2. Añadir un coche
+
+1. En el menú, entra en «Mis coches» y pulsa «Añadir un coche».
+2. Elige cómo empezar:
+   - «Foto de la ficha técnica»: sube la foto y pulsa «Leer ficha con IA». Te pedirá permiso la primera vez.
+   - «Buscar por matrícula o bastidor»: escribe la matrícula o el bastidor y pulsa «Rellenar datos».
+   - «Rellenar a mano»: escribe tú los datos.
+3. Revisa marca, modelo, año, motor, matrícula y kilómetros. Completa lo que falte y guarda.
+
+El permiso de circulación no se lee con IA: solo se guarda para que lo tengas. Si tienes varios coches, puedes darlos de alta uno a uno o importar un CSV desde la pantalla de importación.
+
+## 3. Apuntar un trabajo y una factura
+
+1. Abre tu coche en «Mis coches» y pulsa «Apuntar un trabajo».
+2. Rellena el título, la fecha y los kilómetros del día.
+3. Adjunta la factura (PDF o foto, hasta 10 MB). Es lo que más valor da al historial cuando vendas el coche.
+4. Si quieres, pulsa «Leer la factura» para que la IA rellene fecha, kilómetros, coste, tipo, título y taller. Tapa antes tu nombre, tu dirección y tu matrícula si no quieres enviarlos.
+5. Revisa los datos, añade el coste y guarda.
+
+Para trabajos antiguos, en la pestaña «Historial» pulsa «Pasar trabajos antiguos» y escribe una fila por trabajo. Si no sabes el día exacto, pon el 1 de ese mes; la factura y las fotos se añaden después editando cada trabajo.
+
+## 4. Leer una factura o un documento con IA
+
+1. La primera vez que pulses «Leer la factura» o «Leer con IA», la web te pedirá permiso. Acéptalo solo si estás de acuerdo.
+2. La foto o el texto se envía a OpenRouter y, si no responde, a DeepSeek (un servicio de IA en China) para sacar los datos.
+3. Revisa siempre lo que devuelve antes de guardar; si no cuadra, corrige o rellena a mano.
+4. Puedes retirar el permiso cuando quieras en «Configuración», en «Leer facturas con IA» o «Leer documentos con IA».
+
+Sin tu permiso no se envía nada. El permiso de circulación no se lee con IA.
+
+## 5. Avisos y plan de mantenimiento
+
+1. Abre tu coche y entra en la pestaña «Plan» para ver las revisiones que toca y proponer un plan según los años y los kilómetros.
+2. Confirma o cambia cada intervalo. Cuando apuntas un trabajo, la app prepara el aviso del siguiente.
+3. En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).
+4. En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.
+
+La fecha de la ITV es una estimación hecha con la fecha de matriculación y las reglas de un turismo particular: confírmala siempre con tu ficha técnica.
+
+## 6. Kilómetros, gastos y averías
+
+1. En la pestaña «Km» apunta las lecturas de kilómetros. Si una lectura es mayor que otra posterior, la app avisa de que no cuadran.
+2. En «Gastos» (dentro del coche) apunta combustible, seguro, impuestos y otros gastos.
+3. En la pestaña «Averías» apunta una avería abierta, con foto si quieres, y ciérrala cuando se arregle.
+
+## 7. Compartir el coche con un enlace
+
+1. Abre el coche y entra en la pestaña «Compartir».
+2. Revisa lo que se enseña por defecto: fotos del coche, marca, modelo, año, matrícula, kilómetros, motor e ITV. Nunca se enseña el bastidor, lo que pagaste, los costes ni tus notas.
+3. Si quieres, marca «Mostrar el historial de mantenimiento, con las fotos de cada trabajo» y «Permitir abrir las facturas». Las facturas pueden llevar tu nombre, DNI y dirección: tápala al subirla si no quieres que se vea.
+4. Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.
+5. Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».
+
+## 8. Compartir el coche con alguien de casa
+
+1. En la pestaña «Compartir», entra en «Compartir con alguien de casa».
+2. Invita a la persona y elige qué puede ver y qué puede hacer.
+3. La otra persona entra en GarageOS, acepta la invitación y ve solo lo que le has permitido. No ve gastos ni documentos si no se lo das.
+4. Puedes cambiar los permisos o retirar la invitación cuando quieras.
+
+## 9. Traspasar el coche al venderlo
+
+1. En la pestaña «Compartir», entra en «He vendido el coche».
+2. Crea el enlace de traspaso y pásaselo al comprador.
+3. El comprador lo acepta con su cuenta y recibe el coche con su historial.
+4. Tus gastos, notas y seguro se borran; el historial pasa a ser del nuevo dueño.
+
+## 10. Foro, club, rutas y quedadas
+
+1. **Foro:** en el menú «Foro» puedes leer temas sin cuenta. Para escribir, seguir un tema, marcar una solución o denunciar hace falta tener la cuenta verificada. Pulsa «Nuevo tema» para preguntar.
+2. **Club:** en «Club» puedes enseñar tu coche. Se ve tu nombre, la marca, el modelo, el año, la potencia, las fotos que no son privadas, lo que escribas y los trabajos apuntados como «Modificación», sin su coste.
+3. **Rutas y quedadas:** en «Rutas y quedadas» puedes dibujar una ruta, importar un GPX, añadir fotos y crear una quedada indicando con qué coche vas. Las rutas se pueden ver sin cuenta.
+4. Si ves algo que incumple las normas, pulsa «Denunciar». La moderación revisa las denuncias.
+
+## 11. Talleres y presupuestos
+
+1. En «Talleres» busca por nombre, ciudad o provincia. Puedes ver reseñas de Google si pulsas «Ver reseñas de Google».
+2. En «Presupuestos» pides un presupuesto a un taller; el taller contesta desde su cuenta y te llega el aviso.
+3. Si eres taller, en «Mi taller» completas tu ficha y puedes confirmar los trabajos que tus clientes te atribuyen.
+
+## 12. Exportar tus datos o borrar la cuenta
+
+1. Entra en «Configuración» y busca «Mis datos».
+2. Pulsa «Ver opciones».
+3. Para llevarte una copia, pulsa «Exportar datos» y después «Descargar archivo». Se genera un ZIP con tablas que se abren con Excel y los documentos y fotos que has subido.
+4. Para borrar la cuenta, pulsa «Eliminar cuenta», escribe tu contraseña y confirma. Se borran tus coches, documentos y fotos. Los pagos y facturas se conservan por obligación legal y fiscal; lo que escribiste en el foro se queda sin tu nombre.

@@ -1,0 +1,30 @@
+# Registro de cambios
+
+Actualizado: 30/12/2026. Se apunta lo que cambia en la app y en la documentación. Las entradas nuevas van arriba.
+
+## 30/12/2026
+
+- **A7 — Documentación, soporte y marketing:** creados los documentos de `docs/proyecto/` (ficha, despliegue, seguridad e incidentes, privacidad, manual, preguntas, mantenimiento, decisiones, marca, lanzamiento y temas de foro); `docs/README.md` con índice de vigente/antiguo; README de la raíz más corto y actualizado; página «Ayuda» con el mismo manual y las 10 preguntas; pruebas de enlaces internos y de la página de Ayuda.
+- **Comunidad:** plan de comunidad con foco en «mis coches» y compartir; tanda 9 de compartir con permisos en marcha. Comprar/vender e importar quedan aparcados. Fuente: `docs/PLAN-COMUNIDAD.md`.
+- **Seguridad y privacidad:** ficheros privados, topes, CSP, copias y conservación; pruebas de acceso cruzado, ficheros privados, cabeceras, registros, retención y mapa de datos personales. Fuente: commit `b2b9ae8` y `tests/Feature/Security/`.
+- **Lector de documentos:** lectura con OpenRouter y DeepSeek, permiso del usuario y comprobación de campos. Fuente: commit `36f860a` y `tests/Feature/Modules/Documents/`.
+
+## 29/12/2026
+
+- Tandas 7 y 8/8b integradas: verificación de correo, matrícula y bastidor, alta por años y asistente; 671 pruebas y 101 pantallas sin error según `V1.md`. Sin probar en pantalla el asistente de alta, el registro y el móvil.
+- Compilación completa sin errores de tipos tras cerrar las copias antiguas. Fuente: `V1.md`.
+
+## 28/12/2026
+
+- GarageOS 1.0: probado a mano crear cuenta, alta de coche, apuntar trabajo con factura, historial, gastos, documentos, plan de mantenimiento, avisos, kilómetros, enlace para compradores, rutas, quedadas, club, foro, actividad, buscador, seguir a gente, talleres, presupuesto, importación, calculadora y ayuda. Fuente: `V1.md`.
+
+## 27/12/2026
+
+- Lista de tareas que solo puede hacer el dueño (seguridad, cuentas, legal, pruebas en móvil). Fuente: `LO-QUE-TIENES-QUE-HACER.md` (documento pegado al encargo).
+
+## Cómo añadir una entrada
+
+1. Escribe la fecha al principio.
+2. Resume qué cambia para el usuario o para quien mantiene la web, en una o dos líneas.
+3. Si es una decisión, apúntala también en [DECISIONES.md](DECISIONES.md).
+4. Si cambia un texto de uso, cámbialo a la vez en [MANUAL.md](MANUAL.md) o [PREGUNTAS.md](PREGUNTAS.md) y en la página «Ayuda».
