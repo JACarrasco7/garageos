@@ -29,11 +29,14 @@ const props = defineProps<{
   vehicle?: Vehicle
   vehicles: Vehicle[]
   documents: Record<string, Document[]>
+  documentReaderAvailable?: boolean
 }>()
 
 const documentLabels: Record<string, string> = {
+  ficha: 'Fichas técnicas',
   factura: 'Facturas',
   itv: 'ITV',
+  permiso: 'Permisos de circulación',
   seguro: 'Seguro',
   impuesto: 'Impuestos',
   otro: 'Otros',
@@ -68,11 +71,18 @@ const remove = async (document: Document) => {
 
     <div class="mx-auto max-w-4xl space-y-6">
       <div class="flex flex-wrap gap-2">
-        <Button v-for="item in vehicles" :key="item.id" as-child size="sm">
-          <Link :href="route('documents.create', item.id)">
-            Subir documento{{ single ? '' : ` a ${item.brand} ${item.model}` }}
-          </Link>
-        </Button>
+        <template v-for="item in vehicles" :key="item.id">
+          <Button as-child size="sm" variant="outline">
+            <Link :href="route('documents.create', item.id)">
+              Subir documento{{ single ? '' : ` a ${item.brand} ${item.model}` }}
+            </Link>
+          </Button>
+          <Button v-if="documentReaderAvailable" as-child size="sm">
+            <Link :href="route('documents.read.create', item.id)">
+              Leer documento con IA{{ single ? '' : ` de ${item.brand} ${item.model}` }}
+            </Link>
+          </Button>
+        </template>
       </div>
 
       <PageCard v-if="!groups.length">

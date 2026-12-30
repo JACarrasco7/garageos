@@ -8,7 +8,7 @@ import { Label } from '@/Components/ui/label'
 
 const props = defineProps<{ vehicleId: number }>()
 
-const types = { factura: 'Factura', itv: 'ITV', seguro: 'Seguro', impuesto: 'Impuesto', otro: 'Otro' }
+const types = { ficha: 'Ficha técnica', factura: 'Factura', itv: 'ITV', permiso: 'Permiso de circulación', seguro: 'Seguro', impuesto: 'Impuesto', otro: 'Otro' }
 
 const form = useForm({
   type: 'factura',
@@ -51,7 +51,7 @@ const submit = () => form.post(route(`documents.store`, props.vehicleId))
         </div>
         <FileSourcePicker
           id="file"
-          accept="application/pdf,image/jpeg,image/png,image/webp"
+          accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif"
           class="justify-center"
           @select="pick"
         />
@@ -65,6 +65,9 @@ const submit = () => form.post(route(`documents.store`, props.vehicleId))
         <option v-for="(label, value) in types" :key="value" :value="value">{{ label }}</option>
       </select>
       <p v-if="form.errors.type" class="text-sm text-destructive">{{ form.errors.type }}</p>
+      <p v-if="form.type === 'permiso'" class="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+        Solo lo guardamos para que lo tengas; no lo leemos ni lo usamos. Se queda en tu espacio privado.
+      </p>
     </div>
 
     <div v-if="expires" class="space-y-2">

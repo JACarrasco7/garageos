@@ -22,7 +22,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'profile_hidden'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'ai_document_consent_at', 'profile_hidden'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -36,6 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'gdpr_consent' => 'boolean',
             'gdpr_consent_at' => 'timestamp',
             'ai_invoice_consent_at' => 'datetime',
+            'ai_document_consent_at' => 'datetime',
             'profile_hidden' => 'boolean',
         ];
     }
@@ -118,6 +119,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function revokeAiInvoiceConsent(): void
     {
         $this->forceFill(['ai_invoice_consent_at' => null])->save();
+    }
+
+    public function hasAiDocumentConsent(): bool
+    {
+        return $this->ai_document_consent_at !== null;
+    }
+
+    public function grantAiDocumentConsent(): void
+    {
+        $this->forceFill(['ai_document_consent_at' => now()])->save();
+    }
+
+    public function revokeAiDocumentConsent(): void
+    {
+        $this->forceFill(['ai_document_consent_at' => null])->save();
     }
 
     // ─── Helper methods for role checking ───

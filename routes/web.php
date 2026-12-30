@@ -8,6 +8,7 @@ use App\Http\Controllers\SubscriptionController;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Guides\Models\Guide;
 use App\Modules\Identity\Http\Controllers\DataExportController;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -37,6 +38,7 @@ Route::get('/sitemap.xml', function () {
 Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'controller' => config('app.controller'),
     'invoiceReader' => filled(config('services.deepseek.api_key')),
+    'documentReader' => app(DocumentReaderInterface::class)->available(),
     'googleReviews' => filled(config('services.google_places.api_key')),
     'assistant' => filled(config('services.mistral.api_key')),
     'vehicleLookup' => filled(config('services.vehicle_lookup.apivehiculo.api_key')),

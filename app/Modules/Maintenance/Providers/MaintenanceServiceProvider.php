@@ -4,7 +4,9 @@ namespace App\Modules\Maintenance\Providers;
 
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Policies\VehicleIssuePolicy;
+use App\Modules\Maintenance\Services\AiDocumentReader;
 use App\Modules\Maintenance\Services\DeepSeekInvoiceReader;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Maintenance\Services\InvoiceReaderInterface;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -32,6 +34,7 @@ class MaintenanceServiceProvider extends ServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(DocumentReaderInterface::class, AiDocumentReader::class);
         $this->app->bind(InvoiceReaderInterface::class, DeepSeekInvoiceReader::class);
     }
 }

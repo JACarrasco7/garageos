@@ -24,8 +24,11 @@ const page = usePage();
 const user = (page.props.auth as any).user;
 const aiInvoiceConsentAt = computed(() => (page.props.aiInvoiceConsentAt as string | null | undefined) ?? null);
 const hasAiInvoiceConsent = computed(() => Boolean(aiInvoiceConsentAt.value));
+const aiDocumentConsentAt = computed(() => (page.props.aiDocumentConsentAt as string | null | undefined) ?? null);
+const hasAiDocumentConsent = computed(() => Boolean(aiDocumentConsentAt.value));
 const { confirm } = useConfirm();
 const revokingAiConsent = ref(false);
+const revokingDocumentConsent = ref(false);
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
 const { installed: appInstalled, canInstall, isIos, install: installApp } = usePwaInstall();
 
@@ -48,6 +51,24 @@ const revokeAiConsent = async () => {
         preserveScroll: true,
         onFinish: () => {
             revokingAiConsent.value = false;
+        },
+    });
+};
+
+const revokeDocumentConsent = async () => {
+    const accepted = await confirm({
+        title: 'Retirar permiso de lectura de documentos con IA',
+        message: 'Si retiras el permiso, la próxima vez que quieras leer un documento con IA tendrás que aceptarlo de nuevo.',
+        confirmLabel: 'Retirar permiso',
+        destructive: true,
+    });
+    if (!accepted) return;
+
+    revokingDocumentConsent.value = true;
+    router.delete(route('ai-document-consent.destroy'), {
+        preserveScroll: true,
+        onFinish: () => {
+            revokingDocumentConsent.value = false;
         },
     });
 };
@@ -185,6 +206,35 @@ const revokeAiConsent = async () => {
                     </template>
                     <p v-else class="text-sm text-muted-foreground">
                         No has dado permiso para leer facturas con IA. Te lo pediremos la primera vez que pulses «Leer la factura».
+                    </p>
+                    <p class="mt-3 text-xs text-muted-foreground">
+                        <a :href="route('privacy')" class="text-primary underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+                    </p>
+                </CardContent>
+            </PageCard>
+
+            <PageCard>
+                <template #title>
+                    <CardHeader class="pb-3">
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Sparkles class="h-5 w-5" />
+                            Leer documentos con IA
+                        </CardTitle>
+                    </CardHeader>
+                </template>
+
+                <CardContent>
+                    <template v-if="hasAiDocumentConsent">
+                        <p class="mb-2 text-sm text-muted-foreground">
+                            Has dado permiso para enviar fichas técnicas, facturas e informes de ITV a un servicio externo de IA solo para leerlos.
+                            <span v-if="aiDocumentConsentAt" class="block text-xs">Aceptado el {{ formatDate(aiDocumentConsentAt) }}.</span>
+                        </p>
+                        <Button variant="outline" :disabled="revokingDocumentConsent" @click="revokeDocumentConsent">
+                            {{ revokingDocumentConsent ? 'Retirando…' : 'Retirar permiso' }}
+                        </Button>
+                    </template>
+                    <p v-else class="text-sm text-muted-foreground">
+                        No has dado permiso para leer documentos con IA. Te lo pediremos la primera vez que pulses «Leer con IA».
                     </p>
                     <p class="mt-3 text-xs text-muted-foreground">
                         <a :href="route('privacy')" class="text-primary underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>

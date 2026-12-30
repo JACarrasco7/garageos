@@ -2,15 +2,15 @@
 
 namespace App\Modules\Maintenance\Actions;
 
-use App\Modules\Maintenance\Exceptions\InvoiceReadingException;
-use App\Modules\Maintenance\Services\InvoiceReaderInterface;
+use App\Modules\Maintenance\Exceptions\DocumentReadingException;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Maintenance\Support\InvoiceDataSanitizer;
 use Illuminate\Http\UploadedFile;
 
 class ReadInvoiceAction
 {
     public function __construct(
-        private InvoiceReaderInterface $reader,
+        private DocumentReaderInterface $reader,
         private InvoiceDataSanitizer $sanitizer,
     ) {}
 
@@ -30,7 +30,7 @@ class ReadInvoiceAction
         $data = $this->sanitizer->sanitize($raw);
 
         if (array_filter($data, fn ($value) => $value !== null) === []) {
-            throw new InvoiceReadingException('No se ha podido leer la factura. Prueba con otra foto o rellena los datos a mano.');
+            throw new DocumentReadingException('No se ha podido leer la factura. Prueba con otra foto o rellena los datos a mano.');
         }
 
         return $data;

@@ -390,6 +390,8 @@ beforeEach(function () {
         // Solo cambian la cuenta de quien llama; con sesión ajena no tocan los datos de Ana.
         'ai-invoice-consent.store' => ['POST', route('ai-invoice-consent.store'), [302]],
         'ai-invoice-consent.destroy' => ['DELETE', route('ai-invoice-consent.destroy'), [302]],
+        'ai-document-consent.store' => ['POST', route('ai-document-consent.store'), [302]],
+        'ai-document-consent.destroy' => ['DELETE', route('ai-document-consent.destroy'), [302]],
         'data-export.download' => ['GET', route('data-export.download', $this->exportFile), [404]],
         'documents.show' => ['GET', route('documents.show', $this->document)],
         'documents.destroy' => ['DELETE', route('documents.destroy', $this->document)],
@@ -397,6 +399,10 @@ beforeEach(function () {
         'documents.vehicle.index' => ['GET', route('documents.vehicle.index', $this->vehicle)],
         'documents.store' => ['POST', route('documents.store', $this->vehicle)],
         'documents.create' => ['GET', route('documents.create', $this->vehicle)],
+        'documents.read.create' => ['GET', route('documents.read.create', $this->vehicle)],
+        'documents.read.analyze' => ['POST', route('documents.read.analyze', $this->vehicle)],
+        'documents.read.store' => ['POST', route('documents.read.store', $this->vehicle)],
+        'vehicles.specs.update' => ['PUT', route('vehicles.specs.update', $this->vehicle)],
         'expenses.update' => ['PUT', route('expenses.update', $this->expense)],
         'expenses.destroy' => ['DELETE', route('expenses.destroy', $this->expense)],
         'expenses.index' => ['GET', route('expenses.index', $this->vehicle)],
@@ -749,6 +755,7 @@ test('todas las rutas con parámetro están clasificadas en este test', function
     $unnamedAllowed = [
         '#^api/database/#',
         '#^api/vehicles/(decode-vin|models|versions)/#',
+        '#^api/vehicles/qr/#',
         '#^m(/|$)#',
     ];
     $classified = collect($this->protectedRoutes)->keys()->merge($this->publicByDesign)->all();

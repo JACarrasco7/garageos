@@ -33,6 +33,8 @@ const props = defineProps<{
   vehicle?: Fields & { id: number; specs?: Fields | null; data_origin?: Partial<Record<DataOriginField, DataOrigin>> | null }
   cancelUrl: string
   lookupEnabled?: boolean
+  prefill?: Record<string, string> | null
+  confirmedFields?: string[]
 }>()
 
 const text = (value: string | number | null | undefined) => (value === null || value === undefined ? '' : String(value))
@@ -54,6 +56,7 @@ const initialOrigins = (): Partial<Record<DataOriginField, DataOrigin>> => {
 }
 
 const form = useForm({
+  confirmar: [] as string[],
   data_origin: initialOrigins(),
   garage_id: car?.garage_id ?? props.garages[0]?.id ?? null,
   plate: text(car?.plate),
@@ -154,6 +157,30 @@ const fieldSteps: Record<string, number> = {
   commercial_name: 1, generation: 1, transmission: 1, drive: 1, doors: 1, seats: 1, torque_nm: 1, official_consumption: 1,
   registration_date: 2, eco_label: 2, color: 2, purchase_date: 2, purchase_price: 2,
 }
+
+const prefillFields: FormField[] = [
+  { name: 'technical_variant', label: 'Versión' },
+  { name: 'registration_date', label: 'Primera matriculación', type: 'date' },
+  { name: 'engine_code', label: 'Código de motor' },
+  { name: 'cylinders', label: 'Cilindros', type: 'number' },
+  { name: 'fiscal_power', label: 'Potencia fiscal (CVF)', type: 'number', step: '0.01' },
+  { name: 'gears', label: 'Marchas', type: 'number' },
+  { name: 'homologation_code', label: 'Homologación' },
+  { name: 'kerb_weight', label: 'Tara (kg)', type: 'number' },
+  { name: 'gross_weight', label: 'MMA (kg)', type: 'number' },
+  { name: 'axle_weight_front', label: 'MMA eje delantero (kg)', type: 'number' },
+  { name: 'axle_weight_rear', label: 'MMA eje trasero (kg)', type: 'number' },
+  { name: 'trailer_weight_unbraked', label: 'Remolque sin freno (kg)', type: 'number' },
+  { name: 'trailer_weight_braked', label: 'Remolque con freno (kg)', type: 'number' },
+  { name: 'length_mm', label: 'Largo (mm)', type: 'number' },
+  { name: 'width_mm', label: 'Ancho (mm)', type: 'number' },
+  { name: 'height_mm', label: 'Alto (mm)', type: 'number' },
+  { name: 'wheelbase_mm', label: 'Batalla (mm)', type: 'number' },
+  { name: 'front_track_mm', label: 'Vía delantera (mm)', type: 'number' },
+  { name: 'rear_track_mm', label: 'Vía trasera (mm)', type: 'number' },
+  { name: 'tire_size_standard', label: 'Neumáticos de serie' },
+  { name: 'tire_size_alternate', label: 'Neumáticos alternativos' },
+]
 
 const details: { title: string; fields: FormField[] }[] = [
   { title: 'Papeles', fields: paperFields },
@@ -330,9 +357,13 @@ const applyEngine = (engine: EngineVariant) => {
 const lookupLoading = ref(false)
 const lookupError = ref<string | null>(null)
 const lookupApplied = ref<Partial<Record<DataOriginField, string>> | null>(null)
+const lookupChecks = ref<Record<string, { estado: string; motivo?: string | null; opciones?: string[] }>>({})
+const lookupConfirmed = ref<Record<string, boolean>>({})
+const prefillApplied = ref<Partial<Record<DataOriginField, string>> | null>(null)
 
 const applyLookupData = (data: Record<string, unknown>) => {
-  const { values, applied, extras } = mergeLookupData(form as unknown as Record<string, unknown>, form.data_origin, data)
+  const { campos, ...rest } = data as { campos?: Record<string, { estado: string; motivo?: string | null; opciones?: string[] }> }
+  const { values, applied, extras } = mergeLookupData(form as unknown as Record<string, unknown>, form.data_origin, rest)
   for (const [field, value] of Object.entries(values) as [DataOriginField, string][]) {
     form[field] = value
     form.data_origin[field] = 'matricula'
@@ -341,6 +372,8 @@ const applyLookupData = (data: Record<string, unknown>) => {
     if (!filled(form[field])) form[field] = value
   }
   lookupApplied.value = applied
+  lookupChecks.value = campos && typeof campos === 'object' ? campos : {}
+  lookupConfirmed.value = Object.fromEntries(Object.keys(lookupChecks.value).map((key) => [key, false]))
 }
 
 const runLookup = async () => {
@@ -357,6 +390,29 @@ const runLookup = async () => {
   }
 }
 
+const applyPrefill = (data: Record<string, string>) => {
+  const formRecord = form as unknown as Record<string, string | number | null | undefined>
+  const applied: Partial<Record<DataOriginField, string>> = {}
+
+  for (const [field, value] of Object.entries(data)) {
+    if (!(field in formRecord) || field === 'photo' || value === '') continue
+    const current = text(formRecord[field]).trim()
+    const origin = form.data_origin[field as DataOriginField]
+    if (current !== '' && origin !== 'papeles') continue
+    formRecord[field] = value
+    if ((dataOriginFields as readonly string[]).includes(field)) {
+      form.data_origin[field as DataOriginField] = 'papeles'
+      applied[field as DataOriginField] = value
+    }
+  }
+
+  prefillApplied.value = applied
+}
+
+watch(() => props.prefill, (value) => {
+  if (value) applyPrefill(value)
+})
+
 const trackOrigin = (field: DataOriginField, value: string | number | null | undefined) => {
   if (!filled(value)) {
     delete form.data_origin[field]
@@ -367,6 +423,8 @@ const trackOrigin = (field: DataOriginField, value: string | number | null | und
   if (form.data_origin[field] === 'catalogo' && engineApplied.value?.[field as EngineField] === text(value)) return
   // Lo rellenado por la consulta de matrícula o bastidor conserva su origen.
   if (form.data_origin[field] === 'matricula' && lookupApplied.value?.[field] === text(value)) return
+  // Lo rellenado por la foto de la ficha conserva su origen mientras no se cambie.
+  if (form.data_origin[field] === 'papeles' && prefillApplied.value?.[field] === text(value)) return
   form.data_origin[field] = 'usuario'
 }
 
@@ -434,6 +492,8 @@ const focusErrorStep = () => {
 
 const save = () => {
   if (form.processing) return
+  const confirmed = Object.entries(lookupConfirmed.value).filter(([, value]) => value).map(([key]) => key)
+  form.confirmar = [...new Set([...(props.confirmedFields ?? []), ...confirmed])]
   const options = {
     onError: focusErrorStep,
   }
@@ -498,6 +558,17 @@ const submit = () => {
           {{ lookupLoading ? 'Buscando…' : 'Rellenar datos' }}
         </Button>
         <p v-if="lookupError" class="text-sm text-destructive">{{ lookupError }}</p>
+        <div v-if="Object.keys(lookupChecks).length" class="w-full space-y-2 rounded-lg border border-amber-500 bg-amber-50/60 p-3 text-sm">
+          <p class="font-medium">Revisa estos datos de la consulta:</p>
+          <ul class="list-disc space-y-1 pl-5">
+            <li v-for="(check, key) in lookupChecks" :key="key">
+              {{ check.motivo }}
+              <label v-if="check.estado === 'dudoso'" class="ml-2 inline-flex items-center gap-1">
+                <input v-model="lookupConfirmed[key]" type="checkbox" /> Confirmar
+              </label>
+            </li>
+          </ul>
+        </div>
         <p class="w-full text-xs text-muted-foreground">
           Al pulsar «Rellenar datos», la matrícula o el bastidor se envían a un servicio externo de datos de vehículos.
         </p>
@@ -599,6 +670,22 @@ const submit = () => {
         <div class="flex gap-2">
           <Button type="button" variant="outline" @click="skipStep">Saltar</Button>
           <Button v-if="wizardStep < lastWizardStep" type="button" @click="nextStep">Siguiente</Button>
+        </div>
+      </div>
+    </section>
+
+    <section v-if="!vehicle && prefill" class="space-y-3 rounded-xl border border-border p-3">
+      <p class="text-sm font-semibold">Datos leídos de la ficha (puedes cambiarlos)</p>
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div v-for="field in prefillFields" :key="field.name" class="space-y-2">
+          <Label :for="`prefill-${field.name}`">{{ field.label }}</Label>
+          <Input
+            :id="`prefill-${field.name}`"
+            v-model="form[field.name] as string"
+            :type="field.type ?? 'text'"
+            :step="field.step"
+          />
+          <p v-if="error(field.name)" class="text-sm text-destructive">{{ error(field.name) }}</p>
         </div>
       </div>
     </section>

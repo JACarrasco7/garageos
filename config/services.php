@@ -77,13 +77,36 @@ return [
         'base_url' => env('MISTRAL_BASE_URL', 'https://api.mistral.ai/v1'),
         'max_tokens' => (int) env('MISTRAL_MAX_TOKENS', 512),
         'temperature' => (float) env('MISTRAL_TEMPERATURE', 0.3),
+        'timeout' => (int) env('MISTRAL_TIMEOUT', 30),
     ],
 
     'deepseek' => [
-        'api_key' => DeepSeekKey::resolve(env('DEEPSEEK_API_KEY'), env('DEEPSEEK_KEY_FILE')),
+        'api_key' => env('DOC_FALLBACK_DEEPSEEK') ?: DeepSeekKey::resolve(env('DEEPSEEK_API_KEY'), env('DEEPSEEK_KEY_FILE')),
         'base_url' => env('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
         'model' => env('DEEPSEEK_MODEL', 'deepseek-flash'),
         'timeout' => (int) env('DEEPSEEK_TIMEOUT', 30),
         'daily_limit' => (int) env('DEEPSEEK_DAILY_LIMIT', 20),
+    ],
+
+    'document_ai' => [
+        'openrouter' => [
+            'key' => env('DOC_AI_OPENROUTER_KEY'),
+            'models' => env('DOC_AI_OPENROUTER_MODELS', 'auto'),
+            'max_models' => (int) env('DOC_AI_OPENROUTER_MAX_MODELS', 4),
+            'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        ],
+        'preferred_free_models' => [
+            'google/gemma-4-26b-a4b-it:free',
+            'nvidia/nemotron-3.5-super-vl:free',
+            'google/gemma-4-31b-it:free',
+            'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+        ],
+        'total_budget_seconds' => 45,
+        'attempt_timeout_seconds' => 15,
+        'deepseek_reserve_seconds' => 12,
+        'deepseek_daily_alert' => 20,
+        'admin_email' => env('ADMIN_EMAIL'),
+        'daily_limit_per_user' => (int) env('DOC_AI_DAILY_LIMIT_PER_USER', 20),
+        'daily_limit' => (int) env('DOC_AI_DAILY_LIMIT', 60),
     ],
 ];
