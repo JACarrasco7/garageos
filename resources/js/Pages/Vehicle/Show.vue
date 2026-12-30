@@ -11,6 +11,7 @@ import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
+import VehicleMobileHero from '@/Components/VehicleMobileHero.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
 import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
 import VehicleShareLinks from '@/Components/VehicleShareLinks.vue'
@@ -87,6 +88,7 @@ const props = defineProps<{
   issues: InstanceType<typeof VehicleIssues>['$props']['issues']
   members: InstanceType<typeof VehicleSharePanel>['$props']['members']
   shareLinks: InstanceType<typeof VehicleShareLinks>['$props']['links']
+  maintenanceTotal: number
 }>()
 
 const copied = ref(false)
@@ -112,6 +114,11 @@ const missing = computed(() => [
   props.vehicle.maintenance_entries.some((entry) => !entry.document_id) && { text: 'La factura de los trabajos que no la tienen', action: 'Ver', href: route('maintenance.vehicle.index', props.vehicle.id) },
 ].filter((item) => !!item))
 const hasDates = computed(() => props.alertPanel.rules.some((rule) => rule.is_active && (rule.trigger_date || rule.trigger_km)))
+const oilInterval = computed(() => {
+  const item = props.maintenancePlan.items.find((entry) => entry.type === 'aceite' && entry.has_data && entry.last_km !== null && entry.next_km !== null)
+  return item && item.last_km !== null && item.next_km !== null ? { lastKm: item.last_km, nextKm: item.next_km } : null
+})
+const itvDate = computed(() => props.alertPanel.rules.find((rule) => rule.type === 'itv' && rule.trigger_date)?.trigger_date ?? null)
 
 const saveShare = async (changes: { share_history?: boolean; share_invoices?: boolean }) => {
   if (changes.share_invoices === true && !props.vehicle.share_invoices) {
@@ -221,7 +228,16 @@ const ecoLabelColors: Record<string, string> = {
     </template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <div class="space-y-4">
+      <VehicleMobileHero
+        :vehicle="props.vehicle"
+        :maintenance-total="props.maintenanceTotal"
+        :oil="oilInterval"
+        :itv-date="itvDate"
+        @share="openTab('share')"
+        @alerts="openTab('alerts')"
+      />
+
+      <div class="hidden space-y-4 lg:block">
         <Link
           :href="route('vehicles.photos.index', props.vehicle.id)"
           class="block overflow-hidden rounded-2xl"
@@ -521,19 +537,21 @@ const ecoLabelColors: Record<string, string> = {
             <p v-else class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>
           </PageCard>
 
-          <PageCard title="Compartir">
-            <div class="space-y-3 text-sm">
-              <p class="text-muted-foreground">Enlace para que un comprador vea el historial del coche.</p>
-              <div class="flex items-center gap-3">
-                <img :src="props.qr" alt="Código QR del enlace" class="h-20 w-20 shrink-0 rounded-lg bg-white" />
-                <p class="min-w-0 flex-1 break-all rounded-lg bg-muted p-2 text-xs">{{ props.shareUrl }}</p>
+          <div :class="activeTab === 'share' ? 'hidden lg:block' : ''">
+            <PageCard title="Compartir">
+              <div class="space-y-3 text-sm">
+                <p class="text-muted-foreground">Enlace para que un comprador vea el historial del coche.</p>
+                <div class="flex items-center gap-3">
+                  <img :src="props.qr" alt="Código QR del enlace" class="h-20 w-20 shrink-0 rounded-lg bg-white" />
+                  <p class="min-w-0 flex-1 break-all rounded-lg bg-muted p-2 text-xs">{{ props.shareUrl }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
+                  <Button type="button" size="sm" variant="outline" @click="openTab('share')">Más opciones</Button>
+                </div>
               </div>
-              <div class="flex flex-wrap gap-2">
-                <Button type="button" size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
-                <Button type="button" size="sm" variant="outline" @click="openTab('share')">Más opciones</Button>
-              </div>
-            </div>
-          </PageCard>
+            </PageCard>
+          </div>
         </aside>
       </div>
 

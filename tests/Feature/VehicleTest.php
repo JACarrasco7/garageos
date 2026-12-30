@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Events\VehicleRegistered;
 use App\Modules\Vehicle\Models\Vehicle;
 
@@ -66,6 +67,28 @@ it('muestra detalles del vehículo', function () {
         ->assertInertia(fn ($page) => $page
             ->component('Vehicle/Show')
             ->where('vehicle.id', $vehicle->id)
+        );
+});
+
+it('pasa el total de trabajos para el enlace «Ver los N trabajos» de la ficha móvil', function () {
+    $vehicle = Vehicle::factory()->create(['garage_id' => $this->garage->id]);
+    foreach (range(1, 4) as $i) {
+        MaintenanceEntry::create([
+            'vehicle_id' => $vehicle->id,
+            'type' => 'aceite',
+            'title' => "Trabajo {$i}",
+            'km_at_service' => 50000 + $i * 1000,
+            'service_date' => "2026-0{$i}-01",
+        ]);
+    }
+
+    actingAs($this->user, 'web')
+        ->get(route('vehicles.show', $vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vehicle/Show')
+            ->where('maintenanceTotal', 4)
+            ->has('vehicle.maintenance_entries', 4)
         );
 });
 

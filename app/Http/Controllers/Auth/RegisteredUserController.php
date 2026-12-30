@@ -8,13 +8,18 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class RegisteredUserController extends Controller
 {
+    private const DEFAULT_ROLE = 'user';
+
     /**
      * Display the registration view.
      */
@@ -32,17 +37,30 @@ class RegisteredUserController extends Controller
     {
         $validated = $request->validated();
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'gdpr_consent' => true,
-            'gdpr_consent_at' => now(),
-        ]);
+        $user = DB::transaction(function () use ($validated) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'gdpr_consent' => true,
+                'gdpr_consent_at' => now(),
+            ]);
 
-        $user->assignRole('user');
+            $user->assignRole(self::DEFAULT_ROLE);
 
-        event(new Registered($user));
+            return $user;
+        });
+
+        try {
+            event(new Registered($user));
+        } catch (Throwable $e) {
+            // La cuenta ya existe: se puede pedir otro correo de verificación desde la app.
+            Log::error('No se pudo enviar el correo de verificación al registrarse', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'exception' => $e->getMessage(),
+            ]);
+        }
 
         Auth::login($user);
 

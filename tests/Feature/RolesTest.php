@@ -1,11 +1,26 @@
 <?php
 
 use App\Models\User;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
     $this->artisan('db:seed', ['--class' => 'RoleSeeder']);
     $this->artisan('db:seed', ['--class' => 'SuperAdminSeeder']);
+});
+
+test('la migración de datos crea roles y permisos y se puede repetir', function () {
+    Role::query()->delete();
+    Permission::query()->delete();
+
+    $migration = require database_path('migrations/2026_12_30_000002_seed_roles_and_permissions.php');
+    $migration->up();
+    $migration->up();
+
+    expect(Role::orderBy('name')->pluck('name')->all())->toBe(['admin', 'importer', 'user', 'workshop'])
+        ->and(Permission::count())->toBe(7)
+        ->and(Role::findByName('user')->hasPermissionTo('user.manage_profile'))->toBeTrue()
+        ->and(Role::findByName('admin')->hasPermissionTo('admin.manage_roles'))->toBeTrue();
 });
 
 test('usuario registrado tiene rol user', function () {

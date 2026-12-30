@@ -5,7 +5,6 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Spatie\Permission\Models\Role;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -18,13 +17,8 @@ abstract class TestCase extends BaseTestCase
         // Los tests no dependen de que la web este compilada (copias limpias, CI).
         $this->withoutVite();
 
-        // Run permission migrations
+        // Las migraciones ya crean los roles y permisos base, sin sembrar.
         $this->artisan('migrate')->run();
-
-        // Create roles
-        Role::create(['name' => 'admin', 'guard_name' => 'web']);
-        Role::create(['name' => 'importer', 'guard_name' => 'web']);
-        Role::create(['name' => 'user', 'guard_name' => 'web']);
     }
 
     protected function createUserWithRole(string $role = 'user'): User

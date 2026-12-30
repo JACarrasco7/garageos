@@ -89,9 +89,11 @@ class VehicleController extends Controller
 
         $transfer = $vehicle->transfers()->pending()->latest()->first();
         $timeline = KmTimeline::for($vehicle);
+        $vehicle->loadCount('maintenanceEntries');
 
         return Inertia::render('Vehicle/Show', [
             'vehicle' => $vehicle,
+            'maintenanceTotal' => $vehicle->maintenance_entries_count,
             'cover' => $vehicle->coverUrl(),
             'modelPageUrl' => VehicleModelPage::url($vehicle->brand, $vehicle->model),
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
