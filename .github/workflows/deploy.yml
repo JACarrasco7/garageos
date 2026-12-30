@@ -1,20 +1,47 @@
-name: Deploy to Render
+name: CI (manual)
+
+# El despliegue real lo hace Laravel Forge al subir a la rama master
+# (https://garaje-os.on-forge.com). Este workflow es solo una comprobación
+# manual (Actions > CI (manual) > Run workflow): no despliega nada.
 
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: garageos_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: garageos_test
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
-          extensions: mbstring, pdo_mysql, zip
+          php-version: '8.4'
+          extensions: mbstring, pdo_pgsql, pgsql, zip
 
       - name: Install Composer
         run: composer install --prefer-dist --no-interaction --optimize-autoloader
@@ -30,32 +57,3 @@ jobs:
 
       - name: Security Audit
         run: composer audit --no-interaction
-
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, pdo_mysql, zip
-
-      - name: Install Composer
-        run: composer install --no-dev --optimize-autoloader
-
-      - name: Cache config
-        run: |
-          php artisan config:cache
-          php artisan route:cache
-          php artisan view:cache
-
-      - name: Trigger Render Deploy
-        run: |
-          curl -X POST https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys \
-            -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d '{}'
-        if: env.RENDER_API_KEY != ''

@@ -1,3 +1,9 @@
+> ⚠️ **ANTIGUO / OBSOLETO (30/12/2026).** Este documento describe el antiguo
+> sistema de cristal (glassmorphism) y la paleta verde/naranja. Ya no se usa:
+> el CSS actual tiene fondos lisos y azul de marca `#1F4FBF`. Consulta
+> `docs/DESIGN-SYSTEM.md`, que es la fuente de verdad. Se conserva solo como
+> histórico.
+
 # Sistema Glass Heritage Motorsport
 
 Guía para implementar el sistema de glassmorphism en otro proyecto.
