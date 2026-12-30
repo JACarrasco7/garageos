@@ -38,6 +38,12 @@ móvil con Capacitor.
 - El PC no tiene la extensión `sodium`; `composer.json` la declara como
   presente en `config.platform` para que `composer install` funcione sin
   `--ignore-platform-reqs`. La app usa RSA/OpenSSL con Firebase, no EdDSA.
+- `zod` 3.25.76: aviso alto (GHSA-mrhx-c7xc-m3w5) sin corrección en la rama
+  3.x; el arreglo exige `zod` 4 y `@vee-validate/zod` 4.15.1 solo admite
+  `zod ^3.24.0`. Se deja pendiente de un salto mayor planificado.
+- `i18next` 23.16.8: aviso moderado (GHSA-6jcc-5g8w-32mx) que solo se
+  corrige con `i18next` 27 (salto mayor). Se mantiene; `vue-i18n` sí se ha
+  actualizado a 11.7.3 para cerrar sus avisos altos.
 
 ## Documentación relacionada
 
