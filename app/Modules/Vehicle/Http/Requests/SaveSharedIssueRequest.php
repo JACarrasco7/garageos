@@ -9,6 +9,6 @@ class SaveSharedIssueRequest extends SaveIssueRequest
 {
     public function authorize(): bool
     {
-        return VehicleSharing::isMember($this->route('vehicle'), $this->user());
+        return (bool) VehicleSharing::accessFor($this->route('vehicle'), $this->user())?->can('add_issues');
     }
 }

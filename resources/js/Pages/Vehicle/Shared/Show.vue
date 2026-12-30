@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { AlertTriangle, ArrowLeft, LogOut, Wrench } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
+import JobPhotos from '@/Components/JobPhotos.vue'
 import KmChart from '@/Components/KmChart.vue'
 import PageCard from '@/Components/PageCard.vue'
 import PlateBadge from '@/Components/PlateBadge.vue'
@@ -12,7 +13,7 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
-import { formatDate, formatKm, today } from '@/lib/format'
+import { euros, formatDate, formatKm, today } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { useConfirm } from '@/Composables/useConfirm'
 
@@ -23,6 +24,9 @@ interface Entry {
   description: string | null
   service_date: string
   km_at_service: number
+  cost?: string | null
+  invoice_url?: string | null
+  photos?: string[]
 }
 
 interface Issue {
@@ -41,17 +45,22 @@ const props = defineProps<{
     plate: string
     year: number
     fuel_type: string
-    current_km: number
+    current_km?: number
+    vin?: string | null
     parts: InstanceType<typeof VehicleParts>['$props']['parts']
     owner: string | null
   }
-  entries: Entry[]
-  issues: Issue[]
-  alerts: { id: number; stage: 'proxima' | 'vencida'; message: string }[]
-  kmTimeline: {
+  entries?: Entry[]
+  issues?: Issue[]
+  alerts?: { id: number; stage: 'proxima' | 'vencida'; message: string }[]
+  kmTimeline?: {
     readings: { date: string; km: number; consistent: boolean }[]
     consistent: boolean
   }
+  photos?: { id: number; url: string; caption: string | null; category: string }[]
+  documents?: { id: number; type: string; title: string | null; document_date: string | null; expiry_date: string | null; url: string; amount?: string | null }[]
+  expenses?: { id: number; category: string; amount: string; spent_at: string; km: number | null; litres: string | null }[]
+  can?: { add_maintenance: boolean; update_km: boolean; add_issues: boolean }
 }>()
 
 const keep = { preserveScroll: true, preserveState: true }
@@ -61,7 +70,7 @@ const maintenanceForm = useForm({
   type: 'aceite',
   title: '',
   description: '',
-  km_at_service: props.vehicle.current_km as string | number,
+  km_at_service: (props.vehicle.current_km ?? 0) as string | number,
   service_date: today(),
   cost: '',
 })
@@ -69,10 +78,11 @@ const issueForm = useForm({
   title: '',
   description: '',
   reported_date: today(),
-  km: props.vehicle.current_km as string | number,
+  km: (props.vehicle.current_km ?? 0) as string | number,
 })
 
-const newestReadings = computed(() => [...props.kmTimeline.readings].reverse())
+const newestReadings = computed(() => [...(props.kmTimeline?.readings ?? [])].reverse())
+const photos = computed(() => props.photos ?? [])
 const showMaintenanceForm = ref(false)
 const showIssueForm = ref(false)
 
@@ -127,8 +137,9 @@ const leave = async () => {
           <p class="flex flex-wrap items-center gap-3 text-base">
             <PlateBadge :plate="props.vehicle.plate" />
             <span>{{ props.vehicle.year }}</span>
-            <span class="tabular-nums text-muted-foreground">{{ formatKm(props.vehicle.current_km) }}</span>
+            <span v-if="props.vehicle.current_km !== undefined" class="tabular-nums text-muted-foreground">{{ formatKm(props.vehicle.current_km) }}</span>
           </p>
+          <p v-if="props.vehicle.vin" class="text-sm text-muted-foreground">Bastidor: {{ props.vehicle.vin }}</p>
           <p v-if="props.vehicle.owner" class="text-sm text-muted-foreground">Compartido por {{ props.vehicle.owner }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -141,8 +152,8 @@ const leave = async () => {
         </div>
       </div>
 
-      <ul v-if="props.alerts.length" class="divide-y divide-border rounded-xl border border-border bg-card">
-        <li v-for="alert in props.alerts" :key="alert.id" class="flex items-center gap-3 px-4 py-3 text-sm font-medium">
+      <ul v-if="props.alerts?.length" class="divide-y divide-border rounded-xl border border-border bg-card">
+        <li v-for="alert in props.alerts ?? []" :key="alert.id" class="flex items-center gap-3 px-4 py-3 text-sm font-medium">
           <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="alert.stage === 'vencida' ? 'bg-destructive' : 'bg-warning'" />
           {{ alert.message }}
         </li>
@@ -150,8 +161,16 @@ const leave = async () => {
 
       <VehicleParts :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" read-only />
 
-      <PageCard title="Kilómetros">
-        <form class="flex flex-wrap items-end gap-3" @submit.prevent="saveKm">
+      <PageCard v-if="photos.length" title="Fotos del coche">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <a v-for="photo in photos" :key="photo.id" :href="photo.url" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg">
+            <img :src="photo.url" :alt="photo.caption || 'Foto del coche'" loading="lazy" class="h-32 w-full object-cover" />
+          </a>
+        </div>
+      </PageCard>
+
+      <PageCard v-if="props.kmTimeline" title="Kilómetros">
+        <form v-if="props.can?.update_km" class="flex flex-wrap items-end gap-3" @submit.prevent="saveKm">
           <div class="min-w-36 flex-1 space-y-1">
             <Label for="shared-km">Kilómetros</Label>
             <Input id="shared-km" v-model="kmForm.km" type="number" inputmode="numeric" min="1" required />
@@ -167,8 +186,8 @@ const leave = async () => {
         </p>
 
         <div class="mt-5 space-y-4">
-          <KmChart :readings="props.kmTimeline.readings" />
-          <p v-if="!props.kmTimeline.readings.length" class="text-sm text-muted-foreground">Todavía no hay lecturas de kilómetros.</p>
+          <KmChart :readings="props.kmTimeline?.readings ?? []" />
+          <p v-if="!(props.kmTimeline?.readings?.length)" class="text-sm text-muted-foreground">Todavía no hay lecturas de kilómetros.</p>
           <ul v-else class="divide-y divide-border">
             <li v-for="(reading, index) in newestReadings" :key="index" class="flex items-center justify-between gap-3 py-2 text-sm">
               <span class="font-medium tabular-nums">{{ formatKm(reading.km) }}</span>
@@ -178,17 +197,17 @@ const leave = async () => {
         </div>
       </PageCard>
 
-      <PageCard title="Últimos mantenimientos">
+      <PageCard v-if="props.entries !== undefined" title="Últimos mantenimientos">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p class="max-w-prose text-sm text-muted-foreground">
-            Lo que le han hecho al coche. Sin costes ni facturas: eso lo guarda su dueño.
+            Lo que le han hecho al coche.
           </p>
-          <Button type="button" size="sm" @click="showMaintenanceForm = !showMaintenanceForm">
+          <Button v-if="props.can?.add_maintenance" type="button" size="sm" @click="showMaintenanceForm = !showMaintenanceForm">
             <Wrench v-if="!showMaintenanceForm" class="h-4 w-4" /> {{ showMaintenanceForm ? 'Cancelar' : 'Apuntar un mantenimiento' }}
           </Button>
         </div>
 
-        <form v-if="showMaintenanceForm" class="mb-6 space-y-4 rounded-xl border border-border p-4" @submit.prevent="saveMaintenance">
+        <form v-if="showMaintenanceForm && props.can?.add_maintenance" class="mb-6 space-y-4 rounded-xl border border-border p-4" @submit.prevent="saveMaintenance">
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
               <Label for="shared-maintenance-type">Tipo</Label>
@@ -235,27 +254,38 @@ const leave = async () => {
           </div>
         </form>
 
-        <p v-if="!props.entries.length" class="text-sm text-muted-foreground">Todavía no hay mantenimientos apuntados.</p>
+        <p v-if="!(props.entries?.length)" class="text-sm text-muted-foreground">Todavía no hay mantenimientos apuntados.</p>
         <ul v-else class="divide-y divide-border">
-          <li v-for="entry in props.entries" :key="entry.id" class="py-3 text-sm first:pt-0 last:pb-0">
+          <li v-for="entry in props.entries ?? []" :key="entry.id" class="py-3 text-sm first:pt-0 last:pb-0">
             <p class="text-base font-medium">{{ entry.title }}</p>
             <p class="text-muted-foreground">
               {{ maintenanceTypes[entry.type] ?? entry.type }} · {{ formatDate(entry.service_date) }} · {{ formatKm(entry.km_at_service) }}
             </p>
+            <p v-if="entry.cost !== undefined && entry.cost !== null" class="text-muted-foreground">{{ euros(entry.cost) }}</p>
             <p v-if="entry.description" class="mt-1 text-muted-foreground">{{ entry.description }}</p>
+            <JobPhotos v-if="entry.photos?.length" :urls="entry.photos" :title="entry.title" />
+            <a
+              v-if="entry.invoice_url"
+              :href="entry.invoice_url"
+              target="_blank"
+              rel="noopener"
+              class="mt-1 inline-flex items-center gap-1 text-sm text-primary underline"
+            >
+              Ver factura
+            </a>
           </li>
         </ul>
       </PageCard>
 
-      <PageCard title="Averías abiertas">
+      <PageCard v-if="props.issues !== undefined" title="Averías abiertas">
         <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p class="max-w-prose text-sm text-muted-foreground">Fallos que tiene el coche ahora mismo.</p>
-          <Button type="button" size="sm" @click="showIssueForm = !showIssueForm">
+          <Button v-if="props.can?.add_issues" type="button" size="sm" @click="showIssueForm = !showIssueForm">
             <AlertTriangle v-if="!showIssueForm" class="h-4 w-4" /> {{ showIssueForm ? 'Cancelar' : 'Apuntar una avería' }}
           </Button>
         </div>
 
-        <form v-if="showIssueForm" class="mb-6 space-y-4 rounded-xl border border-border p-4" @submit.prevent="saveIssue">
+        <form v-if="showIssueForm && props.can?.add_issues" class="mb-6 space-y-4 rounded-xl border border-border p-4" @submit.prevent="saveIssue">
           <div class="space-y-2">
             <Label for="shared-issue-title">Qué le pasa</Label>
             <Input id="shared-issue-title" v-model="issueForm.title" maxlength="150" required />
@@ -286,15 +316,38 @@ const leave = async () => {
           </div>
         </form>
 
-        <p v-if="!props.issues.length" class="text-sm text-muted-foreground">No hay averías abiertas.</p>
+        <p v-if="!(props.issues?.length)" class="text-sm text-muted-foreground">No hay averías abiertas.</p>
         <ul v-else class="divide-y divide-border">
-          <li v-for="issue in props.issues" :key="issue.id" class="py-3 text-sm first:pt-0 last:pb-0">
+          <li v-for="issue in props.issues ?? []" :key="issue.id" class="py-3 text-sm first:pt-0 last:pb-0">
             <p class="flex flex-wrap items-center gap-2 font-medium">
               {{ issue.title }}
               <Badge variant="destructive">Abierta</Badge>
             </p>
             <p class="text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
             <p v-if="issue.description" class="mt-1 text-muted-foreground">{{ issue.description }}</p>
+          </li>
+        </ul>
+      </PageCard>
+
+      <PageCard v-if="props.documents !== undefined" title="Documentos">
+        <p v-if="!props.documents?.length" class="text-sm text-muted-foreground">No hay documentos para enseñar.</p>
+        <ul v-else class="divide-y divide-border">
+          <li v-for="document in props.documents ?? []" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+            <span>
+              {{ document.title || document.type }}
+              <span v-if="document.document_date" class="text-muted-foreground"> · {{ formatDate(document.document_date) }}</span>
+            </span>
+            <a :href="document.url" target="_blank" rel="noopener" class="text-primary underline">Abrir</a>
+          </li>
+        </ul>
+      </PageCard>
+
+      <PageCard v-if="props.expenses !== undefined" title="Gastos">
+        <p v-if="!props.expenses?.length" class="text-sm text-muted-foreground">Todavía no hay gastos apuntados.</p>
+        <ul v-else class="divide-y divide-border">
+          <li v-for="expense in props.expenses ?? []" :key="expense.id" class="flex items-center justify-between gap-3 py-2 text-sm">
+            <span>{{ expense.category }} <span class="text-muted-foreground"> · {{ formatDate(expense.spent_at) }}</span></span>
+            <span class="font-medium tabular-nums">{{ euros(expense.amount) }}</span>
           </li>
         </ul>
       </PageCard>

@@ -3,19 +3,27 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Documents\Actions\ShowDocumentFileAction;
+use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Actions\SaveIssueAction;
 use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
+use App\Modules\Maintenance\Actions\ShowInvoiceAction;
+use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Actions\UpdateKmAction;
 use App\Modules\Vehicle\Http\Requests\SaveSharedIssueRequest;
 use App\Modules\Vehicle\Http\Requests\SaveSharedMaintenanceRequest;
 use App\Modules\Vehicle\Http\Requests\StoreSharedKmRequest;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\VehicleSharing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Ficha limitada del coche para quien lo comparte y sus tres acciones permitidas.
@@ -24,9 +32,9 @@ class SharedVehicleController extends Controller
 {
     public function show(Request $request, Vehicle $vehicle): Response
     {
-        $this->ensureMember($request, $vehicle);
+        $access = $this->access($request, $vehicle);
 
-        return Inertia::render('Vehicle/Shared/Show', VehicleSharing::guestVehicle($vehicle));
+        return Inertia::render('Vehicle/Shared/Show', VehicleSharing::guestVehicle($vehicle, $access));
     }
 
     public function storeKm(StoreSharedKmRequest $request, Vehicle $vehicle, UpdateKmAction $action): RedirectResponse
@@ -58,7 +66,7 @@ class SharedVehicleController extends Controller
 
     public function leave(Request $request, Vehicle $vehicle): RedirectResponse
     {
-        $this->ensureMember($request, $vehicle);
+        $this->access($request, $vehicle);
 
         $vehicle->members()
             ->accepted()
@@ -68,8 +76,53 @@ class SharedVehicleController extends Controller
         return redirect()->route('vehicles.index')->with('success', 'Ya no compartes este coche.');
     }
 
-    private function ensureMember(Request $request, Vehicle $vehicle): void
+    public function invoice(Request $request, Vehicle $vehicle, MaintenanceEntry $entry, ShowInvoiceAction $action): SymfonyResponse
     {
-        abort_unless(VehicleSharing::isMember($vehicle, $request->user()), 403);
+        $access = $this->access($request, $vehicle);
+        abort_unless($access->can('invoices'), 403);
+        abort_unless($entry->vehicle_id === $vehicle->id, 404);
+
+        return $action->execute($entry);
+    }
+
+    public function document(Request $request, Vehicle $vehicle, Document $document, ShowDocumentFileAction $action): SymfonyResponse
+    {
+        $access = $this->access($request, $vehicle);
+        abort_unless($document->vehicle_id === $vehicle->id, 404);
+
+        $allowed = $document->type === 'factura'
+            ? $access->can('invoices')
+            : $access->can('documents');
+
+        abort_unless($allowed, 403);
+
+        return $action->execute($document);
+    }
+
+    public function jobPhoto(Request $request, Vehicle $vehicle, MaintenancePhoto $photo): SymfonyResponse
+    {
+        $access = $this->access($request, $vehicle);
+        abort_unless($access->can('photos') && $access->can('history'), 403);
+        abort_unless($photo->entry()->where('vehicle_id', $vehicle->id)->exists(), 404);
+
+        return $photo->response();
+    }
+
+    public function photo(Request $request, Vehicle $vehicle, VehiclePhoto $photo): SymfonyResponse
+    {
+        $access = $this->access($request, $vehicle);
+        abort_unless($access->can('photos'), 403);
+        abort_unless($photo->vehicle_id === $vehicle->id, 404);
+
+        return $photo->response();
+    }
+
+    private function access(Request $request, Vehicle $vehicle): ShareAccess
+    {
+        $access = VehicleSharing::accessFor($vehicle, $request->user());
+
+        abort_unless($access !== null, 403);
+
+        return $access;
     }
 }

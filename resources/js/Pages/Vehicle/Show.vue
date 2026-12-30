@@ -13,6 +13,7 @@ import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
 import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
+import VehicleShareLinks from '@/Components/VehicleShareLinks.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -92,6 +93,7 @@ const props = defineProps<{
   transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
   issues: InstanceType<typeof VehicleIssues>['$props']['issues']
   members: InstanceType<typeof VehicleSharePanel>['$props']['members']
+  shareLinks: InstanceType<typeof VehicleShareLinks>['$props']['links']
 }>()
 
 const copied = ref(false)
@@ -118,7 +120,17 @@ const missing = computed(() => [
 ].filter((item) => !!item))
 const hasDates = computed(() => props.alertPanel.rules.some((rule) => rule.is_active && (rule.trigger_date || rule.trigger_km)))
 
-const saveShare = (changes: { share_history?: boolean; share_invoices?: boolean }) => {
+const saveShare = async (changes: { share_history?: boolean; share_invoices?: boolean }) => {
+  if (changes.share_invoices === true && !props.vehicle.share_invoices) {
+    const confirmed = await confirm({
+      title: 'Facturas en el enlace público',
+      message: 'Las facturas pueden llevar tu DNI, tu dirección y la matrícula. ¿Seguro que quieres que cualquiera con el enlace pueda abrirlas?',
+      confirmLabel: 'Sí, mostrarlas',
+      destructive: true,
+    })
+    if (!confirmed) return
+  }
+
   router.put(
     route('vehicles.share.update', props.vehicle.id),
     {
@@ -527,6 +539,10 @@ const ecoLabelColors: Record<string, string> = {
             El informe en PDF lleva siempre el historial y los km, aunque el enlace los oculte.
           </p>
         </div>
+      </PageCard>
+
+      <PageCard v-show="activeTab === 'share'" title="Enlaces para enseñar el coche">
+        <VehicleShareLinks :vehicle-id="props.vehicle.id" :links="props.shareLinks" />
       </PageCard>
 
       <PageCard v-show="activeTab === 'share'" class="members-tab" title="Compartir con alguien de casa">

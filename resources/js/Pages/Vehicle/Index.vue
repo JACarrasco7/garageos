@@ -26,7 +26,7 @@ defineProps<{
     model: string
     plate: string
     year: number
-    current_km: number
+    current_km?: number
     owner: string | null
   }[]
 }>()
@@ -91,7 +91,7 @@ defineProps<{
             <span class="min-w-0 text-sm text-muted-foreground">
               <span class="block truncate text-lg font-semibold text-foreground">{{ vehicle.brand }} {{ vehicle.model }}</span>
               <span class="mt-1 flex flex-wrap items-center gap-2"><PlateBadge :plate="vehicle.plate" /> {{ vehicle.year }}</span>
-              <span class="block">{{ formatKm(vehicle.current_km) }}</span>
+              <span v-if="vehicle.current_km !== undefined" class="block">{{ formatKm(vehicle.current_km) }}</span>
               <span v-if="vehicle.owner" class="block">De {{ vehicle.owner }}</span>
             </span>
           </Link>

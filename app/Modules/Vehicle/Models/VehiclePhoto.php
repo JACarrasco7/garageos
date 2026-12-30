@@ -5,6 +5,8 @@ namespace App\Modules\Vehicle\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 
 class VehiclePhoto extends Model
 {
@@ -98,5 +100,20 @@ class VehiclePhoto extends Model
     public function isPrivate(): bool
     {
         return in_array($this->category, self::PRIVATE_CATEGORIES, true);
+    }
+
+    public function response(): Response
+    {
+        if ($this->isExternal()) {
+            return redirect()->away($this->file_path);
+        }
+
+        abort_unless(Storage::disk('public')->exists($this->file_path), 404);
+
+        return Storage::disk('public')->response($this->file_path, basename($this->file_path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Robots-Tag' => 'noindex',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

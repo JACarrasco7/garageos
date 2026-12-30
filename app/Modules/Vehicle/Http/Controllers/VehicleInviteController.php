@@ -39,7 +39,7 @@ class VehicleInviteController extends Controller
                 $member = $action->execute($member, $request->user());
 
                 return redirect()->route('shared.vehicles.show', $member->vehicle_id)
-                    ->with('success', 'Ya puedes ver y apuntar cosas de este coche.');
+                    ->with('success', 'Ya puedes entrar en este coche.');
             } catch (ValidationException $e) {
                 $message = $e->validator->errors()->first();
             }

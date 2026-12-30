@@ -45,7 +45,7 @@ beforeEach(function () {
         ...$overrides,
     ]);
 
-    $this->shareWith = function (User $user) {
+    $this->shareWith = function (User $user, array $permissions = []) {
         $invite = VehicleMember::create([
             'vehicle_id' => $this->vehicle->id,
             'user_id' => $user->id,
@@ -53,6 +53,14 @@ beforeEach(function () {
             'token' => Str::random(64),
             'expires_at' => now()->addDays(VehicleMember::DAYS_VALID),
             'accepted_at' => now(),
+            'can_view_history' => true,
+            'can_view_issues' => true,
+            'can_view_alerts' => true,
+            'can_view_km' => true,
+            'can_add_maintenance' => true,
+            'can_update_km' => true,
+            'can_add_issues' => true,
+            ...$permissions,
         ]);
 
         return $invite;
@@ -106,9 +114,10 @@ test('el dueño crea un enlace de 7 días y un solo uso, y el invitado lo acepta
         ->assertInertia(fn ($page) => $page
             ->where('vehicle.brand', 'Seat')
             ->where('vehicle.model', 'León')
-            ->where('vehicle.plate', '1234ABC')
+            ->where('vehicle.plate', '****ABC')
             ->where('vehicle.current_km', 50000)
-            ->where('vehicle.owner', 'Ana'));
+            ->where('vehicle.owner', 'Ana')
+            ->missing('vehicle.vin'));
 
     actingAs($this->guest)->get(route('vehicles.index'))
         ->assertInertia(fn ($page) => $page
@@ -254,7 +263,7 @@ test('la ficha compartida enseña solo lo permitido y sin costes, facturas ni av
         ->assertInertia(fn ($page) => $page
             ->where('vehicle.brand', 'Seat')
             ->where('vehicle.model', 'León')
-            ->where('vehicle.plate', '1234ABC')
+            ->where('vehicle.plate', '****ABC')
             ->where('vehicle.current_km', 50000)
             ->where('vehicle.parts.oil_spec', '5W-30')
             ->where('vehicle.parts.tire_front', '205/55 R16')
