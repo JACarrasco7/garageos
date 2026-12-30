@@ -170,7 +170,7 @@ function makeShareLink(Vehicle $vehicle, array $permissions, string $name = 'Par
 }
 
 test('la migracion de permisos conserva las acciones de los miembros que ya compartian el coche', function () {
-    $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+    $this->artisan('migrate:rollback', ['--step' => 2])->assertSuccessful();
 
     $id = DB::table('vehicle_members')->insertGetId([
         'vehicle_id' => $this->vehicle->id,
