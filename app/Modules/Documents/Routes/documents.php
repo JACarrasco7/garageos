@@ -2,12 +2,16 @@
 
 use App\Modules\Documents\Http\Controllers\CameraCaptureController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
+use App\Modules\Documents\Http\Controllers\DocumentReaderController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::get('/vehicles/{vehicle}/documents', [DocumentController::class, 'indexForVehicle'])->name('documents.vehicle.index');
     Route::get('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'create'])->name('documents.create');
+    Route::get('/vehicles/{vehicle}/documents/leer', [DocumentReaderController::class, 'create'])->name('documents.read.create');
+    Route::post('/vehicles/{vehicle}/documents/leer', [DocumentReaderController::class, 'analyze'])->name('documents.read.analyze')->middleware('throttle:10,1');
+    Route::post('/vehicles/{vehicle}/documents/revisado', [DocumentReaderController::class, 'store'])->name('documents.read.store');
     Route::post('/vehicles/{vehicle}/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');

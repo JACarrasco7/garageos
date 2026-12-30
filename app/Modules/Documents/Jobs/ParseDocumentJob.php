@@ -26,6 +26,12 @@ class ParseDocumentJob implements ShouldQueue
             return;
         }
 
+        if (($this->document->parsed_data['origen'] ?? null) === 'ia') {
+            event(new DocumentProcessed($this->document));
+
+            return;
+        }
+
         $path = $disk->path($this->document->file_path);
 
         // OCR básico con Tesseract (si está disponible)

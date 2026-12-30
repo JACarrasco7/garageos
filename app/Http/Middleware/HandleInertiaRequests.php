@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,7 +42,9 @@ class HandleInertiaRequests extends Middleware
             ],
             'assistant' => filled(config('services.mistral.api_key')),
             'invoiceReader' => filled(config('services.deepseek.api_key')),
+            'documentReader' => fn () => app(DocumentReaderInterface::class)->available(),
             'aiInvoiceConsentAt' => fn () => $request->user()?->ai_invoice_consent_at?->toIso8601String(),
+            'aiDocumentConsentAt' => fn () => $request->user()?->ai_document_consent_at?->toIso8601String(),
             'unreadAlerts' => fn () => $request->user()?->notifications()->whereNull('read_at')->count() ?? 0,
         ];
     }

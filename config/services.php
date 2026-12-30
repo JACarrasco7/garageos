@@ -86,4 +86,19 @@ return [
         'timeout' => (int) env('DEEPSEEK_TIMEOUT', 30),
         'daily_limit' => (int) env('DEEPSEEK_DAILY_LIMIT', 20),
     ],
+
+    'doc_ai' => [
+        'base_url' => env('DOC_AI_BASE_URL', 'https://api.deepseek.com'),
+        'api_key' => env('DOC_AI_KEY'),
+        'model' => env('DOC_AI_MODEL', 'deepseek-flash'),
+        'timeout' => (int) env('DOC_AI_TIMEOUT', 45),
+        'max_tokens' => (int) env('DOC_AI_MAX_TOKENS', 2048),
+        'daily_limit_per_user' => (int) env('DOC_AI_DAILY_LIMIT_PER_USER', 20),
+        'daily_limit' => (int) env('DOC_AI_DAILY_LIMIT', 60),
+        'fallback' => [
+            'base_url' => env('DOC_AI_FALLBACK_BASE_URL'),
+            'api_key' => env('DOC_AI_FALLBACK_KEY'),
+            'model' => env('DOC_AI_FALLBACK_MODEL'),
+        ],
+    ],
 ];

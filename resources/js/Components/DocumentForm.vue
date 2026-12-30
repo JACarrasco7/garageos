@@ -8,7 +8,7 @@ import { Label } from '@/Components/ui/label'
 
 const props = defineProps<{ vehicleId: number }>()
 
-const types = { factura: 'Factura', itv: 'ITV', seguro: 'Seguro', impuesto: 'Impuesto', otro: 'Otro' }
+const types = { ficha: 'Ficha técnica', factura: 'Factura', itv: 'ITV', seguro: 'Seguro', impuesto: 'Impuesto', otro: 'Otro' }
 
 const form = useForm({
   type: 'factura',
@@ -51,7 +51,7 @@ const submit = () => form.post(route(`documents.store`, props.vehicleId))
         </div>
         <FileSourcePicker
           id="file"
-          accept="application/pdf,image/jpeg,image/png,image/webp"
+          accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif"
           class="justify-center"
           @select="pick"
         />

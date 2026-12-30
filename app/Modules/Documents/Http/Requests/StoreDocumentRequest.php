@@ -24,9 +24,9 @@ class StoreDocumentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required', 'string', 'in:factura,itv,seguro,impuesto,otro'],
+            'type' => ['required', 'string', 'in:ficha,factura,itv,seguro,impuesto,otro'],
             'title' => ['nullable', 'string', 'max:150'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,heic,heif', 'max:10240'],
             'km_at_time' => ['nullable', 'integer', 'min:0'],
             'document_date' => ['nullable', 'date'],
             'expiry_date' => ['nullable', 'date', Rule::when($this->filled('document_date'), 'after_or_equal:document_date')],

@@ -7,6 +7,7 @@ use App\Modules\Documents\Actions\ShowDocumentFileAction;
 use App\Modules\Documents\Actions\UploadDocumentAction;
 use App\Modules\Documents\Http\Requests\StoreDocumentRequest;
 use App\Modules\Documents\Models\Document;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class DocumentController extends Controller
             'vehicle' => $vehicles->first(),
             'vehicles' => $vehicles,
             'documents' => $documents,
+            'documentReaderAvailable' => app(DocumentReaderInterface::class)->available(),
         ]);
     }
 
@@ -51,6 +53,7 @@ class DocumentController extends Controller
             'vehicle' => $vehicle,
             'vehicles' => collect([$vehicle]),
             'documents' => $documents,
+            'documentReaderAvailable' => app(DocumentReaderInterface::class)->available(),
         ]);
     }
 
@@ -58,7 +61,10 @@ class DocumentController extends Controller
     {
         $this->authorize('update', $vehicle->garage);
 
-        return Inertia::render('Documents/Upload', ['vehicle' => $vehicle]);
+        return Inertia::render('Documents/Upload', [
+            'vehicle' => $vehicle,
+            'documentReaderAvailable' => app(DocumentReaderInterface::class)->available(),
+        ]);
     }
 
     public function store(StoreDocumentRequest $request, Vehicle $vehicle, UploadDocumentAction $action): RedirectResponse

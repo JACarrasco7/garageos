@@ -5,6 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 defineProps<{
   controller: { name: string | null; email: string | null }
   invoiceReader: boolean
+  documentReader: boolean
   googleReviews: boolean
   assistant: boolean
   vehicleLookup: boolean
@@ -54,6 +55,11 @@ defineProps<{
           <li v-if="invoiceReader">
             Si aceptas el permiso y pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los
             datos; puedes retirar el permiso cuando quieras en «Configuración».
+          </li>
+          <li v-if="documentReader">
+            Si aceptas el permiso y pulsas «Leer con IA» en un documento (ficha técnica, factura o informe de ITV), la foto o el texto
+            del PDF se envía a un servicio externo de IA para sacar los datos. Tapa antes tu nombre y tu dirección si no hacen falta;
+            puedes retirar el permiso cuando quieras en «Configuración».
           </li>
           <li v-if="googleReviews">
             Si pulsas «Ver reseñas de Google», la app pide a Google las reseñas del taller y tu navegador carga las fotos de sus autores
