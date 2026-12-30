@@ -15,7 +15,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'indexForVehicle'])->name('maintenance.vehicle.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'create'])->name('maintenance.create');
-    Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store');
+    Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store')->middleware('throttle:uploads');
     Route::post('/vehicles/{vehicle}/maintenance/read-invoice', MaintenanceInvoiceReaderController::class)
         ->name('maintenance.invoice.read')
         ->middleware(['throttle:6,1', 'throttle:invoice-reader']);
@@ -58,7 +58,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     // Presupuestos: el cliente pide y el taller responde
     Route::get('/quotes', [QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/create', [QuoteController::class, 'create'])->name('quotes.create');
-    Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store');
+    Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store')->middleware('throttle:quotes');
     Route::put('/quotes/{quote}/respond', [QuoteController::class, 'respond'])->name('quotes.respond');
 });
 

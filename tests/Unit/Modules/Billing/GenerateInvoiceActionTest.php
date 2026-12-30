@@ -7,7 +7,8 @@ use App\Modules\Billing\Models\StripeAccount;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
-    Storage::disk('public')->put('test.pdf', 'test content');
+    Storage::fake('local');
+    Storage::fake('public');
 });
 
 test('generates invoice pdf for platform fee', function () {
@@ -28,7 +29,8 @@ test('generates invoice pdf for platform fee', function () {
     $path = $action->execute($fee);
 
     expect($path)->toContain('invoices/invoice-');
-    expect(Storage::disk('public')->exists($path))->toBeTrue();
+    expect(Storage::disk('local')->exists($path))->toBeTrue()
+        ->and(Storage::disk('public')->exists($path))->toBeFalse();
     expect($fee->fresh()->invoice_path)->toBe($path);
 });
 

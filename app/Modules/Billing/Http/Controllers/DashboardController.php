@@ -7,8 +7,10 @@ use App\Modules\Billing\Models\PlatformFee;
 use App\Modules\Billing\Models\StripeAccount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -58,6 +60,19 @@ class DashboardController extends Controller
 
         return Inertia::render('Billing/Invoices', [
             'fees' => $fees,
+        ]);
+    }
+
+    public function downloadInvoice(PlatformFee $fee): StreamedResponse
+    {
+        abort_unless($fee->stripeAccount?->user_id === Auth::id(), 403);
+
+        $path = (string) $fee->invoice_path;
+        abort_unless($path !== '' && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->download($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 }

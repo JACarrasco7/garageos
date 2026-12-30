@@ -20,7 +20,7 @@ class GenerateInvoiceAction
         ]);
 
         $filename = "invoices/invoice-{$fee->id}-".time().'.pdf';
-        Storage::disk('public')->put($filename, $pdf->output());
+        Storage::disk('local')->put($filename, $pdf->output());
 
         $fee->update(['invoice_path' => $filename]);
 

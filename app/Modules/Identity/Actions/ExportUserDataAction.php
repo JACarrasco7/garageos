@@ -2,12 +2,22 @@
 
 namespace App\Modules\Identity\Actions;
 
+use App\Models\Contact;
 use App\Models\User;
+use App\Modules\Community\Models\ClubCar;
+use App\Modules\Community\Models\ForumReply;
+use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
+use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
+use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Trips\Models\Meetup;
+use App\Modules\Trips\Models\TripRoute;
+use App\Modules\Vehicle\Models\KmHistory;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
@@ -125,6 +135,105 @@ class ExportUserDataAction
                 $zip->addFile($disk->path($photo->file_path), "fotos-de-trabajos/{$photo->entry->vehicle->plate}-{$photo->entry->service_date->format('Y-m-d')}-{$photo->id}.jpg");
             }
         }
+
+        $vehiclePhotos = VehiclePhoto::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get();
+        $zip->addFromString('fotos-de-coches.csv', $this->csv(
+            ['Matrícula', 'Categoría', 'Fichero'],
+            $vehiclePhotos->map(fn (VehiclePhoto $photo) => [
+                $photo->vehicle->plate, $photo->category, basename($photo->file_path),
+            ])->all(),
+        ));
+
+        foreach ($vehiclePhotos as $photo) {
+            if ($photo->isExternal()) {
+                continue;
+            }
+
+            $photoDisk = Storage::disk($photo->diskName());
+            $name = "fotos-de-coches/{$photo->vehicle_id}-{$photo->id}-".basename($photo->file_path);
+
+            if ($photoDisk->exists($photo->file_path)) {
+                $zip->addFile($photoDisk->path($photo->file_path), $name);
+            }
+
+            if ($photoDisk->exists($photo->thumbnailPath())) {
+                $zip->addFile($photoDisk->path($photo->thumbnailPath()), "fotos-de-coches/{$photo->vehicle_id}-{$photo->id}-thumb.jpg");
+            }
+        }
+
+        $issues = VehicleIssue::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get();
+        $zip->addFromString('averias.csv', $this->csv(
+            ['Matrícula', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Fichero'],
+            $issues->map(fn (VehicleIssue $issue) => [
+                $issue->vehicle->plate, $issue->title, $issue->description, $issue->reported_date?->format('Y-m-d'),
+                $issue->km, $issue->photo_path ? basename($issue->photo_path) : null,
+            ])->all(),
+        ));
+
+        foreach ($issues as $issue) {
+            if ($issue->photo_path && $disk->exists($issue->photo_path)) {
+                $zip->addFile($disk->path($issue->photo_path), "averias/{$issue->id}-".basename($issue->photo_path));
+            }
+        }
+
+        $zip->addFromString('gastos.csv', $this->csv(
+            ['Matrícula', 'Categoría', 'Importe', 'Fecha', 'Kilómetros', 'Litros', 'Notas'],
+            VehicleExpense::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get()->map(fn (VehicleExpense $expense) => [
+                $expense->vehicle->plate, $expense->category, $expense->amount, $expense->spent_at?->format('Y-m-d'),
+                $expense->km, $expense->litres, $expense->notes,
+            ])->all(),
+        ));
+
+        $zip->addFromString('kilometraje.csv', $this->csv(
+            ['Matrícula', 'Kilómetros', 'Fecha', 'Origen', 'Notas'],
+            KmHistory::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get()->map(fn (KmHistory $km) => [
+                $km->vehicle->plate, $km->km, $km->recorded_at?->format('Y-m-d'), $km->source, $km->notes,
+            ])->all(),
+        ));
+
+        $contact = Contact::where('user_id', $user->id)->first();
+        $zip->addFromString('contacto.csv', $this->csv(
+            ['Teléfono', 'Dirección', 'Código postal', 'Ciudad', 'Provincia', 'País', 'Visible en el perfil'],
+            [[
+                $contact?->phone, $contact?->address, $contact?->postal_code, $contact?->city,
+                $contact?->province, $contact?->country, $contact?->is_public ? 'Sí' : 'No',
+            ]],
+        ));
+
+        $zip->addFromString('club.csv', $this->csv(
+            ['Matrícula', 'Texto', 'Fecha'],
+            ClubCar::where('user_id', $user->id)->with('vehicle')->get()->map(fn (ClubCar $car) => [
+                $car->vehicle?->plate, $car->body, $car->created_at?->format('Y-m-d'),
+            ])->all(),
+        ));
+
+        $routes = TripRoute::where('user_id', $user->id)->get();
+        $zip->addFromString('rutas.csv', $this->csv(
+            ['Título', 'Descripción', 'Región', 'Kilómetros', 'Fecha'],
+            $routes->map(fn (TripRoute $route) => [
+                $route->title, $route->description, $route->region, $route->distance_km, $route->created_at?->format('Y-m-d'),
+            ])->all(),
+        ));
+
+        $meetups = Meetup::where('user_id', $user->id)->get();
+        $zip->addFromString('quedadas.csv', $this->csv(
+            ['Título', 'Descripción', 'Lugar', 'Ciudad', 'Fecha'],
+            $meetups->map(fn (Meetup $meetup) => [
+                $meetup->title, $meetup->description, $meetup->place, $meetup->city, $meetup->starts_at?->format('Y-m-d H:i'),
+            ])->all(),
+        ));
+
+        $zip->addFromString('foro.csv', $this->csv(
+            ['Tipo', 'Título', 'Texto', 'Fecha'],
+            [
+                ...ForumTopic::where('user_id', $user->id)->get()->map(fn (ForumTopic $topic) => [
+                    'Tema', $topic->title, $topic->body, $topic->created_at?->format('Y-m-d'),
+                ])->all(),
+                ...ForumReply::where('user_id', $user->id)->with('topic:id,title')->get()->map(fn (ForumReply $reply) => [
+                    'Respuesta', $reply->topic?->title, $reply->body, $reply->created_at?->format('Y-m-d'),
+                ])->all(),
+            ],
+        ));
 
         $imports = VehicleImport::where('user_id', $user->id)->with('importDocuments')->get();
 

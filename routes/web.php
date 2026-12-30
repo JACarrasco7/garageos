@@ -42,6 +42,7 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'googleReviews' => filled(config('services.google_places.api_key')),
     'assistant' => filled(config('services.mistral.api_key')),
     'vehicleLookup' => filled(config('services.vehicle_lookup.apivehiculo.api_key')),
+    'sentry' => filled(config('sentry.dsn')),
 ]))->name('privacy');
 Route::redirect('/privacy', '/privacidad');
 Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', ['controller' => config('app.controller')]))->name('terms');
@@ -60,10 +61,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
 
     // En web y no en api: el asistente usa la sesión del usuario.
-    Route::post('/assistant', [AiChatController::class, 'chat'])->name('assistant.chat')->middleware('throttle:15,1');
+    Route::post('/assistant', [AiChatController::class, 'chat'])->name('assistant.chat')->middleware('throttle:assistant');
 
     Route::get('/contact', [ContactController::class, 'edit'])->name('contact.edit');
-    Route::patch('/contact', [ContactController::class, 'update'])->name('contact.update');
+    Route::patch('/contact', [ContactController::class, 'update'])->name('contact.update')->middleware('throttle:contact');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

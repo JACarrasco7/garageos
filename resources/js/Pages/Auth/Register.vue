@@ -125,8 +125,8 @@ const showConfirmation = ref(false);
                     />
                     <Label for="gdpr_consent" class="text-sm font-normal leading-snug">
                         <span>
-                            Acepto las <a :href="route('terms')" target="_blank" class="text-primary underline">condiciones de uso</a>
-                            y la <a :href="route('privacy')" target="_blank" class="text-primary underline">política de privacidad</a>
+                            Acepto las <a :href="route('terms')" target="_blank" rel="noopener noreferrer" class="text-primary underline">condiciones de uso</a>
+                            y la <a :href="route('privacy')" target="_blank" rel="noopener noreferrer" class="text-primary underline">política de privacidad</a>
                             y el tratamiento de mis datos
                         </span>
                     </Label>

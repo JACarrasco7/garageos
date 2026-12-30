@@ -158,7 +158,7 @@ const removeImport = async () => {
 
             <ul v-if="step.documents.length" class="space-y-1 text-sm">
               <li v-for="document in step.documents" :key="document.id" class="flex items-center justify-between gap-3">
-                <a :href="document.url" target="_blank" class="text-primary underline">{{ documentLabels[document.type] }}</a>
+                <a :href="document.url" target="_blank" rel="noopener noreferrer" class="text-primary underline">{{ documentLabels[document.type] }}</a>
                 <Button variant="ghost" size="sm" :aria-label="`Borrar ${documentLabels[document.type]}`" @click="removeDocument(document.id)">Borrar</Button>
               </li>
             </ul>

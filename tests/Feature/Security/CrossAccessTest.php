@@ -486,6 +486,9 @@ beforeEach(function () {
         'vehicles.photos.update' => ['PUT', route('vehicles.photos.update', ['vehicle' => $this->vehicle, 'photo' => $this->photo])],
         'vehicles.photos.reorder' => ['POST', route('vehicles.photos.reorder', $this->vehicle)],
         'vehicles.photos.destroy' => ['DELETE', route('vehicles.photos.destroy', ['vehicle' => $this->vehicle, 'photo' => $this->photo])],
+        'vehicles.photos.file' => ['GET', route('vehicles.photos.file', ['vehicle' => $this->vehicle, 'photo' => $this->privatePhoto])],
+        'vehicles.photos.thumb' => ['GET', route('vehicles.photos.thumb', ['vehicle' => $this->vehicle, 'photo' => $this->privatePhoto])],
+        'billing.invoices.download' => ['GET', route('billing.invoices.download', 999999), [403, 404]],
         'vehicles.photo.store' => ['POST', route('vehicles.photo.store', $this->vehicle)],
         'vehicles.photo.destroy' => ['DELETE', route('vehicles.photo.destroy', $this->vehicle)],
         'vehicles.edit' => ['GET', route('vehicles.edit', $this->vehicle)],
@@ -738,6 +741,14 @@ test('una solicitud de importación cerrada no se enseña a otros', function () 
     actingAs($this->intruder);
     $this->get(route('vehicle-import.requests.show', $closed))->assertForbidden();
     $this->get(route('vehicle-import.requests.show', $this->importRequest))->assertOk();
+});
+
+test('un usuario normal no entra en el panel de administración ni toca las claves de cobro', function () {
+    actingAs($this->owner);
+
+    $this->get(route('admin.dashboard'))->assertForbidden();
+    $this->get(route('admin.stripe-keys'))->assertForbidden();
+    $this->put(route('admin.stripe-keys.update'), ['secret' => 'x'])->assertForbidden();
 });
 
 test('el token de cámara solo vale para quien lo creó', function () {

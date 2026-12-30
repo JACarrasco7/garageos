@@ -9,6 +9,7 @@ defineProps<{
   googleReviews: boolean
   assistant: boolean
   vehicleLookup: boolean
+  sentry: boolean
 }>()
 </script>
 
@@ -76,6 +77,84 @@ defineProps<{
           <li>Los mapas de rutas y talleres se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
           <li>Los pagos, si contratas un plan, los gestiona Stripe. No guardamos el número de tu tarjeta.</li>
         </ul>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-xl font-semibold">Proveedores que tratan tus datos</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-border">
+                <th class="py-2 pr-3 font-medium">Proveedor</th>
+                <th class="py-2 pr-3 font-medium">Qué dato recibe</th>
+                <th class="py-2 pr-3 font-medium">Para qué</th>
+                <th class="py-2 font-medium">Cuándo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="assistant" class="border-b border-border">
+                <td class="py-2 pr-3">Mistral AI</td>
+                <td class="py-2 pr-3">El texto que escribes al asistente y sus respuestas recientes.</td>
+                <td class="py-2 pr-3">Generar la respuesta del asistente.</td>
+                <td class="py-2">Cuando usas el asistente.</td>
+              </tr>
+              <tr v-if="invoiceReader" class="border-b border-border">
+                <td class="py-2 pr-3">DeepSeek</td>
+                <td class="py-2 pr-3">La foto de la factura que decides leer.</td>
+                <td class="py-2 pr-3">Extraer los datos de la factura.</td>
+                <td class="py-2">Cuando aceptas el permiso y pulsas «Leer la factura».</td>
+              </tr>
+              <tr v-if="documentReader" class="border-b border-border">
+                <td class="py-2 pr-3">OpenRouter y DeepSeek</td>
+                <td class="py-2 pr-3">La foto o el texto del documento que decides leer.</td>
+                <td class="py-2 pr-3">Extraer los datos de la ficha, factura o ITV.</td>
+                <td class="py-2">Cuando aceptas el permiso y pulsas «Leer con IA».</td>
+              </tr>
+              <tr v-if="vehicleLookup" class="border-b border-border">
+                <td class="py-2 pr-3">APIVehiculo</td>
+                <td class="py-2 pr-3">La matrícula o el bastidor que consultas.</td>
+                <td class="py-2 pr-3">Rellenar los datos del coche.</td>
+                <td class="py-2">Cuando pulsas «Rellenar datos».</td>
+              </tr>
+              <tr v-if="googleReviews" class="border-b border-border">
+                <td class="py-2 pr-3">Google</td>
+                <td class="py-2 pr-3">La IP del navegador y, al cargar fotos de reseñas, su origen.</td>
+                <td class="py-2 pr-3">Enseñar las reseñas y fotos del taller.</td>
+                <td class="py-2">Cuando pulsas «Ver reseñas de Google».</td>
+              </tr>
+              <tr v-if="sentry" class="border-b border-border">
+                <td class="py-2 pr-3">Sentry</td>
+                <td class="py-2 pr-3">El error técnico y la página, sin tu contraseña ni el cuerpo de la petición.</td>
+                <td class="py-2 pr-3">Detectar y corregir fallos de la app.</td>
+                <td class="py-2">Cuando ocurre un error.</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="py-2 pr-3">Brevo</td>
+                <td class="py-2 pr-3">Tu correo y el contenido del aviso.</td>
+                <td class="py-2 pr-3">Enviarte correos de verificación, avisos y seguridad.</td>
+                <td class="py-2">Cuando la app te envía un correo.</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="py-2 pr-3">OpenStreetMap</td>
+                <td class="py-2 pr-3">Tu dirección IP y las zonas del mapa que miras.</td>
+                <td class="py-2 pr-3">Cargar los mapas de rutas y talleres.</td>
+                <td class="py-2">Cuando abres un mapa.</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="py-2 pr-3">Stripe</td>
+                <td class="py-2 pr-3">Tus datos de pago y de identidad para cobrar.</td>
+                <td class="py-2 pr-3">Gestionar suscripciones y pagos.</td>
+                <td class="py-2">Cuando contratas un plan o cobras por la app.</td>
+              </tr>
+              <tr class="border-b border-border">
+                <td class="py-2 pr-3">Laravel Forge</td>
+                <td class="py-2 pr-3">Los datos de la app alojados en el servidor.</td>
+                <td class="py-2 pr-3">Alojar y mantener la aplicación.</td>
+                <td class="py-2">Siempre.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="space-y-2">

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class VehiclePhotoController extends Controller
 {
@@ -48,16 +49,19 @@ class VehiclePhotoController extends Controller
         ]);
 
         $order = (int) $vehicle->photos()->max('sort_order');
+        $disk = in_array($validated['category'], VehiclePhoto::PRIVATE_CATEGORIES, true)
+            ? VehiclePhoto::PRIVATE_DISK
+            : VehiclePhoto::PUBLIC_DISK;
 
         foreach ($validated['files'] as $file) {
-            $path = PhotoStore::store($file, "vehicles/{$vehicle->id}/photos", 'public', field: 'files');
+            $path = PhotoStore::store($file, "vehicles/{$vehicle->id}/photos", $disk, field: 'files');
 
             $vehicle->photos()->create([
                 'file_path' => $path,
                 'category' => $validated['category'],
                 'sort_order' => ++$order,
                 'file_type' => 'image/jpeg',
-                'file_size' => Storage::disk('public')->size($path),
+                'file_size' => Storage::disk($disk)->size($path),
             ]);
         }
 
@@ -100,5 +104,23 @@ class VehiclePhotoController extends Controller
         $photo->delete();
 
         return back()->with('success', 'Foto borrada');
+    }
+
+    public function file(Vehicle $vehicle, VehiclePhoto $photo): SymfonyResponse
+    {
+        return $this->serve($vehicle, $photo, false);
+    }
+
+    public function thumb(Vehicle $vehicle, VehiclePhoto $photo): SymfonyResponse
+    {
+        return $this->serve($vehicle, $photo, true);
+    }
+
+    private function serve(Vehicle $vehicle, VehiclePhoto $photo, bool $thumbnail): SymfonyResponse
+    {
+        Gate::authorize('view', $vehicle->garage);
+        abort_unless($photo->vehicle_id === $vehicle->id && ! $photo->isExternal(), 404);
+
+        return $photo->serve($thumbnail);
     }
 }

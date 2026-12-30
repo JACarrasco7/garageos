@@ -112,7 +112,7 @@ class SharedVehicleController extends Controller
     {
         $access = $this->access($request, $vehicle);
         abort_unless($access->can('photos'), 403);
-        abort_unless($photo->vehicle_id === $vehicle->id, 404);
+        abort_unless($photo->vehicle_id === $vehicle->id && ! $photo->isPrivate(), 404);
 
         return $photo->response();
     }

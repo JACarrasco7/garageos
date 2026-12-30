@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Observers;
 
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Support\PhotoStore;
 use Illuminate\Support\Facades\Storage;
 
 class VehiclePhotoObserver
@@ -16,14 +17,26 @@ class VehiclePhotoObserver
 
     public function updated(VehiclePhoto $photo): void
     {
-        if ($photo->wasChanged('file_path')) {
+        if ($photo->wasChanged('category')) {
+            $wasPrivate = in_array($photo->getOriginal('category'), VehiclePhoto::PRIVATE_CATEGORIES, true);
+
+            if ($wasPrivate !== $photo->isPrivate()) {
+                $from = $wasPrivate ? VehiclePhoto::PRIVATE_DISK : VehiclePhoto::PUBLIC_DISK;
+                $to = $photo->isPrivate() ? VehiclePhoto::PRIVATE_DISK : VehiclePhoto::PUBLIC_DISK;
+
+                PhotoStore::move($photo->file_path, $from, $to);
+                PhotoStore::move($photo->thumbnailPath(), $from, $to);
+            }
+        }
+
+        if ($photo->wasChanged(['file_path', 'category'])) {
             $this->generateThumbnail($photo);
         }
     }
 
     public function deleted(VehiclePhoto $photo): void
     {
-        Storage::disk('public')->delete([$photo->file_path, $photo->thumbnailPath()]);
+        Storage::disk($photo->diskName())->delete([$photo->file_path, $photo->thumbnailPath()]);
     }
 
     /**
@@ -31,7 +44,7 @@ class VehiclePhotoObserver
      */
     private function generateThumbnail(VehiclePhoto $photo): void
     {
-        $disk = Storage::disk('public');
+        $disk = Storage::disk($photo->diskName());
         $source = $disk->exists($photo->file_path) ? @imagecreatefromstring($disk->get($photo->file_path)) : false;
 
         if (! $source) {
