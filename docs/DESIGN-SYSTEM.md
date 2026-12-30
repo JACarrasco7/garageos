@@ -1,5 +1,9 @@
 # GarageOS Design System
 
+> ⚠️ **Nota (30/12/2026):** `docs/GLASS_SYSTEM_GUIDE.md` está anticuado. El
+> sistema de cristal (glassmorphism) y la paleta verde ya no se usan: el CSS
+> actual tiene fondos lisos, azul de marca `#1F4FBF` y tokens semánticos.
+
 > Versión: Heritage Motorspace UI
 > Última actualización: 2026-07-08
 > Stack: Vue 3.5 + Inertia 2 + Tailwind 4 + shadcn-vue
