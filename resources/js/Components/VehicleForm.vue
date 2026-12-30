@@ -18,6 +18,7 @@ import {
   fuelLabel,
   fuelTypes,
   mergeLookupData,
+  transmissionTypes,
   type DataOrigin,
   type DataOriginField,
   type EngineVariant,
@@ -82,7 +83,6 @@ const form = useForm({
 type Field = keyof ReturnType<typeof form.data>
 
 const ecoLabels = { Zero: 'Cero', ECO: 'ECO', C: 'C', B: 'B' }
-const transmissions = { manual: 'Manual', automatico: 'Automático', cvt: 'CVT' }
 const drives = { fwd: 'Delantera', rwd: 'Trasera', '4wd': '4x4', awd: 'Total' }
 
 const error = (field: string) => {
@@ -106,7 +106,7 @@ const motorFields: FormField[] = [
 const fichaFields: FormField[] = [
   { name: 'commercial_name', label: 'Versión o acabado' },
   { name: 'generation', label: 'Generación' },
-  { name: 'transmission', label: 'Cambio', options: transmissions },
+  { name: 'transmission', label: 'Cambio', options: transmissionTypes },
   { name: 'drive', label: 'Tracción', options: drives },
   { name: 'doors', label: 'Puertas', type: 'number' },
   { name: 'seats', label: 'Asientos', type: 'number' },
@@ -144,7 +144,7 @@ const details: { title: string; fields: FormField[] }[] = [
       { name: 'power_hp', label: 'Potencia (CV)', type: 'number' },
       { name: 'engine_cc', label: 'Cilindrada (cc)', type: 'number' },
       { name: 'torque_nm', label: 'Par (Nm)', type: 'number' },
-      { name: 'transmission', label: 'Cambio', options: transmissions },
+      { name: 'transmission', label: 'Cambio', options: transmissionTypes },
       { name: 'drive', label: 'Tracción', options: drives },
       { name: 'doors', label: 'Puertas', type: 'number' },
       { name: 'seats', label: 'Asientos', type: 'number' },
@@ -311,10 +311,13 @@ const lookupError = ref<string | null>(null)
 const lookupApplied = ref<Partial<Record<DataOriginField, string>> | null>(null)
 
 const applyLookupData = (data: Record<string, unknown>) => {
-  const { values, applied } = mergeLookupData(form as unknown as Record<string, unknown>, form.data_origin, data)
+  const { values, applied, extras } = mergeLookupData(form as unknown as Record<string, unknown>, form.data_origin, data)
   for (const [field, value] of Object.entries(values) as [DataOriginField, string][]) {
     form[field] = value
     form.data_origin[field] = 'matricula'
+  }
+  for (const [field, value] of Object.entries(extras) as [('transmission' | 'registration_date'), string][]) {
+    if (!filled(form[field])) form[field] = value
   }
   lookupApplied.value = applied
 }
@@ -474,6 +477,9 @@ const submit = () => {
           {{ lookupLoading ? 'Buscando…' : 'Rellenar datos' }}
         </Button>
         <p v-if="lookupError" class="text-sm text-destructive">{{ lookupError }}</p>
+        <p class="w-full text-xs text-muted-foreground">
+          Al pulsar «Rellenar datos», la matrícula o el bastidor se envían a un servicio externo de datos de vehículos.
+        </p>
       </div>
     </div>
 

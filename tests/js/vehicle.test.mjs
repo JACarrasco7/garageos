@@ -55,3 +55,36 @@ test('mergeLookupData ignora campos vacíos, desconocidos o con combustible inv�
 
   assert.deepEqual(values, { power_hp: '150' })
 })
+
+test('mergeLookupData rellena cambio y fecha de matriculación solo si están vacíos y sin origen', () => {
+  const { values, applied, extras } = mergeLookupData(
+    { brand: '', model: '', year: '', fuel_type: '', power_hp: '', engine_cc: '', emissions_co2: '', transmission: '', registration_date: '' },
+    {},
+    { brand: 'Seat', transmission: 'manual', registration_date: '2019-05-17' },
+  )
+
+  assert.deepEqual(values, { brand: 'Seat' })
+  assert.deepEqual(applied, { brand: 'Seat' })
+  assert.deepEqual(extras, { transmission: 'manual', registration_date: '2019-05-17' })
+})
+
+test('mergeLookupData no pisa el cambio ni la fecha de matriculación que ya tenía el formulario', () => {
+  const { values, extras } = mergeLookupData(
+    { brand: '', model: '', year: '', fuel_type: '', power_hp: '', engine_cc: '', emissions_co2: '', transmission: 'cvt', registration_date: '2020-01-01' },
+    {},
+    { brand: 'Seat', transmission: 'manual', registration_date: '2019-05-17' },
+  )
+
+  assert.deepEqual(values, { brand: 'Seat' })
+  assert.deepEqual(extras, {})
+})
+
+test('mergeLookupData ignora cambio desconocido o fecha de matriculación inválida', () => {
+  const { extras } = mergeLookupData(
+    { brand: '', model: '', year: '', fuel_type: '', power_hp: '', engine_cc: '', emissions_co2: '', transmission: '', registration_date: '' },
+    {},
+    { transmission: 'doble embrague', registration_date: '17/05/2019' },
+  )
+
+  assert.deepEqual(extras, {})
+})

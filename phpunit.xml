@@ -32,5 +32,7 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="APIVEHICULO_API_KEY" value=""/>
+        <env name="VEHICLE_LOOKUP_DRIVER" value=""/>
     </php>
 </phpunit>

@@ -7,6 +7,7 @@ defineProps<{
   invoiceReader: boolean
   googleReviews: boolean
   assistant: boolean
+  vehicleLookup: boolean
 }>()
 </script>
 
@@ -57,6 +58,10 @@ defineProps<{
           <li v-if="googleReviews">
             Si pulsas «Ver reseñas de Google», la app pide a Google las reseñas del taller y tu navegador carga las fotos de sus autores
             desde Google.
+          </li>
+          <li v-if="vehicleLookup">
+            Si pulsas «Rellenar datos» en un coche, la matrícula o el bastidor se envían a un servicio externo de datos de vehículos solo
+            para esa consulta.
           </li>
           <li>Los mapas de rutas y talleres se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
           <li>Los pagos, si contratas un plan, los gestiona Stripe. No guardamos el número de tu tarjeta.</li>

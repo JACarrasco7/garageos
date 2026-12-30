@@ -33,8 +33,7 @@ class FakeVehicleDataLookup implements VehicleDataLookup
 }
 
 test('por defecto no hay proveedor de consulta de datos', function () {
-    expect(config('services.vehicle_lookup.driver'))->toBe('null')
-        ->and(app(VehicleDataLookup::class))->toBeInstanceOf(NullVehicleDataLookup::class);
+    expect(app(VehicleDataLookup::class))->toBeInstanceOf(NullVehicleDataLookup::class);
 
     $user = User::factory()->create();
 
