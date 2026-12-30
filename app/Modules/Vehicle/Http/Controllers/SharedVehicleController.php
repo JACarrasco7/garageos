@@ -34,7 +34,13 @@ class SharedVehicleController extends Controller
     {
         $access = $this->access($request, $vehicle);
 
-        return Inertia::render('Vehicle/Shared/Show', VehicleSharing::guestVehicle($vehicle, $access));
+        return Inertia::render('Vehicle/Shared/Show', [
+            ...VehicleSharing::guestVehicle($vehicle, $access),
+            'meta' => [
+                'title' => "{$vehicle->brand} {$vehicle->model} · compartido",
+                'private' => true,
+            ],
+        ]);
     }
 
     public function storeKm(StoreSharedKmRequest $request, Vehicle $vehicle, UpdateKmAction $action): RedirectResponse

@@ -5,6 +5,7 @@ namespace App\Modules\Providers\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Providers\Models\Provider;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class ProviderController extends Controller
@@ -16,6 +17,12 @@ class ProviderController extends Controller
             ->paginate(12);
 
         return Inertia::render('Providers/Index', [
+            'meta' => [
+                'title' => 'Proveedores',
+                'description' => 'Talleres y profesionales que confirman los trabajos en tu historial, con opiniones de clientes.',
+                'canonical' => route('providers.index'),
+                'private' => $providers->total() === 0,
+            ],
             'providers' => $providers,
         ]);
     }
@@ -28,6 +35,14 @@ class ProviderController extends Controller
         $provider->load(['user:id,name', 'services', 'availability', 'reviews.user:id,name']);
 
         return Inertia::render('Providers/Show', [
+            'meta' => [
+                'title' => $provider->business_name,
+                'description' => filled($provider->bio)
+                    ? Str::limit(Str::squish($provider->bio), 155)
+                    : "Ficha de {$provider->business_name} en GarageOS: servicios, horarios y opiniones de clientes.",
+                'canonical' => route('providers.show', $provider),
+                'private' => ! $provider->is_verified,
+            ],
             'provider' => $provider,
         ]);
     }

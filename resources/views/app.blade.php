@@ -20,17 +20,27 @@
         @php($meta = $page['props']['meta'] ?? [])
         <title inertia>{{ $meta['title'] ?? config('app.name', 'GarageOS') }}</title>
         @isset($meta['title'])
-            <meta name="description" content="{{ $meta['description'] }}">
+            <meta name="description" content="{{ $meta['description'] ?? '' }}">
+            @isset($meta['canonical'])
+                <link rel="canonical" href="{{ $meta['canonical'] }}">
+            @endisset
+            <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">
             <meta property="og:title" content="{{ $meta['title'] }}">
-            <meta property="og:description" content="{{ $meta['description'] }}">
-            <meta property="og:image" content="{{ $meta['image'] ?? asset('icons/icon-512.png') }}">
-            <meta property="og:url" content="{{ url()->current() }}">
+            <meta property="og:description" content="{{ $meta['description'] ?? '' }}">
+            <meta property="og:image" content="{{ \App\Support\Seo::image($meta['image'] ?? null) }}">
+            <meta property="og:image:width" content="{{ \App\Support\Seo::DEFAULT_IMAGE_WIDTH }}">
+            <meta property="og:image:height" content="{{ \App\Support\Seo::DEFAULT_IMAGE_HEIGHT }}">
+            <meta property="og:url" content="{{ $meta['canonical'] ?? url()->current() }}">
             <meta property="og:site_name" content="GarageOS">
             <meta property="og:locale" content="es_ES">
+            <meta name="twitter:card" content="summary_large_image">
         @endisset
-        @if ($meta['private'] ?? false)
+        @if (($meta['private'] ?? false) || ($meta['noindex'] ?? false))
             <meta name="robots" content="noindex">
         @endif
+        @foreach (\App\Support\Seo::entities($meta) as $entity)
+            <script type="application/ld+json">{!! \App\Support\Seo::json($entity) !!}</script>
+        @endforeach
 
         <!-- Scripts -->
         @routes
@@ -39,6 +49,11 @@
 
     </head>
     <body class="font-sans antialiased">
-        @inertia
+        <script data-page="app" type="application/json">{!! json_encode($page) !!}</script>
+        <div id="app">
+            @if ($initialView = \App\Support\PublicPageContent::view($page))
+                @include($initialView, ['props' => $page['props'] ?? [], 'meta' => $meta])
+            @endif
+        </div>
     </body>
 </html>

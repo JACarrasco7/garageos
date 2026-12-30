@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -9,11 +9,15 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { Textarea } from '@/Components/ui/textarea'
-import WorkshopMap, { type Place } from '@/Components/WorkshopMap.vue'
+import type { Place } from '@/Components/WorkshopMap.vue'
 import { euros, formatDate } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 
+// Leaflet solo se descarga cuando la ficha tiene ubicación en el mapa.
+const WorkshopMap = defineAsyncComponent(() => import('@/Components/WorkshopMap.vue'))
+
 const props = defineProps<{
+  meta: { title: string; description: string }
   workshop: {
     id: number
     name: string
@@ -163,7 +167,9 @@ const sendClaim = () =>
 </script>
 
 <template>
-  <Head :title="workshop.name" />
+  <Head :title="meta.title">
+    <meta name="description" :content="meta.description" />
+  </Head>
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Talleres</template>
@@ -370,6 +376,8 @@ const sendClaim = () =>
                   v-if="review.author.photo_url"
                   :src="review.author.photo_url"
                   :alt="`Foto de ${review.author.name}`"
+                  width="36"
+                  height="36"
                   class="h-9 w-9 rounded-full"
                   loading="lazy"
                   referrerpolicy="no-referrer"

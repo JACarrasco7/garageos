@@ -114,7 +114,7 @@ const toggleFollow = () => {
           <ul class="grid gap-4 pt-2 sm:grid-cols-2">
             <li v-for="car in cars.data" :key="car.id">
               <Link :href="route('club.show', car.id)" class="block overflow-hidden rounded-xl border border-border">
-                <img v-if="car.photo" :src="car.photo" :alt="car.name" loading="lazy" class="aspect-[3/2] w-full object-cover" />
+                <img v-if="car.photo" :src="car.photo" :alt="car.name" loading="lazy" width="600" height="400" class="aspect-[3/2] w-full object-cover" />
                 <div class="space-y-1 p-3">
                   <p class="font-medium text-foreground">{{ car.name }}</p>
                   <p class="text-sm text-muted-foreground">{{ car.year }} · {{ car.likes }} me gusta</p>

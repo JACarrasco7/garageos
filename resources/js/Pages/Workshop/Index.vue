@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, reactive, ref } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
@@ -7,9 +7,13 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
-import WorkshopMap, { type Place } from '@/Components/WorkshopMap.vue'
+import type { Place } from '@/Components/WorkshopMap.vue'
+
+// Leaflet solo se descarga si de verdad hay talleres que pintar en el mapa.
+const WorkshopMap = defineAsyncComponent(() => import('@/Components/WorkshopMap.vue'))
 
 const props = defineProps<{
+  meta: { title: string; description: string }
   workshops: {
     data: {
       id: number
@@ -117,8 +121,8 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
 </script>
 
 <template>
-  <Head title="Talleres">
-    <meta name="description" content="Talleres que confirman los trabajos que hacen, con opiniones de sus clientes." />
+  <Head :title="meta.title">
+    <meta name="description" :content="meta.description" />
   </Head>
 
   <component :is="layout">
@@ -231,9 +235,15 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             El mapa solo muestra los primeros {{ places.length }} talleres. Afina la búsqueda para verlos todos.
           </p>
 
-          <p v-if="!workshops.data.length" class="py-8 text-muted-foreground">
-            {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
-          </p>
+          <div v-if="!workshops.data.length" class="space-y-4 py-8">
+            <p class="text-muted-foreground">
+              {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <Button v-if="hasFilters" as-child variant="outline"><Link :href="route('workshops.public')">Quitar filtros</Link></Button>
+              <Button as-child variant="outline"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
+            </div>
+          </div>
           <ul v-else class="divide-y divide-border">
             <li v-for="workshop in workshops.data" :key="workshop.id">
               <Link :href="route('workshops.public.show', workshop.id)" class="flex justify-between gap-4 py-5">

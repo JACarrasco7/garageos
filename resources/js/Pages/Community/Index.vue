@@ -161,9 +161,10 @@ const setBrand = (event: Event) => {
       </div>
 
       <PageCard>
-        <p v-if="!topics.data.length" class="py-10 text-center text-muted-foreground">
-          No hay temas aquí todavía. Pregunta lo que necesites o cuenta algo de tu coche.
-        </p>
+        <div v-if="!topics.data.length" class="space-y-4 py-10 text-center">
+          <p class="text-muted-foreground">No hay temas aquí todavía. Pregunta lo que necesites o cuenta algo de tu coche.</p>
+          <Button as-child><Link :href="route('community.create')">Abrir un tema</Link></Button>
+        </div>
         <ul v-else class="divide-y divide-border pt-2">
           <li v-for="topic in topics.data" :key="topic.id">
             <Link :href="route('community.show', topic.slug)" class="flex items-start justify-between gap-4 py-4">

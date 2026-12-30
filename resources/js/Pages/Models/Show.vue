@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { Head, Link } from '@inertiajs/vue3'
+import { Head, Link, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import ShareButtons from '@/Components/ShareButtons.vue'
 import { Badge } from '@/Components/ui/badge'
@@ -72,6 +73,9 @@ const props = defineProps<{
   start: { topics: Action; cars: Action; guides: Action; workshops: Action }
 }>()
 
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
+
 const welcomeCopied = ref(false)
 let welcomeTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -95,13 +99,13 @@ const copyWelcome = async () => {
     <meta name="description" :content="meta.description" />
   </Head>
 
-  <WebLayout>
-    <template #header>Tu modelo</template>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Tu modelo</template>
 
-    <div class="mx-auto max-w-4xl space-y-6">
+    <div class="mx-auto max-w-4xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <header class="space-y-2">
         <h1 class="text-3xl font-bold">{{ brand }} {{ model }}</h1>
-        <p class="text-muted-foreground">Temas del foro, coches del club, guías y talleres de tu modelo.</p>
+        <p class="text-muted-foreground">Temas del foro, coches del club, guías y talleres de {{ brand }} {{ model }}.</p>
         <div class="flex flex-wrap items-center gap-2">
           <ShareButtons :url="url" :title="`${brand} ${model}`" />
           <Button size="sm" variant="outline" @click="copyWelcome">
@@ -149,7 +153,7 @@ const copyWelcome = async () => {
           <ul class="grid gap-4 sm:grid-cols-2">
             <li v-for="car in cars.data" :key="car.id">
               <Link :href="route('club.show', car.id)" class="block overflow-hidden rounded-xl border border-border">
-                <img v-if="car.photo" :src="car.photo" :alt="car.name" loading="lazy" class="aspect-[3/2] w-full object-cover" />
+                <img v-if="car.photo" :src="car.photo" :alt="car.name" loading="lazy" width="600" height="400" class="aspect-[3/2] w-full object-cover" />
                 <div class="space-y-1 p-3">
                   <p class="font-medium text-foreground">{{ car.name }}</p>
                   <p class="text-sm text-muted-foreground">{{ car.year }} · {{ car.author }}</p>
@@ -213,5 +217,5 @@ const copyWelcome = async () => {
         </template>
       </PageCard>
     </div>
-  </WebLayout>
+  </component>
 </template>

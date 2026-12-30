@@ -11,12 +11,15 @@ use App\Modules\Community\Services\ForumFollowService;
 use App\Modules\Community\Services\SimilarTopicsService;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\Analytics;
+use App\Support\Seo;
 use App\Support\VehicleModelPage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -67,9 +70,22 @@ class TopicController extends Controller
             ->through(fn (ForumTopic $topic) => $this->summary($topic));
 
         $vehicles = $this->ownVehicles($request);
+        $hasFilters = $filters['solved'] || $filters['unanswered'] || $filters['mine'] || $filters['following'];
+        foreach (['search', 'category', 'brand'] as $key) {
+            $hasFilters = $hasFilters || filled($filters[$key] ?? null);
+        }
 
         return Inertia::render('Community/Index', [
-            'meta' => self::INDEX_META,
+            'meta' => [
+                ...self::INDEX_META,
+                'canonical' => route('community.index'),
+                // Las búsquedas y listados filtrados no se indexan; un foro vacío tampoco.
+                'private' => $hasFilters || $topics->total() === 0,
+                'jsonld' => [Seo::breadcrumbs([
+                    ['name' => 'Inicio', 'url' => url('/')],
+                    ['name' => 'Foro', 'url' => route('community.index')],
+                ])],
+            ],
             'topics' => $topics,
             'categories' => ForumTopic::CATEGORIES,
             'filters' => $filters,
@@ -127,12 +143,24 @@ class TopicController extends Controller
             : null;
 
         $withCarLink = $userId !== null;
+        $replyPayload = $replies->through(fn (ForumReply $reply) => $this->replyData($reply, $topic, $userId, $withCarLink));
+        $jsonld = $topic->hidden_at === null ? [
+            $this->discussionSchema($topic, $replyPayload),
+            Seo::breadcrumbs([
+                ['name' => 'Inicio', 'url' => url('/')],
+                ['name' => 'Foro', 'url' => route('community.index')],
+                ['name' => $topic->title, 'url' => route('community.show', $topic)],
+            ]),
+        ] : [];
 
         return Inertia::render('Community/Show', [
             'meta' => [
                 'title' => "{$topic->title} · Foro",
                 'description' => Str::limit(Str::squish($topic->body), 155),
+                'canonical' => route('community.show', $topic),
+                'type' => 'article',
                 'private' => $topic->hidden_at !== null,
+                'jsonld' => $jsonld,
             ],
             'topic' => [
                 ...$this->summary($topic),
@@ -149,7 +177,7 @@ class TopicController extends Controller
             ],
             'issue' => $this->issueOffer($topic, $userId),
             'solution' => $solution ? $this->replyData($solution, $topic, $userId, $withCarLink) : null,
-            'replies' => $replies->through(fn (ForumReply $reply) => $this->replyData($reply, $topic, $userId, $withCarLink)),
+            'replies' => $replyPayload,
             'canModerate' => $canModerate,
         ]);
     }
@@ -206,6 +234,8 @@ class TopicController extends Controller
 
             return $topic;
         });
+
+        Analytics::record(Analytics::TOPIC_PUBLISHED);
 
         return redirect()->route('community.show', $topic)->with('success', 'Tema publicado.');
     }
@@ -326,6 +356,39 @@ class TopicController extends Controller
     private function summary(ForumTopic $topic): array
     {
         return $topic->summaryData();
+    }
+
+    /**
+     * Datos estructurados del tema con lo que se ve en la página: sin valoraciones inventadas.
+     */
+    private function discussionSchema(ForumTopic $topic, LengthAwarePaginator $replies): array
+    {
+        $url = route('community.show', $topic);
+        $comments = $replies->getCollection()
+            ->reject(fn (array $reply) => $reply['hidden'])
+            ->map(fn (array $reply) => [
+                '@type' => 'Comment',
+                'text' => $reply['body'],
+                'author' => ['@type' => 'Person', 'name' => $reply['author']],
+                'dateCreated' => $reply['created_at'],
+            ])
+            ->values()
+            ->all();
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'DiscussionForumPosting',
+            'headline' => $topic->title,
+            'text' => $topic->body,
+            'url' => $url,
+            'mainEntityOfPage' => $url,
+            'datePublished' => $topic->created_at->toIso8601String(),
+            'dateModified' => $topic->last_activity_at?->toIso8601String(),
+            'author' => ['@type' => 'Person', 'name' => $topic->authorShortName()],
+            'inLanguage' => 'es-ES',
+            'commentCount' => $replies->total(),
+            ...($comments !== [] ? ['comment' => $comments] : []),
+        ];
     }
 
     private function withReplyDetails(Builder|Relation $query, bool $canModerate, ?int $userId): Builder|Relation

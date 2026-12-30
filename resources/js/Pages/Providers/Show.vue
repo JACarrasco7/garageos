@@ -8,6 +8,7 @@ import { Textarea } from '@/Components/ui/textarea';
 import { Star, Shield } from 'lucide-vue-next';
 
 const props = defineProps<{
+    meta: { title: string; description: string };
     provider: {
         id: number;
         business_name: string;
@@ -49,7 +50,9 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
 </script>
 
 <template>
-    <Head :title="props.provider.business_name" />
+    <Head :title="props.meta.title">
+        <meta name="description" :content="props.meta.description" />
+    </Head>
 
     <WebLayout>
         <template #header>Proveedores</template>
@@ -66,6 +69,9 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
                         v-if="provider.logo"
                         :src="provider.logo"
                         :alt="provider.business_name"
+                        width="80"
+                        height="80"
+                        loading="lazy"
                         class="w-20 h-20 rounded-full object-cover"
                     />
                     <div>

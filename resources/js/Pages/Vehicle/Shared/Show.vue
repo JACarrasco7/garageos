@@ -164,7 +164,7 @@ const leave = async () => {
       <PageCard v-if="photos.length" title="Fotos del coche">
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <a v-for="photo in photos" :key="photo.id" :href="photo.url" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg">
-            <img :src="photo.url" :alt="photo.caption || 'Foto del coche'" loading="lazy" class="h-32 w-full object-cover" />
+            <img :src="photo.url" :alt="photo.caption || 'Foto del coche'" width="400" height="256" loading="lazy" class="h-32 w-full object-cover" />
           </a>
         </div>
       </PageCard>

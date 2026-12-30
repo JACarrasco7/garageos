@@ -19,6 +19,7 @@ class SearchController extends Controller
             'meta' => [
                 'title' => 'Buscar en la comunidad',
                 'description' => 'Busca a la vez en el foro, las rutas, las quedadas y los coches del club.',
+                'private' => true,
             ],
             'query' => $query,
             'message' => $tooShort ? CommunitySearchService::SHORT_QUERY_MESSAGE : null,

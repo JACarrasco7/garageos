@@ -54,6 +54,8 @@ const setHidden = (id: number, hidden: boolean) =>
           <img
             :src="photo.url"
             :alt="`Foto ${index + 1}`"
+            width="160"
+            height="128"
             loading="lazy"
             class="h-32 w-40 rounded-lg object-cover"
             :class="{ 'opacity-50': photo.hidden }"

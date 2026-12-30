@@ -28,7 +28,7 @@ class ModelPageService
 
     private const WORKSHOPS_PER_PAGE = 10;
 
-    public function build(string $brand, string $model, User $user): ?array
+    public function build(string $brand, string $model, ?User $user): ?array
     {
         $brandKey = VehicleModelPage::key($brand);
         $modelKey = VehicleModelPage::key($model);
@@ -37,7 +37,7 @@ class ModelPageService
             return null;
         }
 
-        $ownVehicle = $this->ownVehicle($brandKey, $modelKey, $user);
+        $ownVehicle = $user ? $this->ownVehicle($brandKey, $modelKey, $user) : null;
         [$brandName, $modelName] = $this->names($brandKey, $modelKey, $ownVehicle);
 
         return [

@@ -55,7 +55,8 @@ test('email can be verified', function () {
 
     Event::assertDispatched(Verified::class);
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+    // Sin coches todavía: lo siguiente es añadir el primero.
+    $response->assertRedirect(route('vehicles.create', absolute: false));
 });
 
 test('email is not verified with invalid hash', function () {

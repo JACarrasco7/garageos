@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import QuoteResponseForm from '@/Components/QuoteResponseForm.vue'
-import WorkshopMap from '@/Components/WorkshopMap.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -12,6 +11,9 @@ import { Textarea } from '@/Components/ui/textarea'
 import { euros, formatDate, formatKm } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { engineDescription } from '@/lib/vehicle'
+
+// Leaflet solo se descarga si hay talleres que enseñar en el mapa.
+const WorkshopMap = defineAsyncComponent(() => import('@/Components/WorkshopMap.vue'))
 
 type QuoteVehicle = {
   brand: string

@@ -20,7 +20,7 @@ const openPhoto = (index: number, event: MouseEvent) =>
       class="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       @click="openPhoto(index, $event)"
     >
-      <img :src="url" :alt="`${title}, foto ${index + 1}`" loading="lazy" class="h-20 w-20 rounded-md object-cover" />
+      <img :src="url" :alt="`${title}, foto ${index + 1}`" width="80" height="80" loading="lazy" class="h-20 w-20 rounded-md object-cover" />
     </button>
   </div>
 

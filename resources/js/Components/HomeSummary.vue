@@ -10,7 +10,7 @@ import { formatKm, today } from '@/lib/format'
 const props = defineProps<{
   vehicles: { id: number; plate: string; brand: string; model: string; year: number; current_km: number; photo: string | null; km_stale: boolean }[]
   due: { id: number; vehicle_id: number; title: string; body: string; overdue: boolean }[]
-  firstSteps: { done: Record<'vehicle' | 'maintenance' | 'alert' | 'share', boolean>; vehicle_id: number | null } | null
+  firstSteps: { done: Record<'vehicle' | 'maintenance' | 'share', boolean>; vehicle_id: number | null } | null
 }>()
 
 const vehicleUrl = (id: number, tab = '') => route('vehicles.show', id) + tab
@@ -20,9 +20,8 @@ const steps = computed(() => {
   const { done, vehicle_id: id } = props.firstSteps
   return [
     { key: 'vehicle', action: 'Añadir', title: 'Añade tu coche', text: 'Seis datos y listo. El resto, cuando quieras.', done: done.vehicle, url: route('vehicles.create') },
-    { key: 'maintenance', action: 'Apuntar', title: 'Apunta el último trabajo', text: 'Un cambio de aceite, por ejemplo, con la foto de la factura.', done: done.maintenance, url: id && route('maintenance.create', id) },
-    { key: 'alert', action: 'Poner', title: 'Pon la fecha de la ITV o del seguro', text: 'Te avisamos un mes antes.', done: done.alert, url: id && vehicleUrl(id, '#alerts') },
-    { key: 'share', action: 'Ver', title: 'Mira lo que vería un comprador', text: 'Un enlace con el historial, sin tus datos.', done: done.share, url: id && route('vehicles.show', id) + '#share' },
+    { key: 'maintenance', action: 'Apuntar', title: 'Apunta tu primer trabajo', text: 'Un cambio de aceite, por ejemplo, con la foto de la factura.', done: done.maintenance, url: id && route('maintenance.create', id) },
+    { key: 'share', action: 'Ver', title: 'Comparte el historial', text: 'Mira lo que vería un comprador con un enlace, sin tus datos.', done: done.share, url: id && route('vehicles.show', id) + '#share' },
   ]
 })
 const next = computed(() => steps.value.find((step) => !step.done)?.key)
@@ -94,7 +93,7 @@ const saveKm = (id: number) => {
       <ul class="grid gap-4 md:grid-cols-2">
         <li v-for="vehicle in vehicles" :key="vehicle.id" class="space-y-4 rounded-xl border border-border bg-card p-5">
           <Link :href="vehicleUrl(vehicle.id)" class="flex items-center gap-4">
-            <img v-if="vehicle.photo" :src="vehicle.photo" alt="" class="h-16 w-16 shrink-0 rounded-lg object-cover" />
+            <img v-if="vehicle.photo" :src="vehicle.photo" alt="" width="64" height="64" loading="lazy" class="h-16 w-16 shrink-0 rounded-lg object-cover" />
             <span v-else class="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-muted"><Car class="h-7 w-7 text-muted-foreground" /></span>
             <span class="min-w-0">
               <span class="block truncate text-lg font-semibold">{{ vehicle.brand }} {{ vehicle.model }}</span>
