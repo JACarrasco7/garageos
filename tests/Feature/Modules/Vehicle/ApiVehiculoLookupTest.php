@@ -6,6 +6,7 @@ use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -88,6 +89,8 @@ test('mapea la respuesta de ApiVehiculo y nunca devuelve el bastidor ni otros da
             'engine_cc' => 1968,
             'emissions_co2' => 120,
             'transmission' => 'manual',
+            'technical_variant' => '2.0 TDI',
+            'engine_code' => 'XYZ',
         ]);
 
     Http::assertSent(function (Request $request) {
@@ -201,6 +204,135 @@ test('mapea el cambio de ApiVehiculo', function (?string $gearbox, ?string $expe
     'desconocido I' => ['I', null],
     'vacío' => ['', null],
 ]);
+
+test('con la respuesta real de un Golf 1.9 TDI de 2006 saca la cilindrada sin unidad y el modelo del catálogo', function () {
+    Http::fake([
+        '*' => Http::response(lookupOk([
+            'brand' => 'VW',
+            'model' => 'GOLF 1.9',
+            'firstRegistrationDate' => '2006-07-04',
+            'fuelType' => 'Diesel',
+            'powerHP' => '105',
+            'powerKW' => '77',
+            'displacementCcm' => '1896 CM3',
+            'fiscalPower' => '12.89',
+            'engineCapacityLiters' => '1.9',
+            'version' => '',
+            'co2' => '',
+            'transmissionType' => '',
+            'gearboxType' => '',
+            'weight' => '',
+            'grossVehicleWeight' => '',
+            'engineCode' => '',
+            'doorCount' => '',
+            'passengerCount' => '',
+            'tires' => [],
+        ]), 200),
+    ]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.lookup'), ['plate' => '1234BCD'])
+        ->assertOk()
+        ->assertExactJson([
+            'brand' => 'Volkswagen',
+            'model' => 'Golf',
+            'registration_date' => '2006-07-04',
+            'year' => 2006,
+            'fuel_type' => 'diesel',
+            'power_hp' => 105,
+            'engine_cc' => 1896,
+            'fiscal_power' => 12.89,
+        ]);
+});
+
+test('mapea los datos técnicos que devuelve ApiVehiculo', function () {
+    Http::fake([
+        '*' => Http::response(lookupOk([
+            'brand' => 'SEAT',
+            'model' => 'LEON 1.6 TDI',
+            'version' => 'Style',
+            'engineCode' => 'CLH',
+            'cylinders' => 4,
+            'fiscalPower' => '15.50',
+            'weight' => 1350,
+            'grossVehicleWeight' => '1810',
+            'tires' => ['205/55 R16 91V', '225/45 R17 91Y'],
+            'doorCount' => 5,
+            'passengerCount' => '5',
+            'transmissionType' => 'Manual',
+            'gearboxType' => '',
+        ]), 200),
+    ]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.lookup'), ['plate' => '1234BCD'])
+        ->assertOk()
+        ->assertJsonPath('model', 'Leon')
+        ->assertJsonPath('technical_variant', 'Style')
+        ->assertJsonPath('engine_code', 'CLH')
+        ->assertJsonPath('cylinders', 4)
+        ->assertJsonPath('fiscal_power', 15.5)
+        ->assertJsonPath('kerb_weight', 1350)
+        ->assertJsonPath('gross_weight', 1810)
+        ->assertJsonPath('tire_size_standard', '205/55 R16 91V / 225/45 R17 91Y')
+        ->assertJsonPath('doors', 5)
+        ->assertJsonPath('seats', 5)
+        ->assertJsonPath('transmission', 'manual');
+});
+
+test('no guarda ceros ni cadenas vacías en los datos técnicos', function () {
+    Http::fake([
+        '*' => Http::response(lookupOk([
+            'brand' => 'SEAT',
+            'model' => 'IBIZA',
+            'version' => '   ',
+            'engineCode' => '',
+            'cylinders' => 0,
+            'fiscalPower' => '0',
+            'weight' => 0,
+            'grossVehicleWeight' => '',
+            'tires' => [],
+            'doorCount' => '',
+            'passengerCount' => '0',
+            'transmissionType' => '',
+            'gearboxType' => '',
+        ]), 200),
+    ]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.lookup'), ['plate' => '1234BCD'])
+        ->assertOk()
+        ->assertExactJson(['brand' => 'Seat', 'model' => 'Ibiza']);
+});
+
+test('al casar con el catálogo no rompe los modelos que llevan números en el nombre', function (string $brand, string $model, string $expected) {
+    Http::fake(['*' => Http::response(lookupOk(['brand' => $brand, 'model' => $model]), 200)]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.lookup'), ['plate' => '1234BCD'])
+        ->assertOk()
+        ->assertJsonPath('model', $expected);
+})->with([
+    'Golf con cilindrada' => ['VW', 'GOLF 1.9', 'Golf'],
+    'Serie 1' => ['BMW', 'SERIE 1', 'Serie 1'],
+    '208' => ['PEUGEOT', '208', '208'],
+    'A3 con cilindrada' => ['AUDI', 'A3 1.6', 'A3'],
+    'Mazda 3' => ['Mazda', 'MAZDA 3', 'MAZDA 3'],
+    '500' => ['FIAT', '500', '500'],
+]);
+
+test('la caché usa el prefijo v2 y no reutiliza respuestas de la versión anterior', function () {
+    Cache::put('apivehiculo:lookup:v1:plate:1234BCD', ['found' => true, 'data' => ['brand' => 'Antiguo']], 3600);
+    Http::fake(['*' => Http::response(lookupOk(['brand' => 'VOLKSWAGEN', 'model' => 'GOLF 1.9']), 200)]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.lookup'), ['plate' => '1234BCD'])
+        ->assertOk()
+        ->assertJsonPath('brand', 'Volkswagen')
+        ->assertJsonPath('model', 'Golf');
+
+    expect(Cache::has('apivehiculo:lookup:v2:plate:1234BCD'))->toBeTrue();
+});
 
 test('omite los campos que faltan o vienen vacíos', function () {
     Http::fake([

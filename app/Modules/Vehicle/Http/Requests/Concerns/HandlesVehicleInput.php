@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Http\Requests\Concerns;
 
 use App\Enums\FuelType;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\TechnicalSheet;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
 use Closure;
 use Illuminate\Validation\Rule;
@@ -13,10 +14,6 @@ use Illuminate\Validation\Rule;
  */
 trait HandlesVehicleInput
 {
-    private const SPEC_FIELDS = [
-        'technical_variant', 'engine_cc', 'power_hp', 'torque_nm', 'transmission', 'drive', 'doors', 'seats',
-    ];
-
     /**
      * Los formularios envían la ficha técnica en el primer nivel; aquí se agrupa en `specs`.
      */
@@ -32,7 +29,7 @@ trait HandlesVehicleInput
             $this->merge(['vin' => $vin === '' ? null : $vin]);
         }
 
-        $sent = $this->only(self::SPEC_FIELDS);
+        $sent = $this->only(TechnicalSheet::FIELDS);
 
         if ($sent !== []) {
             $this->merge(['specs' => [...$sent, ...(array) $this->input('specs', [])]]);
@@ -127,16 +124,12 @@ trait HandlesVehicleInput
 
     protected function specRules(): array
     {
-        return [
-            'specs' => ['nullable', 'array'],
-            'specs.technical_variant' => ['nullable', 'string', 'max:100'],
-            'specs.engine_cc' => ['nullable', 'integer', 'min:0', 'max:20000'],
-            'specs.power_hp' => ['nullable', 'integer', 'min:0', 'max:3000'],
-            'specs.torque_nm' => ['nullable', 'integer', 'min:0', 'max:5000'],
-            'specs.transmission' => ['nullable', 'string', 'in:manual,automatico,cvt'],
-            'specs.drive' => ['nullable', 'string', 'in:fwd,rwd,4wd,awd'],
-            'specs.doors' => ['nullable', 'integer', 'min:1', 'max:6'],
-            'specs.seats' => ['nullable', 'integer', 'min:1', 'max:100'],
-        ];
+        $rules = ['specs' => ['nullable', 'array']];
+
+        foreach (TechnicalSheet::rules() as $field => $fieldRules) {
+            $rules["specs.{$field}"] = $fieldRules;
+        }
+
+        return $rules;
     }
 }
