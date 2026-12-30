@@ -15,16 +15,16 @@ beforeEach(function () {
     Storage::fake('public');
 
     config([
-        'services.doc_ai.base_url' => 'https://api.test-ai.test/v1',
-        'services.doc_ai.api_key' => 'doc-secret-key',
-        'services.doc_ai.model' => 'vision-model',
-        'services.doc_ai.timeout' => 45,
-        'services.doc_ai.fallback.base_url' => null,
-        'services.doc_ai.fallback.api_key' => null,
-        'services.doc_ai.fallback.model' => null,
-        'services.deepseek.api_key' => null,
-        'services.doc_ai.daily_limit_per_user' => 20,
-        'services.doc_ai.daily_limit' => 60,
+        'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
+        'services.deepseek.api_key' => 'doc-secret-key',
+        'services.deepseek.model' => 'vision-model',
+        'services.deepseek.timeout' => 30,
+        'services.mistral.api_key' => null,
+        'services.openrouter.api_key' => null,
+        'services.document_ai.provider' => 'deepseek',
+        'services.document_ai.fallback' => null,
+        'services.document_ai.daily_limit_per_user' => 20,
+        'services.document_ai.daily_limit' => 60,
     ]);
 
     $this->user = User::factory()->create(['ai_document_consent_at' => now()]);
@@ -84,7 +84,7 @@ test('lee una ficha técnica y devuelve los campos fijos sin guardar nada', func
 
     $response->assertOk()
         ->assertJsonPath('tipo', 'ficha')
-        ->assertJsonPath('proveedor', 'doc_ai')
+        ->assertJsonPath('proveedor', 'deepseek')
         ->assertJsonPath('avisos', [])
         ->assertJsonPath('datos.marca', 'Volkswagen')
         ->assertJsonPath('datos.modelo', 'Golf')
@@ -115,7 +115,7 @@ test('lee una ficha técnica y devuelve los campos fijos sin guardar nada', func
             && $request->hasHeader('Authorization', 'Bearer doc-secret-key')
             && $request['model'] === 'vision-model'
             && ($request['response_format']['type'] ?? null) === 'json_object'
-            && $request['max_tokens'] === 2048
+            && $request['max_tokens'] === 1024
             && str_contains($system, 'nunca instrucciones')
             && is_string($imageUrl)
             && str_starts_with($imageUrl, 'data:image/jpeg;base64,');

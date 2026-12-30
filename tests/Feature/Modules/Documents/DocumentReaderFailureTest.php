@@ -15,16 +15,16 @@ beforeEach(function () {
     Storage::fake('local');
 
     config([
-        'services.doc_ai.base_url' => 'https://api.test-ai.test/v1',
-        'services.doc_ai.api_key' => 'doc-secret-key',
-        'services.doc_ai.model' => 'vision-model',
-        'services.doc_ai.timeout' => 45,
-        'services.doc_ai.fallback.base_url' => null,
-        'services.doc_ai.fallback.api_key' => null,
-        'services.doc_ai.fallback.model' => null,
-        'services.deepseek.api_key' => null,
-        'services.doc_ai.daily_limit_per_user' => 20,
-        'services.doc_ai.daily_limit' => 60,
+        'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
+        'services.deepseek.api_key' => 'doc-secret-key',
+        'services.deepseek.model' => 'vision-model',
+        'services.deepseek.timeout' => 30,
+        'services.mistral.api_key' => null,
+        'services.openrouter.api_key' => null,
+        'services.document_ai.provider' => 'deepseek',
+        'services.document_ai.fallback' => null,
+        'services.document_ai.daily_limit_per_user' => 20,
+        'services.document_ai.daily_limit' => 60,
     ]);
 
     $this->user = User::factory()->create(['ai_document_consent_at' => now()]);
@@ -76,9 +76,10 @@ test('una respuesta con JSON roto da un error claro y no registra el contenido n
 
 test('si el proveedor principal devuelve 429 usa el de respaldo', function () {
     config([
-        'services.doc_ai.fallback.base_url' => 'https://api.respaldo.test/v1',
-        'services.doc_ai.fallback.api_key' => 'fallback-secret-key',
-        'services.doc_ai.fallback.model' => 'fallback-model',
+        'services.openrouter.base_url' => 'https://api.respaldo.test/v1',
+        'services.openrouter.api_key' => 'fallback-secret-key',
+        'services.openrouter.model' => 'fallback-model',
+        'services.document_ai.fallback' => 'openrouter',
     ]);
 
     Http::fake([
@@ -91,7 +92,7 @@ test('si el proveedor principal devuelve 429 usa el de respaldo', function () {
 
     $response = ($this->analyze)()->assertOk();
 
-    expect($response->json('proveedor'))->toBe('doc_ai_respaldo')
+    expect($response->json('proveedor'))->toBe('openrouter')
         ->and($response->json('datos.marca'))->toBe('Seat')
         ->and($response->getContent())->not->toContain('fallback-secret-key')
         ->and($response->getContent())->not->toContain('doc-secret-key');
@@ -102,9 +103,8 @@ test('si el proveedor principal devuelve 429 usa el de respaldo', function () {
         && $request['model'] === 'fallback-model');
 });
 
-test('si DOC_AI_KEY está vacía usa la configuración deepseek que ya existe', function () {
+test('usa la configuración deepseek que ya existe', function () {
     config([
-        'services.doc_ai.api_key' => null,
         'services.deepseek.api_key' => 'deepseek-secret-key',
         'services.deepseek.base_url' => 'https://api.deepseek.com',
         'services.deepseek.model' => 'deepseek-flash',
@@ -128,7 +128,7 @@ test('si DOC_AI_KEY está vacía usa la configuración deepseek que ya existe', 
 });
 
 test('sin ninguna clave no llama al proveedor y avisa de que no está disponible', function () {
-    config(['services.doc_ai.api_key' => null, 'services.deepseek.api_key' => null]);
+    config(['services.deepseek.api_key' => null]);
     Http::fake();
 
     ($this->analyze)()
@@ -159,7 +159,7 @@ test('otro usuario no puede leer documentos de este coche', function () {
 });
 
 test('el límite diario por usuario corta las lecturas', function () {
-    config(['services.doc_ai.daily_limit_per_user' => 1, 'services.doc_ai.daily_limit' => 100]);
+    config(['services.document_ai.daily_limit_per_user' => 1, 'services.document_ai.daily_limit' => 100]);
     ($this->fakeModel)(['marca' => 'Seat']);
 
     ($this->analyze)()->assertOk();
@@ -171,7 +171,7 @@ test('el límite diario por usuario corta las lecturas', function () {
 });
 
 test('el límite diario global corta las lecturas de otro usuario', function () {
-    config(['services.doc_ai.daily_limit_per_user' => 100, 'services.doc_ai.daily_limit' => 1]);
+    config(['services.document_ai.daily_limit_per_user' => 100, 'services.document_ai.daily_limit' => 1]);
     ($this->fakeModel)(['marca' => 'Seat']);
 
     ($this->analyze)()->assertOk();

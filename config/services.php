@@ -77,6 +77,7 @@ return [
         'base_url' => env('MISTRAL_BASE_URL', 'https://api.mistral.ai/v1'),
         'max_tokens' => (int) env('MISTRAL_MAX_TOKENS', 512),
         'temperature' => (float) env('MISTRAL_TEMPERATURE', 0.3),
+        'timeout' => (int) env('MISTRAL_TIMEOUT', 30),
     ],
 
     'deepseek' => [
@@ -87,18 +88,19 @@ return [
         'daily_limit' => (int) env('DEEPSEEK_DAILY_LIMIT', 20),
     ],
 
-    'doc_ai' => [
-        'base_url' => env('DOC_AI_BASE_URL', 'https://api.deepseek.com'),
-        'api_key' => env('DOC_AI_KEY'),
-        'model' => env('DOC_AI_MODEL', 'deepseek-flash'),
-        'timeout' => (int) env('DOC_AI_TIMEOUT', 45),
-        'max_tokens' => (int) env('DOC_AI_MAX_TOKENS', 2048),
+    'openrouter' => [
+        'api_key' => env('OPENROUTER_API_KEY'),
+        'model' => env('OPENROUTER_MODEL', 'nvidia/nemotron-3.5-super-vl:free'),
+        'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
+        'max_tokens' => (int) env('OPENROUTER_MAX_TOKENS', 1024),
+        'temperature' => (float) env('OPENROUTER_TEMPERATURE', 0),
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 45),
+    ],
+
+    'document_ai' => [
+        'provider' => env('DOC_AI_PROVIDER', 'deepseek'),
+        'fallback' => env('DOC_AI_FALLBACK'),
         'daily_limit_per_user' => (int) env('DOC_AI_DAILY_LIMIT_PER_USER', 20),
         'daily_limit' => (int) env('DOC_AI_DAILY_LIMIT', 60),
-        'fallback' => [
-            'base_url' => env('DOC_AI_FALLBACK_BASE_URL'),
-            'api_key' => env('DOC_AI_FALLBACK_KEY'),
-            'model' => env('DOC_AI_FALLBACK_MODEL'),
-        ],
     ],
 ];

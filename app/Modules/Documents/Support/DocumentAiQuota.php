@@ -14,13 +14,13 @@ class DocumentAiQuota
     public function ensure(int $userId): void
     {
         $day = now()->toDateString();
-        $perUser = max(1, (int) config('services.doc_ai.daily_limit_per_user', 20));
+        $perUser = max(1, (int) config('services.document_ai.daily_limit_per_user', 20));
 
         if ((int) Cache::get(self::PREFIX."user:{$userId}:{$day}", 0) >= $perUser) {
             throw new DocumentReadingException('Has llegado al límite de lecturas de documentos de hoy. Prueba mañana o rellena los datos a mano.', 429);
         }
 
-        $daily = max(1, (int) config('services.doc_ai.daily_limit', 60));
+        $daily = max(1, (int) config('services.document_ai.daily_limit', 60));
 
         if ((int) Cache::get(self::PREFIX."global:{$day}", 0) >= $daily) {
             throw new DocumentReadingException('Hoy se han agotado las lecturas de documentos con IA. Prueba mañana o rellena los datos a mano.', 429);

@@ -52,13 +52,13 @@ it('cada usuario gestiona solo su propio permiso de documentos', function () {
 });
 
 it('la privacidad avisa de que los documentos se envían a un servicio externo de IA', function () {
-    config(['services.doc_ai.api_key' => 'test-doc-key', 'services.doc_ai.fallback.base_url' => null, 'services.doc_ai.fallback.api_key' => null, 'services.doc_ai.fallback.model' => null, 'services.deepseek.api_key' => null]);
+    config(['services.deepseek.api_key' => 'test-doc-key', 'services.mistral.api_key' => null, 'services.openrouter.api_key' => null, 'services.document_ai.provider' => 'deepseek', 'services.document_ai.fallback' => null]);
 
     $this->get(route('privacy'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->where('documentReader', true));
 
-    config(['services.doc_ai.api_key' => null, 'services.deepseek.api_key' => null]);
+    config(['services.deepseek.api_key' => null]);
 
     $this->get(route('privacy'))
         ->assertOk()

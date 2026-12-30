@@ -6,13 +6,13 @@ use Illuminate\Support\Facades\Http;
 
 test('documentos:probar imprime proveedor, tiempo, tokens y el JSON sin la clave', function () {
     config([
-        'services.doc_ai.base_url' => 'https://api.test-ai.test/v1',
-        'services.doc_ai.api_key' => 'doc-secret-key',
-        'services.doc_ai.model' => 'vision-model',
-        'services.doc_ai.fallback.base_url' => null,
-        'services.doc_ai.fallback.api_key' => null,
-        'services.doc_ai.fallback.model' => null,
-        'services.deepseek.api_key' => null,
+        'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
+        'services.deepseek.api_key' => 'doc-secret-key',
+        'services.deepseek.model' => 'vision-model',
+        'services.mistral.api_key' => null,
+        'services.openrouter.api_key' => null,
+        'services.document_ai.provider' => 'deepseek',
+        'services.document_ai.fallback' => null,
     ]);
 
     Http::fake([
@@ -35,7 +35,7 @@ test('documentos:probar imprime proveedor, tiempo, tokens y el JSON sin la clave
 
     try {
         $this->artisan('documentos:probar', ['archivo' => $temp, 'tipo' => 'ficha'])
-            ->expectsOutputToContain('Proveedor: doc_ai')
+            ->expectsOutputToContain('Proveedor: deepseek')
             ->expectsOutputToContain('Tiempo:')
             ->expectsOutputToContain('Tokens: 1280')
             ->expectsOutputToContain('"marca": "Volkswagen"')

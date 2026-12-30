@@ -2,11 +2,11 @@
 
 namespace App\Modules\Maintenance\Services;
 
-use App\Modules\Documents\Support\DocumentFilePreparer;
 use App\Modules\Documents\Support\DocumentInput;
 use App\Modules\Documents\Support\DocumentPrompt;
 use App\Modules\Documents\Support\DocumentReadingResult;
 use App\Modules\Maintenance\Exceptions\DocumentReadingException;
+use App\Services\MistralService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
@@ -15,23 +15,23 @@ use Illuminate\Support\Facades\Log;
 
 class AiDocumentReader implements DocumentReaderInterface
 {
-    private const DEEPSEEK_MAX_TOKENS = 1024;
+    private const MAX_TOKENS = 1024;
 
-    private const RETRYABLE_STATUSES = [401, 402, 429];
+    private const PROVIDERS = ['deepseek', 'mistral', 'openrouter'];
 
-    public function __construct(private DocumentFilePreparer $preparer) {}
+    private const FALLBACK_STATUSES = [401, 402, 429, 500, 502, 503, 504];
+
+    public function __construct(private MistralService $mistral) {}
 
     public function read(string $imagePath, string $mime): array
     {
-        $extension = match (strtolower($mime)) {
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-            default => 'jpg',
-        };
+        $contents = file_get_contents($imagePath);
 
-        $input = $this->preparer->preparePath($imagePath, "factura.{$extension}", $mime);
+        if ($contents === false) {
+            throw new DocumentReadingException('No se ha podido leer la foto de la factura.');
+        }
 
-        return $this->analyze($input, 'factura')->data;
+        return $this->analyze(DocumentInput::image($contents, $mime), 'factura')->data;
     }
 
     public function analyze(DocumentInput $input, string $type): DocumentReadingResult
@@ -43,30 +43,22 @@ class AiDocumentReader implements DocumentReaderInterface
             throw new DocumentReadingException($this->unavailableMessage($type), 503);
         }
 
-        $started = hrtime(true);
+        $start = hrtime(true);
 
-        foreach ($candidates as $index => $provider) {
-            $hasFallback = isset($candidates[$index + 1]);
+        foreach ($candidates as $provider) {
+            $config = $this->providerConfig($provider);
+            $key = $this->apiKey($provider);
 
             try {
-                $response = $this->send($provider, $input, $type);
-            } catch (ConnectionException|RequestException $exception) {
-                Log::warning('El lector de documentos no ha podido conectar con el proveedor.', [
-                    'provider' => $provider['label'],
-                    'reason' => 'connection',
-                ]);
-
-                if ($hasFallback) {
-                    continue;
-                }
-
-                throw new DocumentReadingException($this->busyMessage($type), 503, $exception);
+                $response = $this->send($provider, $config, $key, $input, $type);
+            } catch (ConnectionException|RequestException) {
+                continue;
             }
 
             if ($response->failed()) {
-                $this->logUnusableResponse($response, $provider['label'], 'http_failed');
+                $this->logUnusableResponse($response, 'http_failed');
 
-                if ($this->retryable($response->status()) && $hasFallback) {
+                if (in_array($response->status(), self::FALLBACK_STATUSES, true)) {
                     continue;
                 }
 
@@ -76,7 +68,7 @@ class AiDocumentReader implements DocumentReaderInterface
             $content = $response->json('choices.0.message.content');
 
             if (! is_string($content) || trim($content) === '') {
-                $this->logUnusableResponse($response, $provider['label'], 'empty_content');
+                $this->logUnusableResponse($response, 'empty_content');
 
                 throw new DocumentReadingException($this->unreadableMessage($type));
             }
@@ -84,17 +76,17 @@ class AiDocumentReader implements DocumentReaderInterface
             $decoded = $this->decode($content);
 
             if (! is_array($decoded) || array_is_list($decoded)) {
-                $this->logUnusableResponse($response, $provider['label'], 'invalid_content');
+                $this->logUnusableResponse($response, 'invalid_content');
 
                 throw new DocumentReadingException($this->unreadableMessage($type));
             }
 
             $usage = is_array($response->json('usage')) ? $response->json('usage') : [];
-            $duration = (int) round((hrtime(true) - $started) / 1_000_000);
+            $duration = (int) round((hrtime(true) - $start) / 1_000_000);
 
             return new DocumentReadingResult(
                 $decoded,
-                $provider['label'],
+                $provider,
                 (int) ($usage['prompt_tokens'] ?? 0),
                 (int) ($usage['completion_tokens'] ?? 0),
                 (int) ($usage['total_tokens'] ?? 0),
@@ -111,98 +103,92 @@ class AiDocumentReader implements DocumentReaderInterface
     }
 
     /**
-     * @return array<int, array{label: string, api_key: string, base_url: string, model: string, timeout: int, max_tokens: int}>
+     * @return array<int, string>
      */
-    private function candidates(): array
+    public function candidates(): array
     {
-        $providers = [];
-        $docKey = config('services.doc_ai.api_key');
+        $primary = strtolower(trim((string) config('services.document_ai.provider', 'deepseek')));
 
-        if (is_string($docKey) && trim($docKey) !== '') {
-            $providers[] = [
-                'label' => 'doc_ai',
-                'api_key' => trim($docKey),
-                'base_url' => $this->configured('services.doc_ai.base_url', 'https://api.deepseek.com'),
-                'model' => $this->configured('services.doc_ai.model', 'deepseek-flash'),
-                'timeout' => max(1, (int) config('services.doc_ai.timeout', 45)),
-                'max_tokens' => max(1, (int) config('services.doc_ai.max_tokens', 2048)),
-            ];
-        } else {
-            $deepKey = config('services.deepseek.api_key');
-
-            if (is_string($deepKey) && trim($deepKey) !== '') {
-                $providers[] = [
-                    'label' => 'deepseek',
-                    'api_key' => trim($deepKey),
-                    'base_url' => $this->configured('services.deepseek.base_url', 'https://api.deepseek.com'),
-                    'model' => $this->configured('services.deepseek.model', 'deepseek-flash'),
-                    'timeout' => max(1, (int) config('services.deepseek.timeout', 30)),
-                    'max_tokens' => self::DEEPSEEK_MAX_TOKENS,
-                ];
-            }
+        if (! in_array($primary, self::PROVIDERS, true)) {
+            $primary = 'deepseek';
         }
 
-        $fallbackKey = config('services.doc_ai.fallback.api_key');
+        $fallback = strtolower(trim((string) config('services.document_ai.fallback', '')));
+        $names = [$primary];
 
-        if (is_string($fallbackKey) && trim($fallbackKey) !== '') {
-            $primary = $providers[0] ?? null;
-            $fallbackBase = trim((string) config('services.doc_ai.fallback.base_url'));
-            $fallbackModel = trim((string) config('services.doc_ai.fallback.model'));
-
-            $providers[] = [
-                'label' => 'doc_ai_respaldo',
-                'api_key' => trim($fallbackKey),
-                'base_url' => $fallbackBase !== '' ? $fallbackBase : ($primary['base_url'] ?? 'https://api.deepseek.com'),
-                'model' => $fallbackModel !== '' ? $fallbackModel : ($primary['model'] ?? $this->configured('services.doc_ai.model', 'deepseek-flash')),
-                'timeout' => max(1, (int) config('services.doc_ai.timeout', 45)),
-                'max_tokens' => max(1, (int) config('services.doc_ai.max_tokens', 2048)),
-            ];
+        if ($fallback !== '' && in_array($fallback, self::PROVIDERS, true) && $fallback !== $primary) {
+            $names[] = $fallback;
         }
 
-        return $providers;
+        return array_values(array_filter($names, fn (string $name) => $this->apiKey($name) !== ''));
     }
 
-    private function configured(string $key, string $default): string
+    private function apiKey(string $provider): string
     {
-        $value = trim((string) config($key));
+        $config = $this->providerConfig($provider);
 
-        return $value !== '' ? $value : $default;
-    }
-
-    private function retryable(int $status): bool
-    {
-        return in_array($status, self::RETRYABLE_STATUSES, true) || $status >= 500;
+        return trim((string) ($config['api_key'] ?? ''));
     }
 
     /**
-     * @param  array{label: string, api_key: string, base_url: string, model: string, timeout: int, max_tokens: int}  $provider
+     * @return array<string, mixed>
      */
-    private function send(array $provider, DocumentInput $input, string $type): Response
+    private function providerConfig(string $provider): array
     {
+        $config = config(match ($provider) {
+            'mistral' => 'services.mistral',
+            'openrouter' => 'services.openrouter',
+            default => 'services.deepseek',
+        }, []);
+
+        return is_array($config) ? $config : [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function send(string $provider, array $config, string $key, DocumentInput $input, string $type): Response
+    {
+        if ($provider === 'mistral') {
+            return $this->mistral->send($this->messages($type, $input, true), self::MAX_TOKENS, 0, [
+                'response_format' => ['type' => 'json_object'],
+            ]);
+        }
+
+        $timeout = (int) ($config['timeout'] ?? 30);
+        $baseUrl = rtrim((string) ($config['base_url'] ?? match ($provider) {
+            'openrouter' => 'https://openrouter.ai/api/v1',
+            default => 'https://api.deepseek.com',
+        }), '/');
+        $model = $config['model'] ?? match ($provider) {
+            'openrouter' => 'nvidia/nemotron-3.5-super-vl:free',
+            default => 'deepseek-flash',
+        };
+
         $payload = [
-            'model' => $provider['model'],
-            'messages' => $this->messages($type, $input),
+            'model' => $model,
+            'messages' => $this->messages($type, $input, false),
             'response_format' => ['type' => 'json_object'],
             'temperature' => 0,
-            'max_tokens' => $provider['max_tokens'],
+            'max_tokens' => self::MAX_TOKENS,
             'stream' => false,
         ];
 
-        if ($provider['label'] === 'deepseek' || str_contains(strtolower($provider['base_url']), 'deepseek')) {
+        if ($provider === 'deepseek') {
             $payload['thinking'] = ['type' => 'disabled'];
         }
 
-        return Http::withToken($provider['api_key'])
+        return Http::withToken($key)
             ->acceptJson()
-            ->timeout($provider['timeout'])
-            ->connectTimeout(min(10, $provider['timeout']))
-            ->post(rtrim($provider['base_url'], '/').'/chat/completions', $payload);
+            ->timeout($timeout)
+            ->connectTimeout(min(10, $timeout))
+            ->post($baseUrl.'/chat/completions', $payload);
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function messages(string $type, DocumentInput $input): array
+    private function messages(string $type, DocumentInput $input, bool $mistralFormat): array
     {
         if (! $input->isImage()) {
             return [
@@ -219,15 +205,14 @@ class AiDocumentReader implements DocumentReaderInterface
             ['role' => 'system', 'content' => DocumentPrompt::system($type)],
             ['role' => 'user', 'content' => [
                 ['type' => 'text', 'text' => DocumentPrompt::userImage($type)],
-                ['type' => 'image_url', 'image_url' => ['url' => $dataUrl]],
+                ['type' => 'image_url', 'image_url' => $mistralFormat ? $dataUrl : ['url' => $dataUrl]],
             ]],
         ];
     }
 
-    private function logUnusableResponse(Response $response, string $provider, string $reason): void
+    private function logUnusableResponse(Response $response, string $reason): void
     {
         Log::warning('El lector de documentos ha devuelto una respuesta inservible.', [
-            'provider' => $provider,
             'reason' => $reason,
             'status' => $response->status(),
             'finish_reason' => $response->json('choices.0.finish_reason'),
