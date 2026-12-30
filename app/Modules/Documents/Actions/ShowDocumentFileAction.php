@@ -15,6 +15,7 @@ class ShowDocumentFileAction
         abort_unless(filled($path) && Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path, basename($path), [
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

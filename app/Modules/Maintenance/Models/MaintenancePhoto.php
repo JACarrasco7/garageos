@@ -29,7 +29,7 @@ class MaintenancePhoto extends Model
         abort_unless(Storage::disk('local')->exists($this->file_path), 404);
 
         return Storage::disk('local')->response($this->file_path, headers: [
-            'Cache-Control' => 'private, max-age=86400',
+            'Cache-Control' => 'private, no-store',
             'X-Robots-Tag' => 'noindex',
         ]);
     }

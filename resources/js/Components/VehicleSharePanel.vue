@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3'
 import { Users } from 'lucide-vue-next'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import SharePermissionsFields, { type SharePermissions } from '@/Components/SharePermissionsFields.vue'
 import { formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
 
@@ -14,6 +15,7 @@ interface Member {
   expires_at: string
   accepted_at: string | null
   invite_url: string | null
+  permissions: SharePermissions
 }
 
 const props = defineProps<{
@@ -25,9 +27,51 @@ const keep = { preserveScroll: true, preserveState: true }
 const copiedId = ref<number | null>(null)
 const { confirm, prompt } = useConfirm()
 
+const defaultPermissions = (): SharePermissions => ({
+  history: true, photos: false, invoices: false, documents: false, expenses: false, private: false,
+  issues: true, alerts: true, km: true, add_maintenance: false, update_km: false, add_issues: false,
+})
+
+const showCreate = ref(false)
+const newPermissions = ref<SharePermissions>(defaultPermissions())
+const editingId = ref<number | null>(null)
+const editPermissions = ref<SharePermissions>(defaultPermissions())
+
 const used = computed(() => props.members.filter((member) => member.status !== 'expired').length)
 
-const createInvite = () => router.post(route('vehicles.members.store', props.vehicleId), {}, keep)
+const labels: Record<keyof SharePermissions, string> = {
+  history: 'Historial', photos: 'Fotos', invoices: 'Facturas', documents: 'Documentos',
+  expenses: 'Precios y gastos', private: 'Datos privados', issues: 'Averías', alerts: 'Avisos', km: 'Km',
+  add_maintenance: 'Apuntar trabajos', update_km: 'Actualizar km', add_issues: 'Apuntar averías',
+}
+
+const summary = (permissions: SharePermissions) =>
+  (Object.keys(labels) as (keyof SharePermissions)[]).filter((key) => permissions?.[key]).map((key) => labels[key])
+
+const createInvite = () => {
+  router.post(route('vehicles.members.store', props.vehicleId), { permissions: newPermissions.value }, {
+    ...keep,
+    onSuccess: () => {
+      newPermissions.value = defaultPermissions()
+      showCreate.value = false
+    },
+  })
+}
+
+const startEdit = (member: Member) => {
+  editingId.value = member.id
+  editPermissions.value = { ...defaultPermissions(), ...member.permissions }
+  showCreate.value = false
+}
+
+const saveEdit = (member: Member) => {
+  router.put(route('vehicles.members.update', { vehicle: props.vehicleId, member: member.id }), {
+    permissions: editPermissions.value,
+  }, {
+    ...keep,
+    onSuccess: () => { editingId.value = null },
+  })
+}
 
 const revoke = async (member: Member) => {
   const accepted = member.status === 'accepted'
@@ -65,15 +109,23 @@ const statusLabel = (status: Member['status']) =>
   <div class="space-y-4 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="max-w-prose text-muted-foreground">
-        Quien acepte el enlace podrá ver el coche, apuntar kilómetros, mantenimientos y averías, y salirse cuando quiera.
-        No verá facturas, documentos, fotos privadas, gastos ni el enlace para compradores.
+        Elige qué ve y qué puede apuntar cada persona. Nunca podrá borrar el coche, transferirlo, compartirlo ni cambiar
+        permisos, y puedes cambiar sus permisos o quitarle el acceso cuando quieras.
       </p>
       <span class="text-xs text-muted-foreground">{{ used }} de 5</span>
     </div>
 
-    <Button type="button" size="sm" :disabled="used >= 5" @click="createInvite">
-      <Users class="h-4 w-4" /> Compartir con alguien de casa
+    <Button type="button" size="sm" :disabled="used >= 5" @click="showCreate = !showCreate">
+      <Users class="h-4 w-4" /> {{ showCreate ? 'Cancelar' : 'Compartir con alguien de casa' }}
     </Button>
+
+    <form v-if="showCreate" class="space-y-4 rounded-xl border border-border p-4" @submit.prevent="createInvite">
+      <SharePermissionsFields v-model="newPermissions" mode="member" />
+      <div class="flex justify-end gap-2">
+        <Button type="button" variant="ghost" @click="showCreate = false">Cancelar</Button>
+        <Button type="submit">Crear invitación</Button>
+      </div>
+    </form>
 
     <p v-if="!props.members.length" class="text-muted-foreground">Todavía no has compartido este coche con nadie.</p>
     <ul v-else class="divide-y divide-border rounded-xl border border-border">
@@ -94,11 +146,30 @@ const statusLabel = (status: Member['status']) =>
               Caduca el {{ formatDate(member.expires_at) }} · un solo uso
             </p>
             <p v-else class="text-muted-foreground">Caducó el {{ formatDate(member.expires_at) }}</p>
+            <div class="mt-2 flex flex-wrap gap-1">
+              <Badge v-for="item in summary(member.permissions)" :key="item" variant="secondary">{{ item }}</Badge>
+            </div>
           </div>
-          <Button type="button" size="sm" variant="outline" @click="revoke(member)">
-            {{ member.status === 'accepted' ? 'Quitar acceso' : 'Revocar' }}
-          </Button>
+          <div class="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" @click="startEdit(member)">Cambiar permisos</Button>
+            <Button type="button" size="sm" variant="outline" @click="revoke(member)">
+              {{ member.status === 'accepted' ? 'Quitar acceso' : 'Revocar' }}
+            </Button>
+          </div>
         </div>
+
+        <form
+          v-if="editingId === member.id"
+          class="space-y-4 rounded-xl border border-border p-3"
+          @submit.prevent="saveEdit(member)"
+        >
+          <SharePermissionsFields v-model="editPermissions" mode="member" />
+          <div class="flex justify-end gap-2">
+            <Button type="button" variant="ghost" @click="editingId = null">Cancelar</Button>
+            <Button type="submit">Guardar permisos</Button>
+          </div>
+        </form>
+
         <template v-if="member.status === 'pending' && member.invite_url">
           <p class="break-all rounded-lg bg-muted p-2">{{ member.invite_url }}</p>
           <Button type="button" size="sm" @click="copyInvite(member)">

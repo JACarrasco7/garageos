@@ -47,7 +47,7 @@ const accept = () => {
           <Users class="mr-1 inline h-4 w-4" />
           <template v-if="props.invite.owner">{{ props.invite.owner }} te enseña su coche.</template>
           <template v-else>Alguien de casa te enseña su coche.</template>
-          Podrás ver la ficha y apuntar kilómetros, mantenimientos y averías, y salir cuando quieras.
+          Podrás ver lo que su dueño te permita y salir cuando quieras.
         </p>
 
         <p class="text-sm text-muted-foreground">El enlace caduca el {{ formatDate(props.invite.expires_at) }} y solo se puede usar una vez.</p>

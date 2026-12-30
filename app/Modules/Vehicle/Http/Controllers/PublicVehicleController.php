@@ -3,12 +3,18 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Documents\Actions\ShowDocumentFileAction;
+use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
+use App\Modules\Vehicle\Support\ShareAccess;
+use App\Modules\Vehicle\Support\SharePayload;
+use App\Modules\Vehicle\Support\SharePermissions;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,11 +24,12 @@ class PublicVehicleController extends Controller
 {
     public function showByQr(string $token): Response
     {
-        $vehicle = Vehicle::with('specs')
-            ->where('qr_token', $token)
-            ->firstOrFail();
+        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
 
-        $entries = $vehicle->share_history
+        $history = $access->can('history');
+        $showKm = $access->legacy || $access->can('km');
+
+        $entries = $history
             ? $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name', 'photos:id,maintenance_entry_id'])->orderByDesc('service_date')->get()
             : collect();
 
@@ -32,37 +39,56 @@ class PublicVehicleController extends Controller
             ->orderByDesc('expiry_date')
             ->first();
 
-        $timeline = $vehicle->share_history ? KmTimeline::for($vehicle) : null;
+        $timeline = ($access->legacy ? $history : $showKm) ? KmTimeline::for($vehicle) : null;
 
-        $photos = $vehicle->photos()
-            ->whereNotIn('category', VehiclePhoto::PRIVATE_CATEGORIES)
-            ->limit(12)
-            ->get();
+        $photos = $access->can('photos')
+            ? $vehicle->photos()
+                ->whereNotIn('category', VehiclePhoto::PRIVATE_CATEGORIES)
+                ->limit(12)
+                ->get()
+            : collect();
 
-        // Solo se envían al navegador los campos pensados para un comprador:
-        // nada de bastidor, precio de compra, costes ni notas privadas.
-        return Inertia::render('Vehicle/Public', [
+        $showPrivate = $access->legacy || $access->can('private');
+        $showVin = ! $access->legacy && $access->can('private');
+
+        $vehicleData = [
+            'plate' => $showPrivate ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
+            'brand' => $vehicle->brand,
+            'model' => $vehicle->model,
+            'year' => $vehicle->year,
+            'fuel_type' => $vehicle->fuel_type,
+            'engine_cc' => $vehicle->specs?->engine_cc,
+            'power_hp' => $vehicle->specs?->power_hp,
+            'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
+        ];
+
+        if ($showKm) {
+            $vehicleData['current_km'] = $vehicle->current_km;
+        }
+
+        if ($showVin) {
+            $vehicleData['vin'] = $vehicle->vin;
+        }
+
+        $props = [
             'meta' => [
                 'title' => "{$vehicle->brand} {$vehicle->model}".($vehicle->year ? " de {$vehicle->year}" : '').': historial',
-                'description' => $this->previewText($vehicle, $entries->count(), $entries->filter->hasInvoice()->count()),
-                'image' => $photos->isNotEmpty() ? url($photos->first()->url) : null,
+                'description' => $this->previewText(
+                    $showKm ? $vehicle->current_km : null,
+                    $entries->count(),
+                    $entries->filter->hasInvoice()->count(),
+                ),
+                'image' => $photos->isNotEmpty() ? route('public.vehicles.car-photo', [$token, $photos->first()->id]) : null,
                 // El enlace es de quien lo recibe: que no salga en buscadores.
                 'private' => true,
             ],
-            'vehicle' => [
-                'plate' => $vehicle->plate,
-                'brand' => $vehicle->brand,
-                'model' => $vehicle->model,
-                'year' => $vehicle->year,
-                'fuel_type' => $vehicle->fuel_type,
-                'current_km' => $vehicle->current_km,
-                'engine_cc' => $vehicle->specs?->engine_cc,
-                'power_hp' => $vehicle->specs?->power_hp,
-                'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
-            ],
-            'photos' => $photos->map(fn ($photo) => ['url' => $photo->url, 'caption' => $photo->caption]),
-            'historyShared' => $vehicle->share_history,
-            'summary' => $timeline ? HistorySummary::from($entries, $timeline) : null,
+            'vehicle' => $vehicleData,
+            'photos' => $photos->map(fn ($photo) => [
+                'url' => route('public.vehicles.car-photo', [$token, $photo->id]),
+                'caption' => $photo->caption,
+            ])->values(),
+            'historyShared' => $history,
+            'summary' => $history && $timeline ? HistorySummary::from($entries, $timeline) : null,
             'kmReadings' => $timeline?->readings->map(fn (array $reading) => Arr::only($reading, ['date', 'km', 'consistent']))->values() ?? [],
             'kmPerYear' => $timeline?->perYear(),
             'entries' => $entries->map(fn ($entry) => [
@@ -73,41 +99,116 @@ class PublicVehicleController extends Controller
                 'service_date' => $entry->service_date->format('Y-m-d'),
                 'km_at_service' => $entry->km_at_service,
                 'confirmed_by' => $entry->is_verified ? $entry->workshop?->name : null,
-                'photos' => $entry->photos->map(fn ($photo) => route('public.vehicles.job-photo', [$vehicle->qr_token, $photo->id])),
+                'photos' => $access->can('photos')
+                    ? SharePayload::jobPhotoUrls($entry->photos, 'public.vehicles.job-photo', $token)
+                    : [],
                 'has_invoice' => $entry->hasInvoice(),
-                'invoice_url' => $vehicle->share_invoices && $entry->hasInvoice()
-                    ? route('public.vehicles.invoice', [$vehicle->qr_token, $entry->id])
+                'invoice_url' => $access->can('invoices') && $entry->hasInvoice()
+                    ? route('public.vehicles.invoice', [$token, $entry->id])
                     : null,
+                ...($access->can('expenses') ? ['cost' => $entry->cost] : []),
             ])->values(),
-        ]);
-    }
+        ];
 
-    private function previewText(Vehicle $vehicle, int $jobs, int $invoices): string
-    {
-        $km = number_format($vehicle->current_km, 0, ',', '.').' km';
-
-        if ($jobs === 0) {
-            return "{$km}. Ficha del coche en GarageOS.";
+        if ($access->can('issues')) {
+            $props['issues'] = SharePayload::issues($vehicle);
         }
 
-        return "{$km}. {$jobs} ".($jobs === 1 ? 'trabajo apuntado' : 'trabajos apuntados')
+        if ($access->can('alerts')) {
+            $props['alerts'] = SharePayload::alerts($vehicle);
+        }
+
+        if ($access->can('documents') || $access->can('invoices')) {
+            $props['documents'] = SharePayload::documents($vehicle, $access, 'public.vehicles.document', $token);
+        }
+
+        if ($access->can('expenses')) {
+            $props['expenses'] = SharePayload::expenses($vehicle);
+        }
+
+        return Inertia::render('Vehicle/Public', $props);
+    }
+
+    private function previewText(?int $kmValue, int $jobs, int $invoices): string
+    {
+        $km = $kmValue !== null ? number_format($kmValue, 0, ',', '.').' km' : null;
+
+        if ($jobs === 0) {
+            return $km ? "{$km}. Ficha del coche en GarageOS." : 'Ficha del coche en GarageOS.';
+        }
+
+        return ($km ? "{$km}. " : '')."{$jobs} ".($jobs === 1 ? 'trabajo apuntado' : 'trabajos apuntados')
             .($invoices > 0 ? ", {$invoices} con factura." : '.');
     }
 
     public function jobPhoto(string $token, int $photo): SymfonyResponse
     {
-        return MaintenancePhoto::whereHas('entry.vehicle', fn ($query) => $query->where('qr_token', $token)->where('share_history', true))
+        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
+
+        abort_unless($access->can('photos') && $access->can('history'), 404);
+
+        return MaintenancePhoto::whereHas('entry', fn ($query) => $query->where('vehicle_id', $vehicle->id))
             ->findOrFail($photo)
             ->response();
     }
 
+    public function carPhoto(string $token, int $photo): SymfonyResponse
+    {
+        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
+
+        abort_unless($access->can('photos'), 404);
+
+        $photo = VehiclePhoto::where('vehicle_id', $vehicle->id)
+            ->whereNotIn('category', VehiclePhoto::PRIVATE_CATEGORIES)
+            ->findOrFail($photo);
+
+        return $photo->response();
+    }
+
     public function invoice(string $token, int $entry, ShowInvoiceAction $action): SymfonyResponse
     {
-        $vehicle = Vehicle::where('qr_token', $token)
-            ->where('share_history', true)
-            ->where('share_invoices', true)
-            ->firstOrFail();
+        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
+
+        abort_unless($access->can('invoices'), 404);
 
         return $action->execute($vehicle->maintenanceEntries()->findOrFail($entry));
+    }
+
+    public function document(string $token, int $document, ShowDocumentFileAction $action): SymfonyResponse
+    {
+        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
+
+        abort_if($access->legacy, 404);
+
+        $document = Document::where('vehicle_id', $vehicle->id)->findOrFail($document);
+        $allowed = $document->type === 'factura'
+            ? $access->can('invoices')
+            : $access->can('documents');
+
+        abort_unless($allowed, 404);
+
+        return $action->execute($document);
+    }
+
+    /**
+     * @return array{vehicle: Vehicle, access: ShareAccess}
+     */
+    private function resolve(string $token): array
+    {
+        $vehicle = Vehicle::with('specs')->where('qr_token', $token)->first();
+
+        if ($vehicle) {
+            return ['vehicle' => $vehicle, 'access' => ShareAccess::forLegacyQr($vehicle)];
+        }
+
+        $link = VehicleShareLink::query()
+            ->where('token', $token)
+            ->whereNull('revoked_at')
+            ->with('vehicle.specs')
+            ->first();
+
+        abort_unless($link && $link->vehicle, 404);
+
+        return ['vehicle' => $link->vehicle, 'access' => $link->access()];
     }
 }

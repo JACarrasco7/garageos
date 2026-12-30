@@ -27,6 +27,7 @@ use App\Modules\Vehicle\Models\KmHistory;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use App\Modules\VehicleImport\Enums\ImportStep;
 use App\Modules\VehicleImport\Models\ImportCalculation;
@@ -173,6 +174,12 @@ beforeEach(function () {
         'invited_by' => $this->owner->id,
         'token' => Str::random(64),
         'expires_at' => now()->addDays(7),
+    ]);
+    $this->shareLink = VehicleShareLink::create([
+        'vehicle_id' => $this->vehicle->id,
+        'name' => 'Enlace de Ana',
+        'token' => Str::random(64),
+        'can_view_history' => true,
     ]);
     $this->transfer = VehicleTransfer::create([
         'vehicle_id' => $this->vehicle->id,
@@ -460,6 +467,10 @@ beforeEach(function () {
         'shared.vehicles.km.store' => ['POST', route('shared.vehicles.km.store', $this->vehicle)],
         'shared.vehicles.leave' => ['DELETE', route('shared.vehicles.leave', $this->vehicle)],
         'shared.vehicles.maintenance.store' => ['POST', route('shared.vehicles.maintenance.store', $this->vehicle)],
+        'shared.vehicles.invoice' => ['GET', route('shared.vehicles.invoice', [$this->vehicle, $this->entry])],
+        'shared.vehicles.document' => ['GET', route('shared.vehicles.document', [$this->vehicle, $this->document])],
+        'shared.vehicles.photo' => ['GET', route('shared.vehicles.photo', [$this->vehicle, $this->photo])],
+        'shared.vehicles.job-photo' => ['GET', route('shared.vehicles.job-photo', [$this->vehicle, $this->maintenancePhoto])],
         'vehicles.show' => ['GET', route('vehicles.show', $this->vehicle)],
         'vehicles.update' => ['PUT', route('vehicles.update', $this->vehicle)],
         'vehicles.destroy' => ['DELETE', route('vehicles.destroy', $this->vehicle)],
@@ -480,7 +491,10 @@ beforeEach(function () {
         'vehicles.transfer.destroy' => ['DELETE', route('vehicles.transfer.destroy', $this->vehicle)],
         'vehicles.report' => ['GET', route('vehicles.report', $this->vehicle)],
         'vehicles.members.store' => ['POST', route('vehicles.members.store', $this->vehicle)],
+        'vehicles.members.update' => ['PUT', route('vehicles.members.update', ['vehicle' => $this->vehicle, 'member' => $this->member])],
         'vehicles.members.destroy' => ['DELETE', route('vehicles.members.destroy', ['vehicle' => $this->vehicle, 'member' => $this->member])],
+        'vehicles.share-links.store' => ['POST', route('vehicles.share-links.store', $this->vehicle)],
+        'vehicles.share-links.destroy' => ['DELETE', route('vehicles.share-links.destroy', ['vehicle' => $this->vehicle, 'link' => $this->shareLink])],
         'trips.meetups.update' => ['PUT', route('trips.meetups.update', $this->meetup)],
         'trips.meetups.cancel' => ['POST', route('trips.meetups.cancel', $this->meetup)],
         'trips.meetups.edit' => ['GET', route('trips.meetups.edit', $this->meetup)],
@@ -495,6 +509,8 @@ beforeEach(function () {
         'public.vehicles.show',
         'public.vehicles.invoice',
         'public.vehicles.job-photo',
+        'public.vehicles.car-photo',
+        'public.vehicles.document',
         'vehicles.qr',
         'api.vehicles.show',
         'api.vehicles.service-pack',

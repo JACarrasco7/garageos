@@ -13,7 +13,11 @@ class ShowInvoiceAction
         abort_unless($entry->hasInvoice(), 404);
 
         $path = $entry->document->file_path;
-        $headers = ['X-Robots-Tag' => 'noindex', 'X-Content-Type-Options' => 'nosniff'];
+        $headers = [
+            'Cache-Control' => 'private, no-store',
+            'X-Robots-Tag' => 'noindex',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
 
         // Los documentos subidos con MediaLibrary guardan una ruta absoluta.
         if (is_file($path)) {

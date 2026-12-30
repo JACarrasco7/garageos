@@ -13,7 +13,10 @@ use App\Modules\Vehicle\Observers\VehiclePhotoObserver;
 use App\Modules\Vehicle\Policies\VehiclePolicy;
 use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +24,12 @@ class VehicleServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        RateLimiter::for('share-token', function (Request $request) {
+            $token = (string) $request->route('token');
+
+            return Limit::perMinute(60)->by($request->ip().'|'.$token);
+        });
+
         // Migrations are in the root database/migrations directory
         Route::group($this->routeConfiguration(), function () {
             $this->loadRoutesFrom(__DIR__.'/../Routes/vehicle.php');

@@ -3,28 +3,32 @@
 namespace App\Modules\Vehicle\Support;
 
 use App\Models\User;
-use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
-use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
+use App\Modules\Vehicle\Models\VehicleShareLink;
 
 /**
  * Qué ve y cómo entra en un coche compartido quien no es su dueño.
  */
 class VehicleSharing
 {
-    public static function isMember(Vehicle $vehicle, ?User $user): bool
+    public static function memberFor(Vehicle $vehicle, ?User $user): ?VehicleMember
     {
         if (! $user) {
-            return false;
+            return null;
         }
 
         return $vehicle->members()
             ->accepted()
             ->where('user_id', $user->id)
             ->where('invited_by', $vehicle->garage->user_id)
-            ->exists();
+            ->first();
+    }
+
+    public static function accessFor(Vehicle $vehicle, ?User $user): ?ShareAccess
+    {
+        return self::memberFor($vehicle, $user)?->access();
     }
 
     public static function ownerPanel(Vehicle $vehicle): array
@@ -46,6 +50,24 @@ class VehicleSharing
                 'invite_url' => ! $member->isAccepted() && ! $member->isExpired()
                     ? route('shared.invites.show', $member->token)
                     : null,
+                'permissions' => $member->permissions(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    public static function shareLinksPanel(Vehicle $vehicle): array
+    {
+        return $vehicle->shareLinks()
+            ->active()
+            ->latest('id')
+            ->get()
+            ->map(fn (VehicleShareLink $link) => [
+                'id' => $link->id,
+                'name' => $link->name,
+                'url' => route('public.vehicles.show', $link->token),
+                'permissions' => SharePermissions::fromModel($link, false),
+                'created_at' => $link->created_at?->toDateString(),
             ])
             ->values()
             ->all();
@@ -61,15 +83,20 @@ class VehicleSharing
             ->get()
             ->filter(fn (VehicleMember $member) => $member->vehicle
                 && $member->invited_by === $member->vehicle->garage->user_id)
-            ->map(fn (VehicleMember $member) => [
-                'id' => $member->vehicle->id,
-                'brand' => $member->vehicle->brand,
-                'model' => $member->vehicle->model,
-                'plate' => $member->vehicle->plate,
-                'year' => $member->vehicle->year,
-                'current_km' => $member->vehicle->current_km,
-                'owner' => $member->vehicle->garage->user?->shortName(),
-            ])
+            ->map(function (VehicleMember $member) {
+                $access = $member->access();
+                $vehicle = $member->vehicle;
+
+                return [
+                    'id' => $vehicle->id,
+                    'brand' => $vehicle->brand,
+                    'model' => $vehicle->model,
+                    'plate' => $access->can('private') ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
+                    'year' => $vehicle->year,
+                    ...($access->can('km') ? ['current_km' => $vehicle->current_km] : []),
+                    'owner' => $vehicle->garage->user?->shortName(),
+                ];
+            })
             ->values()
             ->all();
     }
@@ -87,74 +114,117 @@ class VehicleSharing
             ],
             'owner' => $member->inviter?->shortName(),
             'expires_at' => $member->expires_at->toDateString(),
+            'permissions' => $member->permissions(),
         ];
     }
 
-    public static function guestVehicle(Vehicle $vehicle): array
+    public static function guestVehicle(Vehicle $vehicle, ShareAccess $access): array
     {
         $vehicle->loadMissing(['garage.user:id,name']);
+        $showPrivate = $access->can('private');
 
-        $timeline = KmTimeline::for($vehicle);
+        $vehicleData = [
+            'id' => $vehicle->id,
+            'brand' => $vehicle->brand,
+            'model' => $vehicle->model,
+            'plate' => $showPrivate ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
+            'year' => $vehicle->year,
+            'fuel_type' => $vehicle->fuel_type,
+            'parts' => $vehicle->parts,
+            'owner' => $vehicle->garage->user?->shortName(),
+        ];
 
-        return [
-            'vehicle' => [
-                'id' => $vehicle->id,
-                'brand' => $vehicle->brand,
-                'model' => $vehicle->model,
-                'plate' => $vehicle->plate,
-                'year' => $vehicle->year,
-                'fuel_type' => $vehicle->fuel_type,
-                'current_km' => $vehicle->current_km,
-                'parts' => $vehicle->parts,
-                'owner' => $vehicle->garage->user?->shortName(),
-            ],
-            'entries' => $vehicle->maintenanceEntries()
+        if ($showPrivate) {
+            $vehicleData['vin'] = $vehicle->vin;
+        }
+
+        if ($access->can('km')) {
+            $vehicleData['current_km'] = $vehicle->current_km;
+        }
+
+        $data = ['vehicle' => $vehicleData];
+
+        if ($access->can('history')) {
+            $entries = $vehicle->maintenanceEntries()
+                ->with(['document', 'photos:id,maintenance_entry_id'])
                 ->orderByDesc('service_date')
                 ->orderByDesc('id')
-                ->get()
-                ->map(fn (MaintenanceEntry $entry) => [
-                    'id' => $entry->id,
-                    'type' => $entry->type,
-                    'title' => $entry->title,
-                    'description' => $entry->description,
-                    'service_date' => $entry->service_date->toDateString(),
-                    'km_at_service' => $entry->km_at_service,
-                ])
-                ->values()
-                ->all(),
-            'issues' => $vehicle->issues()
-                ->open()
-                ->orderByDesc('reported_date')
-                ->orderByDesc('id')
-                ->get()
-                ->map(fn (VehicleIssue $issue) => [
-                    'id' => $issue->id,
-                    'title' => $issue->title,
-                    'description' => $issue->description,
-                    'reported_date' => $issue->reported_date->toDateString(),
-                    'km' => $issue->km,
-                ])
-                ->values()
-                ->all(),
-            'alerts' => $vehicle->alertRules()
-                ->active()
-                ->get()
-                ->map(function (AlertRule $rule) use ($vehicle) {
-                    $rule->setRelation('vehicle', $vehicle);
+                ->get();
 
-                    return ['id' => $rule->id, 'stage' => $rule->stage(), 'message' => $rule->message()];
+            $data['entries'] = $entries
+                ->map(function (MaintenanceEntry $entry) use ($vehicle, $access) {
+                    $item = [
+                        'id' => $entry->id,
+                        'type' => $entry->type,
+                        'title' => $entry->title,
+                        'description' => $entry->description,
+                        'service_date' => $entry->service_date->toDateString(),
+                        'km_at_service' => $entry->km_at_service,
+                    ];
+
+                    if ($access->can('expenses')) {
+                        $item['cost'] = $entry->cost;
+                    }
+
+                    if ($access->can('invoices') && $entry->hasInvoice()) {
+                        $item['invoice_url'] = route('shared.vehicles.invoice', [$vehicle->id, $entry->id]);
+                    }
+
+                    if ($access->can('photos')) {
+                        $item['photos'] = SharePayload::jobPhotoUrls($entry->photos, 'shared.vehicles.job-photo', $vehicle->id);
+                    }
+
+                    return $item;
                 })
-                ->filter(fn (array $alert) => $alert['stage'] !== null)
                 ->values()
-                ->all(),
-            'kmTimeline' => [
+                ->all();
+        }
+
+        if ($access->can('photos')) {
+            $data['photos'] = $vehicle->photos()
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->map(fn ($photo) => [
+                    'id' => $photo->id,
+                    'url' => route('shared.vehicles.photo', [$vehicle->id, $photo->id]),
+                    'caption' => $photo->caption,
+                    'category' => $photo->category,
+                ])
+                ->values()
+                ->all();
+        }
+
+        if ($access->can('issues')) {
+            $data['issues'] = SharePayload::issues($vehicle);
+        }
+
+        if ($access->can('alerts')) {
+            $data['alerts'] = SharePayload::alerts($vehicle);
+        }
+
+        if ($access->can('km')) {
+            $timeline = KmTimeline::for($vehicle);
+            $data['kmTimeline'] = [
                 'readings' => $timeline->readings->map(fn (array $reading) => [
                     'date' => $reading['date'],
                     'km' => $reading['km'],
                     'consistent' => $reading['consistent'],
                 ])->values()->all(),
                 'consistent' => $timeline->isConsistent(),
-            ],
-        ];
+            ];
+        }
+
+        if ($access->can('documents') || $access->can('invoices')) {
+            $data['documents'] = SharePayload::documents($vehicle, $access, 'shared.vehicles.document', $vehicle->id);
+        }
+
+        if ($access->can('expenses')) {
+            $data['expenses'] = SharePayload::expenses($vehicle);
+        }
+
+        $data['can'] = $access->actions();
+
+        return $data;
     }
 }

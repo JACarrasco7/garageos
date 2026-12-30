@@ -152,6 +152,11 @@ class Vehicle extends Model
         return $this->hasMany(VehicleMember::class);
     }
 
+    public function shareLinks(): HasMany
+    {
+        return $this->hasMany(VehicleShareLink::class);
+    }
+
     public function alertRules(): HasMany
     {
         return $this->hasMany(AlertRule::class);

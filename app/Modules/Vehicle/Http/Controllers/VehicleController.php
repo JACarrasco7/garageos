@@ -103,6 +103,7 @@ class VehicleController extends Controller
             'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
             'issues' => $this->issues($vehicle),
             'members' => VehicleSharing::ownerPanel($vehicle),
+            'shareLinks' => VehicleSharing::shareLinksPanel($vehicle),
         ]);
     }
 
