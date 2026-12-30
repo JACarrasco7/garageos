@@ -38,6 +38,7 @@ class StoreVehicleRequest extends FormRequest
             ...$this->detailRules(),
             ...$this->specRules(),
             ...$this->dataOriginRules(),
+            ...$this->confirmRules(),
         ];
     }
 

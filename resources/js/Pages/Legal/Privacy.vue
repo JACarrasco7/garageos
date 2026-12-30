@@ -58,8 +58,12 @@ defineProps<{
           </li>
           <li v-if="documentReader">
             Si aceptas el permiso y pulsas «Leer con IA» en un documento (ficha técnica, factura o informe de ITV), la foto o el texto
-            del PDF se envía a un servicio externo de IA para sacar los datos. Tapa antes tu nombre y tu dirección si no hacen falta;
-            puedes retirar el permiso cuando quieras en «Configuración».
+            del PDF se envía a un servicio externo de IA para sacar los datos: primero a OpenRouter (su modelo gratuito puede conservar
+            o usar lo enviado) y, si no responde, a DeepSeek, un servicio de IA en China. Tapa antes tu nombre y tu dirección si no
+            hacen falta; puedes retirar el permiso cuando quieras en «Configuración». Sin tu permiso no se envía nada.
+          </li>
+          <li v-if="documentReader">
+            El permiso de circulación no se lee con IA: solo lo guardamos para que lo tengas; no lo leemos ni lo usamos.
           </li>
           <li v-if="googleReviews">
             Si pulsas «Ver reseñas de Google», la app pide a Google las reseñas del taller y tu navegador carga las fotos de sus autores

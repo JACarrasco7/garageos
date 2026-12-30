@@ -3,10 +3,12 @@
 use App\Modules\Documents\Http\Controllers\CameraCaptureController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
 use App\Modules\Documents\Http\Controllers\DocumentReaderController;
+use App\Modules\Documents\Http\Controllers\VehicleDocumentReaderController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::post('/documents/leer-coche', [VehicleDocumentReaderController::class, 'analyze'])->name('documents.car.analyze')->middleware('throttle:10,1');
     Route::get('/vehicles/{vehicle}/documents', [DocumentController::class, 'indexForVehicle'])->name('documents.vehicle.index');
     Route::get('/vehicles/{vehicle}/documents/upload', [DocumentController::class, 'create'])->name('documents.create');
     Route::get('/vehicles/{vehicle}/documents/leer', [DocumentReaderController::class, 'create'])->name('documents.read.create');

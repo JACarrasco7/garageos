@@ -28,6 +28,7 @@ class UpdateVehicleRequest extends FormRequest
             'current_km' => ['required', 'integer', 'min:0'],
             ...$this->specRules(),
             ...$this->dataOriginRules(),
+            ...$this->confirmRules(),
         ];
     }
 

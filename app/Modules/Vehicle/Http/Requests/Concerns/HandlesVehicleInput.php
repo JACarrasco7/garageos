@@ -6,8 +6,10 @@ use App\Enums\FuelType;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\TechnicalSheet;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
+use App\Modules\Vehicle\Support\VehicleFieldChecker;
 use Closure;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Lo común al alta y a la edición de un vehículo desde cualquier pantalla (web o móvil).
@@ -131,5 +133,54 @@ trait HandlesVehicleInput
         }
 
         return $rules;
+    }
+
+    protected function confirmRules(): array
+    {
+        return [
+            'confirmar' => ['nullable', 'array'],
+            'confirmar.*' => ['string', 'max:50'],
+        ];
+    }
+
+    /**
+     * Comprueba los campos del coche con la clase única (ok / dudoso / no_valido).
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $checker = app(VehicleFieldChecker::class);
+                // En el alta y la edición la matrícula y el bastidor son los del propio coche.
+                $canonical = $checker->canonicalFromVehicle($this->validated());
+                $results = $checker->check($canonical);
+                $confirmed = is_array($this->input('confirmar')) ? $this->input('confirmar') : [];
+
+                foreach ($results as $field => $result) {
+                    if ($result['estado'] === VehicleFieldChecker::OK) {
+                        continue;
+                    }
+
+                    if ($result['estado'] === VehicleFieldChecker::DUDOSO && in_array($field, $confirmed, true)) {
+                        continue;
+                    }
+
+                    $key = $checker->fieldForVehicle($field);
+                    $message = (string) ($result['motivo'] ?? 'Revisa este dato.');
+
+                    if ($result['estado'] === VehicleFieldChecker::DUDOSO) {
+                        $message .= ' Si es correcto, confírmalo.';
+                    }
+
+                    $validator->errors()->add($key, $message);
+                }
+            },
+        ];
     }
 }

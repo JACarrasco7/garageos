@@ -10,19 +10,21 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 
 beforeEach(function () {
     Storage::fake('local');
 
+    cache()->flush();
     config([
         'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
         'services.deepseek.api_key' => 'doc-secret-key',
-        'services.deepseek.model' => 'vision-model',
+        'services.deepseek.model' => 'deepseek-flash',
         'services.deepseek.timeout' => 30,
-        'services.mistral.api_key' => null,
-        'services.openrouter.api_key' => null,
-        'services.document_ai.provider' => 'deepseek',
-        'services.document_ai.fallback' => null,
+        'services.document_ai.openrouter.key' => null,
+        'services.document_ai.openrouter.base_url' => 'https://openrouter.test/api/v1',
+        'services.document_ai.openrouter.models' => 'auto',
+        'services.document_ai.admin_email' => null,
         'services.document_ai.daily_limit_per_user' => 20,
         'services.document_ai.daily_limit' => 60,
     ]);
@@ -52,7 +54,12 @@ beforeEach(function () {
 });
 
 test('una respuesta con JSON roto da un error claro y no registra el contenido ni la clave', function () {
-    Log::spy();
+    $logger = Mockery::mock();
+    $logged = [];
+    $logger->shouldReceive('info')->andReturnUsing(function (string $message, array $context) use (&$logged) {
+        $logged[] = [$message, $context];
+    });
+    Log::shouldReceive('channel')->with('documentos')->andReturn($logger);
     ($this->fakeModel)('Factura de 1234ABC con clave doc-secret-key {roto');
 
     $response = ($this->analyze)();
@@ -61,46 +68,51 @@ test('una respuesta con JSON roto da un error claro y no registra el contenido n
         ->assertJsonPath('message', 'No se ha podido leer la ficha técnica. Prueba con otra foto o rellena los datos a mano.');
     expect($response->getContent())->not->toContain('doc-secret-key');
 
-    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) {
-        $logged = json_encode([$message, $context], JSON_UNESCAPED_UNICODE);
-
-        return ($context['reason'] ?? null) === 'invalid_content'
-            && ! str_contains($logged, '1234ABC')
-            && ! str_contains($logged, 'doc-secret-key')
-            && ! str_contains($logged, 'Factura de');
-    });
+    $strings = json_encode($logged, JSON_UNESCAPED_UNICODE);
+    expect($logged)->toHaveCount(1)
+        ->and($logged[0][1]['motivo'])->toBe('json_invalido')
+        ->and($strings)->not->toContain('1234ABC')
+        ->and($strings)->not->toContain('doc-secret-key')
+        ->and($strings)->not->toContain('Factura de');
 
     Http::assertSentCount(1);
     expect(Document::count())->toBe(0);
 });
 
-test('si el proveedor principal devuelve 429 usa el de respaldo', function () {
+test('si OpenRouter devuelve 429 sigue con el siguiente candidato', function () {
     config([
-        'services.openrouter.base_url' => 'https://api.respaldo.test/v1',
-        'services.openrouter.api_key' => 'fallback-secret-key',
-        'services.openrouter.model' => 'fallback-model',
-        'services.document_ai.fallback' => 'openrouter',
+        'services.document_ai.openrouter.key' => 'or-secret-key',
+        'services.document_ai.openrouter.base_url' => 'https://openrouter.test/api/v1',
+        'services.document_ai.openrouter.models' => 'modelo/alt:free',
+        'services.deepseek.api_key' => null,
     ]);
 
-    Http::fake([
-        'api.test-ai.test/*' => Http::response(['error' => ['message' => 'Too many requests']], 429),
-        'api.respaldo.test/*' => Http::response([
-            'choices' => [['message' => ['content' => json_encode(['marca' => 'Seat', 'modelo' => 'León'])], 'finish_reason' => 'stop']],
-            'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 20, 'total_tokens' => 30],
-        ]),
-    ]);
+    Http::fake(function ($request) {
+        if (str_ends_with($request->url(), '/models')) {
+            return Http::response(['data' => []]);
+        }
+
+        if ($request['model'] === 'modelo/alt:free') {
+            return Http::response([
+                'choices' => [['message' => ['content' => json_encode(['marca' => 'Seat', 'modelo' => 'León'])], 'finish_reason' => 'stop']],
+                'usage' => ['prompt_tokens' => 10, 'completion_tokens' => 20, 'total_tokens' => 30],
+            ]);
+        }
+
+        return Http::response(['error' => ['message' => 'Too many requests']], 429);
+    });
 
     $response = ($this->analyze)()->assertOk();
 
     expect($response->json('proveedor'))->toBe('openrouter')
         ->and($response->json('datos.marca'))->toBe('Seat')
-        ->and($response->getContent())->not->toContain('fallback-secret-key')
+        ->and($response->getContent())->not->toContain('or-secret-key')
         ->and($response->getContent())->not->toContain('doc-secret-key');
 
     Http::assertSentCount(2);
-    Http::assertSent(fn ($request) => $request->url() === 'https://api.respaldo.test/v1/chat/completions'
-        && $request->hasHeader('Authorization', 'Bearer fallback-secret-key')
-        && $request['model'] === 'fallback-model');
+    Http::assertSent(fn ($request) => $request->url() === 'https://openrouter.test/api/v1/chat/completions'
+        && $request->hasHeader('Authorization', 'Bearer or-secret-key')
+        && $request['model'] === 'modelo/alt:free');
 });
 
 test('usa la configuración deepseek que ya existe', function () {

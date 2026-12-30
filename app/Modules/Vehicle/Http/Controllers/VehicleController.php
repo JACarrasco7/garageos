@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
@@ -49,11 +50,13 @@ class VehicleController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('Vehicle/Create', [
             'garages' => Garage::where('user_id', auth()->id())->get(['id', 'name']),
             'lookupEnabled' => $this->lookupEnabled(),
+            'hasConsent' => $request->user()?->hasAiDocumentConsent() ?? false,
+            'documentReaderAvailable' => app(DocumentReaderInterface::class)->available(),
         ]);
     }
 

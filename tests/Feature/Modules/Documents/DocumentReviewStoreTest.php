@@ -3,10 +3,12 @@
 namespace Tests\Feature\Modules\Documents;
 
 use App\Models\User;
+use App\Modules\Documents\Jobs\ParseDocumentJob;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
@@ -162,4 +164,81 @@ test('guarda una factura o una ITV revisada con sus fechas e importe', function 
     expect($itv->document_date->toDateString())->toBe('2026-12-01')
         ->and($itv->expiry_date->toDateString())->toBe('2027-12-01')
         ->and($itv->km_at_time)->toBe(150000);
+});
+
+test('un campo dudoso no se guarda sin confirmarlo', function () {
+    $datos = [
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'potencia_kw' => 100,
+        'potencia_cv' => 200,
+    ];
+
+    ($this->store)($datos)->assertSessionHasErrors('potencia_cv');
+    expect(Document::count())->toBe(0);
+
+    $this->actingAs($this->user)
+        ->post(route('documents.read.store', $this->vehicle), [
+            'tipo' => 'ficha',
+            'file' => UploadedFile::fake()->image('ficha.jpg', 200, 200),
+            'datos' => json_encode($datos, JSON_UNESCAPED_UNICODE),
+            'apply_to_vehicle' => 0,
+            'confirmar' => ['potencia_cv'],
+        ])
+        ->assertRedirect(route('documents.show', Document::sole()));
+
+    expect(Document::count())->toBe(1);
+});
+
+test('un campo no valido se rechaza hasta corregirlo o vaciarlo', function () {
+    ($this->store)([
+        'marca' => 'Volkswagen',
+        'bastidor' => '123',
+        'matricula' => '1234ABC',
+    ])->assertSessionHasErrors('bastidor');
+
+    expect(Document::count())->toBe(0);
+
+    ($this->store)([
+        'marca' => 'Volkswagen',
+        'bastidor' => null,
+        'matricula' => '1234ABC',
+    ])->assertRedirect();
+
+    expect(Document::count())->toBe(1);
+});
+
+test('el permiso de circulacion se guarda en privado y no se manda a la IA', function () {
+    Http::fake();
+    Queue::fake();
+
+    $this->actingAs($this->user)
+        ->post(route('documents.store', $this->vehicle), [
+            'type' => 'permiso',
+            'file' => UploadedFile::fake()->image('permiso.jpg', 200, 200),
+        ])
+        ->assertRedirect(route('documents.vehicle.index', $this->vehicle));
+
+    $document = Document::sole();
+
+    expect($document->type)->toBe('permiso')
+        ->and(Storage::disk('local')->exists($document->file_path))->toBeTrue()
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+
+    Http::assertNothingSent();
+    Queue::assertNotPushed(ParseDocumentJob::class);
+
+    $form = file_get_contents(resource_path('js/Components/DocumentForm.vue'));
+
+    expect($form)
+        ->toContain('permiso')
+        ->toContain('Solo lo guardamos para que lo tengas; no lo leemos ni lo usamos');
+});
+
+test('el permiso no se ofrece en el lector con IA', function () {
+    $read = file_get_contents(resource_path('js/Pages/Documents/Read.vue'));
+
+    expect($read)->not->toContain("permiso: 'Permiso");
 });

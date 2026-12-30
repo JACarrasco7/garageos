@@ -87,6 +87,7 @@ class DocumentDataSanitizer
             'version' => $this->text($raw['version'] ?? null, 100),
             'bastidor' => $this->vin($raw['bastidor'] ?? null),
             'matricula' => $this->plate($raw['matricula'] ?? null),
+            'fecha_matriculacion' => $this->date($raw['fecha_matriculacion'] ?? $raw['fecha_primera_matriculacion'] ?? null, true, null, 1900),
             'codigo_motor' => $this->text($raw['codigo_motor'] ?? null, 30),
             'cilindrada_cc' => $this->intInRange($raw['cilindrada_cc'] ?? null, 0, 20000),
             'cilindros' => $this->intInRange($raw['cilindros'] ?? null, 1, 16),
@@ -114,7 +115,43 @@ class DocumentDataSanitizer
             'via_trasera_mm' => $this->intInRange($raw['via_trasera_mm'] ?? null, 0, 10000),
             'neumaticos_serie' => $this->text($raw['neumaticos_serie'] ?? null, 120),
             'neumaticos_alternativos' => $this->text($raw['neumaticos_alternativos'] ?? null, 120),
+            'inspecciones' => $this->inspections($raw['inspecciones'] ?? null),
+            'reformas' => $this->defects($raw['reformas'] ?? null),
         ];
+    }
+
+    /**
+     * @return array<int, array{fecha: ?string, validez: ?string, resultado: ?string}>
+     */
+    private function inspections(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $inspections = [];
+
+        foreach ($value as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $fecha = $this->date($item['fecha'] ?? null, true, null, 1900);
+            $validez = $this->date($item['validez'] ?? null, false, now()->year + 10, 1900);
+            $resultado = $this->text($item['resultado'] ?? null, 120);
+
+            if ($fecha === null && $validez === null && $resultado === null) {
+                continue;
+            }
+
+            $inspections[] = ['fecha' => $fecha, 'validez' => $validez, 'resultado' => $resultado];
+
+            if (count($inspections) >= 30) {
+                break;
+            }
+        }
+
+        return $inspections;
     }
 
     /**
@@ -215,7 +252,7 @@ class DocumentDataSanitizer
         return in_array($result, self::ITV_RESULTS, true) ? $result : null;
     }
 
-    private function date(mixed $value, bool $notFuture = true, ?int $maxYear = null): ?string
+    private function date(mixed $value, bool $notFuture = true, ?int $maxYear = null, int $minYear = 1990): ?string
     {
         if (! is_string($value)) {
             return null;
@@ -237,7 +274,7 @@ class DocumentDataSanitizer
             return null;
         }
 
-        if ((int) substr($value, 0, 4) < 1990 || ($maxYear !== null && (int) substr($value, 0, 4) > $maxYear)) {
+        if ((int) substr($value, 0, 4) < $minYear || ($maxYear !== null && (int) substr($value, 0, 4) > $maxYear)) {
             return null;
         }
 

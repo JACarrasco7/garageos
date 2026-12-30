@@ -35,6 +35,8 @@ class StoreReviewedDocumentRequest extends FormRequest
             'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:10240'],
             'apply_to_vehicle' => ['nullable', 'boolean'],
             'title' => ['nullable', 'string', 'max:150'],
+            'confirmar' => ['nullable', 'array'],
+            'confirmar.*' => ['string', 'max:50'],
         ];
     }
 

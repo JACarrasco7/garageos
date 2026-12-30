@@ -197,8 +197,21 @@ test('si el proveedor falla la clave no aparece en la respuesta', function () {
     expect($response->getContent())->not->toContain('sk-test-secret-key');
 });
 
+function spyDocumentosChannel(): object
+{
+    $capture = new stdClass;
+    $capture->logged = [];
+    $logger = Mockery::mock();
+    $logger->shouldReceive('info')->andReturnUsing(function (string $message, array $context) use ($capture) {
+        $capture->logged[] = $context;
+    });
+    Log::shouldReceive('channel')->with('documentos')->andReturn($logger);
+
+    return $capture;
+}
+
 test('avisa en el registro si el proveedor responde con error sin filtrar el cuerpo ni la clave', function () {
-    Log::spy();
+    $capture = spyDocumentosChannel();
 
     Http::fake([
         'api.deepseek.com/*' => Http::response([
@@ -209,18 +222,14 @@ test('avisa en el registro si el proveedor responde con error sin filtrar el cue
 
     ($this->readInvoice)()->assertStatus(503);
 
-    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) {
-        $logged = json_encode([$message, $context], JSON_UNESCAPED_UNICODE);
-
-        return $context['status'] === 401
-            && array_key_exists('finish_reason', $context)
-            && $context['usage'] === ['prompt_tokens' => 900]
-            && ! str_contains($logged, 'sk-test-secret-key');
-    });
+    expect($capture->logged)->toHaveCount(1)
+        ->and($capture->logged[0]['codigo'])->toBe(401)
+        ->and($capture->logged[0]['motivo'])->toBe('http_401')
+        ->and(json_encode($capture->logged))->not->toContain('sk-test-secret-key');
 });
 
 test('avisa en el registro si el modelo devuelve contenido vacío con el motivo y el consumo', function () {
-    Log::spy();
+    $capture = spyDocumentosChannel();
 
     $usage = ['prompt_tokens' => 1200, 'completion_tokens' => 1024, 'total_tokens' => 2224];
 
@@ -235,15 +244,13 @@ test('avisa en el registro si el modelo devuelve contenido vacío con el motivo 
         ->assertStatus(422)
         ->assertJsonPath('message', 'No se ha podido leer la factura. Prueba con otra foto o rellena los datos a mano.');
 
-    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) use ($usage) {
-        return $context['status'] === 200
-            && $context['finish_reason'] === 'length'
-            && $context['usage'] === $usage;
-    });
+    expect($capture->logged)->toHaveCount(1)
+        ->and($capture->logged[0]['codigo'])->toBe(200)
+        ->and($capture->logged[0]['motivo'])->toBe('respuesta_vacia');
 });
 
 test('avisa en el registro si la respuesta no es JSON y no guarda el contenido del modelo', function () {
-    Log::spy();
+    $capture = spyDocumentosChannel();
 
     $content = 'Factura de Talleres Pérez con sk-test-secret-key';
 
@@ -256,16 +263,10 @@ test('avisa en el registro si la respuesta no es JSON y no guarda el contenido d
 
     ($this->readInvoice)()->assertStatus(422);
 
-    Log::shouldHaveReceived('warning')->once()->withArgs(function (string $message, array $context = []) use ($content) {
-        $logged = json_encode([$message, $context], JSON_UNESCAPED_UNICODE);
-
-        return $context['status'] === 200
-            && $context['finish_reason'] === 'stop'
-            && $context['usage'] === ['prompt_tokens' => 900, 'completion_tokens' => 300, 'total_tokens' => 1200]
-            && ! str_contains($logged, $content)
-            && ! str_contains($logged, 'Talleres Pérez')
-            && ! str_contains($logged, 'sk-test-secret-key');
-    });
+    expect($capture->logged)->toHaveCount(1)
+        ->and($capture->logged[0]['motivo'])->toBe('json_invalido')
+        ->and(json_encode($capture->logged))->not->toContain('Talleres Pérez')
+        ->and(json_encode($capture->logged))->not->toContain('sk-test-secret-key');
 });
 
 test('un usuario ajeno no puede leer la factura de este coche', function () {

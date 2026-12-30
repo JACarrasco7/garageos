@@ -37,6 +37,7 @@ class DocumentReaderController extends Controller
                 $request->file('file'),
                 (string) $request->validated('tipo'),
                 (int) $request->user()->id,
+                $request->file('file_back'),
             );
         } catch (DocumentReadingException $exception) {
             return response()->json(['message' => $exception->getMessage()], $exception->status);
@@ -55,6 +56,7 @@ class DocumentReaderController extends Controller
             $request->file('file'),
             $validated['title'] ?? null,
             (bool) ($validated['apply_to_vehicle'] ?? true),
+            is_array($validated['confirmar'] ?? null) ? $validated['confirmar'] : [],
         );
 
         $message = match (true) {

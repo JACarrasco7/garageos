@@ -5,7 +5,8 @@ import { ArrowLeft, FileSearch, Plus, Trash2 } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
-import { useConfirm } from '@/Composables/useConfirm'
+import { askDocumentConsent, PHOTO_GUIDE } from '@/lib/documentCapture'
+import { checkPhotoQuality, type PhotoQuality } from '@/lib/imageQuality'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -19,6 +20,13 @@ interface FieldDef {
   input?: 'date' | 'number' | 'decimal' | 'text' | 'select'
   options?: Record<string, string>
   maxlength?: number
+}
+
+interface FieldCheck {
+  estado: 'ok' | 'dudoso' | 'no_valido'
+  motivo?: string | null
+  valor?: unknown
+  opciones?: string[]
 }
 
 const props = defineProps<{
@@ -43,6 +51,7 @@ const groups: Record<DocType, { title: string; fields: FieldDef[] }[]> = {
         { name: 'version', label: 'Versión', maxlength: 100 },
         { name: 'bastidor', label: 'Bastidor (VIN)', maxlength: 17 },
         { name: 'matricula', label: 'Matrícula', maxlength: 10 },
+        { name: 'fecha_matriculacion', label: 'Primera matriculación', input: 'date' },
         { name: 'codigo_motor', label: 'Código de motor', maxlength: 30 },
       ],
     },
@@ -120,13 +129,19 @@ const groups: Record<DocType, { title: string; fields: FieldDef[] }[]> = {
 const emptyFields = (type: DocType): Record<string, string> =>
   Object.fromEntries(groups[type].flatMap((group) => group.fields.map((field) => [field.name, ''])))
 
-const { confirm } = useConfirm()
 const consent = ref(props.hasConsent)
 const applyToVehicle = ref(true)
 const tipo = ref<DocType>('ficha')
 const file = ref<File | null>(null)
+const fileBack = ref<File | null>(null)
 const previewUrl = ref<string | null>(null)
+const previewUrlBack = ref<string | null>(null)
 const previewBroken = ref(false)
+const previewBrokenBack = ref(false)
+const checkingQuality = ref(false)
+const quality = ref<PhotoQuality | null>(null)
+const backQuality = ref<PhotoQuality | null>(null)
+const useAnyway = ref(false)
 const analyzing = ref(false)
 const error = ref('')
 const analyzed = ref(false)
@@ -134,17 +149,36 @@ const warnings = ref<string[]>([])
 const fields = ref<Record<string, string>>(emptyFields('ficha'))
 const lineas = ref<{ concepto: string; importe: string }[]>([])
 const defectos = ref('')
+const inspecciones = ref<{ fecha?: string | null; validez?: string | null; resultado?: string | null }[]>([])
+const reformas = ref('')
+const campos = ref<Record<string, FieldCheck>>({})
+const confirmados = ref<Record<string, boolean>>({})
+const touched = ref<Set<string>>(new Set())
 
 const form = useForm({
   tipo: 'ficha',
   file: null as File | null,
+  file_back: null as File | null,
   datos: '',
+  confirmar: [] as string[],
   apply_to_vehicle: 1,
 })
 
 const isImage = computed(() => Boolean(file.value?.type.startsWith('image/')))
 const isPdf = computed(() => file.value?.type === 'application/pdf' || Boolean(file.value?.name.toLowerCase().endsWith('.pdf')))
-const canAnalyze = computed(() => Boolean(file.value) && !analyzing.value && !form.processing)
+const qualityBlocked = computed(() => {
+  if (!isImage.value || !quality.value) return false
+  return !quality.value.ok && !useAnyway.value
+})
+const backQualityBlocked = computed(() => {
+  if (!fileBack.value || !fileBack.value.type.startsWith('image/') || !backQuality.value) return false
+  return !backQuality.value.ok && !useAnyway.value
+})
+const canAnalyze = computed(() =>
+  Boolean(file.value) && !analyzing.value && !checkingQuality.value && !qualityBlocked.value && !backQualityBlocked.value && !form.processing,
+)
+const qualityBad = computed(() => Boolean(quality.value && !quality.value.ok))
+const backQualityBad = computed(() => Boolean(backQuality.value && !backQuality.value.ok))
 
 const jsonHeaders = () => ({
   Accept: 'application/json',
@@ -153,7 +187,9 @@ const jsonHeaders = () => ({
 
 const releasePreview = () => {
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
+  if (previewUrlBack.value) URL.revokeObjectURL(previewUrlBack.value)
   previewUrl.value = null
+  previewUrlBack.value = null
 }
 
 const resetResult = () => {
@@ -163,17 +199,42 @@ const resetResult = () => {
   fields.value = emptyFields(tipo.value)
   lineas.value = []
   defectos.value = ''
+  inspecciones.value = []
+  reformas.value = ''
+  campos.value = {}
+  confirmados.value = {}
+  touched.value = new Set()
   form.clearErrors()
 }
 
-const onFile = (files: File[]) => {
+const onFile = async (files: File[]) => {
   releasePreview()
   file.value = files[0] ?? null
   previewBroken.value = false
+  quality.value = null
+  useAnyway.value = false
   resetResult()
 
   if (file.value) {
     previewUrl.value = URL.createObjectURL(file.value)
+    checkingQuality.value = true
+    quality.value = await checkPhotoQuality(file.value)
+    checkingQuality.value = false
+  }
+}
+
+const onFileBack = async (files: File[]) => {
+  if (previewUrlBack.value) URL.revokeObjectURL(previewUrlBack.value)
+  fileBack.value = files[0] ?? null
+  previewBrokenBack.value = false
+  previewUrlBack.value = fileBack.value ? URL.createObjectURL(fileBack.value) : null
+  backQuality.value = null
+  useAnyway.value = false
+
+  if (fileBack.value) {
+    checkingQuality.value = true
+    backQuality.value = await checkPhotoQuality(fileBack.value)
+    checkingQuality.value = false
   }
 }
 
@@ -181,18 +242,46 @@ watch(tipo, () => {
   if (analyzed.value || warnings.value.length || error.value) resetResult()
 })
 
-const fillFields = (datos: Record<string, unknown>) => {
-  const next = emptyFields(tipo.value)
+const markTouched = (name: string) => {
+  touched.value.add(name)
+  const check = campos.value[name]
 
-  for (const key of Object.keys(next)) {
+  if (check?.estado === 'no_valido') {
+    const next = { ...campos.value }
+    delete next[name]
+    campos.value = next
+  } else if (check?.estado === 'dudoso') {
+    confirmados.value = { ...confirmados.value, [name]: false }
+  }
+}
+
+const chooseOption = (name: string, value: string) => {
+  fields.value = { ...fields.value, [name]: value }
+  touched.value.add(name)
+  confirmados.value = { ...confirmados.value, [name]: true }
+}
+
+const fillFields = (datos: Record<string, unknown>) => {
+  const next = { ...fields.value }
+
+  for (const key of Object.keys(emptyFields(tipo.value))) {
+    if (touched.value.has(key)) continue
     const value = datos[key]
     next[key] = value === null || value === undefined ? '' : String(value)
+  }
+
+  for (const key of Object.keys(campos.value)) {
+    if (touched.value.has(key)) continue
+    const opciones = campos.value[key]?.opciones
+    if (Array.isArray(opciones) && opciones.length && key in next) next[key] = opciones[0]
   }
 
   fields.value = next
 }
 
-const applyResult = (payload: { datos?: Record<string, unknown>; avisos?: string[] }) => {
+const applyResult = (payload: { datos?: Record<string, unknown>; avisos?: string[]; campos?: Record<string, FieldCheck> }) => {
+  campos.value = payload?.campos && typeof payload.campos === 'object' ? payload.campos : {}
+  confirmados.value = Object.fromEntries(Object.keys(campos.value).map((key) => [key, false]))
   fillFields(payload?.datos ?? {})
   warnings.value = Array.isArray(payload?.avisos) ? payload.avisos : []
   const datos = payload?.datos ?? {}
@@ -208,20 +297,14 @@ const applyResult = (payload: { datos?: Record<string, unknown>; avisos?: string
     defectos.value = (datos.defectos as string[]).join('\n')
   }
 
+  if (tipo.value === 'ficha') {
+    inspecciones.value = Array.isArray(datos.inspecciones)
+      ? (datos.inspecciones as { fecha?: string | null; validez?: string | null; resultado?: string | null }[])
+      : []
+    reformas.value = Array.isArray(datos.reformas) ? (datos.reformas as string[]).join('\n') : ''
+  }
+
   analyzed.value = true
-}
-
-const saveConsent = async (): Promise<boolean> => {
-  const response = await fetch(route('ai-document-consent.store'), {
-    method: 'POST',
-    credentials: 'include',
-    headers: jsonHeaders(),
-  })
-
-  if (!response.ok) return false
-
-  consent.value = true
-  return true
 }
 
 const requestAnalyze = async () => {
@@ -232,30 +315,22 @@ const requestAnalyze = async () => {
     return
   }
 
-  if (!consent.value) {
-    const accepted = await confirm({
-      title: 'Leer documento con IA',
-      message: 'El archivo se enviará a un servicio externo de IA para sacar los datos. Tapa antes tu nombre y tu dirección si no hacen falta. Puedes retirar el permiso en Configuración.',
-      confirmLabel: 'Aceptar y leer',
-      link: { href: route('privacy'), label: 'Política de privacidad' },
-    })
+  const consentResult = await askDocumentConsent(consent.value)
 
-    if (!accepted) return
-
-    try {
-      if (!(await saveConsent())) throw new Error('consent')
-    } catch {
-      error.value = 'No se pudo guardar el permiso. Inténtalo de nuevo o rellena los datos a mano.'
-      return
-    }
+  if (consentResult === 'cancelled') return
+  if (consentResult === 'error') {
+    error.value = 'No se pudo guardar el permiso. Inténtalo de nuevo o rellena los datos a mano.'
+    return
   }
 
+  consent.value = true
   analyzing.value = true
   error.value = ''
 
   const body = new FormData()
   body.append('tipo', tipo.value)
   body.append('file', file.value)
+  if (tipo.value === 'ficha' && fileBack.value) body.append('file_back', fileBack.value)
 
   try {
     const response = await fetch(route('documents.read.analyze', props.vehicle.id), {
@@ -292,11 +367,31 @@ const requestAnalyze = async () => {
 const addLinea = () => lineas.value.push({ concepto: '', importe: '' })
 const removeLinea = (index: number) => lineas.value.splice(index, 1)
 
+const fieldClass = (name: string) => {
+  const estado = campos.value[name]?.estado
+  if (estado === 'no_valido') return 'border-destructive bg-destructive/5'
+  if (estado === 'dudoso') return 'border-amber-500 bg-amber-50/60'
+  return ''
+}
+
+const hasBlocking = computed(() => {
+  for (const [name, check] of Object.entries(campos.value)) {
+    if (check.estado === 'no_valido') return true
+    if (check.estado === 'dudoso' && !confirmados.value[name]) return true
+  }
+  return false
+})
+
 const buildDatos = (): Record<string, unknown> => {
   const datos: Record<string, unknown> = {}
 
   for (const [key, value] of Object.entries(fields.value)) {
     datos[key] = value === '' ? null : value
+  }
+
+  if (tipo.value === 'ficha') {
+    datos.inspecciones = inspecciones.value
+    datos.reformas = reformas.value.split('\n').map((item) => item.trim()).filter(Boolean)
   }
 
   if (tipo.value === 'factura') {
@@ -316,11 +411,13 @@ const buildDatos = (): Record<string, unknown> => {
 }
 
 const save = () => {
-  if (!file.value || !analyzed.value) return
+  if (!file.value || !analyzed.value || hasBlocking.value) return
 
   form.tipo = tipo.value
   form.file = file.value
+  form.file_back = tipo.value === 'ficha' ? fileBack.value : null
   form.datos = JSON.stringify(buildDatos())
+  form.confirmar = Object.entries(confirmados.value).filter(([, value]) => value).map(([key]) => key)
   form.apply_to_vehicle = applyToVehicle.value ? 1 : 0
   form.post(route('documents.read.store', props.vehicle.id), {
     forceFormData: true,
@@ -356,10 +453,18 @@ onBeforeUnmount(releasePreview)
             <select id="tipo" v-model="tipo" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
               <option v-for="(label, value) in tipos" :key="value" :value="value">{{ label }}</option>
             </select>
+            <p class="text-xs text-muted-foreground">
+              ¿Tienes el permiso de circulación? No hace falta leerlo con IA: solo lo guardamos para que lo tengas.
+            </p>
+          </div>
+
+          <div class="space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+            <p class="font-medium">Antes de hacer la foto</p>
+            <p class="text-muted-foreground">{{ PHOTO_GUIDE }}</p>
           </div>
 
           <div class="space-y-2">
-            <Label>Foto o PDF</Label>
+            <Label>{{ tipo === 'ficha' ? 'Anverso (datos técnicos)' : 'Foto o PDF' }}</Label>
             <FileSourcePicker
               id="documento"
               accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/heic,image/heif"
@@ -370,12 +475,39 @@ onBeforeUnmount(releasePreview)
               Vale una foto (JPG, PNG, WEBP o HEIC) o un PDF, hasta 10 MB. Si el documento lleva tu nombre o dirección y no
               hacen falta, tápalo antes de leerlo.
             </p>
+            <p v-if="checkingQuality" class="text-xs text-muted-foreground">Comprobando la calidad de la foto…</p>
+            <div v-if="qualityBad && quality" class="space-y-2 rounded-lg border border-amber-500 bg-amber-50/60 p-3 text-sm">
+              <p class="font-medium">La foto no se ve bien.</p>
+              <p class="text-muted-foreground">
+                <template v-if="!quality.resolutionOk">Tiene poca resolución ({{ quality.width }} × {{ quality.height }}). </template>
+                <template v-if="!quality.sharpOk">Se ve borrosa o movida. </template>
+                Repite la foto con buena luz, el documento plano y que se vean los cuatro bordes y el texto nítido.
+              </p>
+              <label class="flex items-center gap-2">
+                <input v-model="useAnyway" type="checkbox" />
+                Usarla igualmente
+              </label>
+            </div>
+          </div>
+
+          <div v-if="tipo === 'ficha'" class="space-y-2">
+            <Label>Reverso (opcional: inspecciones y reformas)</Label>
+            <FileSourcePicker
+              id="documento-reverso"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,application/pdf,.pdf"
+              @select="onFileBack"
+            />
+            <p v-if="fileBack" class="break-all text-sm text-muted-foreground">{{ fileBack.name }}</p>
+            <p v-if="backQualityBad && backQuality" class="text-xs text-destructive">
+              El reverso también se ve borroso o con poca resolución. Puedes repetirlo o usarlo igualmente abajo.
+            </p>
           </div>
 
           <div class="space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-sm">
             <p>
-              Antes de leer se envía el archivo a un servicio externo de IA. La primera vez te pediremos que aceptes el aviso y
-              guardaremos la fecha de aceptación.
+              Antes de leer se envía el archivo a un servicio externo de IA: OpenRouter (su modelo gratuito puede conservar o usar lo
+              enviado) y, si no responde, a DeepSeek (China). Tapa antes tu nombre y tu dirección si no hacen falta. La primera vez te
+              pediremos que aceptes el aviso y guardaremos la fecha de aceptación.
             </p>
             <p class="text-xs text-muted-foreground">
               Después verás el original al lado de los datos leídos para revisarlos. No se guarda nada hasta que pulses
@@ -421,6 +553,16 @@ onBeforeUnmount(releasePreview)
             <p v-else class="p-6 text-sm text-muted-foreground">
               Vista previa no disponible. Se guardará el archivo original.
             </p>
+            <div v-if="previewUrlBack && fileBack" class="overflow-hidden rounded-lg border border-border bg-muted">
+              <img
+                v-if="!previewBrokenBack"
+                :src="previewUrlBack"
+                :alt="`Reverso de ${fileBack.name}`"
+                class="h-auto max-h-[50vh] w-full object-contain"
+                @error="previewBrokenBack = true"
+              />
+              <p v-else class="p-4 text-sm text-muted-foreground">Vista previa del reverso no disponible.</p>
+            </div>
           </div>
         </PageCard>
 
@@ -436,6 +578,10 @@ onBeforeUnmount(releasePreview)
               </p>
             </div>
 
+            <div class="space-y-2 text-xs text-muted-foreground">
+              <p>Lo marcado en amarillo es dudoso: revísalo y confírmalo para poder guardar. Lo marcado en rojo no es válido: corrígelo o vacíalo.</p>
+            </div>
+
             <div v-for="group in groups[tipo]" :key="group.title" class="space-y-3">
               <h3 class="text-sm font-semibold">{{ group.title }}</h3>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -445,7 +591,8 @@ onBeforeUnmount(releasePreview)
                     v-if="field.input === 'select'"
                     :id="`doc-${field.name}`"
                     v-model="fields[field.name]"
-                    class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                    :class="['h-10 w-full rounded-md border border-input bg-background px-3 text-sm', fieldClass(field.name)]"
+                    @change="markTouched(field.name)"
                   >
                     <option value="">Sin indicar</option>
                     <option v-for="(label, value) in field.options" :key="value" :value="value">{{ label }}</option>
@@ -454,10 +601,32 @@ onBeforeUnmount(releasePreview)
                     v-else
                     :id="`doc-${field.name}`"
                     v-model="fields[field.name]"
-                    :type="field.input === 'date' ? 'date' : field.input === 'number' || field.input === 'decimal' ? 'text' : 'text'"
+                    type="text"
                     :inputmode="field.input === 'number' ? 'numeric' : field.input === 'decimal' ? 'decimal' : undefined"
                     :maxlength="field.maxlength"
+                    :class="fieldClass(field.name)"
+                    @input="markTouched(field.name)"
                   />
+                  <template v-if="campos[field.name] && campos[field.name].estado !== 'ok'">
+                    <p
+                      class="text-xs"
+                      :class="campos[field.name].estado === 'no_valido' ? 'text-destructive' : 'text-amber-700'"
+                    >
+                      {{ campos[field.name].motivo }}
+                    </p>
+                    <select
+                      v-if="campos[field.name].opciones && campos[field.name].opciones.length > 1"
+                      :value="fields[field.name]"
+                      class="h-9 w-full rounded-md border border-amber-500 bg-background px-2 text-sm"
+                      @change="chooseOption(field.name, ($event.target as HTMLSelectElement).value)"
+                    >
+                      <option v-for="option in campos[field.name].opciones" :key="option" :value="option">{{ option }}</option>
+                    </select>
+                    <label v-if="campos[field.name].estado === 'dudoso'" class="flex items-center gap-2 text-xs">
+                      <input v-model="confirmados[field.name]" type="checkbox" />
+                      Confirmo este valor
+                    </label>
+                  </template>
                 </div>
               </div>
             </div>
@@ -481,6 +650,22 @@ onBeforeUnmount(releasePreview)
               <Textarea id="doc-defectos" v-model="defectos" rows="4" />
             </div>
 
+            <div v-if="tipo === 'ficha' && inspecciones.length" class="space-y-2">
+              <h3 class="text-sm font-semibold">Inspecciones del reverso</h3>
+              <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                <li v-for="(inspeccion, index) in inspecciones" :key="index">
+                  {{ inspeccion.fecha || 'Sin fecha' }}
+                  <template v-if="inspeccion.validez"> · válida hasta {{ inspeccion.validez }}</template>
+                  <template v-if="inspeccion.resultado"> · {{ inspeccion.resultado }}</template>
+                </li>
+              </ul>
+            </div>
+
+            <div v-if="tipo === 'ficha'" class="space-y-2">
+              <Label for="doc-reformas">Reformas del reverso (una por línea)</Label>
+              <Textarea id="doc-reformas" v-model="reformas" rows="3" />
+            </div>
+
             <label v-if="tipo === 'ficha' && !warnings.length" class="flex items-center gap-2 text-sm">
               <input v-model="applyToVehicle" type="checkbox" />
               Aplicar estos datos a la ficha técnica del coche
@@ -489,12 +674,15 @@ onBeforeUnmount(releasePreview)
             <p v-if="form.errors.file" class="text-sm text-destructive">{{ form.errors.file }}</p>
             <p v-if="form.errors.datos" class="text-sm text-destructive">{{ form.errors.datos }}</p>
             <p v-if="form.errors.tipo" class="text-sm text-destructive">{{ form.errors.tipo }}</p>
+            <p v-for="(messages, key) in form.errors" :key="`err-${key}`" class="text-sm text-destructive">
+              <template v-if="!['file', 'datos', 'tipo'].includes(String(key))">{{ messages }}</template>
+            </p>
 
             <div class="flex flex-wrap items-center justify-end gap-3">
               <p class="mr-auto text-xs text-muted-foreground">
                 El original se guardará en tu espacio privado solo al pulsar guardar.
               </p>
-              <Button type="submit" :disabled="form.processing">
+              <Button type="submit" :disabled="form.processing || hasBlocking">
                 {{ form.processing ? 'Guardando…' : 'Guardar revisado' }}
               </Button>
             </div>

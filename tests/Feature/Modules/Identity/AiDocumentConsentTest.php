@@ -52,7 +52,7 @@ it('cada usuario gestiona solo su propio permiso de documentos', function () {
 });
 
 it('la privacidad avisa de que los documentos se envían a un servicio externo de IA', function () {
-    config(['services.deepseek.api_key' => 'test-doc-key', 'services.mistral.api_key' => null, 'services.openrouter.api_key' => null, 'services.document_ai.provider' => 'deepseek', 'services.document_ai.fallback' => null]);
+    config(['services.deepseek.api_key' => 'test-doc-key', 'services.document_ai.openrouter.key' => null]);
 
     $this->get(route('privacy'))
         ->assertOk()
@@ -70,7 +70,15 @@ it('la privacidad avisa de que los documentos se envían a un servicio externo d
     expect($privacy)
         ->toContain('servicio externo de IA')
         ->toContain('Tapa antes tu nombre y tu dirección')
+        ->toContain('OpenRouter')
+        ->toContain('DeepSeek')
+        ->toContain('China')
+        ->toContain('puede conservar')
         ->and($read)
         ->toContain('servicio externo de IA')
-        ->toContain('Tapa antes tu nombre y tu dirección');
+        ->toContain('Tapa antes tu nombre y tu dirección')
+        ->toContain('OpenRouter')
+        ->toContain('DeepSeek')
+        ->toContain('China')
+        ->toContain('puede conservar');
 });

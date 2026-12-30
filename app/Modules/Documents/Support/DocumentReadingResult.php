@@ -14,5 +14,6 @@ final class DocumentReadingResult
         public readonly int $completionTokens,
         public readonly int $totalTokens,
         public readonly int $durationMs,
+        public readonly string $model = '',
     ) {}
 }

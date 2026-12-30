@@ -33,6 +33,7 @@ class AnalyzeDocumentRequest extends FormRequest
         return [
             'tipo' => ['required', 'string', 'in:ficha,factura,itv'],
             'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:10240'],
+            'file_back' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,heic,heif,pdf', 'max:10240'],
         ];
     }
 
@@ -45,6 +46,8 @@ class AnalyzeDocumentRequest extends FormRequest
             'file.file' => 'Adjunta una foto o un PDF del documento.',
             'file.mimes' => 'Solo vale una foto (JPG, PNG, WEBP o HEIC) o un PDF.',
             'file.max' => 'El archivo puede ocupar hasta 10 MB.',
+            'file_back.mimes' => 'Solo vale una foto (JPG, PNG, WEBP o HEIC) o un PDF.',
+            'file_back.max' => 'El archivo puede ocupar hasta 10 MB.',
         ];
     }
 }

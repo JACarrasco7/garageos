@@ -2,26 +2,37 @@
 
 namespace App\Modules\Maintenance\Services;
 
+use App\Modules\Documents\Support\DocumentAiAlert;
+use App\Modules\Documents\Support\DocumentAiStats;
 use App\Modules\Documents\Support\DocumentInput;
 use App\Modules\Documents\Support\DocumentPrompt;
 use App\Modules\Documents\Support\DocumentReadingResult;
 use App\Modules\Maintenance\Exceptions\DocumentReadingException;
-use App\Services\MistralService;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
+/**
+ * Lector único de documentos: primero OpenRouter (router gratuito y modelos
+ * gratuitos con imagen) y al final DeepSeek, con un tope total de tiempo.
+ */
 class AiDocumentReader implements DocumentReaderInterface
 {
     private const MAX_TOKENS = 1024;
 
-    private const PROVIDERS = ['deepseek', 'mistral', 'openrouter'];
+    private const ROUTER_MODEL = 'openrouter/free';
 
-    private const FALLBACK_STATUSES = [401, 402, 429, 500, 502, 503, 504];
+    private const FREE_MODELS_TTL = 86_400;
 
-    public function __construct(private MistralService $mistral) {}
+    private const LIST_TIMEOUT = 10;
+
+    public function __construct(
+        private DocumentAiStats $stats,
+        private DocumentAiAlert $alerts,
+    ) {}
 
     public function read(string $imagePath, string $mime): array
     {
@@ -34,7 +45,25 @@ class AiDocumentReader implements DocumentReaderInterface
         return $this->analyze(DocumentInput::image($contents, $mime), 'factura')->data;
     }
 
-    public function analyze(DocumentInput $input, string $type): DocumentReadingResult
+    public function analyze(DocumentInput $input, string $type, ?DocumentInput $second = null, ?float $deadline = null): DocumentReadingResult
+    {
+        return $this->run($input, $type, [], $second, $deadline ?? $this->deadline());
+    }
+
+    public function analyzeAlternative(DocumentInput $input, string $type, array $skip, ?DocumentInput $second = null, ?float $deadline = null): DocumentReadingResult
+    {
+        return $this->run($input, $type, $skip, $second, $deadline ?? $this->deadline());
+    }
+
+    public function available(): bool
+    {
+        return $this->candidates() !== [];
+    }
+
+    /**
+     * @param  array<int, string>  $skip
+     */
+    private function run(DocumentInput $input, string $type, array $skip, ?DocumentInput $second, float $deadline): DocumentReadingResult
     {
         $type = in_array($type, DocumentPrompt::TYPES, true) ? $type : 'factura';
         $candidates = $this->candidates();
@@ -44,138 +73,384 @@ class AiDocumentReader implements DocumentReaderInterface
         }
 
         $start = hrtime(true);
+        $hasDeepSeek = $this->hasCandidate($candidates, 'deepseek');
+        $budget = (float) config('services.document_ai.total_budget_seconds', 45);
+        $attemptTimeout = max(1, (int) config('services.document_ai.attempt_timeout_seconds', 15));
+        $reserve = max(0.0, (float) config('services.document_ai.deepseek_reserve_seconds', 12));
+        $startedAt = microtime(true);
+        $deadline = min($deadline, $startedAt + $budget);
+        $usableFree = false;
+        $tried = 0;
+        $failures = [];
 
-        foreach ($candidates as $provider) {
-            $config = $this->providerConfig($provider);
-            $key = $this->apiKey($provider);
+        foreach ($candidates as $candidate) {
+            $provider = $candidate['provider'];
+            $model = $candidate['model'];
+            $key = $this->stats->modelKey($provider, $model);
 
-            try {
-                $response = $this->send($provider, $config, $key, $input, $type);
-            } catch (ConnectionException|RequestException) {
+            if (in_array($key, $skip, true) || $this->stats->isModelFailed($provider, $model)) {
                 continue;
             }
 
-            if ($response->failed()) {
-                $this->logUnusableResponse($response, 'http_failed');
+            $remaining = $deadline - microtime(true);
+            $reservedForDeepSeek = $provider === 'openrouter' && $hasDeepSeek ? $reserve : 0.0;
 
-                if (in_array($response->status(), self::FALLBACK_STATUSES, true)) {
-                    continue;
-                }
-
-                throw new DocumentReadingException($this->busyMessage($type), 503);
+            if ($remaining <= 1) {
+                break;
             }
 
-            $content = $response->json('choices.0.message.content');
-
-            if (! is_string($content) || trim($content) === '') {
-                $this->logUnusableResponse($response, 'empty_content');
-
-                throw new DocumentReadingException($this->unreadableMessage($type));
+            if ($remaining - $reservedForDeepSeek < 1) {
+                continue;
             }
 
-            $decoded = $this->decode($content);
+            $timeout = (int) min($attemptTimeout, floor($remaining - $reservedForDeepSeek));
+            $timeout = max(1, $timeout);
+            $tried++;
 
-            if (! is_array($decoded) || array_is_list($decoded)) {
-                $this->logUnusableResponse($response, 'invalid_content');
-
-                throw new DocumentReadingException($this->unreadableMessage($type));
+            if ($provider === 'openrouter') {
+                $usableFree = true;
+            } elseif ($provider === 'deepseek' && ! $usableFree) {
+                $this->alerts->noFreeModels();
             }
 
-            $usage = is_array($response->json('usage')) ? $response->json('usage') : [];
-            $duration = (int) round((hrtime(true) - $start) / 1_000_000);
+            $response = $this->attempt($candidate, $input, $type, $timeout, $second, $start, $failures);
 
-            return new DocumentReadingResult(
-                $decoded,
-                $provider,
-                (int) ($usage['prompt_tokens'] ?? 0),
-                (int) ($usage['completion_tokens'] ?? 0),
-                (int) ($usage['total_tokens'] ?? 0),
-                $duration,
-            );
+            if ($response instanceof DocumentReadingResult) {
+                return $response;
+            }
+        }
+
+        if (! $usableFree && $hasDeepSeek) {
+            $this->alerts->noFreeModels();
+        }
+
+        if ($tried === 0) {
+            throw new DocumentReadingException($this->busyMessage($type), 503);
+        }
+
+        if (in_array('respuesta_vacia', $failures, true) || in_array('json_invalido', $failures, true)) {
+            throw new DocumentReadingException($this->unreadableMessage($type));
         }
 
         throw new DocumentReadingException($this->busyMessage($type), 503);
     }
 
-    public function available(): bool
+    /**
+     * @param  array{provider: string, model: string}  $candidate
+     * @param  array<int, string>  $failures
+     */
+    private function attempt(array $candidate, DocumentInput $input, string $type, int $timeout, ?DocumentInput $second, int $start, array &$failures): ?DocumentReadingResult
     {
-        return $this->candidates() !== [];
+        $provider = $candidate['provider'];
+        $model = $candidate['model'];
+        $startedAt = microtime(true);
+
+        try {
+            $response = $this->send($candidate, $input, $second, $type, $timeout);
+        } catch (ConnectionException) {
+            $duration = $this->milliseconds($startedAt);
+            $failures[] = 'timeout';
+            $this->fail($provider, $model, null, $duration, 'timeout');
+
+            return null;
+        } catch (Throwable) {
+            $duration = $this->milliseconds($startedAt);
+            $failures[] = 'error_red';
+            $this->fail($provider, $model, null, $duration, 'error_red');
+
+            return null;
+        }
+
+        $duration = $this->milliseconds($startedAt);
+
+        if ($response->failed()) {
+            $status = $response->status();
+            $failures[] = 'http_'.$status;
+            $this->fail($provider, $model, $status, $duration, 'http_'.$status);
+
+            return null;
+        }
+
+        $content = $response->json('choices.0.message.content');
+
+        if (! is_string($content) || trim($content) === '') {
+            $failures[] = 'respuesta_vacia';
+            $this->fail($provider, $model, $response->status(), $duration, 'respuesta_vacia');
+
+            return null;
+        }
+
+        $decoded = $this->decode($content);
+
+        if (! is_array($decoded) || array_is_list($decoded)) {
+            $failures[] = 'json_invalido';
+            $this->fail($provider, $model, $response->status(), $duration, 'json_invalido');
+
+            return null;
+        }
+
+        $this->stats->recordUse($provider, $model);
+        $this->log($provider, $model, $response->status(), $duration, 'ok');
+
+        if ($provider === 'deepseek') {
+            $uses = $this->stats->recordDeepseekUse();
+            $alertAfter = (int) config('services.document_ai.deepseek_daily_alert', 20);
+
+            if ($uses > $alertAfter) {
+                $this->alerts->deepseekDailyLimitExceeded($uses);
+            }
+        }
+
+        $usage = is_array($response->json('usage')) ? $response->json('usage') : [];
+
+        return new DocumentReadingResult(
+            $decoded,
+            $provider,
+            (int) ($usage['prompt_tokens'] ?? 0),
+            (int) ($usage['completion_tokens'] ?? 0),
+            (int) ($usage['total_tokens'] ?? 0),
+            (int) round((hrtime(true) - $start) / 1_000_000),
+            $model,
+        );
+    }
+
+    private function fail(string $provider, string $model, ?int $status, int $duration, string $reason): void
+    {
+        $this->stats->recordFailure($provider, $model);
+        $this->log($provider, $model, $status, $duration, $reason);
+        $this->stats->markModelFailed($provider, $model);
+        $this->alerts->modelFailed($provider, $model, $reason);
+    }
+
+    private function log(string $provider, string $model, ?int $status, int $duration, string $reason): void
+    {
+        Log::channel('documentos')->info('Lectura de documento', [
+            'proveedor' => $provider,
+            'modelo' => $model,
+            'codigo' => $status,
+            'duracion_ms' => $duration,
+            'motivo' => $reason,
+        ]);
+    }
+
+    /**
+     * @return array<int, array{provider: string, model: string}>
+     */
+    public function candidates(): array
+    {
+        $candidates = [];
+        $openRouterKey = $this->openRouterKey();
+
+        if ($openRouterKey !== '') {
+            $candidates[] = ['provider' => 'openrouter', 'model' => self::ROUTER_MODEL];
+
+            foreach ($this->openRouterModels() as $model) {
+                $candidates[] = ['provider' => 'openrouter', 'model' => $model];
+            }
+        }
+
+        if ($this->deepSeekKey() !== '') {
+            $candidates[] = ['provider' => 'deepseek', 'model' => (string) config('services.deepseek.model', 'deepseek-flash')];
+        }
+
+        return $candidates;
     }
 
     /**
      * @return array<int, string>
      */
-    public function candidates(): array
+    private function openRouterModels(): array
     {
-        $primary = strtolower(trim((string) config('services.document_ai.provider', 'deepseek')));
+        $configured = trim((string) config('services.document_ai.openrouter.models', 'auto'));
+        $max = max(1, (int) config('services.document_ai.openrouter.max_models', 4));
 
-        if (! in_array($primary, self::PROVIDERS, true)) {
-            $primary = 'deepseek';
+        if ($configured !== '' && strtolower($configured) !== 'auto') {
+            return array_values(array_filter(array_map('trim', explode(',', $configured))));
         }
 
-        $fallback = strtolower(trim((string) config('services.document_ai.fallback', '')));
-        $names = [$primary];
+        $models = $this->fetchFreeModels();
 
-        if ($fallback !== '' && in_array($fallback, self::PROVIDERS, true) && $fallback !== $primary) {
-            $names[] = $fallback;
-        }
-
-        return array_values(array_filter($names, fn (string $name) => $this->apiKey($name) !== ''));
-    }
-
-    private function apiKey(string $provider): string
-    {
-        $config = $this->providerConfig($provider);
-
-        return trim((string) ($config['api_key'] ?? ''));
+        return array_slice($models, 0, $max);
     }
 
     /**
-     * @return array<string, mixed>
+     * Modelos gratuitos con entrada de imagen de OpenRouter, con los preferidos primero.
+     *
+     * @return array<int, string>
      */
-    private function providerConfig(string $provider): array
+    private function fetchFreeModels(): array
     {
-        $config = config(match ($provider) {
-            'mistral' => 'services.mistral',
-            'openrouter' => 'services.openrouter',
-            default => 'services.deepseek',
-        }, []);
+        $baseUrl = rtrim((string) config('services.document_ai.openrouter.base_url', 'https://openrouter.ai/api/v1'), '/');
+        $cacheKey = 'document-ai:free-models:'.md5($baseUrl);
+        $cached = Cache::get($cacheKey);
 
-        return is_array($config) ? $config : [];
+        if (is_array($cached)) {
+            return array_values(array_filter($cached, 'is_string'));
+        }
+
+        $preferred = $this->preferredFreeModels();
+
+        try {
+            $response = Http::acceptJson()->timeout(self::LIST_TIMEOUT)->get($baseUrl.'/models');
+
+            if ($response->failed()) {
+                return $preferred;
+            }
+
+            $available = $this->freeImageModels($response->json('data'));
+
+            if ($available === []) {
+                return $preferred;
+            }
+
+            $ordered = [];
+
+            foreach ($preferred as $model) {
+                if (in_array($model, $available, true)) {
+                    $ordered[] = $model;
+                }
+            }
+
+            foreach ($available as $model) {
+                if (! in_array($model, $ordered, true)) {
+                    $ordered[] = $model;
+                }
+            }
+
+            Cache::put($cacheKey, $ordered, self::FREE_MODELS_TTL);
+
+            return $ordered;
+        } catch (Throwable) {
+            return $preferred;
+        }
     }
 
     /**
-     * @param  array<string, mixed>  $config
+     * @return array<int, string>
      */
-    private function send(string $provider, array $config, string $key, DocumentInput $input, string $type): Response
+    private function preferredFreeModels(): array
     {
-        if ($provider === 'mistral') {
-            return $this->mistral->send($this->messages($type, $input, true), self::MAX_TOKENS, 0, [
-                'response_format' => ['type' => 'json_object'],
-            ]);
+        $preferred = config('services.document_ai.preferred_free_models', []);
+
+        return is_array($preferred) ? array_values(array_filter($preferred, 'is_string')) : [];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function freeImageModels(mixed $data): array
+    {
+        if (! is_array($data)) {
+            return [];
         }
 
-        $timeout = (int) ($config['timeout'] ?? 30);
-        $baseUrl = rtrim((string) ($config['base_url'] ?? match ($provider) {
-            'openrouter' => 'https://openrouter.ai/api/v1',
-            default => 'https://api.deepseek.com',
-        }), '/');
-        $model = $config['model'] ?? match ($provider) {
-            'openrouter' => 'nvidia/nemotron-3.5-super-vl:free',
-            default => 'deepseek-flash',
-        };
+        $models = [];
 
+        foreach ($data as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $id = $item['id'] ?? null;
+
+            if (! is_string($id) || $id === '' || ! $this->isFree($item, $id) || ! $this->acceptsImage($item)) {
+                continue;
+            }
+
+            $models[] = $id;
+        }
+
+        return array_values(array_unique($models));
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function isFree(array $item, string $id): bool
+    {
+        if (str_ends_with($id, ':free')) {
+            return true;
+        }
+
+        $pricing = $item['pricing'] ?? null;
+
+        if (! is_array($pricing)) {
+            return false;
+        }
+
+        $prompt = $pricing['prompt'] ?? null;
+        $completion = $pricing['completion'] ?? null;
+
+        return is_numeric($prompt) && is_numeric($completion)
+            && (float) $prompt === 0.0 && (float) $completion === 0.0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private function acceptsImage(array $item): bool
+    {
+        $architecture = $item['architecture'] ?? null;
+
+        if (! is_array($architecture)) {
+            return false;
+        }
+
+        $modalities = $architecture['input_modalities'] ?? $architecture['modality'] ?? null;
+
+        if (is_string($modalities)) {
+            return str_contains($modalities, 'image');
+        }
+
+        return is_array($modalities) && in_array('image', $modalities, true);
+    }
+
+    private function openRouterKey(): string
+    {
+        return trim((string) config('services.document_ai.openrouter.key', ''));
+    }
+
+    private function deepSeekKey(): string
+    {
+        return trim((string) config('services.deepseek.api_key', ''));
+    }
+
+    /**
+     * @param  array<int, array{provider: string, model: string}>  $candidates
+     */
+    private function hasCandidate(array $candidates, string $provider): bool
+    {
+        foreach ($candidates as $candidate) {
+            if ($candidate['provider'] === $provider) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array{provider: string, model: string}  $candidate
+     */
+    private function send(array $candidate, DocumentInput $input, ?DocumentInput $second, string $type, int $timeout): Response
+    {
+        $provider = $candidate['provider'];
         $payload = [
-            'model' => $model,
-            'messages' => $this->messages($type, $input, false),
-            'response_format' => ['type' => 'json_object'],
+            'model' => $candidate['model'],
+            'messages' => $this->messages($type, $input, $second),
             'temperature' => 0,
             'max_tokens' => self::MAX_TOKENS,
             'stream' => false,
         ];
 
         if ($provider === 'deepseek') {
+            $payload['response_format'] = ['type' => 'json_object'];
             $payload['thinking'] = ['type' => 'disabled'];
+            $baseUrl = rtrim((string) config('services.deepseek.base_url', 'https://api.deepseek.com'), '/');
+            $key = $this->deepSeekKey();
+        } else {
+            $baseUrl = rtrim((string) config('services.document_ai.openrouter.base_url', 'https://openrouter.ai/api/v1'), '/');
+            $key = $this->openRouterKey();
         }
 
         return Http::withToken($key)
@@ -188,36 +463,62 @@ class AiDocumentReader implements DocumentReaderInterface
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function messages(string $type, DocumentInput $input, bool $mistralFormat): array
+    private function messages(string $type, DocumentInput $input, ?DocumentInput $second): array
     {
-        if (! $input->isImage()) {
+        $parts = $input->inputs();
+
+        if ($second !== null) {
+            $parts = [...$parts, ...$second->inputs()];
+        }
+
+        $texts = [];
+        $images = [];
+
+        foreach ($parts as $part) {
+            if (($part['text'] ?? null) !== null) {
+                $texts[] = (string) $part['text'];
+            }
+
+            if (($part['imageBytes'] ?? null) !== null) {
+                $images[] = 'data:'.($part['imageMime'] ?? 'image/jpeg').';base64,'.base64_encode((string) $part['imageBytes']);
+            }
+        }
+
+        if ($images === []) {
             return [
                 ['role' => 'system', 'content' => DocumentPrompt::system($type)],
                 ['role' => 'user', 'content' => [
-                    ['type' => 'text', 'text' => DocumentPrompt::userText($type, (string) $input->text)],
+                    ['type' => 'text', 'text' => DocumentPrompt::userText($type, implode("\n---\n", $texts))],
                 ]],
             ];
         }
 
-        $dataUrl = 'data:'.($input->imageMime ?? 'image/jpeg').';base64,'.base64_encode((string) $input->imageBytes);
+        $content = [
+            ['type' => 'text', 'text' => DocumentPrompt::userImage($type, count($images))],
+        ];
+
+        foreach ($images as $image) {
+            $content[] = ['type' => 'image_url', 'image_url' => ['url' => $image]];
+        }
+
+        if ($texts !== []) {
+            $content[] = ['type' => 'text', 'text' => "Texto del documento:\n<<<DOCUMENTO\n".implode("\n---\n", $texts)."\nDOCUMENTO>>>"];
+        }
 
         return [
             ['role' => 'system', 'content' => DocumentPrompt::system($type)],
-            ['role' => 'user', 'content' => [
-                ['type' => 'text', 'text' => DocumentPrompt::userImage($type)],
-                ['type' => 'image_url', 'image_url' => $mistralFormat ? $dataUrl : ['url' => $dataUrl]],
-            ]],
+            ['role' => 'user', 'content' => $content],
         ];
     }
 
-    private function logUnusableResponse(Response $response, string $reason): void
+    private function deadline(): float
     {
-        Log::warning('El lector de documentos ha devuelto una respuesta inservible.', [
-            'reason' => $reason,
-            'status' => $response->status(),
-            'finish_reason' => $response->json('choices.0.finish_reason'),
-            'usage' => $response->json('usage'),
-        ]);
+        return microtime(true) + (float) config('services.document_ai.total_budget_seconds', 45);
+    }
+
+    private function milliseconds(float $startedAt): int
+    {
+        return (int) round((microtime(true) - $startedAt) * 1000);
     }
 
     private function unavailableMessage(string $type): string

@@ -6,8 +6,10 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Support\DocumentDataSanitizer;
 use App\Modules\Documents\Support\FichaSpecMapper;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\VehicleFieldChecker;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class StoreReviewedDocumentAction
 {
@@ -15,21 +17,33 @@ class StoreReviewedDocumentAction
         private UploadDocumentAction $upload,
         private DocumentDataSanitizer $sanitizer,
         private FichaSpecMapper $mapper,
+        private VehicleFieldChecker $checker,
     ) {}
 
     /**
      * @param  array<string, mixed>  $rawData
+     * @param  array<int, string>  $confirmed
      * @return array{document: Document, specs_applied: bool, avisos: array<int, string>}
      */
-    public function execute(Vehicle $vehicle, string $type, array $rawData, UploadedFile $file, ?string $title = null, bool $applyToVehicle = true): array
-    {
+    public function execute(
+        Vehicle $vehicle,
+        string $type,
+        array $rawData,
+        UploadedFile $file,
+        ?string $title = null,
+        bool $applyToVehicle = true,
+        array $confirmed = [],
+    ): array {
         $data = $this->sanitizer->sanitize($type, $rawData);
         $warnings = $type === 'ficha' ? $this->mapper->identityWarnings($data, $vehicle) : [];
-        $documentType = $type;
+        $fields = $type === 'ficha' ? $this->checker->check($rawData, $vehicle) : [];
+        $this->ensureFieldsValid($fields, $confirmed);
+
         $date = $type === 'itv' || $type === 'factura' ? ($data['fecha'] ?? null) : null;
+        $identityMismatch = $fields !== [] && collect($fields)->contains(fn (array $result) => ($result['identidad'] ?? false) === true);
 
         $document = $this->upload->execute($vehicle, [
-            'type' => $documentType,
+            'type' => $type,
             'title' => $title ?: $this->title($type, $data),
             'document_date' => $date,
             'expiry_date' => $type === 'itv' ? ($data['proxima'] ?? null) : null,
@@ -40,17 +54,22 @@ class StoreReviewedDocumentAction
                 'datos' => $data,
                 'origen' => 'ia',
                 'avisos' => $warnings,
+                'campos' => $fields,
             ],
         ], $file);
 
         $applied = false;
 
-        if ($type === 'ficha' && $applyToVehicle && $warnings === []) {
+        if ($type === 'ficha' && $applyToVehicle && $warnings === [] && ! $identityMismatch) {
             $specs = $this->mapper->specs($data);
 
             if ($specs !== []) {
                 $vehicle->specs()->updateOrCreate([], $specs);
                 $applied = true;
+            }
+
+            if (filled($data['fecha_matriculacion'] ?? null) && $vehicle->registration_date === null) {
+                $vehicle->update(['registration_date' => $data['fecha_matriculacion']]);
             }
         }
 
@@ -59,6 +78,41 @@ class StoreReviewedDocumentAction
             'specs_applied' => $applied,
             'avisos' => $warnings,
         ];
+    }
+
+    /**
+     * Lo no válido se corrige o se vacía; lo dudoso no se guarda sin confirmarlo.
+     *
+     * @param  array<string, array<string, mixed>>  $fields
+     * @param  array<int, string>  $confirmed
+     */
+    private function ensureFieldsValid(array $fields, array $confirmed): void
+    {
+        $errors = [];
+
+        foreach ($fields as $field => $result) {
+            $estado = $result['estado'] ?? VehicleFieldChecker::OK;
+
+            if ($estado === VehicleFieldChecker::OK || ($result['identidad'] ?? false) === true) {
+                continue;
+            }
+
+            if ($estado === VehicleFieldChecker::DUDOSO && in_array($field, $confirmed, true)) {
+                continue;
+            }
+
+            $message = (string) ($result['motivo'] ?? 'Revisa este dato.');
+
+            if ($estado === VehicleFieldChecker::DUDOSO) {
+                $message .= ' Si es correcto, confírmalo.';
+            }
+
+            $errors[$field] = [$message];
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /**

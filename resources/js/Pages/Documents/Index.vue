@@ -36,6 +36,7 @@ const documentLabels: Record<string, string> = {
   ficha: 'Fichas técnicas',
   factura: 'Facturas',
   itv: 'ITV',
+  permiso: 'Permisos de circulación',
   seguro: 'Seguro',
   impuesto: 'Impuestos',
   otro: 'Otros',

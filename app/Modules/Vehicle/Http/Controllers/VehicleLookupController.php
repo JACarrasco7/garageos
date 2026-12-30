@@ -9,6 +9,7 @@ use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
 use App\Modules\Vehicle\Support\TechnicalSheet;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
+use App\Modules\Vehicle\Support\VehicleFieldChecker;
 use Illuminate\Http\JsonResponse;
 
 class VehicleLookupController extends Controller
@@ -20,7 +21,7 @@ class VehicleLookupController extends Controller
         ...TechnicalSheet::LOOKUP_FIELDS,
     ];
 
-    public function __invoke(VehicleLookupRequest $request, VehicleDataLookup $lookup): JsonResponse
+    public function __invoke(VehicleLookupRequest $request, VehicleDataLookup $lookup, VehicleFieldChecker $checker): JsonResponse
     {
         if ($lookup instanceof NullVehicleDataLookup) {
             return response()->json(['message' => 'La consulta de datos no está disponible.'], 404);
@@ -39,6 +40,12 @@ class VehicleLookupController extends Controller
         }
 
         $fields = array_intersect_key($found, array_flip(self::RESPONSE_FIELDS));
+        $results = $checker->check($checker->canonicalFromLookup($fields, $data));
+        $issues = array_filter($results, fn (array $result) => $result['estado'] !== VehicleFieldChecker::OK);
+
+        if ($issues !== []) {
+            $fields['campos'] = $issues;
+        }
 
         return response()->json($fields);
     }

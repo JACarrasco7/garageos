@@ -8,11 +8,11 @@ test('documentos:probar imprime proveedor, tiempo, tokens y el JSON sin la clave
     config([
         'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
         'services.deepseek.api_key' => 'doc-secret-key',
-        'services.deepseek.model' => 'vision-model',
-        'services.mistral.api_key' => null,
-        'services.openrouter.api_key' => null,
-        'services.document_ai.provider' => 'deepseek',
-        'services.document_ai.fallback' => null,
+        'services.deepseek.model' => 'deepseek-flash',
+        'services.document_ai.openrouter.key' => null,
+        'services.document_ai.openrouter.base_url' => 'https://openrouter.test/api/v1',
+        'services.document_ai.openrouter.models' => 'auto',
+        'services.document_ai.admin_email' => null,
     ]);
 
     Http::fake([

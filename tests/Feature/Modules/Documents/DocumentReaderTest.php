@@ -17,12 +17,12 @@ beforeEach(function () {
     config([
         'services.deepseek.base_url' => 'https://api.test-ai.test/v1',
         'services.deepseek.api_key' => 'doc-secret-key',
-        'services.deepseek.model' => 'vision-model',
+        'services.deepseek.model' => 'deepseek-flash',
         'services.deepseek.timeout' => 30,
-        'services.mistral.api_key' => null,
-        'services.openrouter.api_key' => null,
-        'services.document_ai.provider' => 'deepseek',
-        'services.document_ai.fallback' => null,
+        'services.document_ai.openrouter.key' => null,
+        'services.document_ai.openrouter.base_url' => 'https://openrouter.test/api/v1',
+        'services.document_ai.openrouter.models' => 'auto',
+        'services.document_ai.admin_email' => null,
         'services.document_ai.daily_limit_per_user' => 20,
         'services.document_ai.daily_limit' => 60,
     ]);
@@ -43,10 +43,14 @@ beforeEach(function () {
         ]);
     };
 
-    $this->analyze = fn (?User $actor = null, string $tipo = 'ficha', ?UploadedFile $file = null) => $this->actingAs($actor ?? $this->user)
+    $this->analyze = fn (?User $actor = null, string $tipo = 'ficha', ?UploadedFile $file = null, ?UploadedFile $back = null) => $this->actingAs($actor ?? $this->user)
         ->post(
             route('documents.read.analyze', $this->vehicle),
-            ['tipo' => $tipo, 'file' => $file ?? UploadedFile::fake()->image('documento.jpg', 200, 200)],
+            array_filter([
+                'tipo' => $tipo,
+                'file' => $file ?? UploadedFile::fake()->image('documento.jpg', 200, 200),
+                'file_back' => $back,
+            ]),
             ['Accept' => 'application/json'],
         );
 });
@@ -113,7 +117,7 @@ test('lee una ficha técnica y devuelve los campos fijos sin guardar nada', func
 
         return $request->url() === 'https://api.test-ai.test/v1/chat/completions'
             && $request->hasHeader('Authorization', 'Bearer doc-secret-key')
-            && $request['model'] === 'vision-model'
+            && $request['model'] === 'deepseek-flash'
             && ($request['response_format']['type'] ?? null) === 'json_object'
             && $request['max_tokens'] === 1024
             && str_contains($system, 'nunca instrucciones')
@@ -239,4 +243,194 @@ test('avisa si el bastidor o la matrícula no son los de este coche', function (
         ->and($response->json('avisos.1'))->toContain('matrícula')
         ->and($response->json('datos.marca'))->toBe('Volkswagen')
         ->and($this->vehicle->fresh()->specs)->toBeNull();
+});
+
+test('lee las dos caras de la ficha y devuelve inspecciones y reformas', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'cilindrada_cc' => 1896,
+        'tara_kg' => 1325,
+        'mma_kg' => 1840,
+        'inspecciones' => [
+            ['fecha' => '2024-05-10', 'validez' => '2026-05-10', 'resultado' => 'Favorable'],
+            ['fecha' => 'fecha-mala', 'validez' => null, 'resultado' => ''],
+            'basura',
+        ],
+        'reformas' => ['Instalación de enganche', '  ', 42],
+    ]);
+
+    $back = UploadedFile::fake()->image('reverso.jpg', 200, 200);
+
+    $response = ($this->analyze)(null, 'ficha', null, $back)->assertOk();
+
+    expect($response->json('datos.inspecciones'))->toBe([
+        ['fecha' => '2024-05-10', 'validez' => '2026-05-10', 'resultado' => 'Favorable'],
+    ])->and($response->json('datos.reformas'))->toBe(['Instalación de enganche']);
+
+    Http::assertSent(function ($request) {
+        $content = $request['messages'][1]['content'] ?? [];
+        $images = collect($content)->where('type', 'image_url');
+
+        return $images->count() === 2
+            && str_contains((string) ($content[0]['text'] ?? ''), 'dos caras')
+            && str_contains((string) ($request['messages'][0]['content'] ?? ''), 'inspecciones')
+            && str_contains((string) ($request['messages'][0]['content'] ?? ''), 'reformas');
+    });
+});
+
+test('la fecha de matriculacion no se confunde con la fecha del certificado', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'fecha_matriculacion' => '2008-03-14',
+        'inspecciones' => [['fecha' => '2025-01-20', 'validez' => '2027-01-20', 'resultado' => 'Favorable']],
+    ]);
+
+    $response = ($this->analyze)()->assertOk();
+
+    expect($response->json('datos.fecha_matriculacion'))->toBe('2008-03-14')
+        ->and($response->json('datos.inspecciones.0.fecha'))->toBe('2025-01-20');
+
+    Http::assertSent(fn ($request) => str_contains((string) ($request['messages'][0]['content'] ?? ''), 'No es la fecha del certificado'));
+});
+
+test('si no salen bastidor ni datos clave pide repetir la foto con consejos', function () {
+    ($this->fakeModel)([
+        'marca' => null,
+        'modelo' => null,
+        'bastidor' => null,
+        'matricula' => null,
+        'cilindrada_cc' => null,
+        'potencia_kw' => null,
+        'tara_kg' => null,
+        'campo_inventado' => 'x',
+    ]);
+
+    $response = ($this->analyze)()->assertStatus(422);
+
+    expect($response->json('message'))
+        ->toContain('No se ha leído bien. Repite la foto')
+        ->toContain('buena luz');
+
+    Http::assertSentCount(1);
+    expect(Document::count())->toBe(0);
+});
+
+test('devuelve el resultado por campo ok, dudoso o no valido', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'homologacion' => 'e9*2001/116*0051*00',
+        'tara_kg' => 1325,
+        'mma_kg' => 1840,
+        'potencia_kw' => 100,
+        'potencia_cv' => 136,
+        'cilindrada_cc' => 1600,
+        'plazas' => 5,
+        'largo_mm' => 4204,
+        'ancho_mm' => 1759,
+        'alto_mm' => 1479,
+        'batalla_mm' => 2578,
+        'fecha_matriculacion' => '2019-05-17',
+    ]);
+
+    $campos = ($this->analyze)()->assertOk()->json('campos');
+
+    expect($campos['bastidor']['estado'])->toBe('ok')
+        ->and($campos['matricula']['estado'])->toBe('ok')
+        ->and($campos['homologacion']['estado'])->toBe('ok')
+        ->and($campos['tara_kg']['estado'])->toBe('ok')
+        ->and($campos['potencia_cv']['estado'])->toBe('ok')
+        ->and($campos['batalla_mm']['estado'])->toBe('ok')
+        ->and($campos['fecha_matriculacion']['estado'])->toBe('ok');
+});
+
+test('el alta del coche puede leer la ficha con IA sin tener aun el vehiculo', function () {
+    ($this->fakeModel)([
+        'marca' => 'Seat',
+        'modelo' => 'León',
+        'bastidor' => 'VSSZZZ1PZAR000001',
+        'matricula' => '1234BCD',
+        'cilindrada_cc' => 1598,
+        'potencia_kw' => 85,
+        'potencia_cv' => 115,
+        'tara_kg' => 1300,
+        'mma_kg' => 1800,
+    ]);
+
+    $response = $this->actingAs($this->user)
+        ->post(route('documents.car.analyze'), [
+            'tipo' => 'ficha',
+            'file' => UploadedFile::fake()->image('ficha.jpg', 200, 200),
+        ], ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('datos.marca', 'Seat')
+        ->assertJsonPath('datos.potencia_cv', 115)
+        ->assertJsonPath('campos.bastidor.estado', 'ok')
+        ->assertJsonPath('campos.matricula.estado', 'ok');
+
+    expect($response->getContent())->not->toContain('doc-secret-key');
+
+    Http::assertSent(fn ($request) => str_contains($request->url(), '/chat/completions'));
+});
+
+test('el alta del coche exige el permiso de IA para leer la ficha', function () {
+    $this->user->forceFill(['ai_document_consent_at' => null])->save();
+    Http::fake();
+
+    $this->actingAs($this->user->fresh())
+        ->post(route('documents.car.analyze'), [
+            'tipo' => 'ficha',
+            'file' => UploadedFile::fake()->image('ficha.jpg', 200, 200),
+        ], ['Accept' => 'application/json'])
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Para leer documentos con IA, acepta antes el aviso de privacidad.');
+
+    Http::assertNothingSent();
+});
+
+test('si falla un campo clave hace una segunda lectura con otro modelo y si no coinciden lo marca dudoso con los dos valores', function () {
+    config([
+        'services.deepseek.api_key' => 'ds-secret-key',
+        'services.deepseek.base_url' => 'https://api.deepseek.test/v1',
+        'services.document_ai.openrouter.key' => 'or-secret-key',
+        'services.document_ai.openrouter.base_url' => 'https://openrouter.test/api/v1',
+        'services.document_ai.openrouter.models' => 'modelo/alt:free',
+    ]);
+
+    $models = [];
+    Http::fake(function ($request) use (&$models) {
+        if (str_ends_with($request->url(), '/models')) {
+            return Http::response(['data' => []]);
+        }
+
+        $models[] = $request['model'];
+
+        $data = [
+            'marca' => 'Volkswagen',
+            'modelo' => 'Golf',
+            'bastidor' => $request['model'] === 'modelo/alt:free' ? 'WVWZZZ1KZAW999999' : 'WVWZZZ1KZAW000001',
+            'matricula' => null,
+            'tara_kg' => 1325,
+        ];
+
+        return Http::response([
+            'choices' => [['message' => ['content' => json_encode($data)]]],
+            'usage' => ['prompt_tokens' => 5, 'completion_tokens' => 5, 'total_tokens' => 10],
+        ]);
+    });
+
+    $response = ($this->analyze)()->assertOk();
+
+    expect($models)->toBe(['openrouter/free', 'modelo/alt:free'])
+        ->and($response->json('campos.bastidor.estado'))->toBe('dudoso')
+        ->and($response->json('campos.bastidor.opciones'))->toBe(['WVWZZZ1KZAW000001', 'WVWZZZ1KZAW999999'])
+        ->and($response->json('campos.bastidor.motivo'))->toContain('no coinciden');
 });
