@@ -99,16 +99,15 @@ Nombres solo, sin valores. Los valores van en el `.env` del servidor o en el pan
 | Legal | `LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_EMAIL` |
 | Correo (Brevo) | `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
 | Matrícula y bastidor | `VEHICLE_LOOKUP_DRIVER`, `APIVEHICULO_API_KEY` (opcional: `APIVEHICULO_BASE_URL`, `APIVEHICULO_DAILY_LIMIT`, `APIVEHICULO_DAILY_LIMIT_PER_USER`) |
-| Lectura con IA | `DOC_AI_PROVIDER`, `DOC_AI_OPENROUTER_KEY`, `DOC_AI_OPENROUTER_MODELS`, `DEEPSEEK_API_KEY` o `DEEPSEEK_KEY_FILE`, `DOC_FALLBACK_DEEPSEEK`, `ADMIN_EMAIL` |
+| Lectura con IA y asistente | `DOC_AI_OPENROUTER_KEY`, `DOC_AI_OPENROUTER_MODELS`, `DEEPSEEK_API_KEY` o `DEEPSEEK_KEY_FILE`, `DOC_FALLBACK_DEEPSEEK`, `ADMIN_EMAIL` |
 | Límites de IA | `DOC_AI_DAILY_LIMIT_PER_USER`, `DOC_AI_DAILY_LIMIT`, `DEEPSEEK_DAILY_LIMIT` |
-| Asistente (opcional) | `MISTRAL_API_KEY` |
 | Cola y almacenamiento | `QUEUE_CONNECTION`, `CACHE_STORE`, `FILESYSTEM_DISK` |
 | Copias | `BACKUP_DISKS`, `BACKUP_NOTIFICATIONS_EMAIL`, `BACKUP_ARCHIVE_PASSWORD` |
 | Conservación (opcional) | `RETENTION_SECURITY_LOGS_DAYS`, `RETENTION_EXPIRED_INVITATIONS_DAYS`, `RETENTION_EXPORTS_DAYS`, `RETENTION_AI_READINGS_DAYS`, `RETENTION_TEMP_FILES_DAYS`, `RETENTION_AI_CHAT_DAYS` |
 | Pagos (aparcado) | `STRIPE_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_CLIENT_ID`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_IMPORTER` |
 | Reseñas de Google (opcional) | `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_DAILY_LIMIT` |
 | Errores (opcional) | `SENTRY_LARAVEL_DSN`, `SENTRY_TRACES_SAMPLE_RATE` |
-| Avisos push (opcional) | `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS` |
+| Avisos push (opcional) | fichero `storage/app/firebase-credentials.json` (no va en el `.env`) |
 
 En producción hay que poner `APP_ENV` en modo producción, `APP_DEBUG` desactivado y `SESSION_SECURE_COOKIE` activado. Los valores concretos van en el panel del servidor. [por decidir] quién guarda la lista de dónde está cada clave.
 
@@ -126,6 +125,7 @@ Tareas programadas en `routes/console.php` (hora del servidor):
 
 | Hora | Tarea |
 |---|---|
+| Cada minuto | Latido del programador (lo comprueba `app:comprobar-produccion`) |
 | 02:00 | Copia de seguridad (`backup:run`) |
 | 03:00 | Limpieza de copias antiguas (`backup:clean`) |
 | 03:30 | Borrado de datos caducados (`privacy:purge`) |

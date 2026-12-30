@@ -57,27 +57,16 @@ return [
             'daily_limit' => (int) env('APIVEHICULO_DAILY_LIMIT', 30),
         ],
     ],
-    'ocr' => [
-        'api_key' => env('OCR_API_KEY'),
-    ],
-
-    'scraperapi' => [
-        'api_key' => env('SCRAPERAPI_API_KEY'),
-        'base_url' => env('SCRAPERAPI_BASE_URL', 'https://api.scraperapi.com'),
-    ],
-
     'google_places' => [
         'api_key' => env('GOOGLE_PLACES_API_KEY'),
         'daily_limit' => (int) env('GOOGLE_PLACES_DAILY_LIMIT', 30),
     ],
 
-    'mistral' => [
-        'api_key' => env('MISTRAL_API_KEY'),
-        'model' => env('MISTRAL_MODEL', 'mistral-small-latest'),
-        'base_url' => env('MISTRAL_BASE_URL', 'https://api.mistral.ai/v1'),
-        'max_tokens' => (int) env('MISTRAL_MAX_TOKENS', 512),
-        'temperature' => (float) env('MISTRAL_TEMPERATURE', 0.3),
-        'timeout' => (int) env('MISTRAL_TIMEOUT', 30),
+    // Asistente: usa las claves de document_ai.openrouter y de deepseek.
+    'assistant' => [
+        'max_tokens' => (int) env('ASSISTANT_MAX_TOKENS', 512),
+        'attempt_timeout_seconds' => 20,
+        'total_budget_seconds' => 35,
     ],
 
     'deepseek' => [

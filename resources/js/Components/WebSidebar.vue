@@ -8,8 +8,6 @@ import {
     Settings,
     User,
     LogOut,
-    Truck,
-    ShoppingBag,
     HelpCircle,
     BookOpen,
     MessagesSquare,
@@ -67,13 +65,6 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
             { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
             { title: 'Talleres', route: 'workshops.public', icon: Store },
             { title: 'Guías', route: 'guides.index', icon: BookOpen },
-        ],
-    },
-    {
-        label: 'Comprar y vender',
-        items: [
-            { title: 'Mercado', route: 'marketplace.index', icon: ShoppingBag },
-            { title: 'Importar un coche', route: 'imports.index', icon: Truck },
         ],
     },
     {

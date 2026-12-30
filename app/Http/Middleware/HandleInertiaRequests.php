@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
+use App\Services\AiChatService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,7 +41,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'assistant' => filled(config('services.mistral.api_key')),
+            'assistant' => fn () => app(AiChatService::class)->available(),
             'invoiceReader' => filled(config('services.deepseek.api_key')),
             'documentReader' => fn () => app(DocumentReaderInterface::class)->available(),
             'aiInvoiceConsentAt' => fn () => $request->user()?->ai_invoice_consent_at?->toIso8601String(),

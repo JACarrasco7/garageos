@@ -9,14 +9,28 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Smalot\PdfParser\Parser;
+use Throwable;
 
 class ParseDocumentJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 2;
+
+    public int $timeout = 120;
+
     public function __construct(public Document $document) {}
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('No se ha podido leer el documento', [
+            'document_id' => $this->document->id,
+            'error' => $exception->getMessage(),
+        ]);
+    }
 
     public function handle(): void
     {

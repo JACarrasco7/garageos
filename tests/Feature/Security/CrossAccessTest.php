@@ -766,7 +766,6 @@ test('el token de cámara solo vale para quien lo creó', function () {
 test('todas las rutas con parámetro están clasificadas en este test', function () {
     $excludedPrefixes = ['_debugbar/', '_ignition/', 'telescope', 'horizon', 'livewire', 'pulse', 'sanctum', '_boost/'];
     $unnamedAllowed = [
-        '#^api/database/#',
         '#^api/vehicles/(decode-vin|models|versions)/#',
         '#^api/vehicles/qr/#',
         '#^m(/|$)#',

@@ -5,10 +5,24 @@ namespace App\Notifications;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SearchAlertNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public int $tries = 3;
+
+    public int $timeout = 30;
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('No se ha podido enviar el aviso de búsqueda', [
+            'alert' => $this->alertName,
+            'error' => $exception->getMessage(),
+        ]);
+    }
 
     public function __construct(
         public string $alertName,
@@ -18,7 +32,7 @@ class SearchAlertNotification extends Notification implements ShouldQueue
 
     public function via($notifiable): array
     {
-        return ['database', 'fcm'];
+        return ['database'];
     }
 
     public function toFcm($notifiable): array

@@ -9,15 +9,29 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class SendPushJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 3;
+
+    public int $timeout = 15;
+
     public function __construct(
         public User $user,
         public AlertRule $rule
     ) {}
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('No se ha podido enviar el aviso push', [
+            'user_id' => $this->user->id,
+            'error' => $exception->getMessage(),
+        ]);
+    }
 
     public function handle(): void
     {

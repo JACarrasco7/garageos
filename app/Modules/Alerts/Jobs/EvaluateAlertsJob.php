@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -19,7 +20,16 @@ class EvaluateAlertsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 2;
+
+    public int $timeout = 120;
+
     private const CHUNK = 200;
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('La revisión de avisos ha fallado', ['error' => $exception->getMessage()]);
+    }
 
     public function handle(): void
     {
