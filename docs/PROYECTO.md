@@ -26,6 +26,19 @@ móvil con Capacitor.
   para rellenar el coche automáticamente.
 - **Foro**: se puede leer sin cuenta; para escribir hace falta cuenta.
 
+## Avisos de dependencias pendientes (30/12/2026)
+
+- `laravel/cashier` 15.8.0: aviso medio de open redirect
+  (PKSA-sxtn-r4mb-ktxv) corregido solo en 16.12.0, que es un salto de
+  versión mayor. Se mantiene `^15.0` a propósito; queda pendiente planificar
+  ese salto.
+- `lcobucci/jwt` 5.6.0: aviso medio en la verificación ECDSA
+  (PKSA-gxrx-sxdy-684f), corregido en 5.6.2. Se mantiene en 5.6.0 por
+  indicación del revisor para no usar 5.7.x.
+- El PC no tiene la extensión `sodium`; `composer.json` la declara como
+  presente en `config.platform` para que `composer install` funcione sin
+  `--ignore-platform-reqs`. La app usa RSA/OpenSSL con Firebase, no EdDSA.
+
 ## Documentación relacionada
 
 - `docs/BASE_PROYECTOS.md`: base y etapas del proyecto.
