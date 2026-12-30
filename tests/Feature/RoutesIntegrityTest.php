@@ -16,6 +16,24 @@ test('ninguna ruta apunta a un método que no existe', function () {
     expect($broken->values()->all())->toBe([]);
 });
 
+test('ninguna ruta tiene un nombre duplicado', function () {
+    $duplicates = collect(Route::getRoutes()->getRoutes())
+        ->map(fn ($route) => $route->getName())
+        ->filter()
+        ->countBy()
+        ->filter(fn (int $count) => $count > 1);
+
+    expect($duplicates->all())->toBe([]);
+});
+
+test('vehicles.qr apunta a la ruta pública del módulo Vehicle', function () {
+    $route = Route::getRoutes()->getByName('vehicles.qr');
+
+    expect($route)->not->toBeNull()
+        ->and($route->uri())->toBe('vehicles/qr/{token}')
+        ->and(route('vehicles.qr', 'abc123'))->toBe(url('/vehicles/qr/abc123'));
+});
+
 test('todas las pantallas que se piden existen', function () {
     $missing = collect([...File::allFiles(app_path()), ...File::allFiles(base_path('routes'))])
         ->flatMap(function ($file) {
