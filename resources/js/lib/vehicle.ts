@@ -12,6 +12,12 @@ export const fuelTypes: Record<string, string> = {
   glp: 'GLP',
 }
 
+export const transmissionTypes: Record<string, string> = {
+  manual: 'Manual',
+  automatico: 'Automático',
+  cvt: 'CVT',
+}
+
 export interface EngineVariant {
   fuel_type: string
   engine_cc: number | null
@@ -26,6 +32,8 @@ export interface EngineVariant {
 
 export const fuelLabel = (fuel: string) => (fuelTypes[fuel] ?? fuel).toLowerCase()
 
+const textValue = (raw: unknown) => (raw === null || raw === undefined ? '' : String(raw).trim());
+
 export const mergeLookupData = (
   current: Record<string, unknown>,
   origins: Partial<Record<DataOriginField, DataOrigin>>,
@@ -34,6 +42,8 @@ export const mergeLookupData = (
 ) => {
   const values: Partial<Record<DataOriginField, string>> = {};
   const applied: Partial<Record<DataOriginField, string>> = {};
+  const extras: Partial<Record<'transmission' | 'registration_date', string>> = {};
+  const currentText = (field: string) => textValue(current[field]);
 
   for (const field of dataOriginFields) {
     const raw = data[field];
@@ -42,14 +52,24 @@ export const mergeLookupData = (
     if (value === '') continue;
     if (field === 'fuel_type' && !validFuels[value]) continue;
 
-    const currentValue = current[field] === null || current[field] === undefined ? '' : String(current[field]).trim();
+    const currentValue = currentText(field);
     if (currentValue !== '' && origins[field] !== 'matricula') continue;
 
     values[field] = value;
     applied[field] = value;
   }
 
-  return { values, applied };
+  if (currentText('transmission') === '') {
+    const transmission = textValue(data.transmission).toLowerCase();
+    if (transmissionTypes[transmission]) extras.transmission = transmission;
+  }
+
+  if (currentText('registration_date') === '') {
+    const registrationDate = textValue(data.registration_date);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(registrationDate)) extras.registration_date = registrationDate;
+  }
+
+  return { values, applied, extras };
 };
 
 export const engineLiters = (cc: number) => (cc / 1000).toFixed(1)

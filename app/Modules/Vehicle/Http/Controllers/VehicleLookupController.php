@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Vehicle\Exceptions\VehicleLookupException;
 use App\Modules\Vehicle\Http\Requests\VehicleLookupRequest;
 use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
@@ -11,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 
 class VehicleLookupController extends Controller
 {
+    private const RESPONSE_FIELDS = [...VehicleDataOrigin::FIELDS, 'transmission', 'registration_date'];
+
     public function __invoke(VehicleLookupRequest $request, VehicleDataLookup $lookup): JsonResponse
     {
         if ($lookup instanceof NullVehicleDataLookup) {
@@ -18,13 +21,18 @@ class VehicleLookupController extends Controller
         }
 
         $data = $request->validated();
-        $found = $lookup->lookup($data['plate'] ?? null, $data['vin'] ?? null);
+
+        try {
+            $found = $lookup->lookup($data['plate'] ?? null, $data['vin'] ?? null);
+        } catch (VehicleLookupException $exception) {
+            return response()->json(['message' => $exception->getMessage()], $exception->status);
+        }
 
         if ($found === null) {
             return response()->json(['message' => 'No hemos encontrado datos para ese coche.'], 404);
         }
 
-        $fields = array_intersect_key($found, array_flip(VehicleDataOrigin::FIELDS));
+        $fields = array_intersect_key($found, array_flip(self::RESPONSE_FIELDS));
 
         return response()->json($fields);
     }

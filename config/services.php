@@ -48,7 +48,14 @@ return [
         'key' => env('SERVICES_COCHESNET_KEY'),
     ],
     'vehicle_lookup' => [
-        'driver' => env('VEHICLE_LOOKUP_DRIVER', 'null'),
+        'driver' => env('VEHICLE_LOOKUP_DRIVER'),
+        'apivehiculo' => [
+            'api_key' => env('APIVEHICULO_API_KEY'),
+            'base_url' => env('APIVEHICULO_BASE_URL', 'https://api.apivehiculo.com/v1'),
+            'timeout' => 30,
+            'daily_limit_per_user' => (int) env('APIVEHICULO_DAILY_LIMIT_PER_USER', 5),
+            'daily_limit' => (int) env('APIVEHICULO_DAILY_LIMIT', 30),
+        ],
     ],
     'ocr' => [
         'api_key' => env('OCR_API_KEY'),

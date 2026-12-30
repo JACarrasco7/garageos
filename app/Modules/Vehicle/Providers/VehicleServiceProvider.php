@@ -11,6 +11,7 @@ use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Observers\VehicleKmObserver;
 use App\Modules\Vehicle\Observers\VehiclePhotoObserver;
 use App\Modules\Vehicle\Policies\VehiclePolicy;
+use App\Modules\Vehicle\Services\ApiVehiculoLookup;
 use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -66,10 +67,20 @@ class VehicleServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(VehicleDataLookup::class, function ($app) {
-            $driver = config('services.vehicle_lookup.driver', 'null');
+            $driver = config('services.vehicle_lookup.driver');
 
-            if (is_string($driver) && class_exists($driver) && is_subclass_of($driver, VehicleDataLookup::class)) {
-                return $app->make($driver);
+            if (is_string($driver) && $driver !== '') {
+                if (strtolower($driver) === 'null') {
+                    return new NullVehicleDataLookup;
+                }
+
+                return class_exists($driver) && is_subclass_of($driver, VehicleDataLookup::class)
+                    ? $app->make($driver)
+                    : new NullVehicleDataLookup;
+            }
+
+            if (filled(config('services.vehicle_lookup.apivehiculo.api_key'))) {
+                return $app->make(ApiVehiculoLookup::class);
             }
 
             return new NullVehicleDataLookup;

@@ -39,6 +39,7 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'invoiceReader' => filled(config('services.deepseek.api_key')),
     'googleReviews' => filled(config('services.google_places.api_key')),
     'assistant' => filled(config('services.mistral.api_key')),
+    'vehicleLookup' => filled(config('services.vehicle_lookup.apivehiculo.api_key')),
 ]))->name('privacy');
 Route::redirect('/privacy', '/privacidad');
 Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', ['controller' => config('app.controller')]))->name('terms');
