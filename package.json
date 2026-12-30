@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vue-tsc && vite build",
         "dev": "vite",
-        "test": "node --test tests/js/gpx.test.mjs tests/js/gallery.test.mjs tests/js/nav.test.mjs tests/js/vehicle.test.mjs"
+        "test": "node --test tests/js/gpx.test.mjs tests/js/gallery.test.mjs tests/js/nav.test.mjs tests/js/vehicle.test.mjs tests/js/vehicleHero.test.mjs"
     },
     "devDependencies": {
         "@inertiajs/vue3": "^3.0.0",

@@ -12,8 +12,8 @@ defineProps<{
 </script>
 
 <template>
-    <div :class="['panel flex min-h-full flex-col', className]">
-        <Card :class="['border-0 bg-transparent shadow-none flex-1 flex flex-col']">
+    <div :class="['panel flex flex-col', className]">
+        <Card class="flex flex-1 flex-col border-0 bg-transparent shadow-none">
             <!-- Quien usa el slot `title` trae su propio CardHeader y CardContent, con sus márgenes. -->
             <slot name="title">
                 <CardHeader v-if="title" class="p-5 pb-3">

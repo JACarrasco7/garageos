@@ -44,10 +44,26 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+@font-face {
+  font-family: 'Overpass';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/overpass-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Overpass';
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('../fonts/overpass-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @theme {
   --font-sans: 'Inter', ui-sans, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
   --font-display: 'Barlow', 'Inter', ui-sans, system-ui, sans-serif;
+  --font-overpass: 'Overpass', 'Inter', ui-sans, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -55,6 +71,17 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-plate: var(--plate);
+  --color-car-night: var(--car-night);
+  --color-car-night-fg: var(--car-night-fg);
+  --color-car-night-muted: var(--car-night-muted);
+  --color-car-track: var(--car-track);
+  --color-car-progress: var(--car-progress);
+  --color-car-needle: var(--car-needle);
+  --color-car-itv: var(--car-itv);
+  --color-car-itv-fg: var(--car-itv-fg);
+  --color-car-action: var(--car-action);
+  --color-car-link: var(--car-link);
+  --color-car-rule: var(--car-rule);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -96,6 +123,19 @@
 :root {
   --radius: 0.625rem;
   --plate: #003399; /* franja de la matrícula */
+
+  /* === Ficha del coche (diseño D) === */
+  --car-night: #0E1E42;
+  --car-night-fg: #FFFFFF;
+  --car-night-muted: #B4C4E6;
+  --car-track: #24407A;
+  --car-progress: #5B95FF;
+  --car-needle: #FFD100;
+  --car-itv: #FFD100;
+  --car-itv-fg: #17212B;
+  --car-action: #005A9C;
+  --car-link: #005A9C;
+  --car-rule: #17212B;
 
   /* === Spacing scale (4 px) === */
   --space-1: 4px;
@@ -184,6 +224,10 @@
 }
 
 .dark {
+  /* === Ficha del coche (diseño D) === */
+  --car-link: #8CC2FF;
+  --car-rule: #7B8FAE;
+
   /* === Neutrals - Dark Mode === */
   --background: #0E131C;
   --foreground: #E8EDF5;
