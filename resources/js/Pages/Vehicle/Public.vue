@@ -73,6 +73,8 @@ defineProps<{
           :key="photo.url"
           :src="photo.url"
           :alt="photo.caption || `${vehicle.brand} ${vehicle.model}, foto ${index + 1}`"
+          width="640"
+          height="256"
           :loading="index ? 'lazy' : 'eager'"
           class="h-64 max-w-[85%] shrink-0 snap-start rounded-xl object-cover"
         />

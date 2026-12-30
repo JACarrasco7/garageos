@@ -11,6 +11,7 @@ use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\Analytics;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,6 +28,9 @@ class AdminController extends Controller
                 'topics' => ForumTopic::count(),
                 'pending_reports' => ContentReport::whereNull('resolved_at')->count(),
             ],
+            'weeklyFunnel' => Analytics::weeklyFunnel(),
+            'funnelLabels' => Analytics::LABELS,
+            'vehicleChannels' => Analytics::VEHICLE_CHANNELS,
             'pendingWorkshops' => Workshop::where('is_verified', false)->oldest()->limit(50)
                 ->get(['id', 'name', 'address', 'city', 'phone', 'email']),
             'pendingClaims' => WorkshopClaim::pending()

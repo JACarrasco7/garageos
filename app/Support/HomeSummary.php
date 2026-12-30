@@ -74,7 +74,6 @@ class HomeSummary
         $steps = [
             'vehicle' => $ids->isNotEmpty(),
             'maintenance' => MaintenanceEntry::whereIn('vehicle_id', $ids)->exists(),
-            'alert' => AlertRule::whereIn('vehicle_id', $ids)->whereIn('type', ['itv', 'seguro'])->configured()->exists(),
             'share' => $vehicles->contains('share_history', true),
         ];
 

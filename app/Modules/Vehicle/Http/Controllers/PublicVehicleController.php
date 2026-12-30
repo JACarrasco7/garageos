@@ -15,6 +15,7 @@ use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\SharePayload;
 use App\Modules\Vehicle\Support\SharePermissions;
+use App\Support\Analytics;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -24,7 +25,11 @@ class PublicVehicleController extends Controller
 {
     public function showByQr(string $token): Response
     {
-        ['vehicle' => $vehicle, 'access' => $access] = $this->resolve($token);
+        ['vehicle' => $vehicle, 'access' => $access, 'link' => $link] = $this->resolve($token);
+
+        if ($link !== null) {
+            Analytics::record(Analytics::SHARE_LINK_OPENED);
+        }
 
         $history = $access->can('history');
         $showKm = $access->legacy || $access->can('km');
@@ -191,14 +196,14 @@ class PublicVehicleController extends Controller
     }
 
     /**
-     * @return array{vehicle: Vehicle, access: ShareAccess}
+     * @return array{vehicle: Vehicle, access: ShareAccess, link: VehicleShareLink|null}
      */
     private function resolve(string $token): array
     {
         $vehicle = Vehicle::with('specs')->where('qr_token', $token)->first();
 
         if ($vehicle) {
-            return ['vehicle' => $vehicle, 'access' => ShareAccess::forLegacyQr($vehicle)];
+            return ['vehicle' => $vehicle, 'access' => ShareAccess::forLegacyQr($vehicle), 'link' => null];
         }
 
         $link = VehicleShareLink::query()
@@ -209,6 +214,6 @@ class PublicVehicleController extends Controller
 
         abort_unless($link && $link->vehicle, 404);
 
-        return ['vehicle' => $link->vehicle, 'access' => $link->access()];
+        return ['vehicle' => $link->vehicle, 'access' => $link->access(), 'link' => $link];
     }
 }

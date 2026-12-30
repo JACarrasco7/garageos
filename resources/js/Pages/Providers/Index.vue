@@ -7,6 +7,7 @@ import { Badge } from '@/Components/ui/badge';
 import { Star, Store } from 'lucide-vue-next';
 
 const props = defineProps<{
+    meta: { title: string; description: string };
     providers: {
         data: Array<{
             id: number;
@@ -35,7 +36,9 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
 </script>
 
 <template>
-    <Head title="Proveedores" />
+    <Head :title="props.meta.title">
+        <meta name="description" :content="props.meta.description" />
+    </Head>
 
     <WebLayout>
         <template #header>Proveedores</template>
@@ -74,6 +77,9 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
                                 v-if="provider.logo"
                                 :src="provider.logo"
                                 :alt="provider.business_name"
+                                width="48"
+                                height="48"
+                                loading="lazy"
                                 class="w-12 h-12 rounded-full object-cover"
                             />
                             <div>

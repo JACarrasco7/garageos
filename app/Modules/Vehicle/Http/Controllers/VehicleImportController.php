@@ -5,6 +5,7 @@ namespace App\Modules\Vehicle\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Vehicle\Actions\ImportVehiclesFromCsvAction;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\Analytics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,7 +25,12 @@ class VehicleImportController extends Controller
             'file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ]);
 
+        $hadVehicles = Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $request->user()->id))->exists();
         $result = $action->execute($request->user(), $request->file('file')->getPathname());
+
+        if (! $hadVehicles && $result['imported'] > 0) {
+            Analytics::record(Analytics::FIRST_VEHICLE, 'importacion');
+        }
 
         return redirect()->route('vehicles.index')->with(
             $result['imported'] > 0 ? 'success' : 'error',

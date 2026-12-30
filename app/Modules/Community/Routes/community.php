@@ -34,8 +34,8 @@ Route::middleware(['web', 'auth', 'verified'])->get('/comunidad/buscar', [Search
     ->middleware('throttle:community-search')
     ->name('community.search');
 
-// La página de un modelo: solo para quien tiene cuenta.
-Route::middleware(['web', 'auth', 'verified'])->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
+// La página de un modelo se lee sin sesión: es la puerta pública del foro y del club.
+Route::middleware('web')->get('/modelos/{brand}/{model}', [ModelPageController::class, 'show'])->name('models.show');
 
 // El perfil de aficionado: solo para quien tiene cuenta y el dueño puede ocultarlo.
 Route::middleware(['web', 'auth', 'verified'])->get('/perfil/{user}', [MemberProfileController::class, 'show'])

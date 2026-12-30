@@ -8,6 +8,9 @@ import { formatDate } from '@/lib/format'
 
 defineProps<{
   stats: Record<'users' | 'vehicles' | 'maintenance' | 'topics' | 'pending_reports', number>
+  weeklyFunnel: { week: string; start: string; end: string; label: string; events: Record<string, number>; channels: Record<string, number> }[]
+  funnelLabels: Record<string, string>
+  vehicleChannels: Record<string, string>
   pendingWorkshops: { id: number; name: string; address: string | null; city: string | null; phone: string | null; email: string | null }[]
   pendingClaims: {
     id: number
@@ -42,6 +45,33 @@ const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimie
             <dd class="text-2xl font-semibold tabular-nums">{{ stats[key].toLocaleString('es-ES') }}</dd>
           </div>
         </dl>
+      </PageCard>
+
+      <PageCard title="Embudo de las últimas 8 semanas">
+        <div class="overflow-x-auto pt-4">
+          <table class="w-full min-w-[52rem] text-left text-sm">
+            <thead>
+              <tr class="border-b border-border text-muted-foreground">
+                <th class="py-2 pr-3 font-medium">Semana</th>
+                <th v-for="(label, event) in funnelLabels" :key="event" class="py-2 pr-3 text-right font-medium">{{ label }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="week in weeklyFunnel" :key="week.week" class="border-b border-border align-top">
+                <td class="py-2 pr-3 font-medium">{{ week.label }}</td>
+                <td v-for="(label, event) in funnelLabels" :key="event" class="py-2 pr-3 text-right tabular-nums">
+                  {{ week.events[event] ?? 0 }}
+                  <span v-if="event === 'first_vehicle' && Object.keys(week.channels).length" class="block text-xs text-muted-foreground">
+                    {{ Object.entries(week.channels).map(([channel, total]) => `${vehicleChannels[channel] ?? channel}: ${total}`).join(' · ') }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="pt-3 text-sm text-muted-foreground">
+          Medición propia sin cookies: un contador por día y evento, sin IP, sin usuario y sin contenido. No cuentan los robots ni los administradores.
+        </p>
       </PageCard>
       <div class="flex flex-wrap gap-3">
         <Button as-child>

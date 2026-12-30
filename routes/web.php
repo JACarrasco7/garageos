@@ -4,38 +4,40 @@ use App\Http\Controllers\Api\AiChatController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
-use App\Modules\Community\Models\ForumTopic;
-use App\Modules\Guides\Models\Guide;
 use App\Modules\Identity\Http\Controllers\DataExportController;
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
+use App\Support\Analytics;
+use App\Support\HomeContent;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', function () {
+    Analytics::record(Analytics::HOME_VISIT);
+
     return Inertia::render('Welcome', [
         'meta' => [
-            'title' => 'GarageOS: el historial de tu coche, con facturas',
+            'title' => 'El historial de tu coche, con facturas',
             'description' => 'Apunta el mantenimiento, recibe avisos de ITV y seguro y enseña el historial con un enlace cuando lo vendas.',
+            'canonical' => url('/'),
+            'type' => 'website',
+            'jsonld' => [HomeContent::websiteSchema(), HomeContent::faqSchema()],
         ],
+        ...HomeContent::toProps(),
     ]);
 });
 
-Route::get('/sitemap.xml', function () {
-    $urls = Guide::published()->latest('updated_at')->get()
-        ->map(fn (Guide $guide) => ['loc' => route('guides.show', $guide->slug), 'lastmod' => $guide->updated_at->toDateString()])
-        ->prepend(['loc' => route('guides.index')])
-        ->prepend(['loc' => url('/')])
-        ->concat(
-            ForumTopic::visible()->latest('last_activity_at')->get(['id', 'slug', 'last_activity_at'])
-                ->map(fn (ForumTopic $topic) => ['loc' => route('community.show', $topic), 'lastmod' => $topic->last_activity_at->toDateString()])
-                ->prepend(['loc' => route('community.index')])
-        );
-
-    return response()->view('sitemap', ['urls' => $urls])->header('Content-Type', 'application/xml');
-});
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
+    'meta' => [
+        'title' => 'Privacidad',
+        'description' => 'Qué datos guarda GarageOS, para qué se usan, con quién se comparten y cómo se borran.',
+        'canonical' => route('privacy'),
+    ],
     'controller' => config('app.controller'),
     'invoiceReader' => filled(config('services.deepseek.api_key')),
     'documentReader' => app(DocumentReaderInterface::class)->available(),
@@ -45,7 +47,14 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'sentry' => filled(config('sentry.dsn')),
 ]))->name('privacy');
 Route::redirect('/privacy', '/privacidad');
-Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', ['controller' => config('app.controller')]))->name('terms');
+Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', [
+    'meta' => [
+        'title' => 'Condiciones de uso',
+        'description' => 'Normas de uso de GarageOS para particulares y talleres.',
+        'canonical' => route('terms'),
+    ],
+    'controller' => config('app.controller'),
+]))->name('terms');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])

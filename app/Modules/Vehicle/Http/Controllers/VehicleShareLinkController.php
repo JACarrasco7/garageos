@@ -7,6 +7,7 @@ use App\Modules\Vehicle\Http\Requests\SaveVehicleShareLinkRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Support\SharePermissions;
+use App\Support\Analytics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -32,6 +33,7 @@ class VehicleShareLinkController extends Controller
             'token' => Str::random(64),
             ...SharePermissions::toColumns($permissions, false),
         ]);
+        Analytics::record(Analytics::SHARE_LINK_CREATED);
 
         return back()->with('success', 'Enlace público creado.');
     }

@@ -16,9 +16,12 @@ use App\Modules\Maintenance\Support\WorkshopFilterOptions;
 use App\Modules\Maintenance\Support\WorkshopPicker;
 use App\Modules\Maintenance\Support\WorkshopSearch;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\Seo;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,12 +32,39 @@ class PublicWorkshopController extends Controller
         $criteria = $request->criteria();
         $search = new WorkshopSearch($criteria);
         $places = $search->places();
+        $workshops = $search->workshops();
+        $hasFilters = filled($criteria['search']) || filled($criteria['service']) || filled($criteria['brand'])
+            || $criteria['min_rating'] !== null || $criteria['distance'] !== null || $criteria['lat'] !== null
+            || $criteria['sort'] !== 'rating';
 
         return Inertia::render('Workshop/Index', [
+            'meta' => [
+                'title' => 'Talleres de coche',
+                'description' => 'Directorio de talleres que confirman en tu historial los trabajos que te hacen, con opiniones de sus clientes.',
+                'canonical' => route('workshops.public'),
+                // Las búsquedas con filtros o sin resultados no se indexan.
+                'private' => $hasFilters || $workshops->total() === 0,
+                'jsonld' => [
+                    Seo::breadcrumbs([
+                        ['name' => 'Inicio', 'url' => url('/')],
+                        ['name' => 'Talleres', 'url' => route('workshops.public')],
+                    ]),
+                    ...($workshops->isEmpty() ? [] : [[
+                        '@context' => 'https://schema.org',
+                        '@type' => 'ItemList',
+                        'itemListElement' => collect($workshops->items())->values()->map(fn (array $workshop, int $index) => [
+                            '@type' => 'ListItem',
+                            'position' => $index + 1,
+                            'url' => route('workshops.public.show', $workshop['id']),
+                            'name' => $workshop['name'],
+                        ])->all(),
+                    ]]),
+                ],
+            ],
             // El mapa enseña todos los que salen en la búsqueda, no solo los de esta página.
             'places' => $places['items'],
             'placesTruncated' => $places['truncated'],
-            'workshops' => $search->workshops(),
+            'workshops' => $workshops,
             'filters' => $criteria,
             ...WorkshopFilterOptions::all(),
         ]);
@@ -79,7 +109,20 @@ class PublicWorkshopController extends Controller
             && $request->user()->workshop === null
             && $myClaim?->status !== WorkshopClaim::STATUS_PENDING;
 
+        $url = route('workshops.public.show', $workshop);
+        $presented = $this->present($workshop);
+
         return Inertia::render('Workshop/Show', [
+            'meta' => [
+                'title' => $workshop->name,
+                'description' => filled($workshop->description)
+                    ? Str::limit(Str::squish($workshop->description), 155)
+                    : trim("Taller en {$workshop->city}".($workshop->province && $workshop->province !== $workshop->city ? ", {$workshop->province}" : '').'. Datos de contacto, servicios y opiniones de clientes.'),
+                'canonical' => $url,
+                // Una ficha sin comprobar solo la ve su dueño o un administrador.
+                'private' => ! $workshop->is_verified,
+                'jsonld' => $workshop->is_verified ? $this->workshopSchema($workshop, $presented, $reviews, $url) : [],
+            ],
             'workshop' => [
                 ...$this->present($workshop),
                 ...$workshop->only(['address', 'phone', 'email', 'website', 'opening_hours', 'description', 'is_verified']),
@@ -146,6 +189,69 @@ class PublicWorkshopController extends Controller
         $workshop->reviews()->updateOrCreate(['user_id' => $request->user()->id], $request->validated());
 
         return back()->with('success', 'Gracias por tu opinión.');
+    }
+
+    /**
+     * Datos estructurados reales del taller: contacto y opiniones que se ven en la ficha.
+     *
+     * @param  array<string, mixed>  $presented
+     * @param  Collection<int, WorkshopReview>  $reviews
+     * @return array<int, array<string, mixed>>
+     */
+    private function workshopSchema(Workshop $workshop, array $presented, $reviews, string $url): array
+    {
+        $address = array_filter([
+            '@type' => 'PostalAddress',
+            'streetAddress' => $workshop->address,
+            'addressLocality' => $workshop->city,
+            'addressRegion' => $workshop->province,
+        ], fn ($value) => filled($value));
+
+        $schema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'AutoRepair',
+            'name' => $workshop->name,
+            'url' => $url,
+            'description' => $workshop->description,
+            'telephone' => $workshop->phone,
+            'email' => $workshop->email,
+            'openingHours' => $workshop->opening_hours,
+            'address' => count($address) > 1 ? $address : null,
+        ], fn ($value) => $value !== null && $value !== '');
+
+        if ($presented['reviews_count'] > 0 && $presented['rating'] !== null) {
+            $schema['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => $presented['rating'],
+                'reviewCount' => $presented['reviews_count'],
+                'bestRating' => 5,
+            ];
+        }
+
+        $opinions = $reviews
+            ->filter(fn (WorkshopReview $review) => filled($review->comment))
+            ->map(fn (WorkshopReview $review) => [
+                '@type' => 'Review',
+                'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $review->rating, 'bestRating' => 5],
+                'author' => ['@type' => 'Person', 'name' => $review->user?->shortName() ?? 'Cliente'],
+                'reviewBody' => $review->comment,
+                'datePublished' => $review->updated_at->toDateString(),
+            ])
+            ->values()
+            ->all();
+
+        if ($opinions !== []) {
+            $schema['review'] = $opinions;
+        }
+
+        return [
+            $schema,
+            Seo::breadcrumbs([
+                ['name' => 'Inicio', 'url' => url('/')],
+                ['name' => 'Talleres', 'url' => route('workshops.public')],
+                ['name' => $workshop->name, 'url' => $url],
+            ]),
+        ];
     }
 
     /**

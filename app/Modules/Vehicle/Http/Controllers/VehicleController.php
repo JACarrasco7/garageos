@@ -19,6 +19,7 @@ use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
 use App\Modules\Vehicle\Support\VehicleSharing;
+use App\Support\Analytics;
 use App\Support\VehicleModelPage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,6 +72,15 @@ class VehicleController extends Controller
         $data['garage_id'] ??= $request->user()->defaultGarage()->id;
 
         $vehicle = $action->execute($data);
+        $isFirstVehicle = Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $request->user()->id))->count() === 1;
+
+        if ($isFirstVehicle) {
+            $channel = collect($data['data_origin'] ?? [])->contains(VehicleDataOrigin::PLATE) ? 'matricula' : 'formulario';
+            Analytics::record(Analytics::FIRST_VEHICLE, $channel);
+
+            return redirect()->route('maintenance.create', $vehicle)
+                ->with('success', 'Vehículo registrado. Ahora apunta su primer trabajo.');
+        }
 
         return redirect()->route('vehicles.show', $vehicle)
             ->with('success', 'Vehículo registrado correctamente.');
@@ -151,7 +161,12 @@ class VehicleController extends Controller
             'share_invoices' => ['required', 'boolean'],
         ]);
 
+        $wasShared = $vehicle->share_history;
         $vehicle->update($validated);
+
+        if (! $wasShared && $vehicle->share_history) {
+            Analytics::record(Analytics::SHARE_LINK_CREATED);
+        }
 
         return back()->with('success', 'Opciones del enlace guardadas');
     }
@@ -161,6 +176,7 @@ class VehicleController extends Controller
         Gate::authorize('update', $vehicle->garage);
 
         $vehicle->update(['qr_token' => Str::random(64)]);
+        Analytics::record(Analytics::SHARE_LINK_CREATED);
 
         return back()->with('success', 'Enlace nuevo creado. El anterior ya no funciona.');
     }

@@ -18,8 +18,10 @@ beforeEach(function () {
     $this->owner = User::factory()->create(['name' => 'Ana Ruiz', 'email' => 'ana@example.test']);
 });
 
-test('la página del modelo pide sesión y, sin contenido, ofrece abrir un tema con marca y modelo', function () {
-    $this->get(route('models.show', ['brand' => 'seat', 'model' => 'leon']))->assertRedirect(route('login'));
+test('la página del modelo se lee sin sesión y, sin contenido, no se indexa y ofrece abrir un tema con marca y modelo', function () {
+    $this->get(route('models.show', ['brand' => 'seat', 'model' => 'leon']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Models/Show')->where('meta.private', true));
 
     actingAs($this->user)
         ->get(route('models.show', ['brand' => 'seat', 'model' => 'leon']))

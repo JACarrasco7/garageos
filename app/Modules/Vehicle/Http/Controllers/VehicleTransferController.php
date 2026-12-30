@@ -8,6 +8,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
+use App\Support\Analytics;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -65,8 +66,13 @@ class VehicleTransferController extends Controller
     public function accept(Request $request, string $token, AcceptVehicleTransferAction $action): RedirectResponse
     {
         $transfer = VehicleTransfer::pending()->where('token', $token)->firstOrFail();
+        $hadVehicles = Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $request->user()->id))->exists();
 
         $action->execute($transfer, $request->user());
+
+        if (! $hadVehicles) {
+            Analytics::record(Analytics::FIRST_VEHICLE, 'traspaso');
+        }
 
         return redirect()->route('vehicles.show', $transfer->vehicle_id)->with('success', 'El coche ya está en tu garaje.');
     }

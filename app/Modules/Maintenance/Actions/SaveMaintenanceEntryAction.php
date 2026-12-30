@@ -12,6 +12,7 @@ use App\Modules\Maintenance\Support\MaintenancePlan;
 use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\Analytics;
 use App\Support\PhotoStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
@@ -31,6 +32,10 @@ class SaveMaintenanceEntryAction
     {
         $oldKm = $vehicle->current_km;
         $previousKm = $entry?->km_at_service;
+        $firstEntry = $entry === null && ! MaintenanceEntry::whereHas(
+            'vehicle.garage',
+            fn ($query) => $query->where('user_id', $vehicle->garage->user_id),
+        )->exists();
 
         $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry) {
             $oldDocument = $entry?->document;
@@ -87,6 +92,10 @@ class SaveMaintenanceEntryAction
         if ($entry->km_at_service > $vehicle->current_km) {
             $vehicle->update(['current_km' => $entry->km_at_service]);
             KmUpdated::dispatch($vehicle, $oldKm, $vehicle->current_km);
+        }
+
+        if ($firstEntry) {
+            Analytics::record(Analytics::FIRST_ENTRY);
         }
 
         return $entry->unsetRelation('document');

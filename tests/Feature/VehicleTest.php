@@ -40,7 +40,7 @@ it('permite crear un vehículo nuevo', function () {
             'color' => 'Negro',
             'current_km' => 50000,
         ])
-        ->assertRedirect(route('vehicles.show', Vehicle::first()))
+        ->assertRedirect(route('maintenance.create', Vehicle::first()))
         ->assertSessionHas('success');
 
     assertDatabaseHas('vehicles', [

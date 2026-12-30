@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
+use App\Support\Analytics;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -63,6 +64,8 @@ class RegisteredUserController extends Controller
         }
 
         Auth::login($user);
+
+        Analytics::record(Analytics::REGISTER);
 
         // Lo primero que falta es el coche; si venía de un enlace (un traspaso), se respeta.
         return redirect()->intended(route('vehicles.create', absolute: false));

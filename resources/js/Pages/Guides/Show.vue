@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
+  meta: { title: string; description: string }
   guide: { id: number; title: string; summary: string; published_at: string | null; updated_at: string; html: string }
   canManage: boolean
 }>()
@@ -29,8 +30,8 @@ const remove = async () => {
 </script>
 
 <template>
-  <Head :title="guide.title">
-    <meta name="description" :content="guide.summary" />
+  <Head :title="meta.title">
+    <meta name="description" :content="meta.description" />
   </Head>
 
   <component :is="layout">

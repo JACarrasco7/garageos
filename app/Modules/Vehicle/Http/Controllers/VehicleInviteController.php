@@ -24,6 +24,10 @@ class VehicleInviteController extends Controller
         $message = $this->unavailableMessage($member, $request->user());
 
         return Inertia::render('Vehicle/Shared/Invite', [
+            'meta' => [
+                'title' => 'Invitación a un coche compartido',
+                'private' => true,
+            ],
             'invite' => $message === null ? VehicleSharing::inviteSummary($member) : null,
             'message' => $message,
         ]);
