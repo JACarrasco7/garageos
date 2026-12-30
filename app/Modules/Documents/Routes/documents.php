@@ -14,7 +14,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/vehicles/{vehicle}/documents/leer', [DocumentReaderController::class, 'create'])->name('documents.read.create');
     Route::post('/vehicles/{vehicle}/documents/leer', [DocumentReaderController::class, 'analyze'])->name('documents.read.analyze')->middleware('throttle:10,1');
     Route::post('/vehicles/{vehicle}/documents/revisado', [DocumentReaderController::class, 'store'])->name('documents.read.store');
-    Route::post('/vehicles/{vehicle}/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::post('/vehicles/{vehicle}/documents', [DocumentController::class, 'store'])->name('documents.store')->middleware('throttle:uploads');
     Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     Route::get('/documents/{document}/file', [DocumentController::class, 'file'])->name('documents.file');

@@ -18,10 +18,12 @@ return [
             // Los documentos y las fotos de los usuarios. El código está en git.
             'files' => [
                 'include' => [
-                    storage_path('app/private/documents'),
+                    storage_path('app/private'),
                     storage_path('app/public'),
                 ],
-                'exclude' => [],
+                'exclude' => [
+                    storage_path('app/backup-temp'),
+                ],
                 'follow_links' => false,
                 'ignore_unreadable_directories' => true,
                 'relative_path' => storage_path('app'),

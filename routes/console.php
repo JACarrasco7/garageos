@@ -16,3 +16,4 @@ Schedule::command('meetups:remind')->dailyAt('09:00')->name('recordatorio-quedad
 Schedule::command('backup:run')->dailyAt('02:00');
 Schedule::command('backup:clean')->dailyAt('03:00');
 Schedule::command('backup:monitor')->dailyAt('04:00');
+Schedule::command('privacy:purge')->dailyAt('03:30')->name('limpieza-de-datos-caducados')->withoutOverlapping();

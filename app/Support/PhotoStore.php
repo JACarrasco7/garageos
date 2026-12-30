@@ -48,6 +48,45 @@ class PhotoStore
             ?: throw new RuntimeException('No se pudo guardar el documento.');
     }
 
+    /**
+     * Mueve un fichero entre discos privados o hacia el público sin cargarlo en memoria.
+     */
+    public static function move(string $path, string $from, string $to): bool
+    {
+        $source = Storage::disk($from);
+        $target = Storage::disk($to);
+
+        if (! $source->exists($path)) {
+            return false;
+        }
+
+        if ($target->exists($path)) {
+            $source->delete($path);
+
+            return true;
+        }
+
+        $stream = $source->readStream($path);
+
+        if (! is_resource($stream)) {
+            return false;
+        }
+
+        try {
+            $moved = $target->writeStream($path, $stream);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+
+        if ($moved) {
+            $source->delete($path);
+        }
+
+        return (bool) $moved;
+    }
+
     public static function store(
         UploadedFile $file,
         string $directory,

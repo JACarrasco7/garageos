@@ -8,11 +8,12 @@ use Illuminate\Support\Facades\Log;
 class ScraperAPIService
 {
     private string $apiKey;
+
     private string $baseUrl;
 
     public function __construct()
     {
-        $this->apiKey = (string) config('services.scraperapi.api_key', env('SCRAPERAPI_API_KEY', ''));
+        $this->apiKey = (string) config('services.scraperapi.api_key', '');
         $this->baseUrl = 'https://api.scraperapi.com';
     }
 
@@ -23,6 +24,7 @@ class ScraperAPIService
     {
         if (empty($this->apiKey)) {
             Log::warning('ScraperAPI key not configured, falling back to direct request');
+
             return $this->fallbackRequest($url);
         }
 
@@ -48,7 +50,7 @@ class ScraperAPIService
             // If ScraperAPI fails, fallback to direct request
             Log::warning('ScraperAPI request failed, falling back to direct request', [
                 'status' => $response->status(),
-                'url' => $url
+                'url' => $url,
             ]);
 
             return $this->fallbackRequest($url);
@@ -56,7 +58,7 @@ class ScraperAPIService
         } catch (\Exception $e) {
             Log::error('ScraperAPI exception, falling back to direct request', [
                 'error' => $e->getMessage(),
-                'url' => $url
+                'url' => $url,
             ]);
 
             return $this->fallbackRequest($url);
@@ -143,7 +145,7 @@ class ScraperAPIService
         } catch (\Exception $e) {
             Log::error('Direct request fallback failed', [
                 'url' => $url,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
             throw $e;
         }
@@ -154,7 +156,7 @@ class ScraperAPIService
      */
     public function isAvailable(): bool
     {
-        return !empty($this->apiKey);
+        return ! empty($this->apiKey);
     }
 
     /**
@@ -162,7 +164,7 @@ class ScraperAPIService
      */
     public function getAccountInfo(): ?array
     {
-        if (!$this->isAvailable()) {
+        if (! $this->isAvailable()) {
             return null;
         }
 
@@ -176,7 +178,7 @@ class ScraperAPIService
             }
         } catch (\Exception $e) {
             Log::error('Failed to get ScraperAPI account info', [
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
         }
 

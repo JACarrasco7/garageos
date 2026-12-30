@@ -93,6 +93,7 @@ const deleteAccount = () => {
             :href="downloadUrl"
             class="block text-sm text-primary underline"
             target="_blank"
+            rel="noopener noreferrer"
           >
             Descargar archivo
           </a>

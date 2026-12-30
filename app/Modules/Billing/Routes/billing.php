@@ -27,6 +27,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::prefix('billing')->name('billing.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('index');
         Route::get('/invoices', [DashboardController::class, 'invoices'])->name('invoices');
+        Route::get('/invoices/{fee}/download', [DashboardController::class, 'downloadInvoice'])->whereNumber('fee')->name('invoices.download');
         Route::get('/invoices/scan', [InvoiceOcrController::class, 'create'])->name('invoices.scan.create');
         Route::post('/invoices/scan', [InvoiceOcrController::class, 'store'])->name('invoices.scan.store');
     });

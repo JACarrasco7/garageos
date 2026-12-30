@@ -32,7 +32,23 @@ class DeleteAccountAction
         $importPaths = ImportDocument::whereHas('vehicleImport', fn ($q) => $q->where('user_id', $user->id))->pluck('file_path')->all();
         $jobPhotoPaths = MaintenancePhoto::whereHas('entry', fn ($q) => $q->whereIn('vehicle_id', $vehicleIds))->pluck('file_path')->all();
         $issuePhotoPaths = VehicleIssue::whereIn('vehicle_id', $vehicleIds)->pluck('photo_path')->filter()->all();
-        $photoPaths = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->pluck('file_path')->filter()->all();
+        $vehiclePhotos = VehiclePhoto::whereIn('vehicle_id', $vehicleIds)->get(['file_path', 'category']);
+        $privatePhotoPaths = [];
+        $publicPhotoPaths = [];
+
+        foreach ($vehiclePhotos as $photo) {
+            if (! $photo->file_path || str_starts_with($photo->file_path, 'http')) {
+                continue;
+            }
+
+            $paths = [$photo->file_path, $photo->thumbnailPath()];
+
+            if ($photo->isPrivate()) {
+                $privatePhotoPaths = [...$privatePhotoPaths, ...$paths];
+            } else {
+                $publicPhotoPaths = [...$publicPhotoPaths, ...$paths];
+            }
+        }
         // El texto de las conversaciones se queda, sin nombre; las fotos que subió, no.
         $forumPhotos = ForumPhoto::where('user_id', $user->id)
             ->orWhereHasMorph('photoable', [ForumTopic::class, ForumReply::class, TripRoute::class, Meetup::class], fn ($q) => $q->where('user_id', $user->id))
@@ -56,14 +72,28 @@ class DeleteAccountAction
             UserFollow::where('follower_id', $user->id)
                 ->orWhere('followed_id', $user->id)
                 ->delete();
+
+            foreach ([
+                'ai_chat_messages', 'activity_logs', 'contacts', 'favorites', 'marketplace_favorites',
+                'search_alerts', 'meetup_attendees', 'trip_route_marks', 'provider_availability',
+                'provider_services', 'provider_reviews', 'workshop_claims', 'workshop_quotes',
+                'workshop_reviews', 'import_calculations', 'forum_reply_helpful_votes', 'forum_topic_follows',
+            ] as $table) {
+                DB::table($table)->where('user_id', $user->id)->delete();
+            }
+
+            DB::table('vehicle_members')->where('user_id', $user->id)->orWhere('invited_by', $user->id)->delete();
+            DB::table('vehicle_transfers')->where('from_user_id', $user->id)->orWhere('to_user_id', $user->id)->delete();
+            DB::table('providers')->where('user_id', $user->id)->update(['user_id' => null]);
+            DB::table('workshops')->where('user_id', $user->id)->update(['user_id' => null]);
+
             $user->forceDelete();
         });
 
         $forumPhotos->each->delete();
-        Storage::disk('local')->delete([...$documentPaths, ...$importPaths, ...$jobPhotoPaths, ...$issuePhotoPaths]);
+        Storage::disk('local')->delete([...$documentPaths, ...$importPaths, ...$jobPhotoPaths, ...$issuePhotoPaths, ...$privatePhotoPaths]);
         Storage::disk('local')->delete($exportFiles);
-        Storage::disk('public')->delete($photoPaths);
-        Storage::disk('public')->delete($this->thumbnailPaths($photoPaths));
+        Storage::disk('public')->delete($publicPhotoPaths);
     }
 
     private function exportFilesFor(int $userId): array
@@ -73,17 +103,6 @@ class DeleteAccountAction
         return collect(Storage::disk('local')->files(ExportUserDataAction::DIRECTORY))
             ->filter(fn (string $path) => preg_match($pattern, basename($path)) === 1)
             ->values()
-            ->all();
-    }
-
-    private function thumbnailPaths(array $photoPaths): array
-    {
-        return collect($photoPaths)
-            ->map(function (string $path) {
-                $info = pathinfo($path);
-
-                return "{$info['dirname']}/{$info['filename']}-thumb.{$info['extension']}";
-            })
             ->all();
     }
 }

@@ -29,6 +29,10 @@ class VehiclePhoto extends Model
     /** Nunca salen en el enlace para compradores. */
     public const PRIVATE_CATEGORIES = ['averia', 'daño', 'documento', 'antes_reparacion', 'despues_reparacion'];
 
+    public const PRIVATE_DISK = 'local';
+
+    public const PUBLIC_DISK = 'public';
+
     protected $fillable = [
         'vehicle_id',
         'file_path',
@@ -53,12 +57,21 @@ class VehiclePhoto extends Model
 
     public function getUrlAttribute(): string
     {
-        return $this->publicUrl($this->file_path);
+        return $this->isPrivate()
+            ? route('vehicles.photos.file', ['vehicle' => $this->vehicle_id, 'photo' => $this->id])
+            : $this->publicUrl($this->file_path);
     }
 
     public function getThumbnailUrlAttribute(): string
     {
-        return $this->publicUrl($this->thumbnailPath());
+        return $this->isPrivate()
+            ? route('vehicles.photos.thumb', ['vehicle' => $this->vehicle_id, 'photo' => $this->id])
+            : $this->publicUrl($this->thumbnailPath());
+    }
+
+    public function diskName(): string
+    {
+        return $this->isPrivate() ? self::PRIVATE_DISK : self::PUBLIC_DISK;
     }
 
     public function thumbnailPath(): string
@@ -77,7 +90,7 @@ class VehiclePhoto extends Model
         return $this->isExternal() ? $path : asset('storage/'.$path);
     }
 
-    private function isExternal(): bool
+    public function isExternal(): bool
     {
         return str_starts_with($this->file_path, 'http');
     }
@@ -104,13 +117,20 @@ class VehiclePhoto extends Model
 
     public function response(): Response
     {
+        return $this->serve(false);
+    }
+
+    public function serve(bool $thumbnail = false): Response
+    {
         if ($this->isExternal()) {
             return redirect()->away($this->file_path);
         }
 
-        abort_unless(Storage::disk('public')->exists($this->file_path), 404);
+        $disk = Storage::disk($this->diskName());
+        $path = $thumbnail ? $this->thumbnailPath() : $this->file_path;
+        abort_unless($disk->exists($path), 404);
 
-        return Storage::disk('public')->response($this->file_path, basename($this->file_path), [
+        return $disk->response($path, basename($path), [
             'Cache-Control' => 'private, no-store',
             'X-Robots-Tag' => 'noindex',
             'X-Content-Type-Options' => 'nosniff',
