@@ -40,7 +40,7 @@ class EvaluateAlertsJob implements ShouldQueue
 
     private function evaluate(AlertRule $rule): void
     {
-        $stage = $rule->stage();
+        $stage = $rule->alertStage();
 
         if ($stage === null || $this->alreadySent($rule, $stage)) {
             return;

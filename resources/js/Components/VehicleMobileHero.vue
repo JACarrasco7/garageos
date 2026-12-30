@@ -39,9 +39,15 @@ const props = defineProps<{
   maintenanceTotal: number
   oil: OilInterval | null
   itvDate: string | null
+  itvPanel?: {
+    status_label: string
+    days_left: number | null
+    estimated: boolean
+    next_date: string | null
+  } | null
 }>()
 
-const emit = defineEmits<{ share: []; alerts: [] }>()
+const emit = defineEmits<{ share: []; alerts: []; itv: [] }>()
 
 const recent = computed(() => props.vehicle.maintenance_entries.slice(0, 3))
 
@@ -117,20 +123,28 @@ const ariaLabel = computed(() => {
     </section>
 
     <section v-if="itvDate" class="rounded-2xl bg-car-itv px-4 py-3 text-car-itv-fg">
-      <p class="text-sm font-extrabold uppercase tracking-wide">ITV</p>
-      <div class="mt-1 flex items-end justify-between gap-3">
-        <p class="text-sm font-semibold">Fecha límite: {{ formatDate(itvDate) }}</p>
-        <p class="text-2xl font-extrabold leading-none">{{ daysText }}</p>
-      </div>
+      <button type="button" class="w-full text-left" @click="emit('itv')">
+        <p class="text-sm font-extrabold uppercase tracking-wide">
+          ITV
+          <span v-if="itvPanel" class="ml-1 font-semibold normal-case">· {{ itvPanel.status_label }}</span>
+        </p>
+        <div class="mt-1 flex items-end justify-between gap-3">
+          <p class="text-sm font-semibold">
+            Fecha límite: {{ formatDate(itvDate) }}
+            <span v-if="itvPanel?.estimated" class="block text-xs font-medium">Orientativa</span>
+          </p>
+          <p class="text-2xl font-extrabold leading-none">{{ daysText }}</p>
+        </div>
+      </button>
     </section>
     <section v-else class="rounded-2xl bg-car-itv px-4 py-3 text-car-itv-fg">
       <p class="text-sm font-extrabold uppercase tracking-wide">ITV</p>
       <button
         type="button"
         class="mt-1 flex w-full items-center justify-between gap-3 text-left text-base font-bold underline"
-        @click="emit('alerts')"
+        @click="emit('itv')"
       >
-        Pon la fecha de la ITV
+        Apunta la ITV
         <CalendarClock class="h-5 w-5 shrink-0" />
       </button>
     </section>

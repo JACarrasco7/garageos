@@ -30,6 +30,8 @@ class Vehicle extends Model
         'qr_token',
         'share_history',
         'share_invoices',
+        'share_itv',
+        'itv_is_turismo',
         'brand',
         'model',
         'generation',
@@ -64,6 +66,8 @@ class Vehicle extends Model
         'is_active' => 'boolean',
         'share_history' => 'boolean',
         'share_invoices' => 'boolean',
+        'share_itv' => 'boolean',
+        'itv_is_turismo' => 'boolean',
     ];
 
     protected static function boot(): void

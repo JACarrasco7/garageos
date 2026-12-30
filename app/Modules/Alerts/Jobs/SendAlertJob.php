@@ -21,6 +21,10 @@ class SendAlertJob implements ShouldQueue
 
     public function handle(): void
     {
+        if ($this->notification->user && ($this->notification->user->alert_by_email ?? true) === false) {
+            return;
+        }
+
         Mail::to($this->notification->user)->send(new VehicleAlertMail($this->notification));
 
         $this->notification->update(['sent_at' => now()]);

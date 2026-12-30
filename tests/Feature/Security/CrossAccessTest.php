@@ -452,6 +452,8 @@ beforeEach(function () {
         'maintenance.bulk' => ['GET', route('maintenance.bulk', $this->vehicle)],
         'maintenance.bulk.store' => ['POST', route('maintenance.bulk.store', $this->vehicle)],
         'maintenance.create' => ['GET', route('maintenance.create', $this->vehicle)],
+        'itv.store' => ['POST', route('itv.store', $this->vehicle)],
+        'itv.settings' => ['PUT', route('itv.settings', $this->vehicle)],
         'workshops.confirm' => ['PUT', route('workshops.confirm', $this->entry)],
         'workshops.claim' => ['POST', route('workshops.claim', $this->workshop)],
         'workshops.profile' => ['PUT', route('workshops.profile', $this->workshop)],

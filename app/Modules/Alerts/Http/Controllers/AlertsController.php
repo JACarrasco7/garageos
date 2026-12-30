@@ -19,9 +19,11 @@ class AlertsController extends Controller
 {
     public function index(Request $request): Response
     {
+        $inApp = $request->user()->notifications()->where('channel', 'in_app');
+
         return Inertia::render('Alerts/Index', [
-            'alerts' => $request->user()->notifications()->latest()->paginate(10),
-            'unread' => $request->user()->notifications()->unread()->count(),
+            'alerts' => (clone $inApp)->latest()->paginate(10),
+            'unread' => (clone $inApp)->unread()->count(),
             'upcoming' => UpcomingAlerts::for($request->user()),
         ]);
     }
