@@ -172,12 +172,16 @@ class MarketplaceController extends Controller
         $userId = $request->user()->id;
 
         return Inertia::render('Marketplace/MyListings', [
-            'listings' => MarketplaceListing::where('user_id', $userId)->with('vehicle.photos')->latest()->get()
-                ->map(fn (MarketplaceListing $listing) => [...ListingPresenter::card($listing), 'views' => $listing->views]),
+            'listings' => MarketplaceListing::where('user_id', $userId)->with('vehicle.photos')->latest()
+                ->paginate(12, ['*'], 'listings_page')
+                ->withQueryString()
+                ->through(fn (MarketplaceListing $listing) => [...ListingPresenter::card($listing), 'views' => $listing->views]),
             'favorites' => MarketplaceListing::active()
                 ->whereHas('favorites', fn ($query) => $query->where('user_id', $userId))
-                ->with('vehicle.photos')->latest()->get()
-                ->map(ListingPresenter::card(...)),
+                ->with('vehicle.photos')->latest()
+                ->paginate(12, ['*'], 'favorites_page')
+                ->withQueryString()
+                ->through(ListingPresenter::card(...)),
         ]);
     }
 

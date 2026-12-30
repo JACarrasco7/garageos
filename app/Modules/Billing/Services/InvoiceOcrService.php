@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Http;
 
 class InvoiceOcrService
 {
-    protected string $apiKey;
+    protected ?string $apiKey;
 
     protected string $apiUrl = 'https://api.ocr.space/parse/image';
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventDuplicateSubmission;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceInvoiceReaderController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
@@ -15,7 +16,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'indexForVehicle'])->name('maintenance.vehicle.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'create'])->name('maintenance.create');
-    Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store')->middleware('throttle:uploads');
+    Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store')->middleware(['throttle:uploads', PreventDuplicateSubmission::class]);
     Route::post('/vehicles/{vehicle}/maintenance/read-invoice', MaintenanceInvoiceReaderController::class)
         ->name('maintenance.invoice.read')
         ->middleware(['throttle:6,1', 'throttle:invoice-reader']);

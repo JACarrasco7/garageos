@@ -30,8 +30,9 @@ class ExpenseController extends Controller
             'expenses' => $vehicle->expenses()
                 ->whereBetween('spent_at', ["{$year}-01-01", "{$year}-12-31"])
                 ->orderByDesc('spent_at')->orderByDesc('id')
-                ->get()
-                ->map(fn (VehicleExpense $expense) => [
+                ->paginate(50)
+                ->withQueryString()
+                ->through(fn (VehicleExpense $expense) => [
                     ...$expense->only(['id', 'category', 'amount', 'km', 'litres', 'notes']),
                     'spent_at' => $expense->spent_at->toDateString(),
                 ]),

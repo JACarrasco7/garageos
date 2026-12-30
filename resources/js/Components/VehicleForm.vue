@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatKm } from '@/lib/format'
+import { newIdempotencyKey } from '@/lib/idempotency'
 import {
   dataOriginFields,
   engineKey,
@@ -103,6 +104,7 @@ const form = useForm({
   tire_size_standard: text(specs?.tire_size_standard),
   tire_size_alternate: text(specs?.tire_size_alternate),
   photo: null as File | null,
+  _idempotency_key: car ? '' : newIdempotencyKey(),
 })
 type Field = keyof ReturnType<typeof form.data>
 

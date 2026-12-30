@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PreventDuplicateSubmission;
 use App\Modules\Vehicle\Http\Controllers\KmController;
 use App\Modules\Vehicle\Http\Controllers\SharedVehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleController;
@@ -22,7 +23,7 @@ Route::get('/vehicles/create', [VehicleController::class, 'create'])->name('vehi
 Route::post('/vehicles/lookup', VehicleLookupController::class)->name('vehicles.lookup')->middleware('throttle:10,1');
 // La dirección antigua del alta por pasos.
 Route::redirect('/vehicles/wizard', '/vehicles/create');
-Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicles.store')->middleware('vehicle.limit');
+Route::post('/vehicles', [VehicleController::class, 'store'])->name('vehicles.store')->middleware(['vehicle.limit', PreventDuplicateSubmission::class]);
 Route::get('/vehicles/{vehicle}', [VehicleController::class, 'show'])->name('vehicles.show');
 Route::get('/vehicles/{vehicle}/photos', [VehiclePhotoController::class, 'index'])->name('vehicles.photos.index');
 Route::post('/vehicles/{vehicle}/photos', [VehiclePhotoController::class, 'store'])->name('vehicles.photos.store')->middleware('throttle:uploads');
