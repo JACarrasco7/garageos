@@ -60,6 +60,15 @@ const props = defineProps<{
   photos?: { id: number; url: string; caption: string | null; category: string }[]
   documents?: { id: number; type: string; title: string | null; document_date: string | null; expiry_date: string | null; url: string; amount?: string | null }[]
   expenses?: { id: number; category: string; amount: string; spent_at: string; km: number | null; litres: string | null }[]
+  itv?: {
+    status: string
+    status_label: string
+    last_date: string | null
+    last_result_label: string | null
+    next_date: string | null
+    estimated: boolean
+    days_left: number | null
+  } | null
   can?: { add_maintenance: boolean; update_km: boolean; add_issues: boolean }
 }>()
 
@@ -158,6 +167,20 @@ const leave = async () => {
           {{ alert.message }}
         </li>
       </ul>
+
+      <PageCard v-if="props.itv" title="ITV">
+        <div class="space-y-2 text-sm">
+          <p class="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">{{ props.itv?.status_label }}</Badge>
+            <span v-if="props.itv?.last_date" class="text-muted-foreground">Última: {{ formatDate(props.itv.last_date) }}</span>
+            <span v-if="props.itv?.last_result_label" class="text-muted-foreground">· {{ props.itv.last_result_label }}</span>
+          </p>
+          <p v-if="props.itv?.next_date" class="font-medium">
+            Válida hasta {{ formatDate(props.itv.next_date) }}
+            <Badge v-if="props.itv.estimated" variant="outline" class="ml-1">Orientativa</Badge>
+          </p>
+        </div>
+      </PageCard>
 
       <VehicleParts :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" read-only />
 

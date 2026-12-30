@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Maintenance\Http\Controllers\ItvController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceInvoiceReaderController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
@@ -19,6 +20,9 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::post('/vehicles/{vehicle}/maintenance/read-invoice', MaintenanceInvoiceReaderController::class)
         ->name('maintenance.invoice.read')
         ->middleware(['throttle:6,1', 'throttle:invoice-reader']);
+    Route::post('/vehicles/{vehicle}/itv', [ItvController::class, 'store'])->name('itv.store')->middleware('throttle:uploads');
+    Route::put('/vehicles/{vehicle}/itv/settings', [ItvController::class, 'updateSettings'])->name('itv.settings');
+
     Route::get('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'bulk'])->name('maintenance.bulk');
     Route::post('/vehicles/{vehicle}/maintenance/bulk', [MaintenanceController::class, 'storeBulk'])->name('maintenance.bulk.store');
     Route::get('/maintenance/{entry}/edit', [MaintenanceController::class, 'edit'])->name('maintenance.edit');

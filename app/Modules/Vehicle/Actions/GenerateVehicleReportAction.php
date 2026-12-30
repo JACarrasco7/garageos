@@ -4,6 +4,7 @@ namespace App\Modules\Vehicle\Actions;
 
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\HistorySummary;
+use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -15,17 +16,27 @@ class GenerateVehicleReportAction
      */
     public function execute(Vehicle $vehicle): string
     {
+        return Pdf::loadView('pdf.vehicle-report', $this->viewData($vehicle))->output();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function viewData(Vehicle $vehicle): array
+    {
         $entries = $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name'])->orderByDesc('service_date')->get();
         $timeline = KmTimeline::for($vehicle);
+        $itv = ItvPanel::shared($vehicle);
 
-        return Pdf::loadView('pdf.vehicle-report', [
+        return [
             'vehicle' => $vehicle->loadMissing('specs'),
             'entries' => $entries,
             'summary' => HistorySummary::from($entries, $timeline),
             'perYear' => $timeline->perYear(),
-            'itvExpiry' => $vehicle->documents()->where('type', 'itv')->max('expiry_date'),
+            'itv' => $itv,
+            'itvExpiry' => $itv['next_date'] ?? null,
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
             'qr' => ShareQr::dataUri($vehicle),
-        ])->output();
+        ];
     }
 }

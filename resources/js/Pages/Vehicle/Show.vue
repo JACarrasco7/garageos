@@ -11,6 +11,7 @@ import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
+import VehicleItv from '@/Components/VehicleItv.vue'
 import VehicleMobileHero from '@/Components/VehicleMobileHero.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
 import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
@@ -34,6 +35,7 @@ import {
   Image as ImageIcon,
   Share2,
   Bell,
+  ShieldCheck,
   Camera,
   CarFront,
   ClipboardList,
@@ -71,6 +73,8 @@ interface Vehicle {
   }[]
   share_history: boolean
   share_invoices: boolean
+  share_itv: boolean
+  itv_is_turismo: boolean
   specs: InstanceType<typeof VehicleTechnicalSheet>['$props']['specs']
   parts: InstanceType<typeof VehicleParts>['$props']['parts']
 }
@@ -82,6 +86,7 @@ const props = defineProps<{
   shareUrl: string
   qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
+  itvPanel: InstanceType<typeof VehicleItv>['$props']['panel']
   kmTimeline: InstanceType<typeof KmPanel>['$props']['timeline']
   maintenancePlan: InstanceType<typeof MaintenancePlan>['$props']['plan']
   transfer: InstanceType<typeof TransferPanel>['$props']['transfer']
@@ -118,9 +123,9 @@ const oilInterval = computed(() => {
   const item = props.maintenancePlan.items.find((entry) => entry.type === 'aceite' && entry.has_data && entry.last_km !== null && entry.next_km !== null)
   return item && item.last_km !== null && item.next_km !== null ? { lastKm: item.last_km, nextKm: item.next_km } : null
 })
-const itvDate = computed(() => props.alertPanel.rules.find((rule) => rule.type === 'itv' && rule.trigger_date)?.trigger_date ?? null)
+const itvDate = computed(() => props.itvPanel.next_date ?? props.alertPanel.rules.find((rule) => rule.type === 'itv' && rule.trigger_date)?.trigger_date ?? null)
 
-const saveShare = async (changes: { share_history?: boolean; share_invoices?: boolean }) => {
+const saveShare = async (changes: { share_history?: boolean; share_invoices?: boolean; share_itv?: boolean }) => {
   if (changes.share_invoices === true && !props.vehicle.share_invoices) {
     const confirmed = await confirm({
       title: 'Facturas en el enlace público',
@@ -136,6 +141,7 @@ const saveShare = async (changes: { share_history?: boolean; share_invoices?: bo
     {
       share_history: props.vehicle.share_history,
       share_invoices: props.vehicle.share_invoices,
+      share_itv: props.vehicle.share_itv,
       ...changes,
     },
     { preserveScroll: true, preserveState: true },
@@ -166,6 +172,7 @@ const regenerateLink = async () => {
 const tabs = [
   { id: 'info', label: 'Ficha', icon: Car },
   { id: 'maintenance', label: 'Historial', icon: Wrench },
+  { id: 'itv', label: 'ITV', icon: ShieldCheck },
   { id: 'issues', label: 'Averías', icon: AlertTriangle },
   { id: 'plan', label: 'Plan', icon: ClipboardList },
   { id: 'km', label: 'Km', icon: Gauge },
@@ -233,8 +240,10 @@ const ecoLabelColors: Record<string, string> = {
         :maintenance-total="props.maintenanceTotal"
         :oil="oilInterval"
         :itv-date="itvDate"
+        :itv-panel="props.itvPanel"
         @share="openTab('share')"
         @alerts="openTab('alerts')"
+        @itv="openTab('itv')"
       />
 
       <div class="hidden space-y-4 lg:block">
@@ -420,6 +429,14 @@ const ecoLabelColors: Record<string, string> = {
       </PageCard>
 
       <!-- Tab: Averías -->
+      <VehicleItv
+        v-show="activeTab === 'itv'"
+        class="itv-tab"
+        :vehicle-id="props.vehicle.id"
+        :current-km="props.vehicle.current_km"
+        :panel="props.itvPanel"
+      />
+
       <PageCard v-show="activeTab === 'issues'" class="issues-tab" title="Averías">
         <VehicleIssues :vehicle-id="props.vehicle.id" :current-km="props.vehicle.current_km" :issues="props.issues" />
       </PageCard>
@@ -481,6 +498,19 @@ const ecoLabelColors: Record<string, string> = {
               <span class="block text-muted-foreground">
                 Suelen llevar tu nombre, DNI y dirección. Al subir una foto de la factura puedes taparlos; en un PDF, no.
               </span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_itv"
+              @change="saveShare({ share_itv: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>
+              Mostrar la ITV
+              <span class="block text-muted-foreground">Fecha y estado de la ITV en el enlace y en el informe en PDF. El documento solo se abre si además permites los documentos.</span>
             </span>
           </label>
 

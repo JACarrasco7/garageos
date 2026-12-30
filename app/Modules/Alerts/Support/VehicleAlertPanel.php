@@ -44,7 +44,7 @@ class VehicleAlertPanel
 
     private static function suggestedItv(Vehicle $vehicle): ?string
     {
-        if (! $vehicle->registration_date) {
+        if (! $vehicle->registration_date || ! ($vehicle->itv_is_turismo ?? true)) {
             return null;
         }
 

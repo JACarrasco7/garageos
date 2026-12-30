@@ -65,6 +65,7 @@ class AcceptVehicleTransferAction
                 'garage_id' => $newOwner->defaultGarage()->id,
                 'qr_token' => Str::random(64),
                 'share_invoices' => false,
+                'share_itv' => false,
                 'purchase_date' => null,
                 'purchase_price' => null,
                 'is_active' => true,

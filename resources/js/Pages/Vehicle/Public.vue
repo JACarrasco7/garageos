@@ -53,6 +53,15 @@ defineProps<{
   } | null
   kmReadings: { date: string; km: number; consistent: boolean }[]
   kmPerYear: number | null
+  itv?: {
+    status: string
+    status_label: string
+    last_date: string | null
+    last_result_label: string | null
+    next_date: string | null
+    estimated: boolean
+    days_left: number | null
+  } | null
   issues?: { id: number; title: string; description: string | null; reported_date: string; km: number }[]
   alerts?: { id: number; stage: 'proxima' | 'vencida'; message: string }[]
   documents?: { id: number; type: string; title: string | null; document_date: string | null; expiry_date: string | null; url: string; amount?: string | null }[]
@@ -112,11 +121,30 @@ defineProps<{
               <dt class="text-muted-foreground">Potencia</dt>
               <dd class="font-medium">{{ vehicle.power_hp }} CV</dd>
             </div>
-            <div v-if="vehicle.itv_expiry">
+            <div v-if="itv?.next_date || vehicle.itv_expiry">
               <dt class="text-muted-foreground">ITV hasta</dt>
-              <dd class="font-medium">{{ formatDate(vehicle.itv_expiry) }}</dd>
+              <dd class="flex flex-wrap items-center gap-2 font-medium">
+                {{ formatDate((itv?.next_date ?? vehicle.itv_expiry)!) }}
+                <Badge v-if="itv?.estimated" variant="outline">Orientativa</Badge>
+              </dd>
             </div>
           </dl>
+        </CardContent>
+      </Card>
+
+      <Card v-if="itv">
+        <CardHeader>
+          <CardTitle class="text-lg">ITV</CardTitle>
+        </CardHeader>
+        <CardContent class="space-y-2 text-sm">
+          <p class="flex flex-wrap items-center gap-2">
+            <Badge variant="outline">{{ itv.status_label }}</Badge>
+            <span v-if="itv.last_date" class="text-muted-foreground">Última: {{ formatDate(itv.last_date) }}</span>
+            <span v-if="itv.last_result_label" class="text-muted-foreground">· {{ itv.last_result_label }}</span>
+          </p>
+          <p v-if="itv.days_left !== null" class="text-muted-foreground">
+            {{ itv.days_left < 0 ? 'Caducada' : itv.days_left === 0 ? 'Vence hoy' : `Faltan ${itv.days_left} días` }}
+          </p>
         </CardContent>
       </Card>
 

@@ -156,7 +156,7 @@ class DocumentDataSanitizer
 
     /**
      * @param  array<string, mixed>  $raw
-     * @return array{fecha: ?string, km: ?int, resultado: ?string, defectos: array<int, string>, proxima: ?string}
+     * @return array{fecha: ?string, km: ?int, estacion: ?string, resultado: ?string, defectos: array<int, string>, proxima: ?string}
      */
     private function itv(array $raw): array
     {
@@ -170,6 +170,7 @@ class DocumentDataSanitizer
         return [
             'fecha' => $fecha,
             'km' => $this->intInRange($raw['km'] ?? null, 1, self::MAX_KM),
+            'estacion' => $this->text($raw['estacion'] ?? $raw['centro'] ?? null, 150),
             'resultado' => $this->itvResult($raw['resultado'] ?? null),
             'defectos' => $this->defects($raw['defectos'] ?? null),
             'proxima' => $proxima,

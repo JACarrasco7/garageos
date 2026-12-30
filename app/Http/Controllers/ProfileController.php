@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Http\Requests\UpdateAlertPreferencesRequest;
 use App\Http\Requests\UpdateProfileVisibilityRequest;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
@@ -23,6 +24,8 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
             'profileHidden' => (bool) $request->user()->profile_hidden,
+            'alertInApp' => (bool) ($request->user()->alert_in_app ?? true),
+            'alertByEmail' => (bool) ($request->user()->alert_by_email ?? true),
         ]);
     }
 
@@ -46,6 +49,18 @@ class ProfileController extends Controller
         }
 
         return Redirect::route('profile.edit');
+    }
+
+    public function updateAlertPreferences(UpdateAlertPreferencesRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $request->user()->forceFill([
+            'alert_in_app' => (bool) $data['in_app'],
+            'alert_by_email' => (bool) $data['email'],
+        ])->save();
+
+        return back()->with('success', 'Preferencias de avisos guardadas.');
     }
 
     public function updateVisibility(UpdateProfileVisibilityRequest $request): RedirectResponse

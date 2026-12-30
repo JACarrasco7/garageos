@@ -42,7 +42,15 @@
         <td><div class="label">Combustible</div><div class="value">{{ ucfirst($vehicle->fuel_type?->value ?? '—') }}</div></td>
         <td><div class="label">Motor</div><div class="value">{{ $vehicle->specs?->engine_cc ? $vehicle->specs->engine_cc.' cc' : '—' }}</div></td>
         <td><div class="label">Potencia</div><div class="value">{{ $vehicle->specs?->power_hp ? $vehicle->specs->power_hp.' CV' : '—' }}</div></td>
-        <td><div class="label">ITV hasta</div><div class="value">{{ $itvExpiry ? \Illuminate\Support\Carbon::parse($itvExpiry)->format('d/m/Y') : '—' }}</div></td>
+        @if($itv)
+            <td>
+                <div class="label">ITV hasta</div>
+                <div class="value">
+                    {{ $itv['next_date'] ? \Illuminate\Support\Carbon::parse($itv['next_date'])->format('d/m/Y') : '—' }}
+                    @if($itv['estimated'])<span class="small muted">Orientativa</span>@endif
+                </div>
+            </td>
+        @endif
     </tr>
 </table>
 

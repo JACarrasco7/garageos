@@ -5,6 +5,8 @@ namespace App\Modules\Documents\Actions;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Support\DocumentDataSanitizer;
 use App\Modules\Documents\Support\FichaSpecMapper;
+use App\Modules\Maintenance\Actions\RecordItvInspectionAction;
+use App\Modules\Maintenance\Support\ItvInspection;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\VehicleFieldChecker;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +20,7 @@ class StoreReviewedDocumentAction
         private DocumentDataSanitizer $sanitizer,
         private FichaSpecMapper $mapper,
         private VehicleFieldChecker $checker,
+        private RecordItvInspectionAction $itv,
     ) {}
 
     /**
@@ -73,6 +76,14 @@ class StoreReviewedDocumentAction
             }
         }
 
+        if ($type === 'itv') {
+            $this->recordItv($vehicle, $document, $rawData, $data);
+        }
+
+        if ($type === 'ficha' && $warnings === [] && ! $identityMismatch) {
+            $this->recordFichaInspections($vehicle, $document, $data);
+        }
+
         return [
             'document' => $document,
             'specs_applied' => $applied,
@@ -113,6 +124,57 @@ class StoreReviewedDocumentAction
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $rawData
+     * @param  array<string, mixed>  $data
+     */
+    private function recordItv(Vehicle $vehicle, Document $document, array $rawData, array $data): void
+    {
+        if (! filled($data['fecha'] ?? null)) {
+            return;
+        }
+
+        $light = is_array($rawData['defectos_leves'] ?? null) ? $rawData['defectos_leves'] : null;
+        $serious = is_array($rawData['defectos_graves'] ?? null) ? $rawData['defectos_graves'] : null;
+        $flat = is_array($data['defectos'] ?? null) ? $data['defectos'] : [];
+        $result = $data['resultado'] ?? null;
+
+        $defects = $light !== null || $serious !== null
+            ? ItvInspection::defectsFromLines($light ?? [], $serious ?? [])
+            : ItvInspection::defectsFromFlat($flat, $result);
+
+        $this->itv->execute($vehicle, [
+            'service_date' => $data['fecha'],
+            'km' => $data['km'] ?? null,
+            'station' => $data['estacion'] ?? null,
+            'result' => $result,
+            'defects' => $defects,
+            'next_date' => $data['proxima'] ?? null,
+        ], $document);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function recordFichaInspections(Vehicle $vehicle, Document $document, array $data): void
+    {
+        $inspections = is_array($data['inspecciones'] ?? null) ? $data['inspecciones'] : [];
+
+        collect($inspections)
+            ->filter(fn ($inspection) => is_array($inspection) && filled($inspection['fecha'] ?? null))
+            ->sortBy(fn (array $inspection) => $inspection['fecha'])
+            ->each(function (array $inspection) use ($vehicle, $document): void {
+                $this->itv->execute($vehicle, [
+                    'service_date' => $inspection['fecha'],
+                    'km' => null,
+                    'station' => null,
+                    'result' => $inspection['resultado'] ?? null,
+                    'defects' => [],
+                    'next_date' => $inspection['validez'] ?? null,
+                ], $document);
+            });
     }
 
     /**

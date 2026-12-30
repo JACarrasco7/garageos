@@ -13,6 +13,12 @@ class SendNotification
     {
         $rule = $event->rule;
         $user = $rule->vehicle->garage->user;
+        $inApp = $user->alert_in_app ?? true;
+        $email = $user->alert_by_email ?? true;
+
+        if (! $inApp && ! $email) {
+            return;
+        }
 
         $notification = Notification::create([
             'user_id' => $user->id,
@@ -20,13 +26,15 @@ class SendNotification
             'type' => $rule->type,
             'title' => $rule->title(),
             'body' => $rule->message(),
-            'channel' => 'in_app',
+            'channel' => $inApp ? 'in_app' : 'email',
             'data' => ['rule_id' => $rule->id, 'target' => $rule->target(), 'stage' => $event->stage],
         ]);
 
-        SendAlertJob::dispatch($notification);
+        if ($email) {
+            SendAlertJob::dispatch($notification);
+        }
 
-        if ($user->fcm_token) {
+        if ($inApp && $user->fcm_token) {
             SendPushJob::dispatch($user, $rule);
         }
     }

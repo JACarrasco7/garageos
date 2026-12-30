@@ -30,6 +30,9 @@ class MaintenanceEntry extends Model
         'cost',
         'is_verified',
         'notes',
+        'itv_station',
+        'itv_result',
+        'itv_defects',
     ];
 
     protected $casts = [
@@ -37,6 +40,7 @@ class MaintenanceEntry extends Model
         'service_date' => 'date',
         'cost' => 'decimal:2',
         'is_verified' => 'boolean',
+        'itv_defects' => 'array',
     ];
 
     protected static function booted(): void

@@ -22,7 +22,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'ai_document_consent_at', 'profile_hidden'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -38,6 +38,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'ai_invoice_consent_at' => 'datetime',
             'ai_document_consent_at' => 'datetime',
             'profile_hidden' => 'boolean',
+            'alert_in_app' => 'boolean',
+            'alert_by_email' => 'boolean',
         ];
     }
 

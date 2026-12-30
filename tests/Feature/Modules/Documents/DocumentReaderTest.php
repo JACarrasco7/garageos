@@ -163,6 +163,7 @@ test('lee una ITV y valida resultado, fechas, defectos y límites', function () 
     ($this->fakeModel)([
         'fecha' => $fecha,
         'km' => 150000,
+        'estacion' => '  Estación Norte  ',
         'resultado' => 'Desfavorable',
         'defectos' => ['Frenos', '   ', str_repeat('x', 300), 42],
         'proxima' => $proxima,
@@ -173,6 +174,7 @@ test('lee una ITV y valida resultado, fechas, defectos y límites', function () 
     expect($response->json('datos'))->toBe([
         'fecha' => $fecha,
         'km' => 150000,
+        'estacion' => 'Estación Norte',
         'resultado' => 'desfavorable',
         'defectos' => ['Frenos', str_repeat('x', 200)],
         'proxima' => $proxima,
@@ -191,6 +193,7 @@ test('descarta los datos de ITV con fecha futura, km negativo, resultado descono
     expect(($this->analyze)(null, 'itv')->assertOk()->json('datos'))->toBe([
         'fecha' => null,
         'km' => null,
+        'estacion' => null,
         'resultado' => null,
         'defectos' => ['no es lista'],
         'proxima' => null,

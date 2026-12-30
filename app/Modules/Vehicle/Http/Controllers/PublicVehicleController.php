@@ -11,6 +11,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Support\HistorySummary;
+use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\SharePayload;
@@ -33,11 +34,7 @@ class PublicVehicleController extends Controller
             ? $vehicle->maintenanceEntries()->with(['document', 'workshop:id,name', 'photos:id,maintenance_entry_id'])->orderByDesc('service_date')->get()
             : collect();
 
-        $itv = $vehicle->documents()
-            ->where('type', 'itv')
-            ->whereNotNull('expiry_date')
-            ->orderByDesc('expiry_date')
-            ->first();
+        $itv = ItvPanel::shared($vehicle);
 
         $timeline = $access->can('km') ? KmTimeline::for($vehicle) : null;
 
@@ -59,7 +56,7 @@ class PublicVehicleController extends Controller
             'fuel_type' => $vehicle->fuel_type,
             'engine_cc' => $vehicle->specs?->engine_cc,
             'power_hp' => $vehicle->specs?->power_hp,
-            'itv_expiry' => $itv?->expiry_date->format('Y-m-d'),
+            'itv_expiry' => $itv['next_date'] ?? null,
         ];
 
         if ($showKm) {
@@ -109,6 +106,10 @@ class PublicVehicleController extends Controller
                 ...($access->can('expenses') ? ['cost' => $entry->cost] : []),
             ])->values(),
         ];
+
+        if ($itv !== null) {
+            $props['itv'] = $itv;
+        }
 
         if ($access->can('issues')) {
             $props['issues'] = SharePayload::issues($vehicle, $access);
