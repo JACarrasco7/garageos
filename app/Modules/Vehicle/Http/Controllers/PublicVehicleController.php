@@ -39,7 +39,7 @@ class PublicVehicleController extends Controller
             ->orderByDesc('expiry_date')
             ->first();
 
-        $timeline = ($access->legacy ? $history : $showKm) ? KmTimeline::for($vehicle) : null;
+        $timeline = $access->can('km') ? KmTimeline::for($vehicle) : null;
 
         $photos = $access->can('photos')
             ? $vehicle->photos()
@@ -97,7 +97,7 @@ class PublicVehicleController extends Controller
                 'title' => $entry->title,
                 'description' => $entry->description,
                 'service_date' => $entry->service_date->format('Y-m-d'),
-                'km_at_service' => $entry->km_at_service,
+                ...($access->can('km') ? ['km_at_service' => $entry->km_at_service] : []),
                 'confirmed_by' => $entry->is_verified ? $entry->workshop?->name : null,
                 'photos' => $access->can('photos')
                     ? SharePayload::jobPhotoUrls($entry->photos, 'public.vehicles.job-photo', $token)
@@ -111,7 +111,7 @@ class PublicVehicleController extends Controller
         ];
 
         if ($access->can('issues')) {
-            $props['issues'] = SharePayload::issues($vehicle);
+            $props['issues'] = SharePayload::issues($vehicle, $access);
         }
 
         if ($access->can('alerts')) {
@@ -123,7 +123,7 @@ class PublicVehicleController extends Controller
         }
 
         if ($access->can('expenses')) {
-            $props['expenses'] = SharePayload::expenses($vehicle);
+            $props['expenses'] = SharePayload::expenses($vehicle, $access);
         }
 
         return Inertia::render('Vehicle/Public', $props);

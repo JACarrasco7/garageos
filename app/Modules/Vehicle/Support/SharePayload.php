@@ -14,7 +14,7 @@ use Illuminate\Support\Collection;
 class SharePayload
 {
     /** @return array<int, array<string, mixed>> */
-    public static function issues(Vehicle $vehicle): array
+    public static function issues(Vehicle $vehicle, ShareAccess $access): array
     {
         return $vehicle->issues()
             ->open()
@@ -26,7 +26,7 @@ class SharePayload
                 'title' => $issue->title,
                 'description' => $issue->description,
                 'reported_date' => $issue->reported_date->toDateString(),
-                'km' => $issue->km,
+                ...($access->can('km') ? ['km' => $issue->km] : []),
             ])
             ->values()
             ->all();
@@ -71,7 +71,7 @@ class SharePayload
     }
 
     /** @return array<int, array<string, mixed>> */
-    public static function expenses(Vehicle $vehicle): array
+    public static function expenses(Vehicle $vehicle, ShareAccess $access): array
     {
         return $vehicle->expenses()
             ->orderByDesc('spent_at')
@@ -82,8 +82,7 @@ class SharePayload
                 'category' => $expense->category,
                 'amount' => $expense->amount,
                 'spent_at' => $expense->spent_at->toDateString(),
-                'km' => $expense->km,
-                'litres' => $expense->litres,
+                ...($access->can('km') ? ['km' => $expense->km, 'litres' => $expense->litres] : []),
             ])
             ->values()
             ->all();

@@ -159,7 +159,7 @@ class VehicleSharing
                         'title' => $entry->title,
                         'description' => $entry->description,
                         'service_date' => $entry->service_date->toDateString(),
-                        'km_at_service' => $entry->km_at_service,
+                        ...($access->can('km') ? ['km_at_service' => $entry->km_at_service] : []),
                     ];
 
                     if ($access->can('expenses')) {
@@ -196,7 +196,7 @@ class VehicleSharing
         }
 
         if ($access->can('issues')) {
-            $data['issues'] = SharePayload::issues($vehicle);
+            $data['issues'] = SharePayload::issues($vehicle, $access);
         }
 
         if ($access->can('alerts')) {
@@ -220,7 +220,7 @@ class VehicleSharing
         }
 
         if ($access->can('expenses')) {
-            $data['expenses'] = SharePayload::expenses($vehicle);
+            $data['expenses'] = SharePayload::expenses($vehicle, $access);
         }
 
         $data['can'] = $access->actions();

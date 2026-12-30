@@ -42,12 +42,15 @@ return new class extends Migration
             }
         });
 
-        // Quien ya compartía el coche conserva la vista de siempre, sin ganar permisos nuevos.
+        // Quien ya compartía el coche conserva la vista y las acciones de siempre, sin ganar permisos nuevos.
         DB::table('vehicle_members')->update([
             'can_view_history' => true,
             'can_view_issues' => true,
             'can_view_alerts' => true,
             'can_view_km' => true,
+            'can_add_maintenance' => true,
+            'can_update_km' => true,
+            'can_add_issues' => true,
         ]);
 
         Schema::create('vehicle_share_links', function (Blueprint $table) {

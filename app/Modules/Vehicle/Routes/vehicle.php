@@ -59,7 +59,7 @@ Route::post('/shared/{vehicle}/km', [SharedVehicleController::class, 'storeKm'])
 Route::post('/shared/{vehicle}/maintenance', [SharedVehicleController::class, 'storeMaintenance'])->name('shared.vehicles.maintenance.store');
 Route::post('/shared/{vehicle}/issues', [SharedVehicleController::class, 'storeIssue'])->name('shared.vehicles.issues.store');
 Route::delete('/shared/{vehicle}/leave', [SharedVehicleController::class, 'leave'])->name('shared.vehicles.leave');
-Route::get('/shared/{vehicle}/invoices/{entry}', [SharedVehicleController::class, 'invoice'])->whereNumber('entry')->name('shared.vehicles.invoice');
-Route::get('/shared/{vehicle}/documents/{document}', [SharedVehicleController::class, 'document'])->whereNumber('document')->name('shared.vehicles.document');
-Route::get('/shared/{vehicle}/photos/{photo}', [SharedVehicleController::class, 'photo'])->whereNumber('photo')->name('shared.vehicles.photo');
-Route::get('/shared/{vehicle}/job-photos/{photo}', [SharedVehicleController::class, 'jobPhoto'])->whereNumber('photo')->name('shared.vehicles.job-photo');
+Route::get('/shared/{vehicle}/invoices/{entry}', [SharedVehicleController::class, 'invoice'])->whereNumber('entry')->name('shared.vehicles.invoice')->middleware('throttle:share-files');
+Route::get('/shared/{vehicle}/documents/{document}', [SharedVehicleController::class, 'document'])->whereNumber('document')->name('shared.vehicles.document')->middleware('throttle:share-files');
+Route::get('/shared/{vehicle}/photos/{photo}', [SharedVehicleController::class, 'photo'])->whereNumber('photo')->name('shared.vehicles.photo')->middleware('throttle:share-files');
+Route::get('/shared/{vehicle}/job-photos/{photo}', [SharedVehicleController::class, 'jobPhoto'])->whereNumber('photo')->name('shared.vehicles.job-photo')->middleware('throttle:share-files');

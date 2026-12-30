@@ -11,6 +11,7 @@ use App\Modules\Vehicle\Models\VehicleMember;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Support\SharePermissions;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -168,6 +169,35 @@ function makeShareLink(Vehicle $vehicle, array $permissions, string $name = 'Par
     ]);
 }
 
+test('la migracion de permisos conserva las acciones de los miembros que ya compartian el coche', function () {
+    $this->artisan('migrate:rollback', ['--step' => 1])->assertSuccessful();
+
+    $id = DB::table('vehicle_members')->insertGetId([
+        'vehicle_id' => $this->vehicle->id,
+        'user_id' => $this->guest->id,
+        'invited_by' => $this->owner->id,
+        'token' => Str::random(64),
+        'expires_at' => now()->addDays(VehicleMember::DAYS_VALID),
+        'accepted_at' => now(),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $this->artisan('migrate')->assertSuccessful();
+
+    $member = VehicleMember::findOrFail($id);
+
+    expect($member->can_view_history)->toBeTrue()
+        ->and($member->can_view_issues)->toBeTrue()
+        ->and($member->can_view_alerts)->toBeTrue()
+        ->and($member->can_view_km)->toBeTrue()
+        ->and($member->can_add_maintenance)->toBeTrue()
+        ->and($member->can_update_km)->toBeTrue()
+        ->and($member->can_add_issues)->toBeTrue()
+        ->and($member->can_view_photos)->toBeFalse()
+        ->and($member->can_view_invoices)->toBeFalse();
+});
+
 test('al invitar y al cambiar permisos se guardan los presets y las casillas', function () {
     actingAs($this->owner)
         ->post(route('vehicles.members.store', $this->vehicle), ['preset' => 'casa'])
@@ -304,7 +334,7 @@ test('el invitado no puede cambiar permisos, compartir, transferir ni borrar el 
 });
 
 test('las descargas del invitado comprueban permiso y que el recurso sea de su coche', function () {
-    setMemberPermissions($this->member, ['invoices' => true, 'documents' => true, 'photos' => true]);
+    setMemberPermissions($this->member, ['invoices' => true, 'documents' => true, 'photos' => true, 'history' => true]);
 
     actingAs($this->guest)->get(route('shared.vehicles.invoice', [$this->vehicle, $this->entry]))->assertOk();
     actingAs($this->guest)->get(route('shared.vehicles.document', [$this->vehicle, $this->itvDocument]))->assertOk();
@@ -325,6 +355,80 @@ test('las descargas del invitado comprueban permiso y que el recurso sea de su c
 
     setMemberPermissions($this->member, ['documents' => true]);
     actingAs($this->guest)->get(route('shared.vehicles.document', [$this->vehicle, $this->invoiceDocument]))->assertForbidden();
+
+    setMemberPermissions($this->member, ['photos' => true]);
+    actingAs($this->guest)->get(route('shared.vehicles.job-photo', [$this->vehicle, $this->maintenancePhoto]))->assertForbidden();
+});
+
+test('sin permiso de km no viajan los km de trabajos, averias ni gastos', function () {
+    $this->vehicle->expenses()->create([
+        'category' => 'combustible',
+        'amount' => 50,
+        'spent_at' => '2026-01-02',
+        'km' => 50100,
+        'litres' => 30,
+    ]);
+
+    setMemberPermissions($this->member, ['history' => true, 'issues' => true, 'expenses' => true]);
+
+    actingAs($this->guest)->get(route('shared.vehicles.show', $this->vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('entries', 1)
+            ->missing('entries.0.km_at_service')
+            ->has('issues', 1)
+            ->missing('issues.0.km')
+            ->has('expenses', 2)
+            ->missing('expenses.0.km')
+            ->missing('expenses.0.litres'));
+
+    setMemberPermissions($this->member, ['history' => true, 'issues' => true, 'expenses' => true, 'km' => true]);
+
+    actingAs($this->guest)->get(route('shared.vehicles.show', $this->vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('entries.0.km_at_service', 48000)
+            ->where('issues.0.km', 49000)
+            ->where('expenses.0.km', 50100)
+            ->where('expenses.0.litres', '30.00'));
+
+    $link = makeShareLink($this->vehicle, ['history' => true, 'issues' => true, 'expenses' => true]);
+
+    $this->get(route('public.vehicles.show', $link->token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('entries', 1)
+            ->missing('entries.0.km_at_service')
+            ->has('issues', 1)
+            ->missing('issues.0.km')
+            ->has('expenses', 2)
+            ->missing('expenses.0.km')
+            ->missing('expenses.0.litres')
+            ->where('summary', null)
+            ->where('kmPerYear', null)
+            ->has('kmReadings', 0));
+
+    $link->update(SharePermissions::toColumns(['history' => true, 'issues' => true, 'expenses' => true, 'km' => true], false));
+
+    $this->get(route('public.vehicles.show', $link->token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('entries.0.km_at_service', 48000)
+            ->where('issues.0.km', 49000)
+            ->where('expenses.0.km', 50100)
+            ->where('expenses.0.litres', '30.00')
+            ->where('summary.entries', 1)
+            ->where('kmReadings', fn ($readings) => count($readings) >= 2));
+});
+
+test('la foto de un trabajo exige tambien el permiso de historial en el enlace publico', function () {
+    $link = makeShareLink($this->vehicle, ['photos' => true]);
+
+    $this->get(route('public.vehicles.job-photo', [$link->token, $this->maintenancePhoto->id]))->assertNotFound();
+
+    $link->update(SharePermissions::toColumns(['photos' => true, 'history' => true], false));
+
+    $this->get(route('public.vehicles.job-photo', [$link->token, $this->maintenancePhoto->id]))->assertOk();
 });
 
 test('al retirar la invitacion dejan de funcionar la ficha y las descargas', function () {
@@ -486,6 +590,31 @@ test('la lista de compartidos conmigo tampoco enseña matricula ni km sin permis
         ->assertInertia(fn ($page) => $page
             ->where('sharedVehicles.0.plate', '1234ABC')
             ->where('sharedVehicles.0.current_km', 50000));
+});
+
+test('las paginas de ficha limitan a 60 peticiones por minuto e ip y token', function () {
+    $link = makeShareLink($this->vehicle, ['history' => true]);
+    $other = makeShareLink($this->vehicle, ['history' => true], 'Otro enlace');
+
+    for ($i = 0; $i < 60; $i++) {
+        $this->get(route('public.vehicles.show', $link->token))->assertOk();
+    }
+
+    $this->get(route('public.vehicles.show', $link->token))->assertStatus(429);
+    $this->get(route('public.vehicles.show', $other->token))->assertOk();
+});
+
+test('las descargas publicas permiten 600 peticiones por minuto e ip aunque cambie el token', function () {
+    $link = makeShareLink($this->vehicle, ['photos' => true]);
+    $other = makeShareLink($this->vehicle, ['photos' => true], 'Otro enlace');
+
+    for ($i = 0; $i < 300; $i++) {
+        $this->get(route('public.vehicles.car-photo', [$link->token, $this->vehiclePhoto->id]))->assertOk();
+        $this->get(route('public.vehicles.car-photo', [$other->token, $this->vehiclePhoto->id]))->assertOk();
+    }
+
+    $this->get(route('public.vehicles.car-photo', [$link->token, $this->vehiclePhoto->id]))->assertStatus(429);
+    $this->get(route('public.vehicles.car-photo', [$other->token, $this->vehiclePhoto->id]))->assertStatus(429);
 });
 
 test('el enlace y el QR de siempre siguen enseñando exactamente lo mismo', function () {

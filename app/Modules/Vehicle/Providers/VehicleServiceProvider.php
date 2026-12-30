@@ -30,6 +30,10 @@ class VehicleServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by($request->ip().'|'.$token);
         });
 
+        RateLimiter::for('share-files', function (Request $request) {
+            return Limit::perMinute(600)->by($request->ip());
+        });
+
         // Migrations are in the root database/migrations directory
         Route::group($this->routeConfiguration(), function () {
             $this->loadRoutesFrom(__DIR__.'/../Routes/vehicle.php');

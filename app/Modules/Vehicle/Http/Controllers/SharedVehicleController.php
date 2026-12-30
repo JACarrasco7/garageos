@@ -102,7 +102,7 @@ class SharedVehicleController extends Controller
     public function jobPhoto(Request $request, Vehicle $vehicle, MaintenancePhoto $photo): SymfonyResponse
     {
         $access = $this->access($request, $vehicle);
-        abort_unless($access->can('photos'), 403);
+        abort_unless($access->can('photos') && $access->can('history'), 403);
         abort_unless($photo->entry()->where('vehicle_id', $vehicle->id)->exists(), 404);
 
         return $photo->response();
