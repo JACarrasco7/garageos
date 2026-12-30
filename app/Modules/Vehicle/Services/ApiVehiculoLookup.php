@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class ApiVehiculoLookup implements VehicleDataLookup
 {
-    private const CACHE_PREFIX = 'apivehiculo:lookup:v1:';
+    private const CACHE_PREFIX = 'apivehiculo:lookup:v2:';
 
     private const QUOTA_PREFIX = 'apivehiculo:quota:';
 
@@ -213,24 +213,87 @@ class ApiVehiculoLookup implements VehicleDataLookup
             $mapped['fuel_type'] = $fuel;
         }
 
-        $numbers = [
-            'power_hp' => 'powerHP',
-            'engine_cc' => 'displacementCcm',
-            'emissions_co2' => 'co2',
-        ];
+        $powerHp = $this->positiveInt($data['powerHP'] ?? null, 3000);
 
-        foreach ($numbers as $target => $source) {
-            $value = $this->number($data[$source] ?? null);
-
-            if ($value !== null) {
-                $mapped[$target] = $value;
-            }
+        if ($powerHp !== null) {
+            $mapped['power_hp'] = $powerHp;
         }
 
-        $transmission = $this->mapTransmission($data['gearboxType'] ?? null);
+        $engineCc = $this->positiveInt($data['displacementCcm'] ?? null, 20000);
+
+        if ($engineCc !== null) {
+            $mapped['engine_cc'] = $engineCc;
+        }
+
+        $co2 = $this->int($data['co2'] ?? null);
+
+        if ($co2 !== null) {
+            $mapped['emissions_co2'] = $co2;
+        }
+
+        $transmission = $this->mapTransmission($data['gearboxType'] ?? null)
+            ?? $this->mapTransmission($data['transmissionType'] ?? null);
 
         if ($transmission !== null) {
             $mapped['transmission'] = $transmission;
+        }
+
+        $variant = $this->text($data['version'] ?? null);
+
+        if ($variant === '') {
+            $variant = $this->text($data['variant'] ?? null);
+        }
+
+        if ($variant !== '') {
+            $mapped['technical_variant'] = $variant;
+        }
+
+        $engineCode = $this->text($data['engineCode'] ?? null);
+
+        if ($engineCode !== '') {
+            $mapped['engine_code'] = $engineCode;
+        }
+
+        $cylinders = $this->positiveInt($data['cylinders'] ?? null, 16);
+
+        if ($cylinders !== null) {
+            $mapped['cylinders'] = $cylinders;
+        }
+
+        $fiscalPower = $this->decimal($data['fiscalPower'] ?? null);
+
+        if ($fiscalPower !== null && $fiscalPower > 0 && $fiscalPower <= 100) {
+            $mapped['fiscal_power'] = round($fiscalPower, 2);
+        }
+
+        $kerbWeight = $this->positiveInt($data['weight'] ?? null, 50000);
+
+        if ($kerbWeight !== null) {
+            $mapped['kerb_weight'] = $kerbWeight;
+        }
+
+        $grossWeight = $this->positiveInt($data['grossVehicleWeight'] ?? null, 50000);
+
+        if ($grossWeight !== null) {
+            $mapped['gross_weight'] = $grossWeight;
+        }
+
+        $tires = $this->tireSizes($data['tires'] ?? null);
+
+        if ($tires !== null) {
+            $mapped['tire_size_standard'] = $tires;
+        }
+
+        $doors = $this->positiveInt($data['doorCount'] ?? null, 6);
+
+        if ($doors !== null) {
+            $mapped['doors'] = $doors;
+        }
+
+        $seats = $this->positiveInt($data['passengerCount'] ?? null, 100);
+
+        if ($seats !== null) {
+            $mapped['seats'] = $seats;
         }
 
         return $mapped;
@@ -238,17 +301,41 @@ class ApiVehiculoLookup implements VehicleDataLookup
 
     private function normalizeModelName(string $brand, string $model): string
     {
-        $key = VehicleNameKey::of($model);
+        $models = $this->carData->getModels($brand);
 
-        foreach ($this->carData->getModels($brand) as $known) {
-            $name = (string) ($known['name'] ?? '');
+        foreach ($this->modelCandidates($model) as $candidate) {
+            $key = VehicleNameKey::of($candidate);
 
-            if ($name !== '' && VehicleNameKey::of($name) === $key) {
-                return $name;
+            foreach ($models as $known) {
+                $name = (string) ($known['name'] ?? '');
+
+                if ($name !== '' && VehicleNameKey::of($name) === $key) {
+                    return $name;
+                }
             }
         }
 
         return $model;
+    }
+
+    /**
+     * El modelo con la cilindrada al final quitada ("GOLF 1.9" → "GOLF").
+     * Los nombres que llevan números (Serie 1, 208, A3, Mazda 3, 500) se quedan como están.
+     *
+     * @return array<int, string>
+     */
+    private function modelCandidates(string $model): array
+    {
+        $candidates = [$model];
+        $current = $model;
+        $suffix = '(?:\s+(?:TDI|TFSI|TSI|CDI|DCI|HDI|GTI|GTD|GTE|VTI|MPI))?';
+
+        while (preg_match('/^(.+?)\s+\d{1,2}[.,]\d{1,2}'.$suffix.'$/i', $current, $matches) === 1) {
+            $current = trim($matches[1]);
+            $candidates[] = $current;
+        }
+
+        return $candidates;
     }
 
     private function mapFuel(mixed $value): ?string
@@ -312,23 +399,60 @@ class ApiVehiculoLookup implements VehicleDataLookup
         return checkdate((int) $matches[2], (int) $matches[3], (int) $matches[1]) ? $date : null;
     }
 
-    private function number(mixed $value): ?int
+    private function int(mixed $value): ?int
+    {
+        $number = $this->decimal($value);
+
+        return $number === null ? null : (int) round($number);
+    }
+
+    private function positiveInt(mixed $value, int $max): ?int
+    {
+        $number = $this->int($value);
+
+        return $number !== null && $number > 0 && $number <= $max ? $number : null;
+    }
+
+    /**
+     * Acepta números y textos como "1896 CM3" o "12,89".
+     */
+    private function decimal(mixed $value): ?float
     {
         if (is_int($value) || is_float($value)) {
-            return $value >= 0 ? (int) round($value) : null;
+            return is_finite((float) $value) && $value >= 0 ? (float) $value : null;
         }
 
         if (! is_string($value)) {
             return null;
         }
 
-        $number = trim($value);
-
-        if ($number === '' || ! is_numeric($number) || (float) $number < 0) {
+        if (preg_match('/^(\d{1,3}(?:[.,]\d{3})+|\d+)(?:[.,](\d+))?/', trim($value), $matches) !== 1) {
             return null;
         }
 
-        return (int) round((float) $number);
+        $integer = str_replace(['.', ','], '', $matches[1]);
+        $fraction = $matches[2] ?? '';
+        $number = (float) ($fraction === '' ? $integer : "{$integer}.{$fraction}");
+
+        return is_finite($number) && $number >= 0 ? $number : null;
+    }
+
+    private function tireSizes(mixed $value): ?string
+    {
+        $items = is_array($value) ? $value : [$value];
+        $sizes = [];
+
+        foreach ($items as $item) {
+            $size = $this->text($item);
+
+            if ($size !== '') {
+                $sizes[] = $size;
+            }
+        }
+
+        $joined = implode(' / ', array_unique($sizes));
+
+        return $joined === '' ? null : Str::limit($joined, 120, '');
     }
 
     private function text(mixed $value): string

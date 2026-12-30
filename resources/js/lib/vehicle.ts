@@ -18,6 +18,38 @@ export const transmissionTypes: Record<string, string> = {
   cvt: 'CVT',
 }
 
+export const driveTypes: Record<string, string> = {
+  fwd: 'Delantera',
+  rwd: 'Trasera',
+  '4wd': '4x4',
+  awd: 'Total',
+}
+
+export const lookupExtraFields = [
+  'transmission',
+  'registration_date',
+  'technical_variant',
+  'engine_code',
+  'cylinders',
+  'fiscal_power',
+  'kerb_weight',
+  'gross_weight',
+  'tire_size_standard',
+  'doors',
+  'seats',
+] as const
+
+export type LookupExtraField = (typeof lookupExtraFields)[number]
+
+const lookupNumericFields: readonly LookupExtraField[] = [
+  'cylinders',
+  'fiscal_power',
+  'kerb_weight',
+  'gross_weight',
+  'doors',
+  'seats',
+]
+
 export interface EngineVariant {
   fuel_type: string
   engine_cc: number | null
@@ -42,7 +74,7 @@ export const mergeLookupData = (
 ) => {
   const values: Partial<Record<DataOriginField, string>> = {};
   const applied: Partial<Record<DataOriginField, string>> = {};
-  const extras: Partial<Record<'transmission' | 'registration_date', string>> = {};
+  const extras: Partial<Record<LookupExtraField, string>> = {};
   const currentText = (field: string) => textValue(current[field]);
 
   for (const field of dataOriginFields) {
@@ -59,14 +91,25 @@ export const mergeLookupData = (
     applied[field] = value;
   }
 
-  if (currentText('transmission') === '') {
-    const transmission = textValue(data.transmission).toLowerCase();
-    if (transmissionTypes[transmission]) extras.transmission = transmission;
-  }
+  for (const field of lookupExtraFields) {
+    if (currentText(field) !== '') continue;
+    const value = textValue(data[field]);
+    if (value === '') continue;
 
-  if (currentText('registration_date') === '') {
-    const registrationDate = textValue(data.registration_date);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(registrationDate)) extras.registration_date = registrationDate;
+    if (field === 'transmission') {
+      const transmission = value.toLowerCase();
+      if (transmissionTypes[transmission]) extras.transmission = transmission;
+      continue;
+    }
+
+    if (field === 'registration_date') {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) extras.registration_date = value;
+      continue;
+    }
+
+    if (lookupNumericFields.includes(field) && !(Number(value) > 0)) continue;
+
+    extras[field] = value;
   }
 
   return { values, applied, extras };

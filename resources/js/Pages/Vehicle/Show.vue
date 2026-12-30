@@ -14,6 +14,7 @@ import VehicleIssues from '@/Components/VehicleIssues.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
 import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
 import VehicleShareLinks from '@/Components/VehicleShareLinks.vue'
+import VehicleTechnicalSheet from '@/Components/VehicleTechnicalSheet.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -69,15 +70,7 @@ interface Vehicle {
   }[]
   share_history: boolean
   share_invoices: boolean
-  specs?: {
-    engine_cc: number | null
-    power_hp: number | null
-    torque_nm: number | null
-    transmission: string | null
-    drive: string | null
-    doors: number | null
-    seats: number | null
-  } | null
+  specs: InstanceType<typeof VehicleTechnicalSheet>['$props']['specs']
   parts: InstanceType<typeof VehicleParts>['$props']['parts']
 }
 
@@ -350,53 +343,12 @@ const ecoLabelColors: Record<string, string> = {
       </PageCard>
 
       <!-- Tab: Ficha técnica -->
-      <PageCard v-show="activeTab === 'info' && props.vehicle.specs" class="specs-tab">
-        <template #title>
-          <CardHeader class="pb-3">
-            <CardTitle class="text-lg font-semibold">Ficha técnica</CardTitle>
-          </CardHeader>
-        </template>
-
-        <CardContent>
-          <dl v-if="props.vehicle.specs" class="grid grid-cols-3 gap-4 text-sm">
-            <div v-if="props.vehicle.specs.engine_cc">
-              <dt class="text-muted-foreground">
-                Cilindrada
-                <span v-if="fromCatalog('engine_cc')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
-              </dt>
-              <dd class="font-medium">{{ props.vehicle.specs.engine_cc }} cc</dd>
-            </div>
-            <div v-if="props.vehicle.specs.power_hp">
-              <dt class="text-muted-foreground">
-                Potencia
-                <span v-if="fromCatalog('power_hp')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
-              </dt>
-              <dd class="font-medium">{{ props.vehicle.specs.power_hp }} CV</dd>
-            </div>
-            <div v-if="props.vehicle.specs.torque_nm">
-              <dt class="text-muted-foreground">Par motor</dt>
-              <dd class="font-medium">{{ props.vehicle.specs.torque_nm }} Nm</dd>
-            </div>
-            <div v-if="props.vehicle.specs.transmission">
-              <dt class="text-muted-foreground">Transmisión</dt>
-              <dd class="font-medium capitalize">{{ props.vehicle.specs.transmission }}</dd>
-            </div>
-            <div v-if="props.vehicle.specs.drive">
-              <dt class="text-muted-foreground">Tracción</dt>
-              <dd class="font-medium">{{ props.vehicle.specs.drive.toUpperCase() }}</dd>
-            </div>
-            <div v-if="props.vehicle.specs.doors">
-              <dt class="text-muted-foreground">Puertas</dt>
-              <dd class="font-medium">{{ props.vehicle.specs.doors }}</dd>
-            </div>
-            <div v-if="props.vehicle.specs.seats">
-              <dt class="text-muted-foreground">Asientos</dt>
-              <dd class="font-medium">{{ props.vehicle.specs.seats }}</dd>
-            </div>
-          </dl>
-          <p v-else class="text-muted-foreground">No hay especificaciones registradas.</p>
-        </CardContent>
-      </PageCard>
+      <VehicleTechnicalSheet
+        v-show="activeTab === 'info'"
+        :vehicle-id="props.vehicle.id"
+        :specs="props.vehicle.specs"
+        :data-origin="props.vehicle.data_origin"
+      />
 
       <!-- Tab: Piezas y medidas -->
       <VehicleParts v-show="activeTab === 'info'" :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" class="parts-tab" />

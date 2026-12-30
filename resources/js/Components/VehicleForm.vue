@@ -22,6 +22,7 @@ import {
   type DataOrigin,
   type DataOriginField,
   type EngineVariant,
+  type LookupExtraField,
 } from '@/lib/vehicle'
 
 type Fields = Record<string, string | number | null | undefined>
@@ -71,13 +72,33 @@ const form = useForm({
   official_consumption: text(car?.official_consumption),
   purchase_date: day(car?.purchase_date),
   purchase_price: text(car?.purchase_price),
+  technical_variant: text(specs?.technical_variant),
+  engine_code: text(specs?.engine_code),
   engine_cc: text(specs?.engine_cc),
+  cylinders: text(specs?.cylinders),
   power_hp: text(specs?.power_hp),
+  fiscal_power: text(specs?.fiscal_power),
   torque_nm: text(specs?.torque_nm),
   transmission: text(specs?.transmission),
   drive: text(specs?.drive),
+  gears: text(specs?.gears),
   doors: text(specs?.doors),
   seats: text(specs?.seats),
+  homologation_code: text(specs?.homologation_code),
+  kerb_weight: text(specs?.kerb_weight),
+  gross_weight: text(specs?.gross_weight),
+  axle_weight_front: text(specs?.axle_weight_front),
+  axle_weight_rear: text(specs?.axle_weight_rear),
+  trailer_weight_unbraked: text(specs?.trailer_weight_unbraked),
+  trailer_weight_braked: text(specs?.trailer_weight_braked),
+  length_mm: text(specs?.length_mm),
+  width_mm: text(specs?.width_mm),
+  height_mm: text(specs?.height_mm),
+  wheelbase_mm: text(specs?.wheelbase_mm),
+  front_track_mm: text(specs?.front_track_mm),
+  rear_track_mm: text(specs?.rear_track_mm),
+  tire_size_standard: text(specs?.tire_size_standard),
+  tire_size_alternate: text(specs?.tire_size_alternate),
   photo: null as File | null,
 })
 type Field = keyof ReturnType<typeof form.data>
@@ -316,7 +337,7 @@ const applyLookupData = (data: Record<string, unknown>) => {
     form[field] = value
     form.data_origin[field] = 'matricula'
   }
-  for (const [field, value] of Object.entries(extras) as [('transmission' | 'registration_date'), string][]) {
+  for (const [field, value] of Object.entries(extras) as [LookupExtraField, string][]) {
     if (!filled(form[field])) form[field] = value
   }
   lookupApplied.value = applied

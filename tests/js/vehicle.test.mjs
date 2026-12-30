@@ -88,3 +88,47 @@ test('mergeLookupData ignora cambio desconocido o fecha de matriculación invál
 
   assert.deepEqual(extras, {})
 })
+
+test('mergeLookupData rellena los datos técnicos nuevos solo si están vacíos', () => {
+  const { values, extras } = mergeLookupData(
+    {
+      brand: '', model: '', year: '', fuel_type: '', power_hp: '', engine_cc: '', emissions_co2: '',
+      transmission: '', registration_date: '', technical_variant: '', engine_code: '', cylinders: '',
+      fiscal_power: '', kerb_weight: '', gross_weight: '', tire_size_standard: '', doors: '3', seats: '',
+    },
+    {},
+    {
+      brand: 'Volkswagen', technical_variant: '1.9 TDI', engine_code: 'BKC', cylinders: 4,
+      fiscal_power: 12.89, kerb_weight: 1325, gross_weight: 1840, tire_size_standard: '205/55 R16', doors: 5, seats: 5,
+    },
+  )
+
+  assert.deepEqual(values, { brand: 'Volkswagen' })
+  assert.deepEqual(extras, {
+    technical_variant: '1.9 TDI',
+    engine_code: 'BKC',
+    cylinders: '4',
+    fiscal_power: '12.89',
+    kerb_weight: '1325',
+    gross_weight: '1840',
+    tire_size_standard: '205/55 R16',
+    seats: '5',
+  })
+})
+
+test('mergeLookupData ignora ceros y vacíos en los datos técnicos', () => {
+  const { extras } = mergeLookupData(
+    {
+      brand: '', model: '', year: '', fuel_type: '', power_hp: '', engine_cc: '', emissions_co2: '',
+      technical_variant: '', engine_code: '', cylinders: '', fiscal_power: '', kerb_weight: '',
+      gross_weight: '', tire_size_standard: '', doors: '', seats: '',
+    },
+    {},
+    {
+      cylinders: 0, fiscal_power: '', kerb_weight: '0', gross_weight: null, tire_size_standard: '   ',
+      doors: 0, seats: undefined, engine_code: '  ',
+    },
+  )
+
+  assert.deepEqual(extras, {})
+})

@@ -10,6 +10,7 @@ use App\Modules\Vehicle\Http\Controllers\VehicleMemberController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePartsController;
 use App\Modules\Vehicle\Http\Controllers\VehiclePhotoController;
 use App\Modules\Vehicle\Http\Controllers\VehicleShareLinkController;
+use App\Modules\Vehicle\Http\Controllers\VehicleSpecsController;
 use App\Modules\Vehicle\Http\Controllers\VehicleTransferController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +35,7 @@ Route::get('/vehicles/{vehicle}/edit', [VehicleController::class, 'edit'])->name
 Route::put('/vehicles/{vehicle}', [VehicleController::class, 'update'])->name('vehicles.update');
 Route::delete('/vehicles/{vehicle}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
 Route::put('/vehicles/{vehicle}/parts', [VehiclePartsController::class, 'update'])->name('vehicles.parts.update');
+Route::put('/vehicles/{vehicle}/specs', [VehicleSpecsController::class, 'update'])->name('vehicles.specs.update');
 Route::put('/vehicles/{vehicle}/share', [VehicleController::class, 'updateShare'])->name('vehicles.share.update');
 Route::post('/vehicles/{vehicle}/share/regenerate', [VehicleController::class, 'regenerateShareLink'])->name('vehicles.share.regenerate');
 Route::get('/vehicles/{vehicle}/share/qr', [VehicleController::class, 'shareQr'])->name('vehicles.share.qr');
