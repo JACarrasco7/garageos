@@ -18,16 +18,21 @@ final class PublicVehicleResolver
         $vehicle = Vehicle::with('specs')->where('qr_token', $token)->first();
 
         if ($vehicle) {
+            if (! $vehicle->isShareActive()) {
+                return null;
+            }
+
             return ['vehicle' => $vehicle, 'access' => ShareAccess::forLegacyQr($vehicle), 'link' => null];
         }
 
         $link = VehicleShareLink::query()
             ->where('token', $token)
             ->whereNull('revoked_at')
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>=', today()->toDateString()))
             ->with('vehicle.specs')
             ->first();
 
-        if (! $link || ! $link->vehicle) {
+        if (! $link || ! $link->vehicle || ! $link->vehicle->isShareActive()) {
             return null;
         }
 

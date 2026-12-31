@@ -22,7 +22,7 @@ test('api returns vehicle data by qr token', function () {
     $response = getJson(route('api.vehicles.show', $vehicle->qr_token));
 
     $response->assertStatus(200)
-        ->assertJsonPath('plate', $vehicle->plate)
+        ->assertJsonPath('plate', SharePermissions::maskPlate((string) $vehicle->plate))
         ->assertJsonPath('brand', $vehicle->brand)
         ->assertJsonPath('model', $vehicle->model);
 });
@@ -72,7 +72,7 @@ test('la api pública no enseña km, ficha ni historial si el dueño no comparte
 
     $data = getJson(route('api.vehicles.show', $vehicle->qr_token))->assertOk()->json();
 
-    expect($data['plate'])->toBe('1234ABC')
+    expect($data['plate'])->toBe(SharePermissions::maskPlate('1234ABC'))
         ->and($data)->not->toHaveKey('current_km')
         ->and($data)->not->toHaveKey('itv')
         ->and($data['specs']['engine_cc'])->toBe(1600)

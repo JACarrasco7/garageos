@@ -36,7 +36,8 @@ class ShareAccess
             'history' => (bool) $vehicle->share_history,
             'photos' => true,
             'invoices' => (bool) ($vehicle->share_history && $vehicle->share_invoices),
-            'private' => true,
+            'private' => (bool) $vehicle->share_private,
+            'issues' => (bool) $vehicle->share_issues,
             'km' => (bool) $vehicle->share_history,
         ], true);
     }

@@ -18,6 +18,7 @@ class SaveVehicleShareLinkRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:80'],
+            'expires_at' => ['nullable', 'date', 'after_or_equal:today'],
             'preset' => ['nullable', 'string', Rule::in(array_keys(SharePermissions::LINK_PRESETS))],
             'permissions' => ['nullable', 'array'],
             'permissions.history' => ['sometimes', 'boolean'],

@@ -19,7 +19,8 @@ class MessagingController extends Controller
 
         $conversations = Conversation::query()
             ->forUser($userId)
-            ->active()
+            ->notArchivedBy($userId)
+            ->where('status', '!=', 'blocked')
             ->with(['buyer:id,name', 'seller:id,name', 'listing:id,title', 'latestMessage'])
             ->withCount(['messages as unread_count' => fn ($query) => $query->where('is_read', false)->where('sender_id', '!=', $userId)])
             ->orderByDesc('last_message_at')
@@ -131,11 +132,11 @@ class MessagingController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function archive(Conversation $conversation)
+    public function archive(Request $request, Conversation $conversation)
     {
         $this->authorize('view', $conversation);
 
-        $conversation->update(['status' => 'archived']);
+        $conversation->archiveFor($request->user()->id);
 
         return redirect()->route('messaging.index')
             ->with('success', 'Conversación archivada');

@@ -10,6 +10,7 @@ use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleShareLink;
+use App\Modules\Vehicle\Models\VehicleShareVisit;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
@@ -18,6 +19,7 @@ use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\SharePayload;
 use App\Modules\Vehicle\Support\SharePermissions;
 use App\Support\Analytics;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,13 +27,15 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PublicVehicleController extends Controller
 {
-    public function showByQr(string $token): Response
+    public function showByQr(Request $request, string $token): Response
     {
         ['vehicle' => $vehicle, 'access' => $access, 'link' => $link] = $this->resolve($token);
 
         if ($link !== null) {
             Analytics::record(Analytics::SHARE_LINK_OPENED);
         }
+
+        $this->recordVisit($request, $vehicle, $link);
 
         $history = $access->can('history');
         $showKm = $access->legacy || $access->can('km');
@@ -51,8 +55,8 @@ class PublicVehicleController extends Controller
                 ->get()
             : collect();
 
-        $showPrivate = $access->legacy || $access->can('private');
-        $showVin = ! $access->legacy && $access->can('private');
+        $showPrivate = $access->can('private');
+        $showVin = $access->can('private');
 
         $vehicleData = [
             'plate' => $showPrivate ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
@@ -207,5 +211,17 @@ class PublicVehicleController extends Controller
         abort_unless($resolved !== null, 404);
 
         return $resolved;
+    }
+
+    private function recordVisit(Request $request, Vehicle $vehicle, ?VehicleShareLink $link): void
+    {
+        $ip = $request->ip();
+
+        VehicleShareVisit::create([
+            'vehicle_id' => $vehicle->id,
+            'vehicle_share_link_id' => $link?->id,
+            'ip_hash' => $ip !== null ? hash('sha256', $ip.'|'.config('app.key')) : null,
+            'visited_at' => now(),
+        ]);
     }
 }

@@ -23,6 +23,10 @@ class Vehicle extends Model
     use HasFactory;
     use Searchable;
 
+    protected $attributes = [
+        'share_enabled' => true,
+    ];
+
     protected $fillable = [
         'garage_id',
         'plate',
@@ -31,6 +35,10 @@ class Vehicle extends Model
         'share_history',
         'share_invoices',
         'share_itv',
+        'share_enabled',
+        'share_expires_at',
+        'share_issues',
+        'share_private',
         'itv_is_turismo',
         'brand',
         'model',
@@ -67,6 +75,10 @@ class Vehicle extends Model
         'share_history' => 'boolean',
         'share_invoices' => 'boolean',
         'share_itv' => 'boolean',
+        'share_enabled' => 'boolean',
+        'share_expires_at' => 'date',
+        'share_issues' => 'boolean',
+        'share_private' => 'boolean',
         'itv_is_turismo' => 'boolean',
     ];
 
@@ -167,6 +179,16 @@ class Vehicle extends Model
     public function shareLinks(): HasMany
     {
         return $this->hasMany(VehicleShareLink::class);
+    }
+
+    public function shareVisits(): HasMany
+    {
+        return $this->hasMany(VehicleShareVisit::class);
+    }
+
+    public function isShareActive(): bool
+    {
+        return $this->share_enabled && ($this->share_expires_at === null || ! $this->share_expires_at->lt(today()));
     }
 
     public function alertRules(): HasMany

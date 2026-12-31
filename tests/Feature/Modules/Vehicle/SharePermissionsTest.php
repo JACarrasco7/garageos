@@ -245,7 +245,7 @@ test('cada permiso de ver del invitado abre solo lo suyo y sin permiso no viaja 
         'invoices' => fn ($page) => $page->missing('documents'),
         'documents' => fn ($page) => $page->missing('documents'),
         'expenses' => fn ($page) => $page->missing('expenses'),
-        'private' => fn ($page) => $page->where('vehicle.plate', '****ABC')->missing('vehicle.vin'),
+        'private' => fn ($page) => $page->where('vehicle.plate', '12•• •BC')->missing('vehicle.vin'),
         'issues' => fn ($page) => $page->missing('issues'),
         'alerts' => fn ($page) => $page->missing('alerts'),
         'km' => fn ($page) => $page->missing('kmTimeline')->missing('vehicle.current_km'),
@@ -490,7 +490,7 @@ test('cada permiso de ver de un enlace publico abre solo lo suyo y sin permiso n
         'invoices' => fn ($page) => $page->missing('documents'),
         'documents' => fn ($page) => $page->missing('documents'),
         'expenses' => fn ($page) => $page->missing('expenses'),
-        'private' => fn ($page) => $page->where('vehicle.plate', '****ABC')->missing('vehicle.vin'),
+        'private' => fn ($page) => $page->where('vehicle.plate', '12•• •BC')->missing('vehicle.vin'),
         'issues' => fn ($page) => $page->missing('issues'),
         'alerts' => fn ($page) => $page->missing('alerts'),
         'km' => fn ($page) => $page->missing('vehicle.current_km')->has('kmReadings', 0),
@@ -529,14 +529,14 @@ test('el preset para un comprador no enseña facturas, documentos, precios ni da
     $this->get(route('public.vehicles.show', $link->token))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('vehicle.plate', '****ABC')
+            ->where('vehicle.plate', '12•• •BC')
             ->missing('vehicle.vin')
             ->where('historyShared', true)
             ->has('entries', 1)
             ->where('entries.0.invoice_url', null)
             ->missing('entries.0.cost')
             ->has('photos', 1)
-            ->has('issues', 1)
+            ->missing('issues')
             ->where('vehicle.current_km', 50000)
             ->missing('documents')
             ->missing('expenses')
@@ -580,7 +580,7 @@ test('la lista de compartidos conmigo tampoco enseña matricula ni km sin permis
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->has('sharedVehicles', 1)
-            ->where('sharedVehicles.0.plate', '****ABC')
+            ->where('sharedVehicles.0.plate', '12•• •BC')
             ->missing('sharedVehicles.0.current_km'));
 
     setMemberPermissions($this->member, ['history' => true, 'private' => true, 'km' => true]);
@@ -623,7 +623,7 @@ test('el enlace y el QR de siempre siguen enseñando exactamente lo mismo', func
     $this->get(route('public.vehicles.show', $this->vehicle->qr_token))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('vehicle.plate', '1234ABC')
+            ->where('vehicle.plate', '12•• •BC')
             ->missing('vehicle.vin')
             ->where('historyShared', true)
             ->has('entries', 1)

@@ -114,7 +114,7 @@ test('el dueño crea un enlace de 7 días y un solo uso, y el invitado lo acepta
         ->assertInertia(fn ($page) => $page
             ->where('vehicle.brand', 'Seat')
             ->where('vehicle.model', 'León')
-            ->where('vehicle.plate', '****ABC')
+            ->where('vehicle.plate', '12•• •BC')
             ->where('vehicle.current_km', 50000)
             ->where('vehicle.owner', 'Ana')
             ->missing('vehicle.vin'));
@@ -263,7 +263,7 @@ test('la ficha compartida enseña solo lo permitido y sin costes, facturas ni av
         ->assertInertia(fn ($page) => $page
             ->where('vehicle.brand', 'Seat')
             ->where('vehicle.model', 'León')
-            ->where('vehicle.plate', '****ABC')
+            ->where('vehicle.plate', '12•• •BC')
             ->where('vehicle.current_km', 50000)
             ->where('vehicle.parts.oil_spec', '5W-30')
             ->where('vehicle.parts.tire_front', '205/55 R16')

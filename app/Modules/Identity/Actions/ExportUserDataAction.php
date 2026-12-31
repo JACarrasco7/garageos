@@ -4,6 +4,8 @@ namespace App\Modules\Identity\Actions;
 
 use App\Models\Contact;
 use App\Models\User;
+use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
@@ -13,6 +15,8 @@ use App\Modules\Expenses\Models\VehicleExpense;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Maintenance\Models\WorkshopQuote;
+use App\Modules\Messaging\Models\Message;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\KmHistory;
@@ -107,11 +111,28 @@ class ExportUserDataAction
             ])->all(),
         ));
 
+        $entries = MaintenanceEntry::whereHas('vehicle.garage', $ownedBy)->with('vehicle')->get();
+
         $zip->addFromString('mantenimientos.csv', $this->csv(
-            ['Matrícula', 'Tipo', 'Título', 'Fecha', 'Kilómetros', 'Coste'],
-            MaintenanceEntry::whereHas('vehicle.garage', $ownedBy)->with('vehicle')->get()->map(fn (MaintenanceEntry $entry) => [
-                $entry->vehicle->plate, $entry->type, $entry->title, $entry->service_date?->format('Y-m-d'), $entry->km_at_service, $entry->cost,
+            ['Matrícula', 'Tipo', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Coste', 'Notas'],
+            $entries->map(fn (MaintenanceEntry $entry) => [
+                $entry->vehicle->plate, $entry->type, $entry->title, $entry->description,
+                $entry->service_date?->format('Y-m-d'), $entry->km_at_service, $entry->cost, $entry->notes,
             ])->all(),
+        ));
+
+        $zip->addFromString('itv.csv', $this->csv(
+            ['Matrícula', 'Fecha', 'Kilómetros', 'Estación', 'Resultado', 'Defectos'],
+            $entries
+                ->filter(fn (MaintenanceEntry $entry) => $entry->type === 'itv' || filled($entry->itv_result))
+                ->map(fn (MaintenanceEntry $entry) => [
+                    $entry->vehicle->plate,
+                    $entry->service_date?->format('Y-m-d'),
+                    $entry->km_at_service,
+                    $entry->itv_station,
+                    $entry->itv_result,
+                    filled($entry->itv_defects) ? json_encode($entry->itv_defects, JSON_UNESCAPED_UNICODE) : null,
+                ])->all(),
         ));
 
         $zip->addFromString('documentos.csv', $this->csv(
@@ -188,6 +209,39 @@ class ExportUserDataAction
             ['Matrícula', 'Kilómetros', 'Fecha', 'Origen', 'Notas'],
             KmHistory::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get()->map(fn (KmHistory $km) => [
                 $km->vehicle->plate, $km->km, $km->recorded_at?->format('Y-m-d'), $km->source, $km->notes,
+            ])->all(),
+        ));
+
+        $zip->addFromString('mensajes.csv', $this->csv(
+            ['Fecha', 'Conversación', 'Mensaje'],
+            Message::where('sender_id', $user->id)->with('conversation.listing:id,title')->latest('id')->get()->map(fn (Message $message) => [
+                $message->created_at?->format('Y-m-d H:i'),
+                $message->conversation?->listing?->title ?? $message->conversation?->subject,
+                $message->content,
+            ])->all(),
+        ));
+
+        $zip->addFromString('avisos.csv', $this->csv(
+            ['Matrícula', 'Tipo', 'Etiqueta', 'Fecha', 'Kilómetros', 'Antelación días', 'Antelación km', 'Activo'],
+            AlertRule::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get()->map(fn (AlertRule $rule) => [
+                $rule->vehicle?->plate, $rule->type, $rule->label, $rule->trigger_date?->format('Y-m-d'),
+                $rule->trigger_km, $rule->advance_days, $rule->advance_km, $rule->is_active ? 'Sí' : 'No',
+            ])->all(),
+        ));
+
+        $zip->addFromString('notificaciones.csv', $this->csv(
+            ['Fecha', 'Tipo', 'Título', 'Texto', 'Canal', 'Leído'],
+            Notification::where('user_id', $user->id)->latest('id')->get()->map(fn (Notification $notification) => [
+                $notification->created_at?->format('Y-m-d H:i'), $notification->type, $notification->title,
+                $notification->body, $notification->channel, $notification->read_at ? 'Sí' : 'No',
+            ])->all(),
+        ));
+
+        $zip->addFromString('presupuestos.csv', $this->csv(
+            ['Matrícula', 'Taller', 'Tipo de trabajo', 'Mensaje', 'Estado', 'Importe', 'Respuesta', 'Respondido'],
+            WorkshopQuote::where('user_id', $user->id)->with(['workshop:id,name', 'vehicle:id,plate'])->latest('id')->get()->map(fn (WorkshopQuote $quote) => [
+                $quote->vehicle?->plate, $quote->workshop?->name, $quote->work_type, $quote->message,
+                $quote->status, $quote->amount, $quote->response_note, $quote->responded_at?->format('Y-m-d H:i'),
             ])->all(),
         ));
 
