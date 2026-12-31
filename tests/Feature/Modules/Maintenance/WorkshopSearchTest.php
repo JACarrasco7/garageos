@@ -103,6 +103,34 @@ test('cerca de ti filtra por distancia, ordena por cercanía y el mapa enseña l
         ->and(session()->has('lng'))->toBeFalse();
 });
 
+test('el mapa ordena por cercanía aunque no se filtre por distancia', function () {
+    Workshop::factory()->create(['name' => 'Lejos', 'is_verified' => true, 'lat' => 40.4168, 'lng' => -3.7038]);
+    Workshop::factory()->create(['name' => 'Medio', 'is_verified' => true, 'lat' => 37.30, 'lng' => -7.20]);
+    Workshop::factory()->create(['name' => 'Cerca', 'is_verified' => true, 'lat' => 37.254, 'lng' => -7.204]);
+
+    $this->get(route('workshops.public', ['lat' => 37.254, 'lng' => -7.204]))
+        ->assertInertia(fn ($page) => $page
+            ->has('places', 3)
+            ->where('places.0.name', 'Cerca')
+            ->where('places.1.name', 'Medio')
+            ->where('places.2.name', 'Lejos'));
+});
+
+test('el mapa sin ubicación ordena por nombre y después por id', function () {
+    Workshop::factory()->create(['name' => 'Zeta', 'is_verified' => true, 'lat' => 37.25, 'lng' => -7.20]);
+    $first = Workshop::factory()->create(['name' => 'Alfa', 'is_verified' => true, 'lat' => 37.25, 'lng' => -7.20]);
+    $second = Workshop::factory()->create(['name' => 'Alfa', 'is_verified' => true, 'lat' => 37.25, 'lng' => -7.20]);
+
+    $this->get(route('workshops.public'))
+        ->assertInertia(fn ($page) => $page
+            ->has('places', 3)
+            ->where('places.0.name', 'Alfa')
+            ->where('places.0.id', $first->id)
+            ->where('places.1.name', 'Alfa')
+            ->where('places.1.id', $second->id)
+            ->where('places.2.name', 'Zeta'));
+});
+
 test('el directorio pagina los talleres de 20 en 20', function () {
     Workshop::factory()->count(21)->create(['is_verified' => true]);
 
