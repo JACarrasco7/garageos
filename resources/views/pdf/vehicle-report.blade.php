@@ -26,7 +26,7 @@
     <tr>
         <td>
             <h1>{{ $vehicle->brand }} {{ $vehicle->model }}</h1>
-            <p class="muted">{{ $vehicle->year }} · {{ $vehicle->plate }} · Informe del {{ now()->format('d/m/Y') }}</p>
+            <p class="muted">{{ $vehicle->year }} · {{ $plate }} · Informe del {{ now()->format('d/m/Y') }}</p>
         </td>
         <td style="width: 110px; text-align: center; padding-right: 0;">
             <img src="{{ $qr }}" width="96" height="96" alt="">

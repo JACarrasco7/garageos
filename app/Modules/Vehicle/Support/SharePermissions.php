@@ -79,7 +79,7 @@ class SharePermissions
             'documents' => false,
             'expenses' => false,
             'private' => false,
-            'issues' => true,
+            'issues' => false,
             'alerts' => false,
             'km' => true,
         ],
@@ -180,15 +180,25 @@ class SharePermissions
 
     public static function maskPlate(string $plate): string
     {
-        $clean = trim($plate);
+        $clean = preg_replace('/[\s-]+/', '', trim($plate)) ?? '';
 
         if ($clean === '') {
             return '';
         }
 
-        $visible = min(3, max(0, strlen($clean) - 1));
+        $length = mb_strlen($clean);
 
-        return str_repeat('*', strlen($clean) - $visible).substr($clean, -$visible);
+        if ($length <= 2) {
+            return str_repeat('•', $length);
+        }
+
+        if ($length <= 4) {
+            return mb_substr($clean, 0, 1).str_repeat('•', $length - 2).mb_substr($clean, -1);
+        }
+
+        $middle = max(2, $length - 4);
+
+        return mb_substr($clean, 0, 2).str_repeat('•', $middle - 1).' •'.mb_substr($clean, -2);
     }
 
     /** @param array<string, array<string, bool>> $presets */

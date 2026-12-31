@@ -20,10 +20,14 @@ class Conversation extends Model
         'subject',
         'status',
         'last_message_at',
+        'buyer_archived_at',
+        'seller_archived_at',
     ];
 
     protected $casts = [
         'last_message_at' => 'datetime',
+        'buyer_archived_at' => 'datetime',
+        'seller_archived_at' => 'datetime',
         'status' => 'string',
     ];
 
@@ -68,6 +72,22 @@ class Conversation extends Model
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
+    }
+
+    public function scopeNotArchivedBy($query, int $userId)
+    {
+        return $query->where(function ($query) use ($userId) {
+            $query->where('buyer_id', '!=', $userId)->orWhereNull('buyer_archived_at');
+        })->where(function ($query) use ($userId) {
+            $query->where('seller_id', '!=', $userId)->orWhereNull('seller_archived_at');
+        });
+    }
+
+    public function archiveFor(int $userId): void
+    {
+        $column = $this->buyer_id === $userId ? 'buyer_archived_at' : 'seller_archived_at';
+
+        $this->forceFill([$column => now()])->save();
     }
 
     public function getOtherUser($userId)

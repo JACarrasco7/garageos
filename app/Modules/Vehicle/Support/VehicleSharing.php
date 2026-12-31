@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
+use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleShareLink;
+use Illuminate\Support\Carbon;
 
 /**
  * Qué ve y cómo entra en un coche compartido quien no es su dueño.
@@ -60,6 +62,8 @@ class VehicleSharing
     {
         return $vehicle->shareLinks()
             ->active()
+            ->withCount('visits')
+            ->withMax('visits', 'visited_at')
             ->latest('id')
             ->get()
             ->map(fn (VehicleShareLink $link) => [
@@ -68,9 +72,24 @@ class VehicleSharing
                 'url' => route('public.vehicles.show', $link->token),
                 'permissions' => SharePermissions::fromModel($link, false),
                 'created_at' => $link->created_at?->toDateString(),
+                'expires_at' => $link->expires_at?->toDateString(),
+                'visits' => $link->visits_count,
+                'last_visited_at' => $link->visits_max_visited_at ? Carbon::parse($link->visits_max_visited_at)->toIso8601String() : null,
             ])
             ->values()
             ->all();
+    }
+
+    public static function shareStats(Vehicle $vehicle): array
+    {
+        $stats = $vehicle->shareVisits()
+            ->selectRaw('COUNT(*) as visits, MAX(visited_at) as last_visited_at')
+            ->first();
+
+        return [
+            'visits' => (int) ($stats->visits ?? 0),
+            'last_visited_at' => $stats?->last_visited_at ? Carbon::parse($stats->last_visited_at)->toIso8601String() : null,
+        ];
     }
 
     public static function sharedWith(User $user): array
@@ -187,6 +206,7 @@ class VehicleSharing
 
         if ($access->can('photos')) {
             $data['photos'] = $vehicle->photos()
+                ->whereNotIn('category', VehiclePhoto::PRIVATE_CATEGORIES)
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get()

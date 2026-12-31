@@ -19,6 +19,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleShareLink;
+use App\Modules\Vehicle\Models\VehicleShareVisit;
 use App\Modules\Vehicle\Models\VehicleSpec;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,7 @@ class DeleteVehicleAction
             AlertRule::where('vehicle_id', $vehicleId)->delete();
             KmHistory::where('vehicle_id', $vehicleId)->delete();
             VehicleSpec::where('vehicle_id', $vehicleId)->delete();
+            VehicleShareVisit::where('vehicle_id', $vehicleId)->delete();
             VehicleShareLink::where('vehicle_id', $vehicleId)->delete();
             VehicleMember::where('vehicle_id', $vehicleId)->delete();
             VehicleTransfer::where('vehicle_id', $vehicleId)->delete();

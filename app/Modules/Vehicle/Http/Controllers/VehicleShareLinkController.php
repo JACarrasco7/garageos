@@ -31,6 +31,7 @@ class VehicleShareLinkController extends Controller
         $vehicle->shareLinks()->create([
             'name' => $validated['name'],
             'token' => Str::random(64),
+            'expires_at' => $validated['expires_at'] ?? null,
             ...SharePermissions::toColumns($permissions, false),
         ]);
         Analytics::record(Analytics::SHARE_LINK_CREATED);

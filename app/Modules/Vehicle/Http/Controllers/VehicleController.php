@@ -14,6 +14,7 @@ use App\Modules\Vehicle\Actions\RegisterVehicleAction;
 use App\Modules\Vehicle\Http\Requests\DeleteVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
+use App\Modules\Vehicle\Http\Requests\UpdateVehicleShareRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
@@ -110,6 +111,7 @@ class VehicleController extends Controller
             'cover' => $vehicle->coverUrl(),
             'modelPageUrl' => VehicleModelPage::url($vehicle->brand, $vehicle->model),
             'shareUrl' => route('public.vehicles.show', $vehicle->qr_token),
+            'shareStats' => VehicleSharing::shareStats($vehicle),
             'qr' => ShareQr::dataUri($vehicle),
             'transfer' => $transfer ? [
                 'url' => route('transfers.show', $transfer->token),
@@ -156,20 +158,14 @@ class VehicleController extends Controller
             ->all();
     }
 
-    public function updateShare(Request $request, Vehicle $vehicle): RedirectResponse
+    public function updateShare(UpdateVehicleShareRequest $request, Vehicle $vehicle): RedirectResponse
     {
-        Gate::authorize('update', $vehicle->garage);
+        $validated = $request->validated();
 
-        $validated = $request->validate([
-            'share_history' => ['required', 'boolean'],
-            'share_invoices' => ['required', 'boolean'],
-            'share_itv' => ['sometimes', 'boolean'],
-        ]);
-
-        $wasShared = $vehicle->share_history;
+        $wasShared = $vehicle->share_enabled;
         $vehicle->update($validated);
 
-        if (! $wasShared && $vehicle->share_history) {
+        if (! $wasShared && $vehicle->share_enabled) {
             Analytics::record(Analytics::SHARE_LINK_CREATED);
         }
 

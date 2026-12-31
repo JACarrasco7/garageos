@@ -59,7 +59,7 @@ const mirar: SharePermissions = {
 
 const comprador: SharePermissions = {
   history: true, photos: true, invoices: false, documents: false, expenses: false, private: false,
-  issues: true, alerts: false, km: true,
+  issues: false, alerts: false, km: true,
 }
 
 const presets = computed(() => props.mode === 'member'
@@ -68,7 +68,7 @@ const presets = computed(() => props.mode === 'member'
       { id: 'mirar', label: 'Solo mirar', hint: 'Ve historial, km, averías y avisos; no apunta nada', value: mirar },
     ]
   : [
-      { id: 'comprador', label: 'Para un comprador', hint: 'Historial, fotos, km y averías; sin facturas, documentos, precios ni datos privados', value: comprador },
+      { id: 'comprador', label: 'Para un comprador', hint: 'Historial, fotos y km; sin averías, facturas, documentos, precios ni datos privados', value: comprador },
     ])
 
 const toggle = async (key: keyof SharePermissions, event: Event) => {

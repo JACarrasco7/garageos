@@ -79,6 +79,10 @@ interface Vehicle {
   share_history: boolean
   share_invoices: boolean
   share_itv: boolean
+  share_enabled: boolean
+  share_expires_at: string | null
+  share_issues: boolean
+  share_private: boolean
   itv_is_turismo: boolean
   specs: InstanceType<typeof VehicleTechnicalSheet>['$props']['specs']
   parts: InstanceType<typeof VehicleParts>['$props']['parts']
@@ -89,6 +93,7 @@ const props = defineProps<{
   cover: string | null
   modelPageUrl: string
   shareUrl: string
+  shareStats: { visits: number; last_visited_at: string | null }
   qr: string
   alertPanel: InstanceType<typeof VehicleAlerts>['$props']['panel']
   itvPanel: InstanceType<typeof VehicleItv>['$props']['panel']
@@ -102,7 +107,27 @@ const props = defineProps<{
 }>()
 
 const copied = ref(false)
+const marketplaceCopied = ref(false)
+const expiresAt = ref(props.vehicle.share_expires_at ?? '')
+watch(() => props.vehicle.share_expires_at, (value) => { expiresAt.value = value ?? '' })
 const { confirm, prompt } = useConfirm()
+
+const shareSummary = computed(() => {
+  const parts = ['marca, modelo, año y fotos del coche']
+  if (props.vehicle.share_history) parts.push('historial de mantenimiento')
+  if (props.vehicle.share_invoices) parts.push('facturas')
+  if (props.vehicle.share_itv) parts.push('ITV')
+  if (props.vehicle.share_issues) parts.push('averías abiertas')
+  const details = props.vehicle.share_private
+    ? 'También salen la matrícula y el bastidor completos.'
+    : 'La matrícula sale parcial y el bastidor no sale.'
+  return `Quien tenga el enlace ve ${parts.join(', ')}. ${details}`
+})
+
+const marketplaceText = computed(() => {
+  const name = `${props.vehicle.brand} ${props.vehicle.model}${props.vehicle.year ? ` (${props.vehicle.year})` : ''}`
+  return `${name}. Historial de mantenimiento en GarageOS: ${props.shareUrl}`
+})
 
 // Solo en la ficha del dueño: qué datos se rellenaron al elegir un motor del catálogo.
 const fromCatalog = (field: DataOriginField) => props.vehicle.data_origin?.[field] === 'catalogo'
@@ -112,7 +137,7 @@ const due = computed(() => props.alertPanel.rules.filter((rule) => rule.stage))
 // Lo que un comprador echaría en falta antes de abrir el enlace.
 const openIssues = computed(() => props.issues.filter((issue) => issue.is_open))
 const missing = computed(() => [
-  openIssues.value.length > 0 && {
+  openIssues.value.length > 0 && !props.vehicle.share_issues && {
     text: openIssues.value.length === 1
       ? '1 avería abierta: no sale en el enlace ni en el PDF'
       : `${openIssues.value.length} averías abiertas: no salen en el enlace ni en el PDF`,
@@ -130,7 +155,15 @@ const oilInterval = computed(() => {
 })
 const itvDate = computed(() => props.itvPanel.next_date ?? props.alertPanel.rules.find((rule) => rule.type === 'itv' && rule.trigger_date)?.trigger_date ?? null)
 
-const saveShare = async (changes: { share_history?: boolean; share_invoices?: boolean; share_itv?: boolean }) => {
+const saveShare = async (changes: {
+  share_history?: boolean
+  share_invoices?: boolean
+  share_itv?: boolean
+  share_enabled?: boolean
+  share_expires_at?: string | null
+  share_issues?: boolean
+  share_private?: boolean
+}) => {
   if (changes.share_invoices === true && !props.vehicle.share_invoices) {
     const confirmed = await confirm({
       title: 'Facturas en el enlace público',
@@ -147,10 +180,24 @@ const saveShare = async (changes: { share_history?: boolean; share_invoices?: bo
       share_history: props.vehicle.share_history,
       share_invoices: props.vehicle.share_invoices,
       share_itv: props.vehicle.share_itv,
+      share_enabled: props.vehicle.share_enabled,
+      share_expires_at: props.vehicle.share_expires_at,
+      share_issues: props.vehicle.share_issues,
+      share_private: props.vehicle.share_private,
       ...changes,
     },
     { preserveScroll: true, preserveState: true },
   )
+}
+
+const copyMarketplaceText = async () => {
+  try {
+    await navigator.clipboard.writeText(marketplaceText.value)
+    marketplaceCopied.value = true
+    setTimeout(() => (marketplaceCopied.value = false), 2000)
+  } catch {
+    prompt({ title: 'Copia el texto', text: marketplaceText.value })
+  }
 }
 
 const copyLink = async () => {
@@ -497,13 +544,22 @@ const ecoLabelColors: Record<string, string> = {
         </ul>
       </PageCard>
 
-      <PageCard v-show="activeTab === 'share'" class="share-tab" title="Enlace para compradores">
+      <PageCard v-show="activeTab === 'share'" class="share-tab" title="Compartir">
         <div class="space-y-4 text-sm">
-          <p class="text-muted-foreground">
-            Quien tenga el enlace ve las fotos del coche (no las de averías ni documentos), marca, modelo, año,
-            matrícula, km, motor e ITV. Nunca el bastidor,
-            lo que pagaste, los costes ni tus notas.
-          </p>
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_enabled"
+              @change="saveShare({ share_enabled: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>
+              Enlace encendido
+              <span class="block text-muted-foreground">Si lo apagas, el enlace deja de funcionar para todo el mundo hasta que lo vuelvas a encender.</span>
+            </span>
+          </label>
+
+          <p class="text-muted-foreground">{{ shareSummary }}</p>
 
           <label class="flex items-start gap-2">
             <input
@@ -540,9 +596,49 @@ const ecoLabelColors: Record<string, string> = {
             />
             <span>
               Mostrar la ITV
-              <span class="block text-muted-foreground">Fecha y estado de la ITV en el enlace y en el informe en PDF. El documento solo se abre si además permites los documentos.</span>
+              <span class="block text-muted-foreground">
+                {{ props.vehicle.share_itv ? 'La ITV sí sale en el enlace y en el informe en PDF.' : 'La ITV no sale en el enlace ni en el informe en PDF.' }}
+                El documento solo se abre si además permites los documentos.
+              </span>
             </span>
           </label>
+
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_issues"
+              @change="saveShare({ share_issues: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>
+              Mostrar las averías abiertas
+              <span class="block text-muted-foreground">Apagado por defecto. Marca esta casilla solo si quieres que el comprador las vea en el enlace.</span>
+            </span>
+          </label>
+
+          <label class="flex items-start gap-2">
+            <input
+              type="checkbox"
+              class="mt-1"
+              :checked="props.vehicle.share_private"
+              @change="saveShare({ share_private: ($event.target as HTMLInputElement).checked })"
+            />
+            <span>
+              Mostrar la matrícula y el bastidor completos
+              <span class="block text-muted-foreground">Si no lo marcas, la matrícula sale parcial (12•• •BC) y el bastidor no sale.</span>
+            </span>
+          </label>
+
+          <div class="max-w-xs space-y-2">
+            <Label for="share-expires-at">Caduca el (opcional)</Label>
+            <Input
+              id="share-expires-at"
+              v-model="expiresAt"
+              type="date"
+              @change="saveShare({ share_expires_at: expiresAt || null })"
+            />
+            <p class="text-xs text-muted-foreground">Déjalo vacío si no quieres que caduque.</p>
+          </div>
 
           <div class="flex flex-wrap items-center gap-4">
             <!-- Fondo blanco también en modo oscuro: si no, muchos móviles no leen el código. -->
@@ -552,6 +648,9 @@ const ecoLabelColors: Record<string, string> = {
 
           <div class="flex flex-wrap gap-2">
             <Button size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
+            <Button size="sm" variant="outline" @click="copyMarketplaceText">
+              {{ marketplaceCopied ? 'Texto copiado' : 'Copiar texto para Wallapop/Coches.net' }}
+            </Button>
             <Button as-child size="sm" variant="outline">
               <a :href="props.shareUrl" target="_blank" rel="noopener">Ver como comprador</a>
             </Button>
@@ -564,13 +663,20 @@ const ecoLabelColors: Record<string, string> = {
             <Button size="sm" variant="ghost" @click="regenerateLink">Crear enlace nuevo</Button>
           </div>
           <p class="text-muted-foreground">
+            {{ props.shareStats.visits === 0
+              ? 'Todavía no se ha abierto el enlace.'
+              : `${props.shareStats.visits} ${props.shareStats.visits === 1 ? 'visita' : 'visitas'}${props.shareStats.last_visited_at ? ` · última: ${formatDate(props.shareStats.last_visited_at)}` : ''}` }}
+          </p>
+          <p class="text-muted-foreground">
             El informe en PDF lleva siempre el historial y los km, aunque el enlace los oculte.
           </p>
-        </div>
-      </PageCard>
 
-      <PageCard v-show="activeTab === 'share'" title="Enlaces para enseñar el coche">
-        <VehicleShareLinks :vehicle-id="props.vehicle.id" :links="props.shareLinks" />
+          <Separator class="my-2" />
+          <div class="space-y-3">
+            <h3 class="font-medium">Enlaces con nombre</h3>
+            <VehicleShareLinks :vehicle-id="props.vehicle.id" :links="props.shareLinks" />
+          </div>
+        </div>
       </PageCard>
 
       <PageCard v-show="activeTab === 'share'" class="members-tab" title="Compartir con alguien de casa">

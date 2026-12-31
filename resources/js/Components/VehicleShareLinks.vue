@@ -8,6 +8,7 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import SharePermissionsFields, { type SharePermissions } from '@/Components/SharePermissionsFields.vue'
 import { useConfirm } from '@/Composables/useConfirm'
+import { formatDate } from '@/lib/format'
 
 interface ShareLink {
   id: number
@@ -15,6 +16,9 @@ interface ShareLink {
   url: string
   permissions: SharePermissions
   created_at: string | null
+  expires_at: string | null
+  visits: number
+  last_visited_at: string | null
 }
 
 const props = defineProps<{
@@ -26,9 +30,10 @@ const keep = { preserveScroll: true, preserveState: true }
 const { confirm, prompt } = useConfirm()
 const showForm = ref(false)
 const name = ref('')
+const expiresAt = ref('')
 const permissions = ref<SharePermissions>({
   history: true, photos: true, invoices: false, documents: false, expenses: false, private: false,
-  issues: true, alerts: false, km: true,
+  issues: false, alerts: false, km: true,
 })
 const copiedId = ref<number | null>(null)
 
@@ -45,11 +50,13 @@ const summary = (item: SharePermissions) =>
 const create = () => {
   router.post(route('vehicles.share-links.store', props.vehicleId), {
     name: name.value,
+    expires_at: expiresAt.value || null,
     permissions: permissions.value,
   }, {
     ...keep,
     onSuccess: () => {
       name.value = ''
+      expiresAt.value = ''
       showForm.value = false
     },
   })
@@ -81,8 +88,8 @@ const copy = async (link: ShareLink) => {
   <div class="space-y-4 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="max-w-prose text-muted-foreground">
-        Puedes crear hasta 5 enlaces públicos distintos, cada uno con su nombre y sus permisos. El enlace principal de
-        compradores de arriba no cambia.
+        Puedes crear hasta 5 enlaces públicos distintos, cada uno con su nombre, sus permisos y caducidad opcional.
+        Son independientes del enlace principal de arriba.
       </p>
       <span class="text-xs text-muted-foreground">{{ activeCount }} de 5</span>
     </div>
@@ -97,6 +104,10 @@ const copy = async (link: ShareLink) => {
         <Input id="share-link-name" v-model="name" maxlength="80" placeholder="Para Juan, el del concesionario…" required />
       </div>
       <SharePermissionsFields v-model="permissions" mode="link" />
+      <div class="max-w-xs space-y-2">
+        <Label for="share-link-expires">Caduca el (opcional)</Label>
+        <Input id="share-link-expires" v-model="expiresAt" type="date" />
+      </div>
       <div class="flex justify-end gap-2">
         <Button type="button" variant="ghost" @click="showForm = false">Cancelar</Button>
         <Button type="submit" :disabled="!name.trim()">Crear enlace</Button>
@@ -113,6 +124,11 @@ const copy = async (link: ShareLink) => {
             <div class="mt-2 flex flex-wrap gap-1">
               <Badge v-for="item in summary(link.permissions)" :key="item" variant="secondary">{{ item }}</Badge>
             </div>
+            <p class="mt-2 text-xs text-muted-foreground">
+              <span v-if="link.expires_at">Caduca el {{ formatDate(link.expires_at) }} · </span>
+              {{ link.visits === 0 ? 'Sin visitas' : `${link.visits} ${link.visits === 1 ? 'visita' : 'visitas'}` }}
+              <span v-if="link.last_visited_at"> · última: {{ formatDate(link.last_visited_at) }}</span>
+            </p>
           </div>
           <div class="flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="outline" @click="copy(link)">

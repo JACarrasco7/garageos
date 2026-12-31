@@ -6,6 +6,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
+use App\Modules\Vehicle\Support\SharePermissions;
 use App\Modules\Vehicle\Support\ShareQr;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -30,6 +31,7 @@ class GenerateVehicleReportAction
 
         return [
             'vehicle' => $vehicle->loadMissing('specs'),
+            'plate' => $vehicle->share_private ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
             'entries' => $entries,
             'summary' => HistorySummary::from($entries, $timeline),
             'perYear' => $timeline->perYear(),

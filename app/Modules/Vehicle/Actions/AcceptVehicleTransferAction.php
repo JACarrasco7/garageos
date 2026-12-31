@@ -55,6 +55,7 @@ class AcceptVehicleTransferAction
             $vehicle->expenses()->delete();
             $vehicle->issues()->get()->each->delete();
             $vehicle->members()->delete();
+            $vehicle->shareVisits()->delete();
             $vehicle->shareLinks()->delete();
             ClubCar::where('vehicle_id', $vehicle->id)->get()->each->delete();
             $vehicle->alertRules()->where('type', 'seguro')->update(['trigger_date' => null, 'last_triggered' => null]);
@@ -66,6 +67,10 @@ class AcceptVehicleTransferAction
                 'qr_token' => Str::random(64),
                 'share_invoices' => false,
                 'share_itv' => false,
+                'share_enabled' => true,
+                'share_expires_at' => null,
+                'share_issues' => false,
+                'share_private' => false,
                 'purchase_date' => null,
                 'purchase_price' => null,
                 'is_active' => true,
