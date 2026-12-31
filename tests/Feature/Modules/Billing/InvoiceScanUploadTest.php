@@ -6,6 +6,15 @@ use Illuminate\Support\Facades\Http;
 
 use function Pest\Laravel\actingAs;
 
+test('la pantalla de leer factura abre aunque no haya clave de OCR', function () {
+    config()->set('services.ocr.api_key', null);
+    $user = User::factory()->create();
+
+    actingAs($user)->get(route('billing.invoices.scan.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Billing/InvoiceScan'));
+});
+
 test('la lectura de factura rechaza imágenes no permitidas y ficheros de más de 10 MB', function () {
     config()->set('services.ocr.api_key', 'test-key');
     Http::fake();

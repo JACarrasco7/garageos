@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Support\BackupAudit;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // En local y en los tests, cualquier consulta perezosa salta como error para no dejar N+1.
+        Model::preventLazyLoading($this->app->environment('local', 'testing'));
+
         Vite::prefetch(concurrency: 3);
 
         TrustProxies::at((string) config('app.trusted_proxies', '*'));

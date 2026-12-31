@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Log;
 class VehicleDatasetService
 {
     private EnhancedVehicleDatabase $enhancedDb;
+
     private ScraperAPIService $scraperApi;
+
     private WikipediaVehicleScraper $wikiScraper;
 
     public function __construct(
@@ -56,7 +58,7 @@ class VehicleDatasetService
             // Try curated database
             $curatedEngines = $this->enhancedDb->searchEngines($model, $generation);
 
-            if (!empty($curatedEngines)) {
+            if (! empty($curatedEngines)) {
                 return $curatedEngines;
             }
 
@@ -74,9 +76,9 @@ class VehicleDatasetService
 
         return Cache::remember($cacheKey, 86400, function () use ($brand, $model, $generation) {
             // Try curated database
-            $curatedTrims = $this->enhancedDb->getTrimLevels($model, $generation);
+            $curatedTrims = $this->enhancedDb->getTrims($model, $generation);
 
-            if (!empty($curatedTrims)) {
+            if (! empty($curatedTrims)) {
                 return $curatedTrims;
             }
 
@@ -102,14 +104,14 @@ class VehicleDatasetService
         // Check curated validation rules
         $curatedValid = $this->enhancedDb->validateEngine($model, $displacement, $fuelType);
 
-        if (!$curatedValid) {
+        if (! $curatedValid) {
             $validation['valid'] = false;
             $validation['errors'][] = "Combination not available for {$model}";
         }
 
         // Check year-specific restrictions
         $yearRestrictions = $this->checkYearRestrictions($brand, $model, $displacement, $fuelType);
-        if (!empty($yearRestrictions)) {
+        if (! empty($yearRestrictions)) {
             $validation['warnings'] = array_merge($validation['warnings'], $yearRestrictions);
         }
 
@@ -150,6 +152,7 @@ class VehicleDatasetService
     private function buildWikipediaUrl(string $model): string
     {
         $formattedModel = str_replace(' ', '_', $model);
+
         return "https://en.wikipedia.org/wiki/Volkswagen_{$formattedModel}";
     }
 
@@ -194,8 +197,8 @@ class VehicleDatasetService
             ],
         ];
 
-        if (isset($engineYearMap[$brand][$model][$displacement . ' ' . $fuelType])) {
-            $restriction = $engineYearMap[$brand][$model][$displacement . ' ' . $fuelType];
+        if (isset($engineYearMap[$brand][$model][$displacement.' '.$fuelType])) {
+            $restriction = $engineYearMap[$brand][$model][$displacement.' '.$fuelType];
             $warnings[] = "Engine available from {$restriction['start_year']} to {$restriction['end_year']}";
         }
 
@@ -226,6 +229,7 @@ class VehicleDatasetService
     public function getBrands(): array
     {
         $db = $this->enhancedDb->getDatabase();
+
         return array_keys($db);
     }
 
@@ -236,7 +240,7 @@ class VehicleDatasetService
     {
         $db = $this->enhancedDb->getDatabase();
 
-        if (!isset($db[$brand])) {
+        if (! isset($db[$brand])) {
             return [];
         }
 
@@ -259,7 +263,7 @@ class VehicleDatasetService
     {
         $db = $this->enhancedDb->getDatabase();
 
-        if (!isset($db[$brand][$model])) {
+        if (! isset($db[$brand][$model])) {
             return [];
         }
 
@@ -287,7 +291,7 @@ class VehicleDatasetService
     {
         $db = $this->enhancedDb->getDatabase();
 
-        if (!isset($db[$brand][$model])) {
+        if (! isset($db[$brand][$model])) {
             return [];
         }
 
@@ -315,7 +319,7 @@ class VehicleDatasetService
     {
         $db = $this->enhancedDb->getDatabase();
 
-        if (!isset($db[$brand])) {
+        if (! isset($db[$brand])) {
             return [];
         }
 

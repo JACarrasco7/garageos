@@ -9,6 +9,7 @@ import { Label } from '@/Components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { expenseCategories } from '@/lib/expenses'
 import { euros, formatDate, formatKm, today } from '@/lib/format'
+import { newIdempotencyKey } from '@/lib/idempotency'
 import { useConfirm } from '@/Composables/useConfirm'
 
 interface Expense {
@@ -24,7 +25,7 @@ interface Expense {
 const props = defineProps<{
   vehicle: { id: number; plate: string; brand: string; model: string; current_km: number; fuel_type: string }
   categories: string[]
-  expenses: Expense[]
+  expenses: { data: Expense[]; prev_page_url: string | null; next_page_url: string | null }
   summary: {
     year: number
     years: number[]
@@ -48,6 +49,7 @@ const blank = () => ({
   km: '' as string | number,
   litres: '',
   notes: '',
+  _idempotency_key: newIdempotencyKey(),
 })
 
 const form = useForm(blank())
@@ -221,9 +223,9 @@ const remove = async (expense: Expense) => {
       </PageCard>
 
       <PageCard :title="`Gastos de ${summary.year}`">
-        <p v-if="!expenses.length" class="text-sm text-muted-foreground">No hay gastos apuntados este año.</p>
+        <p v-if="!expenses.data.length" class="text-sm text-muted-foreground">No hay gastos apuntados este año.</p>
         <ul v-else class="divide-y divide-border">
-          <li v-for="expense in expenses" :key="expense.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+          <li v-for="expense in expenses.data" :key="expense.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
             <div class="min-w-0">
               <p class="font-medium text-foreground">
                 {{ expenseCategories[expense.category] ?? expense.category }}
@@ -242,6 +244,10 @@ const remove = async (expense: Expense) => {
             </div>
           </li>
         </ul>
+        <div v-if="expenses.prev_page_url || expenses.next_page_url" class="flex justify-between pt-3">
+          <Button v-if="expenses.prev_page_url" as-child variant="outline" size="sm"><Link :href="expenses.prev_page_url">Anteriores</Link></Button>
+          <Button v-if="expenses.next_page_url" as-child variant="outline" size="sm" class="ml-auto"><Link :href="expenses.next_page_url">Siguientes</Link></Button>
+        </div>
       </PageCard>
     </div>
   </WebLayout>

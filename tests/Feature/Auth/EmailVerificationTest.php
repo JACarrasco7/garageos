@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
@@ -81,6 +84,34 @@ test('sin verificar no se entra en ninguna pantalla privada', function () {
     }
 
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
+test('sin verificar no se puede publicar en el foro, el club, las salidas ni los anuncios', function () {
+    $user = User::factory()->unverified()->create();
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($user))->create();
+    $other = User::factory()->create();
+    $topic = ForumTopic::create([
+        'user_id' => $other->id,
+        'category' => 'general',
+        'title' => 'Tema de otro',
+        'body' => 'Texto',
+        'last_activity_at' => now(),
+    ]);
+
+    $requests = [
+        ['post', route('community.store'), ['category' => 'general', 'title' => 'Sin verificar', 'body' => 'No deberÃ­a salir']],
+        ['post', route('community.reports.store'), ['type' => 'topic', 'id' => $topic->id, 'reason' => 'Spam']],
+        ['put', route('club.save', $vehicle), ['body' => 'Mi coche']],
+        ['post', route('trips.routes.store'), ['title' => 'Ruta', 'region' => 'Huelva', 'points' => [[37.8, -6.5], [37.9, -6.6]]]],
+        ['post', route('marketplace.store-listing'), ['title' => 'Vendo coche']],
+    ];
+
+    foreach ($requests as [$method, $url, $data]) {
+        $this->actingAs($user)->{$method}($url, $data)->assertRedirect(route('verification.notice'));
+    }
+
+    expect(ForumTopic::where('title', 'Sin verificar')->exists())->toBeFalse()
+        ->and($topic->reports()->count())->toBe(0);
 });
 
 test('sin verificar se puede verificar, reenviar, cerrar sesión y borrar la cuenta', function () {

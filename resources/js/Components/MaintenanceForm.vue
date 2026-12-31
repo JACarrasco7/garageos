@@ -11,6 +11,7 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, today } from '@/lib/format'
+import { newIdempotencyKey } from '@/lib/idempotency'
 
 type WorkshopOption = { id: number; name: string; city: string | null; province: string | null }
 
@@ -85,6 +86,7 @@ const form = useForm({
   next_date: '',
   next_km: '',
   remove_invoice: false,
+  _idempotency_key: props.entry ? '' : newIdempotencyKey(),
 })
 
 const redacted = ref(false)
