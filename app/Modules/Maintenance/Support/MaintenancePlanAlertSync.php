@@ -70,7 +70,7 @@ class MaintenancePlanAlertSync
         AlertRule::updateOrCreate(
             ['vehicle_id' => $vehicle->id, 'type' => 'aceite'],
             [
-                'trigger_km' => ($latest && $intervalKm) ? $latest->km_at_service + $intervalKm : null,
+                'trigger_km' => ($latest && $intervalKm && $latest->km_at_service !== null) ? $latest->km_at_service + $intervalKm : null,
                 'trigger_date' => ($latest && $intervalMonths)
                     ? $latest->service_date->copy()->addMonthsNoOverflow($intervalMonths)->toDateString()
                     : null,

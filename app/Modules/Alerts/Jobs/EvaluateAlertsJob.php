@@ -37,7 +37,7 @@ class EvaluateAlertsJob implements ShouldQueue
             ->active()
             ->configured()
             ->whereHas('vehicle', fn ($q) => $q->where('is_active', true))
-            ->with('vehicle.garage.user')
+            ->with(['vehicle.garage.user', 'vehicle.latestItvInspection'])
             ->chunkById(self::CHUNK, fn ($rules) => $rules->each(function (AlertRule $rule) {
                 // Una regla con problemas no deja sin aviso a las demás.
                 try {

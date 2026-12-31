@@ -26,7 +26,7 @@ interface MaintenanceEntry {
   type: string
   title: string
   description: string | null
-  km_at_service: number
+  km_at_service: number | null
   service_date: string
   cost: number | string | null
   is_verified: boolean

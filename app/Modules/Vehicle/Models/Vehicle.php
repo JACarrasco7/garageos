@@ -136,6 +136,14 @@ class Vehicle extends Model
         return $this->hasMany(MaintenanceInterval::class, 'vehicle_id');
     }
 
+    public function latestItvInspection(): HasOne
+    {
+        return $this->hasOne(MaintenanceEntry::class)->ofMany(
+            ['service_date' => 'max', 'id' => 'max'],
+            fn ($query) => $query->where('type', 'itv'),
+        );
+    }
+
     public function issues(): HasMany
     {
         return $this->hasMany(VehicleIssue::class);

@@ -37,6 +37,7 @@ Route::delete('/vehicles/{vehicle}/photo', [VehiclePhotoController::class, 'dest
 Route::get('/vehicles/{vehicle}/edit', [VehicleController::class, 'edit'])->name('vehicles.edit');
 Route::put('/vehicles/{vehicle}', [VehicleController::class, 'update'])->name('vehicles.update');
 Route::delete('/vehicles/{vehicle}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
+Route::put('/vehicles/{vehicle}/deactivate', [VehicleController::class, 'deactivate'])->name('vehicles.deactivate');
 Route::put('/vehicles/{vehicle}/parts', [VehiclePartsController::class, 'update'])->name('vehicles.parts.update');
 Route::put('/vehicles/{vehicle}/specs', [VehicleSpecsController::class, 'update'])->name('vehicles.specs.update');
 Route::put('/vehicles/{vehicle}/share', [VehicleController::class, 'updateShare'])->name('vehicles.share.update');

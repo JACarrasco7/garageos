@@ -23,6 +23,8 @@ class DeleteMaintenanceEntryAction
             $document?->delete();
         });
 
-        $this->syncKm->execute($entry->vehicle, $entry->km_at_service);
+        if ($entry->km_at_service !== null) {
+            $this->syncKm->execute($entry->vehicle, $entry->km_at_service);
+        }
     }
 }

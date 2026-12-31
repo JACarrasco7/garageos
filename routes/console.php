@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
+use App\Modules\Alerts\Jobs\RemindStaleKmJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +18,7 @@ Schedule::call(fn () => Cache::put('schedule:heartbeat', now()->timestamp, 3600)
     ->name('latido-del-programador');
 
 Schedule::job(new EvaluateAlertsJob)->dailyAt('08:00')->name('avisos-de-vehiculos')->withoutOverlapping();
+Schedule::job(new RemindStaleKmJob)->dailyAt('08:05')->name('recordatorio-kilometros')->withoutOverlapping();
 Schedule::command('import:check-plates-expiry')->dailyAt('08:10');
 Schedule::command('meetups:remind')->dailyAt('09:00')->name('recordatorio-quedadas')->withoutOverlapping();
 Schedule::command('backup:run')->dailyAt('02:00');

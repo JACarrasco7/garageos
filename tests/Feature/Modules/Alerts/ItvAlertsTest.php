@@ -22,7 +22,7 @@ beforeEach(function () {
     ]);
     $this->rule = AlertRule::create([
         'vehicle_id' => $this->vehicle->id, 'type' => 'itv',
-        'trigger_date' => '2026-08-14', 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true,
+        'trigger_date' => '2026-08-14', 'advance_days' => 60, 'advance_km' => 1000, 'is_active' => true,
     ]);
 });
 
@@ -88,6 +88,45 @@ test('el dueño cambia sus preferencias de avisos en el perfil', function () {
 
     expect($this->user->fresh()->alert_in_app)->toBeFalse()
         ->and($this->user->fresh()->alert_by_email)->toBeTrue();
+});
+
+test('el margen de días elegido por el usuario también se aplica a la ITV', function () {
+    Queue::fake([SendAlertJob::class]);
+    $evaluar = fn () => (new EvaluateAlertsJob)->handle();
+    $this->rule->update(['advance_days' => 15]);
+
+    $evaluar();
+    expect(Notification::count())->toBe(0);
+
+    travelTo(CarbonImmutable::parse('2026-07-29 10:00'));
+    $evaluar();
+    expect(Notification::count())->toBe(0);
+
+    travelTo(CarbonImmutable::parse('2026-07-30 10:00'));
+    $evaluar();
+    expect(Notification::sole()->data['stage'])->toBe('dias_15');
+
+    travelTo(CarbonImmutable::parse('2026-08-07 10:00'));
+    $evaluar();
+    expect(Notification::latest('id')->first()->data['stage'])->toBe('dias_7')
+        ->and(Notification::count())->toBe(2);
+});
+
+test('con solo el correo activado la campana y la lista no cuentan avisos que no enseñan', function () {
+    Queue::fake([SendAlertJob::class, SendPushJob::class]);
+    $this->user->forceFill(['alert_in_app' => false, 'alert_by_email' => true])->save();
+    $this->rule->update(['advance_days' => 30, 'trigger_date' => '2026-06-25']);
+
+    (new EvaluateAlertsJob)->handle();
+
+    expect(Notification::sole()->channel)->toBe('email');
+
+    actingAs($this->user)->get(route('alerts.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('unread', 0)
+            ->where('unreadAlerts', 0)
+            ->has('alerts.data', 0));
 });
 
 test('si se registra una ITV nueva se cancelan los avisos antiguos y se avisa del nuevo objetivo', function () {

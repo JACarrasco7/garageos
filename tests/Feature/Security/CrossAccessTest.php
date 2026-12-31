@@ -483,6 +483,7 @@ beforeEach(function () {
         'vehicles.update' => ['PUT', route('vehicles.update', $this->vehicle)],
         'vehicles.destroy' => ['DELETE', route('vehicles.destroy', $this->vehicle)],
         'vehicles.activate' => ['PUT', route('vehicles.activate', $this->vehicle)],
+        'vehicles.deactivate' => ['PUT', route('vehicles.deactivate', $this->vehicle)],
         'vehicles.photos.index' => ['GET', route('vehicles.photos.index', $this->vehicle)],
         'vehicles.photos.store' => ['POST', route('vehicles.photos.store', $this->vehicle)],
         'vehicles.photos.update' => ['PUT', route('vehicles.photos.update', ['vehicle' => $this->vehicle, 'photo' => $this->photo])],

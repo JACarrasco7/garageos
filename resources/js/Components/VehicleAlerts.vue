@@ -21,7 +21,7 @@ interface Rule {
 }
 
 const props = defineProps<{
-  panel: { vehicle_id: number; rules: Rule[]; suggested_itv: string | null }
+  panel: { vehicle_id: number; rules: Rule[]; suggested_itv: string | null; suggested_itv_after_done?: string | null }
 }>()
 
 const labels: Record<string, string> = {
@@ -48,7 +48,36 @@ const add = () =>
       adding.value = false
     },
   })
-const complete = (rule: Rule) => router.post(route('alert-rules.complete', rule.id), {}, keep)
+const completingItv = ref<number | null>(null)
+const itvNextDate = ref('')
+
+const startComplete = (rule: Rule) => {
+  if (rule.type !== 'itv') {
+    router.post(route('alert-rules.complete', rule.id), {}, keep)
+    return
+  }
+
+  errors.value = {}
+  completingItv.value = rule.id
+  itvNextDate.value = props.panel.suggested_itv_after_done ?? ''
+}
+
+const completeItv = (rule: Rule) => {
+  router.post(
+    route('alert-rules.complete', rule.id),
+    { next_date: itvNextDate.value || null },
+    {
+      ...keep,
+      onError: (e) => (errors.value = e),
+      onSuccess: () => {
+        completingItv.value = null
+        itvNextDate.value = ''
+        errors.value = {}
+      },
+    },
+  )
+}
+
 const { confirm } = useConfirm()
 
 const remove = async (rule: Rule) => {
@@ -122,12 +151,26 @@ const save = (rule: Rule) => {
         </div>
         <div v-if="editing !== rule.id" class="flex shrink-0 flex-wrap justify-end gap-2">
           <!-- El aceite se renueva solo al apuntar el cambio. -->
-          <Button v-if="rule.stage && rule.type !== 'aceite'" type="button" size="sm" @click="complete(rule)">Hecho</Button>
+          <Button v-if="rule.stage && rule.type !== 'aceite'" type="button" size="sm" @click="startComplete(rule)">Hecho</Button>
           <Button type="button" size="sm" variant="outline" @click="edit(rule)">
             {{ rule.trigger_date || rule.trigger_km ? 'Cambiar' : 'Configurar' }}
           </Button>
         </div>
       </div>
+
+      <form
+        v-if="completingItv === rule.id"
+        class="mt-3 flex flex-wrap items-end gap-3 rounded-lg border border-border p-3"
+        @submit.prevent="completeItv(rule)"
+      >
+        <div class="min-w-40 flex-1 space-y-1">
+          <Label :for="`done-next-${rule.id}`">¿Cuándo es la próxima ITV?</Label>
+          <Input :id="`done-next-${rule.id}`" v-model="itvNextDate" type="date" required />
+          <p v-if="errors.next_date" class="text-sm text-destructive">{{ errors.next_date }}</p>
+        </div>
+        <Button type="submit" size="sm">Guardar fecha</Button>
+        <Button type="button" size="sm" variant="ghost" @click="completingItv = null">Cancelar</Button>
+      </form>
 
       <form v-if="editing === rule.id" class="mt-3 space-y-3" @submit.prevent="save(rule)">
         <div class="grid gap-3 sm:grid-cols-2">

@@ -17,7 +17,7 @@ class SubscriptionController extends Controller
             'id' => $key,
             'name' => $plan['name'],
             'price' => $plan['price'],
-            'vehicle_limit' => $features['vehicles.create']['limits'][$key] ?? null,
+            'vehicle_limit' => $user::vehicleLimitsEnabled() ? ($features['vehicles.create']['limits'][$key] ?? null) : null,
             'can_sell' => in_array($key, $features['marketplace.create']['plans'], true),
             'available' => $plan['stripe_price_id'] && ! str_contains($plan['stripe_price_id'], 'placeholder'),
         ])->values();

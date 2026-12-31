@@ -30,9 +30,10 @@ class SubscriptionTest extends TestCase
         );
     }
 
-    public function test_free_tier_user_has_vehicle_limit_of_three()
+    public function test_free_tier_user_has_vehicle_limit_of_three_only_when_enabled()
     {
         $user = User::factory()->create();
+        config(['subscription.vehicle_limit_enabled' => true]);
 
         $plan = SubscriptionHelper::getPlan($user);
 
@@ -40,9 +41,10 @@ class SubscriptionTest extends TestCase
         $this->assertEquals(3, $plan['vehicle_limit']);
     }
 
-    public function test_subscription_helper_returns_three_remaining_for_free_user()
+    public function test_subscription_helper_returns_three_remaining_for_free_user_only_when_enabled()
     {
         $user = User::factory()->create();
+        config(['subscription.vehicle_limit_enabled' => true]);
 
         $remaining = SubscriptionHelper::getRemainingVehicles($user);
         $this->assertEquals(3, $remaining);

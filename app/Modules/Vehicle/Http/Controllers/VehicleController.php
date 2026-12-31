@@ -8,8 +8,10 @@ use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Maintenance\Support\MaintenancePlan;
+use App\Modules\Vehicle\Actions\DeleteVehicleAction;
 use App\Modules\Vehicle\Actions\GenerateVehicleReportAction;
 use App\Modules\Vehicle\Actions\RegisterVehicleAction;
+use App\Modules\Vehicle\Http\Requests\DeleteVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\StoreVehicleRequest;
 use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -244,13 +246,20 @@ class VehicleController extends Controller
         return redirect()->route('vehicles.show', $vehicle)->with('success', 'Vehículo actualizado');
     }
 
-    public function destroy(Vehicle $vehicle): RedirectResponse
+    public function deactivate(Vehicle $vehicle): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
 
         $vehicle->update(['is_active' => false]);
 
         return redirect()->route('vehicles.index')->with('success', 'Vehículo desactivado');
+    }
+
+    public function destroy(DeleteVehicleRequest $request, Vehicle $vehicle, DeleteVehicleAction $action): RedirectResponse
+    {
+        $action->execute($vehicle);
+
+        return redirect()->route('vehicles.index')->with('success', 'Coche borrado definitivamente.');
     }
 
     public function generateReport(Vehicle $vehicle, GenerateVehicleReportAction $action): SymfonyResponse

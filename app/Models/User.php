@@ -203,11 +203,20 @@ class User extends Authenticatable implements MustVerifyEmail
         return in_array($this->getPlanKey(), $featureConfig['plans'] ?? []);
     }
 
+    public static function vehicleLimitsEnabled(): bool
+    {
+        return (bool) config('subscription.vehicle_limit_enabled', false);
+    }
+
     /**
      * Get vehicle limit from current plan (null = unlimited).
      */
     public function getVehicleLimit(): ?int
     {
+        if (! self::vehicleLimitsEnabled()) {
+            return null;
+        }
+
         $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
 
         return $limits[$this->getPlanKey()] ?? null;

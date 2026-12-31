@@ -99,7 +99,7 @@ class UpcomingAlerts
      */
     private static function rules(User $user): Collection
     {
-        return $user->alertRules()->with('vehicle')->active()->configured()->get()
+        return $user->alertRules()->with(['vehicle.latestItvInspection'])->active()->configured()->get()
             ->filter(fn (AlertRule $rule) => $rule->vehicle->is_active)
             ->sortBy(fn (AlertRule $rule) => $rule->stage() === AlertRule::STAGE_OVERDUE ? '' : ($rule->trigger_date?->toDateString() ?? '9999'))
             ->values();

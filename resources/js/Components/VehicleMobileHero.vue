@@ -20,7 +20,7 @@ interface HistoryEntry {
   id: number
   title: string
   service_date: string
-  km_at_service: number
+  km_at_service: number | null
   cost: string | null
   document_id: number | null
 }
@@ -158,7 +158,7 @@ const ariaLabel = computed(() => {
         >
           <div class="min-w-0">
             <p class="font-bold">{{ entry.title }}</p>
-            <p class="text-sm font-semibold text-car-link">
+            <p v-if="entry.km_at_service !== null" class="text-sm font-semibold text-car-link">
               km {{ entry.km_at_service.toLocaleString('es-ES') }}
             </p>
             <p class="text-sm text-muted-foreground">

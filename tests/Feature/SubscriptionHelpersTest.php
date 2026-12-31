@@ -2,6 +2,8 @@
 
 use App\Helpers\SubscriptionHelper;
 use App\Models\User;
+use App\Modules\Identity\Models\Garage;
+use App\Modules\Vehicle\Models\Vehicle;
 
 beforeEach(function () {
     $this->artisan('db:seed', ['--class' => 'RoleSeeder']);
@@ -15,7 +17,10 @@ test('SubscriptionHelper getPlan para usuario sin suscripcion retorna free', fun
 
     expect($plan)->not->toBeNull();
     expect($plan['id'])->toBe('free');
-    expect($plan['vehicle_limit'])->toBe(3);
+    expect($plan['vehicle_limit'])->toBeNull();
+
+    config(['subscription.vehicle_limit_enabled' => true]);
+    expect(SubscriptionHelper::getPlan($user)['vehicle_limit'])->toBe(3);
 });
 
 test('SubscriptionHelper canAddVehicle para usuario sin vehiculos', function () {
@@ -24,10 +29,42 @@ test('SubscriptionHelper canAddVehicle para usuario sin vehiculos', function () 
     expect(SubscriptionHelper::canAddVehicle($user))->toBeTrue();
 });
 
-test('SubscriptionHelper getRemainingVehicles para usuario free', function () {
+test('SubscriptionHelper getRemainingVehicles sin tope por defecto y con tope activado', function () {
     $user = User::factory()->create();
 
-    expect(SubscriptionHelper::getRemainingVehicles($user))->toBe(3);
+    expect(SubscriptionHelper::getRemainingVehicles($user))->toBeNull()
+        ->and($user->getVehicleLimit())->toBeNull()
+        ->and($user->canCreateVehicle())->toBeTrue();
+
+    config(['subscription.vehicle_limit_enabled' => true]);
+
+    expect(SubscriptionHelper::getRemainingVehicles($user))->toBe(3)
+        ->and($user->getVehicleLimit())->toBe(3);
+});
+
+test('sin tope se pueden añadir más de tres coches y con el tope activado el cuarto se bloquea', function () {
+    $user = User::factory()->create();
+    $garage = Garage::factory()->create(['user_id' => $user->id]);
+    Vehicle::factory()->count(3)->create(['garage_id' => $garage->id]);
+
+    $this->actingAs($user)
+        ->post(route('vehicles.store'), [
+            'plate' => '4444DDD', 'brand' => 'Seat', 'model' => 'Ibiza', 'year' => 2020,
+            'fuel_type' => 'gasolina', 'current_km' => 10000,
+        ])
+        ->assertSessionHasNoErrors();
+    expect(Vehicle::count())->toBe(4);
+
+    config(['subscription.vehicle_limit_enabled' => true]);
+
+    $this->actingAs($user)
+        ->post(route('vehicles.store'), [
+            'plate' => '5555EEE', 'brand' => 'Seat', 'model' => 'Ibiza', 'year' => 2020,
+            'fuel_type' => 'gasolina', 'current_km' => 10000,
+        ])
+        ->assertRedirect(route('subscription.index'))
+        ->assertSessionHas('error');
+    expect(Vehicle::count())->toBe(4);
 });
 
 test('SubscriptionHelper getPlan retorna null si plan no existe', function () {

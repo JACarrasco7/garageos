@@ -48,7 +48,7 @@ final class HomeContent
         return [
             [
                 'question' => '¿Es gratis?',
-                'answer' => 'Puedes empezar gratis: el plan gratuito permite llevar hasta 3 coches con su historial. Los planes de pago añaden funciones como leer facturas con IA, informes en PDF o anuncios en el mercado.',
+                'answer' => 'Puedes empezar gratis y sin límite de coches: lleva su historial, sus avisos y compártelo cuando lo vendas.',
             ],
             [
                 'question' => '¿Qué datos hacen falta para añadir mi coche?',

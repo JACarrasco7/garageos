@@ -3,15 +3,18 @@
 namespace App\Modules\Alerts\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Alerts\Http\Requests\CompleteAlertRuleRequest;
 use App\Modules\Alerts\Http\Requests\StoreAlertRuleRequest;
 use App\Modules\Alerts\Http\Requests\UpdateAlertRuleRequest;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Alerts\Support\UpcomingAlerts;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\ItvSchedule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -19,7 +22,7 @@ class AlertsController extends Controller
 {
     public function index(Request $request): Response
     {
-        $inApp = $request->user()->notifications()->where('channel', 'in_app');
+        $inApp = $request->user()->notifications()->inApp();
 
         return Inertia::render('Alerts/Index', [
             'alerts' => (clone $inApp)->latest()->paginate(10),
@@ -57,11 +60,21 @@ class AlertsController extends Controller
         return back()->with('success', 'Aviso añadido.');
     }
 
-    public function complete(AlertRule $rule): RedirectResponse
+    public function complete(CompleteAlertRuleRequest $request, AlertRule $rule): RedirectResponse
     {
-        $this->authorize('update', $rule->vehicle->garage);
+        $nextDate = $request->validated()['next_date'] ?? null;
 
-        $rule->complete();
+        if ($rule->type === 'itv' && blank($nextDate)) {
+            $nextDate = ItvSchedule::nextAfter($rule->vehicle, today());
+
+            if ($nextDate === null) {
+                throw ValidationException::withMessages([
+                    'next_date' => 'Indica la fecha de la próxima ITV.',
+                ]);
+            }
+        }
+
+        $rule->complete($nextDate);
 
         return back()->with('success', $rule->trigger_date
             ? 'Hecho. El siguiente, el '.$rule->trigger_date->format('d/m/Y').'.'
@@ -89,7 +102,7 @@ class AlertsController extends Controller
 
     public function markAllRead(Request $request): RedirectResponse
     {
-        $request->user()->notifications()->unread()->update(['read_at' => now()]);
+        $request->user()->notifications()->inApp()->unread()->update(['read_at' => now()]);
 
         return back();
     }

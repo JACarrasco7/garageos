@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\Identity\Models\Garage;
+use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
 use Illuminate\Http\UploadedFile;
@@ -339,4 +340,25 @@ test('el alta manual usa un asistente de tres pasos con atrás, siguiente y salt
         ->toContain('openWizard(0)')
         ->toContain('focusWizard')
         ->toContain('fieldSteps');
+});
+
+test('sin lector de ficha el alta no ofrece la foto y empieza por matrícula o a mano', function () {
+    $this->mock(DocumentReaderInterface::class, function ($mock) {
+        $mock->shouldReceive('available')->andReturn(false);
+    });
+
+    actingAs($this->user)->get(route('vehicles.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Vehicle/Create')
+            ->where('documentReaderAvailable', false)
+            ->where('lookupEnabled', false));
+
+    $create = file_get_contents(resource_path('js/Pages/Vehicle/Create.vue'));
+
+    expect($create)
+        ->toContain("props.documentReaderAvailable ? 'foto' : props.lookupEnabled ? 'buscar' : 'mano'")
+        ->toContain('...(props.documentReaderAvailable')
+        ->toContain("v-if=\"mode === 'foto' && documentReaderAvailable\"")
+        ->not->toContain('v-if="!documentReaderAvailable"');
 });
