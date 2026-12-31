@@ -41,7 +41,7 @@ test('suma gastos y mantenimientos, y calcula consumo y coste por km', function 
 
     actingAs($this->user)->get(route('expenses.index', $this->vehicle))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('Expenses/Index')->has('expenses', 3));
+        ->assertInertia(fn ($page) => $page->component('Expenses/Index')->has('expenses.data', 3));
 });
 
 test('un gasto con más km actualiza el coche, queda como lectura y avisa por km', function () {
