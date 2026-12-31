@@ -8,6 +8,7 @@ use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Support\ItvInspection;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\ItvSchedule;
 use App\Support\PhotoStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
@@ -45,7 +46,7 @@ class RecordItvInspectionAction
 
                 $result = $this->result($data['result'] ?? null);
                 $defects = $data['defects'] ?? [];
-                $km = isset($data['km']) && $data['km'] !== null ? (int) $data['km'] : 0;
+                $km = isset($data['km']) && $data['km'] !== null ? (int) $data['km'] : null;
 
                 if ($entry === null) {
                     $entry = new MaintenanceEntry([
@@ -64,7 +65,7 @@ class RecordItvInspectionAction
                 } else {
                     $entry->fill([
                         'document_id' => $entry->document_id ?? $document?->id,
-                        'km_at_service' => $entry->km_at_service > 0 ? $entry->km_at_service : $km,
+                        'km_at_service' => $entry->km_at_service ?: $km,
                         'itv_station' => $entry->itv_station ?? (filled($data['station'] ?? null) ? Str::limit(trim((string) $data['station']), 150, '') : null),
                         'itv_result' => $entry->itv_result ?? $result,
                         'itv_defects' => $entry->itv_defects ?? ($defects !== [] ? $defects : null),
@@ -86,7 +87,7 @@ class RecordItvInspectionAction
             throw $e;
         }
 
-        if ($wasCreated && $entry->km_at_service > $vehicle->current_km) {
+        if ($wasCreated && $entry->km_at_service !== null && $entry->km_at_service > $vehicle->current_km) {
             $vehicle->update(['current_km' => $entry->km_at_service]);
             KmUpdated::dispatch($vehicle, $oldKm, $vehicle->current_km);
         }
@@ -152,6 +153,12 @@ class RecordItvInspectionAction
             ? $document->expiry_date->toDateString()
             : null;
         $effectiveNext = $documentNext ?? $nextDate ?? (filled($requestedNextDate) ? CarbonImmutable::parse($requestedNextDate)->toDateString() : null);
+
+        if ($effectiveNext === null) {
+            $effectiveNext = ItvInspection::isUnfavorable($entry->itv_result)
+                ? ItvSchedule::secondVisitDeadline($entry->service_date->toDateString(), $entry->itv_result)
+                : ItvSchedule::nextAfter($vehicle, $entry->service_date);
+        }
 
         if (! $wasCreated && $effectiveNext === null) {
             return;

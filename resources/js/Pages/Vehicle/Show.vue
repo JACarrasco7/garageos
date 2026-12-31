@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { fuelTypes, type DataOrigin, type DataOriginField } from '@/lib/vehicle'
-import { Head, Link, router, usePage } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import KmPanel from '@/Components/KmPanel.vue'
@@ -20,6 +20,9 @@ import VehicleTechnicalSheet from '@/Components/VehicleTechnicalSheet.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 import { Separator } from '@/Components/ui/separator'
 import { useConfirm } from '@/Composables/useConfirm'
 import {
@@ -42,6 +45,8 @@ import {
   Users,
   Plus,
   Receipt,
+  Trash2,
+  Download,
 } from 'lucide-vue-next'
 import { euros, formatDate, formatKm } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
@@ -67,7 +72,7 @@ interface Vehicle {
     type: string
     title: string
     service_date: string
-    km_at_service: number
+    km_at_service: number | null
     cost: string | null
     document_id: number | null
   }[]
@@ -181,6 +186,7 @@ const tabs = [
 ]
 
 const page = usePage()
+const tabsBar = ref<HTMLElement | null>(null)
 
 // La pestaña va en la dirección (#km) para volver a ella al recargar o enlazarla.
 const tabFromHash = () => {
@@ -201,9 +207,13 @@ onMounted(() => window.addEventListener('hashchange', onHashChange))
 onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
 watch(() => page.url, syncTabFromHash)
 
-const openTab = (id: string) => {
+const openTab = async (id: string, scroll = false) => {
   activeTab.value = id
   window.history.replaceState(window.history.state, '', `#${id}`)
+  if (scroll) {
+    await nextTick()
+    tabsBar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 }
 
 const activate = () => router.put(route('vehicles.activate', props.vehicle.id), {}, { preserveScroll: true })
@@ -215,7 +225,27 @@ const deactivate = async () => {
     confirmLabel: 'Desactivar',
   })
   if (!confirmed) return
-  router.delete(route('vehicles.destroy', props.vehicle.id))
+  router.put(route('vehicles.deactivate', props.vehicle.id), {}, { preserveScroll: true })
+}
+
+const deleteOpen = ref(false)
+const deleteForm = useForm({ confirmation: '' })
+const fullName = computed(() => `${props.vehicle.brand} ${props.vehicle.model}`)
+const deleteMatches = computed(() => {
+  const given = deleteForm.confirmation.trim().toLowerCase()
+  const plate = props.vehicle.plate.replace(/[\s-]/g, '').toLowerCase()
+  return given !== '' && (given.replace(/[\s-]/g, '') === plate || given.replace(/\s+/g, ' ') === fullName.value.trim().toLowerCase())
+})
+const openDelete = () => {
+  deleteForm.clearErrors()
+  deleteForm.confirmation = ''
+  deleteOpen.value = true
+}
+const deleteVehicle = () => {
+  deleteForm.delete(route('vehicles.destroy', props.vehicle.id), {
+    preserveScroll: true,
+    onError: () => undefined,
+  })
 }
 
 const ecoLabelColors: Record<string, string> = {
@@ -241,9 +271,9 @@ const ecoLabelColors: Record<string, string> = {
         :oil="oilInterval"
         :itv-date="itvDate"
         :itv-panel="props.itvPanel"
-        @share="openTab('share')"
-        @alerts="openTab('alerts')"
-        @itv="openTab('itv')"
+        @share="openTab('share', true)"
+        @alerts="openTab('alerts', true)"
+        @itv="openTab('itv', true)"
       />
 
       <div class="hidden space-y-4 lg:block">
@@ -292,7 +322,7 @@ const ecoLabelColors: Record<string, string> = {
       </p>
 
       <!-- Pestañas en una sola línea; en el móvil se desliza. -->
-      <div class="flex gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]">
+      <div ref="tabsBar" class="flex scroll-mt-4 gap-1 overflow-x-auto border-b border-border [scrollbar-width:none]">
         <button
           v-for="tab in tabs"
           :key="tab.id"
@@ -608,7 +638,47 @@ const ecoLabelColors: Record<string, string> = {
         </Button>
         <Button v-if="props.vehicle.is_active" size="sm" variant="ghost" class="rounded-lg" @click="deactivate">Desactivar</Button>
         <Button v-else size="sm" variant="outline" class="rounded-lg" @click="activate">Volver a activar</Button>
+        <Button size="sm" variant="ghost" class="rounded-lg text-destructive hover:text-destructive" @click="openDelete">
+          <Trash2 class="mr-2 h-4 w-4" />
+          Borrar coche
+        </Button>
       </div>
+
+      <Dialog v-model:open="deleteOpen">
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¿Borrar {{ fullName }} para siempre?</DialogTitle>
+            <DialogDescription>
+              Se borrarán el historial, los documentos, las fotos, los avisos y los gastos de este coche.
+              Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div class="space-y-4">
+            <p class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <Download class="h-4 w-4 shrink-0" />
+              <span>Si quieres guardar una copia, puedes</span>
+              <Link :href="route('data-export.index')" class="font-medium text-primary underline">descargar tus datos</Link>
+              <span>antes de borrar.</span>
+            </p>
+
+            <div class="space-y-2">
+              <Label for="delete-confirmation">
+                Escribe la matrícula ({{ props.vehicle.plate }}) o el nombre del coche ({{ fullName }}) para confirmar
+              </Label>
+              <Input id="delete-confirmation" v-model="deleteForm.confirmation" autocomplete="off" />
+              <p v-if="deleteForm.errors.confirmation" class="text-sm text-destructive">{{ deleteForm.errors.confirmation }}</p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" @click="deleteOpen = false">Cancelar</Button>
+            <Button type="button" variant="destructive" :disabled="!deleteMatches || deleteForm.processing" @click="deleteVehicle">
+              {{ deleteForm.processing ? 'Borrando…' : 'Borrar definitivamente' }}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   </WebLayout>
 </template>

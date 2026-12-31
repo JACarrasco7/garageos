@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
 use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
 use App\Modules\Alerts\Support\ItvCalendar;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
@@ -231,13 +233,16 @@ test('un vehículo que no es turismo no estima la ITV y pide la fecha', function
     expect($this->vehicle->fresh()->itv_is_turismo)->toBeTrue();
 });
 
-test('la fecha del documento manda sobre la estimada en la ficha del coche', function () {
+test('la fecha del aviso de ITV es la única que manda en la ficha y cambiarla a mano la cambia', function () {
     $this->vehicle->update(['registration_date' => '2021-03-01']);
     $document = $this->vehicle->documents()->create([
         'type' => 'itv', 'title' => 'Informe ITV', 'file_path' => 'documents/itv.pdf',
         'document_date' => '2026-06-01', 'expiry_date' => '2027-01-15',
     ]);
-    AlertRule::updateOrCreate(['vehicle_id' => $this->vehicle->id, 'type' => 'itv'], ['trigger_date' => '2027-06-01']);
+    $rule = AlertRule::updateOrCreate(
+        ['vehicle_id' => $this->vehicle->id, 'type' => 'itv'],
+        ['trigger_date' => '2027-01-15', 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true],
+    );
 
     actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
         ->assertOk()
@@ -247,4 +252,112 @@ test('la fecha del documento manda sobre la estimada en la ficha del coche', fun
             ->where('itvPanel.estimated', false)
             ->where('itvPanel.last_inspection.document.id', $document->id)
             ->where('itvPanel.history.0.document.url', route('documents.file', $document)));
+
+    actingAs($this->user)
+        ->put(route('alert-rules.update', $rule), [
+            'trigger_date' => '2027-03-01',
+            'advance_days' => 30,
+            'advance_km' => 1000,
+            'is_active' => true,
+        ])
+        ->assertSessionHasNoErrors();
+
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('itvPanel.next_date', '2027-03-01')
+            ->where('itvPanel.next_source', 'manual'));
+});
+
+test('una ITV sin kilómetros se guarda sin km y no sale como 0 km en el historial ni en el enlace', function () {
+    $this->vehicle->update(['share_history' => true, 'share_itv' => true]);
+
+    actingAs($this->user)
+        ->post(route('itv.store', $this->vehicle), [
+            'service_date' => '2026-06-15',
+            'result' => 'favorable',
+            'next_date' => '2027-06-15',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $entry = MaintenanceEntry::sole();
+
+    expect($entry->km_at_service)->toBeNull()
+        ->and($this->vehicle->fresh()->current_km)->toBe(50000);
+
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('itvPanel.history.0.km', null));
+
+    $this->get(route('public.vehicles.show', $this->vehicle->qr_token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('entries.0.km_at_service', null));
+});
+
+test('marcar hecho el aviso de ITV calcula la siguiente fecha o la pide si no se puede calcular', function () {
+    $this->vehicle->update(['registration_date' => '2010-03-01', 'itv_is_turismo' => true]);
+    $rule = AlertRule::updateOrCreate(
+        ['vehicle_id' => $this->vehicle->id, 'type' => 'itv'],
+        ['trigger_date' => '2026-06-10', 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true],
+    );
+
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertInertia(fn ($page) => $page->where('itvPanel.status', 'caducada'));
+
+    actingAs($this->user)->post(route('alert-rules.complete', $rule))->assertSessionHasNoErrors();
+
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-06-15');
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertInertia(fn ($page) => $page
+            ->where('itvPanel.next_date', '2027-06-15')
+            ->where('itvPanel.status', 'vigente'));
+
+    $this->vehicle->update(['itv_is_turismo' => false]);
+    $rule->refresh()->update(['trigger_date' => '2026-06-10']);
+    actingAs($this->user)->post(route('alert-rules.complete', $rule))->assertSessionHasErrors('next_date');
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2026-06-10');
+
+    actingAs($this->user)
+        ->post(route('alert-rules.complete', $rule), ['next_date' => '2027-01-15'])
+        ->assertSessionHasNoErrors();
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-01-15');
+});
+
+test('una ITV desfavorable avisa del plazo de la segunda visita y una favorable lo cierra', function () {
+    Queue::fake();
+    $this->vehicle->update(['registration_date' => '2010-03-01', 'itv_is_turismo' => true]);
+
+    actingAs($this->user)
+        ->post(route('itv.store', $this->vehicle), [
+            'service_date' => '2026-06-10',
+            'result' => 'desfavorable',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $rule = AlertRule::where('type', 'itv')->sole();
+    expect($rule->trigger_date->toDateString())->toBe('2026-07-10');
+
+    (new EvaluateAlertsJob)->handle();
+    $notification = Notification::sole();
+    expect($notification->body)->toContain('segunda visita', '10/07/2026');
+
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertInertia(fn ($page) => $page
+            ->where('itvPanel.status', 'desfavorable')
+            ->where('itvPanel.second_visit_deadline', '2026-07-10'));
+
+    actingAs($this->user)
+        ->post(route('itv.store', $this->vehicle), [
+            'service_date' => '2026-06-14',
+            'result' => 'favorable',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-06-14');
+    actingAs($this->user)->get(route('vehicles.show', $this->vehicle))
+        ->assertInertia(fn ($page) => $page
+            ->where('itvPanel.status', 'vigente')
+            ->where('itvPanel.second_visit_deadline', null));
 });

@@ -3,7 +3,9 @@
 namespace App\Modules\Alerts\Models;
 
 use App\Modules\Maintenance\Models\MaintenanceInterval;
+use App\Modules\Maintenance\Support\ItvInspection;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\ItvSchedule;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -115,7 +117,7 @@ class AlertRule extends Model
                 return self::STAGE_OVERDUE;
             }
 
-            foreach (array_reverse(self::ITV_ALERT_DAYS) as $threshold) {
+            foreach ($this->itvThresholds() as $threshold) {
                 if ($days <= $threshold) {
                     return self::ITV_STAGE_PREFIX.$threshold;
                 }
@@ -141,10 +143,21 @@ class AlertRule extends Model
     }
 
     /**
-     * El usuario ya lo ha hecho: los anuales pasan al año siguiente y el resto queda sin fecha.
+     * El usuario ya lo ha hecho: la ITV pasa a su siguiente fecha; los anuales, al año siguiente;
+     * y el resto queda sin fecha.
      */
-    public function complete(): void
+    public function complete(?string $nextDate = null): void
     {
+        if ($this->type === 'itv') {
+            $next = filled($nextDate)
+                ? $nextDate
+                : ItvSchedule::nextAfter($this->vehicle, today());
+
+            $this->update(['trigger_date' => $next, 'trigger_km' => null]);
+
+            return;
+        }
+
         $next = null;
 
         if ($this->trigger_date && in_array($this->type, self::YEARLY_TYPES, true)) {
@@ -186,6 +199,17 @@ class AlertRule extends Model
 
         $days = $this->daysLeft();
         $count = abs($days).' '.(abs($days) === 1 ? 'día' : 'días');
+
+        if ($this->type === 'itv' && ItvInspection::isUnfavorable($this->vehicle?->latestItvInspection?->itv_result)) {
+            $date = $this->trigger_date->format('d/m/Y');
+
+            return match (true) {
+                $days > 0 => "La ITV desfavorable de tu {$name} tiene segunda visita hasta el {$date}: quedan {$count}.",
+                $days === 0 => "La ITV desfavorable de tu {$name} tiene segunda visita hoy, {$date}.",
+                default => "El plazo de la segunda visita de la ITV de tu {$name} venció el {$date} (hace {$count}).",
+            };
+        }
+
         $subject = Str::ucfirst($this->label())." de tu {$name}";
 
         return match (true) {
@@ -202,9 +226,24 @@ class AlertRule extends Model
         }
 
         $days = $this->daysLeft();
-        $advance = $this->type === 'itv' ? max($this->advance_days, max(self::ITV_ALERT_DAYS)) : $this->advance_days;
+        $advance = max(0, (int) $this->advance_days);
 
         return $days < 0 ? self::STAGE_OVERDUE : ($days <= $advance ? self::STAGE_UPCOMING : null);
+    }
+
+    /**
+     * Avisos de la ITV respetando el margen del usuario: su margen y los tramos menores que él.
+     *
+     * @return array<int, int>
+     */
+    private function itvThresholds(): array
+    {
+        $advance = max(0, (int) $this->advance_days);
+        $thresholds = array_filter([...self::ITV_ALERT_DAYS, $advance], fn (int $days) => $days <= $advance);
+        $thresholds = array_values(array_unique($thresholds));
+        sort($thresholds);
+
+        return $thresholds;
     }
 
     private function kmStage(): ?string

@@ -23,7 +23,7 @@ interface Entry {
   title: string
   description: string | null
   service_date: string
-  km_at_service: number
+  km_at_service: number | null
   cost?: string | null
   invoice_url?: string | null
   photos?: string[]
@@ -282,7 +282,7 @@ const leave = async () => {
           <li v-for="entry in props.entries ?? []" :key="entry.id" class="py-3 text-sm first:pt-0 last:pb-0">
             <p class="text-base font-medium">{{ entry.title }}</p>
             <p class="text-muted-foreground">
-              {{ maintenanceTypes[entry.type] ?? entry.type }} · {{ formatDate(entry.service_date) }} · {{ formatKm(entry.km_at_service) }}
+              {{ maintenanceTypes[entry.type] ?? entry.type }} · {{ formatDate(entry.service_date) }}<template v-if="entry.km_at_service !== null"> · {{ formatKm(entry.km_at_service) }}</template>
             </p>
             <p v-if="entry.cost !== undefined && entry.cost !== null" class="text-muted-foreground">{{ euros(entry.cost) }}</p>
             <p v-if="entry.description" class="mt-1 text-muted-foreground">{{ entry.description }}</p>

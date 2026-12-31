@@ -4,6 +4,7 @@ namespace App\Modules\Alerts\Support;
 
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\ItvSchedule;
 
 /**
  * Lo que necesita la ficha del coche para enseñar y configurar sus avisos.
@@ -12,6 +13,8 @@ class VehicleAlertPanel
 {
     public static function for(Vehicle $vehicle): array
     {
+        $vehicle->loadMissing('latestItvInspection');
+
         return [
             'vehicle_id' => $vehicle->id,
             // Los coches importados o antiguos pueden no tener sus reglas creadas.
@@ -21,6 +24,7 @@ class VehicleAlertPanel
                 ->map(fn (AlertRule $rule) => self::present($rule->setRelation('vehicle', $vehicle)))
                 ->all(),
             'suggested_itv' => self::suggestedItv($vehicle),
+            'suggested_itv_after_done' => ItvSchedule::nextAfter($vehicle, today()),
         ];
     }
 

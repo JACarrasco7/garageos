@@ -89,7 +89,7 @@ class SaveMaintenanceEntryAction
             $this->syncKm->execute($vehicle, $previousKm);
         }
 
-        if ($entry->km_at_service > $vehicle->current_km) {
+        if ($entry->km_at_service !== null && $entry->km_at_service > $vehicle->current_km) {
             $vehicle->update(['current_km' => $entry->km_at_service]);
             KmUpdated::dispatch($vehicle, $oldKm, $vehicle->current_km);
         }

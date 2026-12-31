@@ -29,7 +29,7 @@ interface PublicEntry {
   title: string
   description: string | null
   service_date: string
-  km_at_service: number
+  km_at_service: number | null
   confirmed_by: string | null
   has_invoice: boolean
   cost?: string | null
@@ -61,6 +61,7 @@ defineProps<{
     next_date: string | null
     estimated: boolean
     days_left: number | null
+    second_visit_deadline?: string | null
   } | null
   issues?: { id: number; title: string; description: string | null; reported_date: string; km: number }[]
   alerts?: { id: number; stage: 'proxima' | 'vencida'; message: string }[]
@@ -147,6 +148,9 @@ defineProps<{
           <p v-if="itv.days_left !== null" class="text-muted-foreground">
             {{ itv.days_left < 0 ? 'Caducada' : itv.days_left === 0 ? 'Vence hoy' : `Faltan ${itv.days_left} días` }}
           </p>
+          <p v-if="itv.second_visit_deadline" class="text-muted-foreground">
+            Segunda visita hasta el {{ formatDate(itv.second_visit_deadline) }}
+          </p>
         </CardContent>
       </Card>
 
@@ -186,7 +190,7 @@ defineProps<{
             <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <Badge variant="outline">{{ maintenanceTypes[entry.type] ?? entry.type }}</Badge>
               <span>{{ formatDate(entry.service_date) }}</span>
-              <span>{{ formatKm(entry.km_at_service) }}</span>
+              <span v-if="entry.km_at_service !== null">{{ formatKm(entry.km_at_service) }}</span>
             </div>
             <p class="font-medium mt-1">{{ entry.title }}</p>
             <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>

@@ -24,7 +24,9 @@ const props = defineProps<{
   documentReaderAvailable?: boolean
 }>()
 
-const mode = ref<'foto' | 'buscar' | 'mano'>('foto')
+const mode = ref<'foto' | 'buscar' | 'mano'>(
+  props.documentReaderAvailable ? 'foto' : props.lookupEnabled ? 'buscar' : 'mano',
+)
 const consent = ref(Boolean(props.hasConsent))
 const file = ref<File | null>(null)
 const fileBack = ref<File | null>(null)
@@ -169,11 +171,17 @@ const focusPlate = () => {
   input?.focus()
 }
 
-const options = [
-  { id: 'foto' as const, title: '1. Foto de la ficha técnica', hint: 'Opción principal: leemos la ficha y rellenas lo que falte.', icon: Camera },
-  { id: 'buscar' as const, title: '2. Buscar por matrícula o bastidor', hint: 'Traemos los datos del coche de la consulta externa.', icon: FileSearch },
-  { id: 'mano' as const, title: '3. Rellenar a mano', hint: 'Escribe los datos tú mismo.', icon: PencilLine },
-]
+const options = computed(() => {
+  const available = [
+    ...(props.documentReaderAvailable
+      ? [{ id: 'foto' as const, title: 'Foto de la ficha técnica', hint: 'Opción principal: leemos la ficha y rellenas lo que falte.', icon: Camera }]
+      : []),
+    { id: 'buscar' as const, title: 'Buscar por matrícula o bastidor', hint: 'Traemos los datos del coche de la consulta externa.', icon: FileSearch },
+    { id: 'mano' as const, title: 'Rellenar a mano', hint: 'Escribe los datos tú mismo.', icon: PencilLine },
+  ]
+
+  return available.map((option, index) => ({ ...option, title: `${index + 1}. ${option.title}` }))
+})
 </script>
 
 <template>
@@ -185,7 +193,7 @@ const options = [
     <div class="mx-auto max-w-2xl space-y-6">
       <PageCard title="¿Cómo quieres empezar?">
         <div class="space-y-4">
-          <div class="grid gap-2 sm:grid-cols-3">
+          <div class="grid gap-2" :class="options.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
             <button
               v-for="option in options"
               :key="option.id"
@@ -200,17 +208,13 @@ const options = [
             </button>
           </div>
 
-          <div v-if="mode === 'foto'" class="space-y-4 rounded-lg border border-border p-4">
+          <div v-if="mode === 'foto' && documentReaderAvailable" class="space-y-4 rounded-lg border border-border p-4">
             <div class="space-y-1 text-sm">
               <p class="font-medium">Antes de hacer la foto</p>
               <p class="text-muted-foreground">{{ PHOTO_GUIDE }}</p>
             </div>
 
-            <p v-if="!documentReaderAvailable" class="text-sm text-destructive">
-              El lector de documentos con IA no está disponible ahora mismo. Rellena los datos a mano.
-            </p>
-
-            <div v-else class="space-y-3">
+            <div class="space-y-3">
               <div class="space-y-2">
                 <p class="text-sm font-medium">Anverso (datos técnicos)</p>
                 <FileSourcePicker

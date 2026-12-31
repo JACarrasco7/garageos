@@ -40,6 +40,7 @@ export interface ItvPanelData {
   next_source: 'documento' | 'manual' | 'orientativa' | null
   estimated: boolean
   days_left: number | null
+  second_visit_deadline?: string | null
   history: ItvHistoryItem[]
   is_turismo: boolean
   ask_date: boolean
@@ -175,6 +176,9 @@ const toggleTurismo = () => {
           </div>
         </dl>
 
+        <p v-if="panel.second_visit_deadline" class="text-sm font-medium text-destructive">
+          ITV desfavorable: tienes hasta el {{ formatDate(panel.second_visit_deadline) }} para pasar la segunda visita.
+        </p>
         <p v-if="panel.estimated" class="text-sm text-muted-foreground">
           La fecha es orientativa para un turismo particular: 4 años, cada 2 hasta los 10 y después cada año.
           Manda la fecha que ponga tu documento o que indiques aquí.
@@ -213,8 +217,9 @@ const toggleTurismo = () => {
             <p v-if="form.errors.service_date" class="text-sm text-destructive">{{ form.errors.service_date }}</p>
           </div>
           <div class="space-y-1">
-            <Label for="itv-km">Kilómetros</Label>
+            <Label for="itv-km">Kilómetros (opcional)</Label>
             <Input id="itv-km" v-model="form.km" type="number" inputmode="numeric" min="0" />
+            <p class="text-xs text-muted-foreground">Puedes dejarlo vacío si no los sabes.</p>
             <p v-if="form.errors.km" class="text-sm text-destructive">{{ form.errors.km }}</p>
           </div>
           <div class="space-y-1">

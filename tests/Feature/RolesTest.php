@@ -91,9 +91,12 @@ test('usuario sin suscripcion tiene plan key free', function () {
     expect($user->getPlanKey())->toBe('free');
 });
 
-test('usuario free tiene limite de 3 vehiculos', function () {
+test('usuario free no tiene limite de vehiculos salvo que se active el tope', function () {
     $user = User::factory()->create();
 
+    expect($user->getVehicleLimit())->toBeNull();
+
+    config(['subscription.vehicle_limit_enabled' => true]);
     expect($user->getVehicleLimit())->toBe(3);
 });
 

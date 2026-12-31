@@ -81,7 +81,7 @@
         @foreach($entries as $entry)
             <tr>
                 <td class="nowrap">{{ $entry->service_date->format('d/m/Y') }}</td>
-                <td class="nowrap">{{ $km($entry->km_at_service) }}</td>
+                <td class="nowrap">{{ $entry->km_at_service !== null ? $km($entry->km_at_service) : '—' }}</td>
                 <td><strong>{{ $entry->title }}</strong>@if($entry->description)<br><span class="muted">{{ $entry->description }}</span>@endif</td>
                 <td>{{ collect([$entry->is_verified && $entry->workshop ? 'Confirmado por '.$entry->workshop->name : null, $entry->hasInvoice() ? 'Con factura' : null])->filter()->join(', ') ?: 'Dicho por el dueño' }}</td>
             </tr>

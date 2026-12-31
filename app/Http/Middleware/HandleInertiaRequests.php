@@ -46,7 +46,7 @@ class HandleInertiaRequests extends Middleware
             'documentReader' => fn () => app(DocumentReaderInterface::class)->available(),
             'aiInvoiceConsentAt' => fn () => $request->user()?->ai_invoice_consent_at?->toIso8601String(),
             'aiDocumentConsentAt' => fn () => $request->user()?->ai_document_consent_at?->toIso8601String(),
-            'unreadAlerts' => fn () => $request->user()?->notifications()->whereNull('read_at')->count() ?? 0,
+            'unreadAlerts' => fn () => $request->user()?->notifications()->inApp()->whereNull('read_at')->count() ?? 0,
         ];
     }
 }

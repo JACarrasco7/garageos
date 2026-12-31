@@ -147,7 +147,7 @@ class MaintenancePlan
     public static function nextDue(MaintenanceInterval $item, MaintenanceEntry $last): array
     {
         return [
-            'km' => $item->interval_km ? $last->km_at_service + $item->interval_km : null,
+            'km' => $item->interval_km && $last->km_at_service !== null ? $last->km_at_service + $item->interval_km : null,
             'date' => $item->interval_months
                 ? $last->service_date->copy()->addMonthsNoOverflow($item->interval_months)->toDateString()
                 : null,

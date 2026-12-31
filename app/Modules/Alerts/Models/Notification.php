@@ -52,6 +52,12 @@ class Notification extends Model
         return $query->where('user_id', $userId);
     }
 
+    /** Los que se enseñan en la lista y en la campana de la app. */
+    public function scopeInApp($query)
+    {
+        return $query->where('channel', 'in_app');
+    }
+
     public function scopeByVehicle($query, $vehicleId)
     {
         return $query->where('vehicle_id', $vehicleId);

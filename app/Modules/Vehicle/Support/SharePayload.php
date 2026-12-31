@@ -35,6 +35,8 @@ class SharePayload
     /** @return array<int, array<string, mixed>> */
     public static function alerts(Vehicle $vehicle): array
     {
+        $vehicle->loadMissing('latestItvInspection');
+
         return $vehicle->alertRules()
             ->active()
             ->get()

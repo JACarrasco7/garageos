@@ -3,6 +3,16 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Límite de coches
+    |--------------------------------------------------------------------------
+    | Sin planes de pago de momento, el tope de 3 coches se queda apagado:
+    | activa SUBSCRIPTION_VEHICLE_LIMIT_ENABLED cuando vuelva a haber planes.
+    */
+
+    'vehicle_limit_enabled' => (bool) env('SUBSCRIPTION_VEHICLE_LIMIT_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Feature Permissions Matrix
     |--------------------------------------------------------------------------
     | Define qué planes tienen acceso a cada funcionalidad

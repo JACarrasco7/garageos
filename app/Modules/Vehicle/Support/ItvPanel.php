@@ -74,6 +74,7 @@ class ItvPanel
             'next_source' => $source,
             'estimated' => $source === 'orientativa',
             'days_left' => $daysLeft,
+            'second_visit_deadline' => ItvSchedule::deadlineForLatestInspection($vehicle),
             'history' => $history->all(),
             'is_turismo' => $isTurismo,
             'ask_date' => $nextDate === null,
@@ -107,6 +108,7 @@ class ItvPanel
             'next_date' => $panel['next_date'],
             'estimated' => $panel['estimated'],
             'days_left' => $panel['days_left'],
+            'second_visit_deadline' => $panel['second_visit_deadline'],
         ];
     }
 
@@ -139,7 +141,7 @@ class ItvPanel
             'id' => $entry->id,
             'date' => $entry->service_date->toDateString(),
             'station' => $entry->itv_station,
-            'km' => $entry->km_at_service > 0 ? $entry->km_at_service : null,
+            'km' => $entry->km_at_service ?: null,
             'result' => $result,
             'result_label' => ItvInspection::resultLabel($entry->itv_result),
             'defects' => ItvInspection::defectsBySeverity($entry->itv_defects),
@@ -184,6 +186,16 @@ class ItvPanel
     private static function nextDate(Vehicle $vehicle, Collection $entries, Collection $documents, ?AlertRule $rule): array
     {
         $latestEntry = $entries->first();
+
+        // El aviso de ITV es la única fecha editable: manda sobre documentos y estimaciones.
+        if ($rule?->trigger_date) {
+            $ruleDate = $rule->trigger_date->toDateString();
+            $fromDocument = $documents->contains(fn (Document $document) => $document->expiry_date?->toDateString() === $ruleDate)
+                || $latestEntry?->document?->expiry_date?->toDateString() === $ruleDate;
+
+            return [$ruleDate, $fromDocument ? 'documento' : 'manual'];
+        }
+
         $latestEntryDocument = $latestEntry?->document;
 
         if ($latestEntryDocument && $latestEntryDocument->type === 'itv' && $latestEntryDocument->expiry_date) {

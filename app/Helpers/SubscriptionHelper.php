@@ -17,13 +17,13 @@ class SubscriptionHelper
             return [
                 'id' => 'free',
                 'name' => 'Gratuito',
-                'vehicle_limit' => $limits['free'] ?? 3,
+                'vehicle_limit' => User::vehicleLimitsEnabled() ? ($limits['free'] ?? 3) : null,
                 'features' => ['marketplace.view', 'vehicles.create'],
             ];
         }
 
         $limits = config('subscription.features')['vehicles.create']['limits'] ?? [];
-        $vehicleLimit = $limits[$planKey] ?? null;
+        $vehicleLimit = User::vehicleLimitsEnabled() ? ($limits[$planKey] ?? null) : null;
 
         return array_merge($planConfig, [
             'id' => $planKey,
