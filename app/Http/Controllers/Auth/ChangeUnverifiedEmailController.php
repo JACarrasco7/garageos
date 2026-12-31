@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangeUnverifiedEmailRequest;
+use App\Support\MailDelivery;
 use Illuminate\Http\RedirectResponse;
 
 class ChangeUnverifiedEmailController extends Controller
@@ -22,7 +23,11 @@ class ChangeUnverifiedEmailController extends Controller
                 'email_verified_at' => null,
             ])->save();
 
-            $user->sendEmailVerificationNotification();
+            $sent = MailDelivery::attempt(fn () => $user->sendEmailVerificationNotification());
+
+            if (! $sent) {
+                return back()->with('status', MailDelivery::FAILURE_MESSAGE);
+            }
         }
 
         return back()->with('status', 'verification-email-changed');

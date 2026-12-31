@@ -6,16 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use App\Support\Analytics;
+use App\Support\MailDelivery;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Throwable;
 
 class RegisteredUserController extends Controller
 {
@@ -52,22 +51,15 @@ class RegisteredUserController extends Controller
             return $user;
         });
 
-        try {
-            event(new Registered($user));
-        } catch (Throwable $e) {
-            // La cuenta ya existe: se puede pedir otro correo de verificación desde la app.
-            Log::error('No se pudo enviar el correo de verificación al registrarse', [
-                'user_id' => $user->id,
-                'email' => $user->email,
-                'exception' => $e->getMessage(),
-            ]);
-        }
+        $mailSent = MailDelivery::attempt(fn () => event(new Registered($user)));
 
         Auth::login($user);
 
         Analytics::record(Analytics::REGISTER);
 
         // Lo primero que falta es el coche; si venía de un enlace (un traspaso), se respeta.
-        return redirect()->intended(route('vehicles.create', absolute: false));
+        $redirect = redirect()->intended(route('vehicles.create', absolute: false));
+
+        return $mailSent ? $redirect : $redirect->with('error', MailDelivery::FAILURE_MESSAGE);
     }
 }

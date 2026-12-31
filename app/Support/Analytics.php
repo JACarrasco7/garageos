@@ -7,6 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Medición propia sin cookies, sin IP y sin datos personales: solo un contador por día y evento.
@@ -51,23 +52,27 @@ final class Analytics
 
     public static function record(string $event, string $channel = '', ?Request $request = null): void
     {
-        $request ??= request();
-
-        if (self::shouldIgnore($request)) {
-            return;
-        }
-
-        $now = now();
-        $key = ['day' => $now->toDateString(), 'event' => $event, 'channel' => $channel];
-
-        if (DB::table('daily_events')->where($key)->increment('total') > 0) {
-            return;
-        }
-
         try {
-            DB::table('daily_events')->insert([...$key, 'total' => 1, 'created_at' => $now, 'updated_at' => $now]);
-        } catch (QueryException) {
-            DB::table('daily_events')->where($key)->increment('total');
+            $request ??= request();
+
+            if (self::shouldIgnore($request)) {
+                return;
+            }
+
+            $now = now();
+            $key = ['day' => $now->toDateString(), 'event' => $event, 'channel' => $channel];
+
+            if (DB::table('daily_events')->where($key)->increment('total') > 0) {
+                return;
+            }
+
+            try {
+                DB::table('daily_events')->insert([...$key, 'total' => 1, 'created_at' => $now, 'updated_at' => $now]);
+            } catch (QueryException) {
+                DB::table('daily_events')->where($key)->increment('total');
+            }
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 

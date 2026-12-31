@@ -32,6 +32,10 @@ const emailChanged = computed(
     () => props.status === 'verification-email-changed',
 );
 
+const mailFailed = computed(
+    () => Boolean(props.status) && !verificationLinkSent.value && !emailChanged.value,
+);
+
 const toggleChangeEmail = () => {
     changeEmailOpen.value = !changeEmailOpen.value;
     if (changeEmailOpen.value) {
@@ -100,6 +104,13 @@ const deleteAccount = () => {
                 v-if="emailChanged"
             >
                 Hemos cambiado tu correo y enviado un enlace de verificación a la nueva dirección.
+            </div>
+
+            <div
+                class="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm font-medium text-red-700 dark:text-red-300"
+                v-if="mailFailed"
+            >
+                {{ status }}
             </div>
 
             <div v-if="changeEmailOpen" class="space-y-3 rounded-lg border border-border p-4">

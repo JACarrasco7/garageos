@@ -6,7 +6,7 @@ use App\Modules\Billing\Http\Controllers\StripeConnectController;
 use App\Modules\Billing\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth', 'verified'])->group(function () {
+Route::middleware(['peer.payments', 'web', 'auth', 'verified'])->group(function () {
     // Stripe Connect
     Route::prefix('stripe/connect')->name('stripe.connect.')->group(function () {
         Route::get('/', [StripeConnectController::class, 'index'])->name('index');
@@ -30,7 +30,7 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     });
 });
 
-// Stripe Webhooks (no auth)
-Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])
-    ->name('stripe.webhook')
-    ->withoutMiddleware(['web', 'auth']);
+// Webhook de los cobros entre usuarios. La ruta /stripe/webhook es la de Cashier para las suscripciones.
+Route::post('/billing/webhook', [StripeWebhookController::class, 'handle'])
+    ->middleware('peer.payments')
+    ->name('billing.webhook');

@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
 
         Vite::prefetch(concurrency: 3);
 
-        TrustProxies::at((string) config('app.trusted_proxies', '*'));
+        TrustProxies::at((string) config('app.trusted_proxies', '127.0.0.1,::1'));
 
         $this->configureRateLimits();
 
@@ -78,6 +78,12 @@ class AppServiceProvider extends ServiceProvider
         $byUserOrIp = fn (Request $request) => (string) ($request->user()?->id ?? $request->ip());
 
         RateLimiter::for('register', fn (Request $request) => Limit::perMinute((int) config('limits.register.per_minute'))->by($request->ip()));
+
+        RateLimiter::for('public-vehicle', fn (Request $request) => Limit::perMinute((int) config('limits.public_vehicle.per_minute'))->by($request->ip()));
+
+        RateLimiter::for('vehicle-api', fn (Request $request) => Limit::perMinute((int) config('limits.vehicle_api.per_minute'))->by($request->ip()));
+
+        RateLimiter::for('vehicle-catalog', fn (Request $request) => Limit::perMinute((int) config('limits.vehicle_catalog.per_minute'))->by($byUserOrIp($request)));
 
         foreach (['contact', 'quotes', 'reports', 'comments', 'messages'] as $name) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute((int) config("limits.{$name}.per_minute"))->by($byUserOrIp($request)));

@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\User;
+use App\Support\MailDelivery;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
@@ -37,6 +40,28 @@ test('reset password screen can be rendered', function () {
 
         return true;
     });
+});
+
+test('recuperar la contraseña no rompe si falla el correo', function () {
+    $user = User::factory()->create();
+
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP caído'));
+
+    $this->post('/forgot-password', ['email' => $user->email])
+        ->assertRedirect()
+        ->assertSessionHas('status', MailDelivery::FAILURE_MESSAGE);
+});
+
+test('pedir recuperar la contraseña con un correo sin cuenta no revela que no existe', function () {
+    Notification::fake();
+
+    $user = User::factory()->create();
+
+    $existente = $this->post('/forgot-password', ['email' => $user->email]);
+    $inexistente = $this->post('/forgot-password', ['email' => 'no-existe@example.com']);
+
+    $existente->assertSessionHasNoErrors()->assertSessionHas('status', __('passwords.sent'));
+    $inexistente->assertSessionHasNoErrors()->assertSessionHas('status', __('passwords.sent'));
 });
 
 test('reset password email is in Spanish', function () {
