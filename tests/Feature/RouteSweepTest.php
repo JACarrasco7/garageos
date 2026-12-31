@@ -22,6 +22,7 @@ use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use App\Modules\VehicleImport\Models\VehicleImportRequest;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -154,7 +155,9 @@ function routeValueFor(string $uri, string $name, ?string $field, array $values)
         return 'token-camara';
     }
 
-    return $values[$name] ?? '1';
+    $value = $values[$name] ?? '1';
+
+    return $value instanceof Model ? $value->getRouteKey() : $value;
 }
 
 test('todas las rutas GET responden sin 500 con usuario normal, admin, taller y sin cuenta', function () {
