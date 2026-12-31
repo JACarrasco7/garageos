@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
@@ -14,13 +15,18 @@ const user = (usePage().props.auth as any).user;
 const form = useForm({
     name: user.name,
     email: user.email,
+    current_password: '',
 });
+
+const emailChanged = computed(() => form.email !== user.email);
 </script>
 
 <template>
     <section>
         <form
-            @submit.prevent="form.patch(route('profile.update'))"
+            @submit.prevent="form.patch(route('profile.update'), {
+                onSuccess: () => { form.current_password = ''; },
+            })"
             class="space-y-6"
         >
             <div>
@@ -52,6 +58,21 @@ const form = useForm({
                 />
 
                 <p v-if="form.errors.email" class="text-sm text-destructive mt-2">{{ form.errors.email }}</p>
+            </div>
+
+            <div v-if="emailChanged">
+                <Label for="current_password">Contraseña actual</Label>
+
+                <Input
+                    id="current_password"
+                    type="password"
+                    class="mt-1 block w-full"
+                    v-model="form.current_password"
+                    autocomplete="current-password"
+                />
+
+                <p class="mt-1 text-xs text-muted-foreground">Te la pedimos para confirmar el cambio de correo.</p>
+                <p v-if="form.errors.current_password" class="text-sm text-destructive mt-2">{{ form.errors.current_password }}</p>
             </div>
 
             <div v-if="mustVerifyEmail && user.email_verified_at === null">

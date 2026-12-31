@@ -4,8 +4,10 @@ use App\Models\User;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\MailDelivery;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -185,6 +187,7 @@ test('cambiar el correo en el perfil obliga a verificar otra vez y manda el corr
     $this->actingAs($user)->patch('/profile', [
         'name' => $user->name,
         'email' => 'nuevo@example.com',
+        'current_password' => 'password',
     ])->assertSessionHasNoErrors();
 
     $user->refresh();
@@ -201,6 +204,30 @@ test('la pantalla de verificar ofrece cambiar el correo', function () {
     $screen = file_get_contents(resource_path('js/Pages/Auth/VerifyEmail.vue'));
 
     expect($screen)->toContain('Cambiar el correo');
+});
+
+test('reenviar la verificación no rompe si falla el correo', function () {
+    $user = User::factory()->unverified()->create();
+
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP caído'));
+
+    $this->actingAs($user)->post(route('verification.send'))
+        ->assertRedirect()
+        ->assertSessionHas('status', MailDelivery::FAILURE_MESSAGE);
+});
+
+test('cambiar el correo sin verificar no rompe si falla el correo', function () {
+    Event::listen(MessageSending::class, fn () => throw new RuntimeException('SMTP caído'));
+
+    $user = User::factory()->unverified()->create(['email' => 'mal-escrito@example.com']);
+
+    $this->actingAs($user)->post(route('verification.change-email'), [
+        'email' => 'bien.escrito@example.com',
+        'current_password' => 'password',
+    ])->assertRedirect()
+        ->assertSessionHas('status', MailDelivery::FAILURE_MESSAGE);
+
+    expect($user->fresh()->email)->toBe('bien.escrito@example.com');
 });
 
 test('un usuario sin verificar puede corregir su correo con su contraseña y recibe el enlace nuevo', function () {

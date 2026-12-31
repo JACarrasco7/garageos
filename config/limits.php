@@ -3,6 +3,8 @@
 return [
     // Freno al spam: peticiones por minuto.
     'register' => ['per_minute' => (int) env('LIMIT_REGISTER_PER_MINUTE', 5)],
+    'public_vehicle' => ['per_minute' => (int) env('LIMIT_PUBLIC_VEHICLE_PER_MINUTE', 30)],
+    'vehicle_api' => ['per_minute' => (int) env('LIMIT_VEHICLE_API_PER_MINUTE', 30)],
     'contact' => ['per_minute' => (int) env('LIMIT_CONTACT_PER_MINUTE', 10)],
     'quotes' => ['per_minute' => (int) env('LIMIT_QUOTES_PER_MINUTE', 10)],
     'reports' => ['per_minute' => (int) env('LIMIT_REPORTS_PER_MINUTE', 10)],

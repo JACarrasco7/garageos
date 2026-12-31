@@ -27,3 +27,26 @@ test('el contacto y las subidas tienen tope configurable', function () {
     actingAs($user)->post(route('vehicles.photos.store', $vehicle), [])->assertStatus(302);
     actingAs($user)->post(route('vehicles.photos.store', $vehicle), [])->assertStatus(429);
 });
+
+test('por defecto solo se confía en el proxy local', function () {
+    expect(config('app.trusted_proxies'))->toBe('127.0.0.1,::1');
+});
+
+test('cambiar X-Forwarded-For no reinicia el límite de intentos de entrada', function () {
+    $user = User::factory()->create();
+
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.10']);
+
+    for ($intento = 0; $intento < 5; $intento++) {
+        $this->withHeader('X-Forwarded-For', '198.51.100.'.$intento)
+            ->post('/login', ['email' => $user->email, 'password' => 'wrong-password'])
+            ->assertSessionHasErrors('email');
+    }
+
+    $this->withHeader('X-Forwarded-For', '198.51.100.99')
+        ->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+
+    expect(session('errors')->first('email'))->toContain('Demasiados intentos');
+    $this->assertGuest();
+});

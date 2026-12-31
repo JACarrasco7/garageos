@@ -16,6 +16,8 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $emailChanged = (string) $this->input('email') !== (string) $this->user()->email;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -26,6 +28,17 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'current_password' => $emailChanged ? ['required', 'current_password'] : ['nullable'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => 'Escribe tu contraseña para cambiar el correo.',
         ];
     }
 }

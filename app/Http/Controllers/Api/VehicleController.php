@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Modules\Maintenance\Models\ServicePack;
-use App\Modules\Vehicle\Models\Vehicle;
+use App\Modules\Vehicle\Support\ItvPanel;
+use App\Modules\Vehicle\Support\PublicVehicleResolver;
+use App\Modules\Vehicle\Support\SharePermissions;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Arr;
 
 /**
  * @group Vehicle Endpoints
@@ -16,38 +19,36 @@ class VehicleController extends ApiController
     /**
      * Obtener datos del vehículo por QR token.
      *
-     * Retorna información básica, especificaciones, documentos y mantenimientos.
+     * Respeta lo que el dueño ha decidido compartir en la ficha pública.
      *
      * @urlParam qr_token string required El token QR único del vehículo. Example: abc123def456
-     *
-     * @response {
-     *   "plate": "1234ABC",
-     *   "brand": "Toyota",
-     *   "model": "Corolla",
-     *   "year": 2020,
-     *   "current_km": 45000,
-     *   "specs": { "engine_cc": 1600, "power_hp": 120 },
-     *   "documents": [{ "type": "itv", "title": "ITV 2024" }],
-     *   "maintenance": [{ "type": "aceite", "title": "Cambio de aceite" }]
-     * }
      */
     public function show(string $qr_token): JsonResponse
     {
-        $vehicle = Vehicle::where('qr_token', $qr_token)
-            ->with(['specs', 'documents', 'maintenanceEntries'])
-            ->firstOrFail();
+        $resolved = PublicVehicleResolver::resolve($qr_token);
 
-        // El historial solo sale si el dueño lo ha compartido; los costes y los demás papeles, nunca.
-        $documents = $vehicle->share_history ? $vehicle->documents->where('type', 'itv')->values() : collect();
-        $maintenance = $vehicle->share_history ? $vehicle->maintenanceEntries : collect();
+        abort_unless($resolved !== null, 404);
 
-        return response()->json([
-            'plate' => $vehicle->plate,
+        ['vehicle' => $vehicle, 'access' => $access] = $resolved;
+
+        $vehicle->loadMissing(['documents', 'maintenanceEntries']);
+
+        $showKm = $access->can('km');
+        $showPrivate = $access->can('private');
+
+        $documents = $access->can('documents')
+            ? $vehicle->documents->where('type', 'itv')->values()
+            : collect();
+
+        $maintenance = $access->can('history') ? $vehicle->maintenanceEntries : collect();
+
+        $data = [
+            'plate' => $showPrivate ? $vehicle->plate : SharePermissions::maskPlate((string) $vehicle->plate),
             'brand' => $vehicle->brand,
             'model' => $vehicle->model,
             'year' => $vehicle->year,
-            'current_km' => $vehicle->current_km,
-            'specs' => $vehicle->specs,
+            'fuel_type' => $vehicle->fuel_type,
+            'specs' => $vehicle->specs ? Arr::only($vehicle->specs->toArray(), ['engine_cc', 'power_hp']) : null,
             'documents' => $documents->map(fn ($d) => [
                 'type' => $d->type,
                 'title' => $d->title,
@@ -58,31 +59,40 @@ class VehicleController extends ApiController
                 'type' => $m->type,
                 'title' => $m->title,
                 'service_date' => $m->service_date->format('Y-m-d'),
-                'km_at_service' => $m->km_at_service,
+                ...($showKm ? ['km_at_service' => $m->km_at_service] : []),
             ]),
-        ]);
+        ];
+
+        if ($showKm) {
+            $data['current_km'] = $vehicle->current_km;
+        }
+
+        if ($showPrivate) {
+            $data['vin'] = $vehicle->vin;
+        }
+
+        $itv = ItvPanel::shared($vehicle);
+
+        if ($itv !== null) {
+            $data['itv'] = $itv;
+        }
+
+        return response()->json($data);
     }
 
     /**
      * Obtener service pack recomendado.
      *
-     * Retorna el pack de servicios y enlaces de afiliado.
-     *
      * @urlParam qr_token string required El token QR único del vehículo.
      * @urlParam type string required Tipo de servicio (aceite, filtros, etc). Example: aceite
-     *
-     * @response {
-     *   "vehicle": "Toyota Corolla",
-     *   "pack": { "name": "Aceite básico", "items": [...] },
-     *   "affiliate_links": [{ "name": "Aceite 5W30", "affiliate_url": "https://..." }]
-     * }
-     * @response 404 {
-     *   "error": "Service pack not found"
-     * }
      */
     public function servicePack(string $qr_token, string $type): JsonResponse
     {
-        $vehicle = Vehicle::where('qr_token', $qr_token)->firstOrFail();
+        $resolved = PublicVehicleResolver::resolve($qr_token);
+
+        abort_unless($resolved !== null, 404);
+
+        $vehicle = $resolved['vehicle'];
 
         $pack = ServicePack::where('maintenance_type', $type)->first();
 

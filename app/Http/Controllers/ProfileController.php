@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateAlertPreferencesRequest;
 use App\Http\Requests\UpdateProfileVisibilityRequest;
+use App\Mail\EmailChangedMail;
+use App\Support\MailDelivery;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,18 +37,26 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $oldEmail = $user->email;
 
-        $emailChanged = $request->user()->isDirty('email');
+        $user->fill($request->safe()->only(['name', 'email']));
+
+        $emailChanged = $user->isDirty('email');
 
         if ($emailChanged) {
-            $request->user()->email_verified_at = null;
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
 
         if ($emailChanged) {
-            $request->user()->sendEmailVerificationNotification();
+            $verificationSent = MailDelivery::attempt(fn () => $user->sendEmailVerificationNotification());
+            $noticeSent = MailDelivery::attempt(fn () => Mail::to($oldEmail)->send(new EmailChangedMail($user->email)));
+
+            if (! $verificationSent || ! $noticeSent) {
+                return Redirect::route('profile.edit')->with('error', MailDelivery::FAILURE_MESSAGE);
+            }
         }
 
         return Redirect::route('profile.edit');

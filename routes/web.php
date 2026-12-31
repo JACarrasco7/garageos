@@ -28,7 +28,7 @@ Route::get('/', function () {
         ],
         ...HomeContent::toProps(),
     ]);
-});
+})->name('home');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');

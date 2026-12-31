@@ -13,6 +13,7 @@ use App\Modules\Vehicle\Models\VehicleShareLink;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
+use App\Modules\Vehicle\Support\PublicVehicleResolver;
 use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\SharePayload;
 use App\Modules\Vehicle\Support\SharePermissions;
@@ -201,20 +202,10 @@ class PublicVehicleController extends Controller
      */
     private function resolve(string $token): array
     {
-        $vehicle = Vehicle::with('specs')->where('qr_token', $token)->first();
+        $resolved = PublicVehicleResolver::resolve($token);
 
-        if ($vehicle) {
-            return ['vehicle' => $vehicle, 'access' => ShareAccess::forLegacyQr($vehicle), 'link' => null];
-        }
+        abort_unless($resolved !== null, 404);
 
-        $link = VehicleShareLink::query()
-            ->where('token', $token)
-            ->whereNull('revoked_at')
-            ->with('vehicle.specs')
-            ->first();
-
-        abort_unless($link && $link->vehicle, 404);
-
-        return ['vehicle' => $link->vehicle, 'access' => $link->access(), 'link' => $link];
+        return $resolved;
     }
 }

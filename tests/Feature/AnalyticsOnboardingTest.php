@@ -6,6 +6,7 @@ use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\Analytics;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Spatie\Permission\Models\Role;
 
@@ -29,6 +30,12 @@ test('la visita a la portada se cuenta sin cookies, ignorando robots conocidos y
     expect(eventTotal(Analytics::HOME_VISIT))->toBe(2);
 
     $this->assertDatabaseHas('daily_events', ['event' => Analytics::HOME_VISIT, 'day' => now()->toDateString(), 'total' => 2]);
+});
+
+test('la portada abre aunque falle la medición', function () {
+    DB::shouldReceive('table')->andThrow(new RuntimeException('medición caída'));
+
+    $this->withHeader('User-Agent', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36')->get('/')->assertOk();
 });
 
 test('registro, correo verificado, primer coche, primer trabajo, enlace y tema se miden una sola vez', function () {

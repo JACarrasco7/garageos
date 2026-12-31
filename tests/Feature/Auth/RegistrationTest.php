@@ -1,9 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Support\MailDelivery;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Exceptions\RoleDoesNotExist;
 use Spatie\Permission\Models\Role;
 
@@ -46,8 +46,6 @@ test('registro funciona con una base recién migrada sin sembrar roles', functio
 });
 
 test('si falla el correo de verificación la cuenta queda creada y autenticada', function () {
-    Log::shouldReceive('error')->once();
-
     Event::listen(Registered::class, function () {
         throw new RuntimeException('SMTP caído');
     });
@@ -61,7 +59,8 @@ test('si falla el correo de verificación la cuenta queda creada y autenticada',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('vehicles.create', absolute: false));
+    $response->assertRedirect(route('vehicles.create', absolute: false))
+        ->assertSessionHas('error', MailDelivery::FAILURE_MESSAGE);
 
     $user = User::where('email', 'correo-caido@example.com')->first();
     expect($user)->not->toBeNull()

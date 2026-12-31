@@ -54,8 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
-    // Detrás del proxy del alojamiento (TLS terminado en el proxy). Aceptar solo las IPs del proxy en producción.
-    'trusted_proxies' => env('TRUSTED_PROXIES', '*'),
+    // Nginx de Laravel Forge en la misma máquina. Solo se confía en el proxy local salvo que TRUSTED_PROXIES diga otra cosa.
+    'trusted_proxies' => env('TRUSTED_PROXIES', '127.0.0.1,::1'),
 
     /*
     |--------------------------------------------------------------------------

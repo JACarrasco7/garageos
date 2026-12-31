@@ -7,6 +7,7 @@ import { Head, useForm } from '@inertiajs/vue3';
 
 defineProps<{
     status?: string;
+    mailFailed?: boolean;
 }>();
 
 const form = useForm({
@@ -30,7 +31,9 @@ const submit = () => {
 
             <div
                 v-if="status"
-                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300"
+                :class="mailFailed
+                    ? 'rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm font-medium text-red-700 dark:text-red-300'
+                    : 'rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300'"
             >
                 {{ status }}
             </div>
