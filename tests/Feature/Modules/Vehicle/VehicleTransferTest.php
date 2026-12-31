@@ -152,12 +152,24 @@ test('no se acepta el propio coche, ni dos veces, ni caducado o cancelado', func
 });
 
 test('respeta el límite de coches del comprador y solo el dueño puede ofrecerlo', function () {
+    config()->set('subscription.vehicle_limit_enabled', true);
     config()->set('subscription.features', ['vehicles.create' => ['limits' => ['free' => 1]]]);
     Vehicle::factory()->for(Garage::factory()->for($this->buyer))->create();
     $transfer = ($this->offer)(false);
 
     actingAs($this->buyer)->post(route('transfers.accept', $transfer->token))->assertSessionHasErrors('transfer');
     actingAs($this->buyer)->post(route('vehicles.transfer.store', $this->vehicle), ['include_invoices' => false])->assertForbidden();
+});
+
+test('con el tope de coches apagado, el traspaso se acepta aunque el comprador tenga coches', function () {
+    config()->set('subscription.vehicle_limit_enabled', false);
+    config()->set('subscription.features', ['vehicles.create' => ['limits' => ['free' => 1]]]);
+    Vehicle::factory()->for(Garage::factory()->for($this->buyer))->create();
+    $transfer = ($this->offer)(false);
+
+    actingAs($this->buyer)->post(route('transfers.accept', $transfer->token))->assertRedirect(route('vehicles.show', $this->vehicle));
+
+    expect($this->vehicle->fresh()->garage->user_id)->toBe($this->buyer->id);
 });
 
 test('un traspaso para un correo sin cuenta pide registrarse y no filtra datos hasta aceptar', function () {
