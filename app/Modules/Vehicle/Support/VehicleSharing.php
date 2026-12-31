@@ -144,6 +144,11 @@ class VehicleSharing
 
         $data = ['vehicle' => $vehicleData];
 
+        $itv = ItvPanel::shared($vehicle);
+        if ($itv !== null) {
+            $data['itv'] = $itv;
+        }
+
         if ($access->can('history')) {
             $entries = $vehicle->maintenanceEntries()
                 ->with(['document', 'photos:id,maintenance_entry_id'])

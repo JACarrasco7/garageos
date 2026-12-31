@@ -119,7 +119,18 @@ const groups: Record<DocType, { title: string; fields: FieldDef[] }[]> = {
       fields: [
         { name: 'fecha', label: 'Fecha de la inspección', input: 'date' },
         { name: 'km', label: 'Kilómetros', input: 'number' },
-        { name: 'resultado', label: 'Resultado', maxlength: 120 },
+        { name: 'estacion', label: 'Estación', maxlength: 150 },
+        {
+          name: 'resultado',
+          label: 'Resultado',
+          input: 'select',
+          options: {
+            favorable: 'Favorable',
+            favorable_con_defectos_leves: 'Favorable con defectos leves',
+            desfavorable: 'Desfavorable',
+            negativa: 'Negativa',
+          },
+        },
         { name: 'proxima', label: 'Próxima inspección', input: 'date' },
       ],
     },
@@ -148,7 +159,8 @@ const analyzed = ref(false)
 const warnings = ref<string[]>([])
 const fields = ref<Record<string, string>>(emptyFields('ficha'))
 const lineas = ref<{ concepto: string; importe: string }[]>([])
-const defectos = ref('')
+const defectosLeves = ref('')
+const defectosGraves = ref('')
 const inspecciones = ref<{ fecha?: string | null; validez?: string | null; resultado?: string | null }[]>([])
 const reformas = ref('')
 const campos = ref<Record<string, FieldCheck>>({})
@@ -198,7 +210,8 @@ const resetResult = () => {
   error.value = ''
   fields.value = emptyFields(tipo.value)
   lineas.value = []
-  defectos.value = ''
+  defectosLeves.value = ''
+  defectosGraves.value = ''
   inspecciones.value = []
   reformas.value = ''
   campos.value = {}
@@ -294,7 +307,10 @@ const applyResult = (payload: { datos?: Record<string, unknown>; avisos?: string
   }
 
   if (tipo.value === 'itv' && Array.isArray(datos.defectos)) {
-    defectos.value = (datos.defectos as string[]).join('\n')
+    const defectos = (datos.defectos as string[]).join('\n')
+    const graves = ['desfavorable', 'negativa'].includes(String(datos.resultado ?? ''))
+    defectosLeves.value = graves ? '' : defectos
+    defectosGraves.value = graves ? defectos : ''
   }
 
   if (tipo.value === 'ficha') {
@@ -404,7 +420,11 @@ const buildDatos = (): Record<string, unknown> => {
   }
 
   if (tipo.value === 'itv') {
-    datos.defectos = defectos.value.split('\n').map((item) => item.trim()).filter(Boolean)
+    const leves = defectosLeves.value.split('\n').map((item) => item.trim()).filter(Boolean)
+    const graves = defectosGraves.value.split('\n').map((item) => item.trim()).filter(Boolean)
+    datos.defectos_leves = leves
+    datos.defectos_graves = graves
+    datos.defectos = [...leves, ...graves]
   }
 
   return datos
@@ -645,20 +665,37 @@ onBeforeUnmount(releasePreview)
               </Button>
             </div>
 
-            <div v-if="tipo === 'itv'" class="space-y-2">
-              <Label for="doc-defectos">Defectos (uno por línea)</Label>
-              <Textarea id="doc-defectos" v-model="defectos" rows="4" />
+            <div v-if="tipo === 'itv'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div class="space-y-2">
+                <Label for="doc-defectos-leves">Defectos leves (uno por línea)</Label>
+                <Textarea id="doc-defectos-leves" v-model="defectosLeves" rows="4" />
+              </div>
+              <div class="space-y-2">
+                <Label for="doc-defectos-graves">Defectos graves (uno por línea)</Label>
+                <Textarea id="doc-defectos-graves" v-model="defectosGraves" rows="4" />
+              </div>
             </div>
 
-            <div v-if="tipo === 'ficha' && inspecciones.length" class="space-y-2">
+            <div v-if="tipo === 'ficha' && inspecciones.length" class="space-y-3">
               <h3 class="text-sm font-semibold">Inspecciones del reverso</h3>
-              <ul class="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                <li v-for="(inspeccion, index) in inspecciones" :key="index">
-                  {{ inspeccion.fecha || 'Sin fecha' }}
-                  <template v-if="inspeccion.validez"> · válida hasta {{ inspeccion.validez }}</template>
-                  <template v-if="inspeccion.resultado"> · {{ inspeccion.resultado }}</template>
-                </li>
-              </ul>
+              <p class="text-xs text-muted-foreground">Revísalas: se apuntarán en el historial de ITV del coche.</p>
+              <div v-for="(inspeccion, index) in inspecciones" :key="index" class="grid grid-cols-1 gap-2 rounded-lg border border-border p-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+                <div class="space-y-1">
+                  <Label :for="`inspection-date-${index}`">Fecha</Label>
+                  <Input :id="`inspection-date-${index}`" v-model="inspeccion.fecha" type="date" />
+                </div>
+                <div class="space-y-1">
+                  <Label :for="`inspection-until-${index}`">Válida hasta</Label>
+                  <Input :id="`inspection-until-${index}`" v-model="inspeccion.validez" type="date" />
+                </div>
+                <div class="space-y-1">
+                  <Label :for="`inspection-result-${index}`">Resultado</Label>
+                  <Input :id="`inspection-result-${index}`" v-model="inspeccion.resultado" maxlength="120" />
+                </div>
+                <Button type="button" variant="ghost" size="sm" :aria-label="`Quitar inspección ${index + 1}`" @click="inspecciones.splice(index, 1)">
+                  <Trash2 class="h-4 w-4" />
+                </Button>
+              </div>
             </div>
 
             <div v-if="tipo === 'ficha'" class="space-y-2">

@@ -97,6 +97,22 @@ class KmTimeline
     /**
      * Si después de esa fecha ya hay una lectura con más kilómetros.
      */
+    public function errorFor(CarbonInterface $date, int $km): ?string
+    {
+        $bounds = $this->boundsAt($date);
+        $format = fn (int $value) => number_format($value, 0, ',', '.');
+
+        if ($bounds['min'] !== null && $km < $bounds['min']) {
+            return "Antes de esa fecha ya tenía {$format($bounds['min'])} km.";
+        }
+
+        if ($bounds['max'] !== null && $km > $bounds['max']) {
+            return "Después de esa fecha tenía {$format($bounds['max'])} km.";
+        }
+
+        return null;
+    }
+
     public function hasHigherReadingAfter(string $date, int $km): bool
     {
         return $this->consistent()->contains(fn (array $reading) => $reading['date'] > $date && $reading['km'] > $km);

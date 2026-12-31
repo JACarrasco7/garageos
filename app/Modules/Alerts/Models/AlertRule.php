@@ -30,6 +30,11 @@ class AlertRule extends Model
 
     public const STAGE_OVERDUE = 'vencida';
 
+    /** Avisos de la ITV: 60, 30 y 7 días antes y al caducar. */
+    public const ITV_ALERT_DAYS = [60, 30, 7];
+
+    public const ITV_STAGE_PREFIX = 'dias_';
+
     /** Los avisos que se crean y se configuran en cada coche. */
     public const VEHICLE_TYPES = ['itv', 'seguro', 'aceite'];
 
@@ -96,6 +101,30 @@ class AlertRule extends Model
         $stages = [$this->dateStage(), $this->kmStage()];
 
         return in_array(self::STAGE_OVERDUE, $stages, true) ? self::STAGE_OVERDUE : ($stages[0] ?? $stages[1]);
+    }
+
+    /**
+     * Tramo de aviso que toca hoy, con el detalle de los avisos de ITV.
+     */
+    public function alertStage(): ?string
+    {
+        if ($this->type === 'itv' && $this->trigger_date) {
+            $days = $this->daysLeft();
+
+            if ($days < 0) {
+                return self::STAGE_OVERDUE;
+            }
+
+            foreach (array_reverse(self::ITV_ALERT_DAYS) as $threshold) {
+                if ($days <= $threshold) {
+                    return self::ITV_STAGE_PREFIX.$threshold;
+                }
+            }
+
+            return null;
+        }
+
+        return $this->stage();
     }
 
     /**
@@ -173,8 +202,9 @@ class AlertRule extends Model
         }
 
         $days = $this->daysLeft();
+        $advance = $this->type === 'itv' ? max($this->advance_days, max(self::ITV_ALERT_DAYS)) : $this->advance_days;
 
-        return $days < 0 ? self::STAGE_OVERDUE : ($days <= $this->advance_days ? self::STAGE_UPCOMING : null);
+        return $days < 0 ? self::STAGE_OVERDUE : ($days <= $advance ? self::STAGE_UPCOMING : null);
     }
 
     private function kmStage(): ?string

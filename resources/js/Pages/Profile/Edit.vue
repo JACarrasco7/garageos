@@ -12,12 +12,14 @@ import { Switch } from '@/Components/ui/switch';
 import { useConfirm } from '@/Composables/useConfirm';
 import { usePwaInstall } from '@/Composables/usePwaInstall';
 import { formatDate } from '@/lib/format';
-import { User, Lock, Download, Eye, Smartphone, Share2, Sparkles } from 'lucide-vue-next';
+import { User, Lock, Download, Eye, Smartphone, Share2, Sparkles, Bell } from 'lucide-vue-next';
 
 const props = defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
     profileHidden?: boolean;
+    alertInApp?: boolean;
+    alertByEmail?: boolean;
 }>();
 
 const page = usePage();
@@ -30,7 +32,13 @@ const { confirm } = useConfirm();
 const revokingAiConsent = ref(false);
 const revokingDocumentConsent = ref(false);
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
+const alertForm = useForm({ in_app: props.alertInApp ?? true, email: props.alertByEmail ?? true });
 const { installed: appInstalled, canInstall, isIos, install: installApp } = usePwaInstall();
+
+const saveAlertPreferences = (changes: { in_app?: boolean; email?: boolean }) => {
+    Object.assign(alertForm, changes);
+    alertForm.patch(route('profile.alerts'), { preserveScroll: true });
+};
 
 const toggleProfile = (hidden: boolean) => {
     visibilityForm.hidden = hidden;
@@ -149,6 +157,47 @@ const revokeDocumentConsent = async () => {
                     <Button as-child variant="outline" class="mt-4">
                         <Link :href="route('profile.show', user.id)">Ver mi perfil</Link>
                     </Button>
+                </CardContent>
+            </PageCard>
+
+            <PageCard>
+                <template #title>
+                    <CardHeader class="pb-3">
+                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
+                            <Bell class="h-5 w-5" />
+                            Avisos
+                        </CardTitle>
+                    </CardHeader>
+                </template>
+
+                <CardContent>
+                    <p class="mb-4 text-sm text-muted-foreground">
+                        Elige por dónde quieres recibir los avisos de ITV, seguro y mantenimiento.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <Switch
+                                id="alert_in_app"
+                                :model-value="alertForm.in_app"
+                                :disabled="alertForm.processing"
+                                @update:model-value="saveAlertPreferences({ in_app: $event })"
+                            />
+                            <Label for="alert_in_app">En la app</Label>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <Switch
+                                id="alert_by_email"
+                                :model-value="alertForm.email"
+                                :disabled="alertForm.processing"
+                                @update:model-value="saveAlertPreferences({ email: $event })"
+                            />
+                            <Label for="alert_by_email">Por correo</Label>
+                        </div>
+                    </div>
+                    <p v-if="alertForm.errors.in_app || alertForm.errors.email" class="mt-2 text-sm text-destructive">
+                        {{ alertForm.errors.in_app || alertForm.errors.email }}
+                    </p>
+                    <p v-if="alertForm.recentlySuccessful" class="mt-2 text-sm text-muted-foreground">Guardado.</p>
                 </CardContent>
             </PageCard>
 

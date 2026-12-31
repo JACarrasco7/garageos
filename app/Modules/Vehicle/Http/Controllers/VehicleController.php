@@ -15,6 +15,7 @@ use App\Modules\Vehicle\Http\Requests\UpdateVehicleRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Services\NullVehicleDataLookup;
 use App\Modules\Vehicle\Services\VehicleDataLookup;
+use App\Modules\Vehicle\Support\ItvPanel;
 use App\Modules\Vehicle\Support\KmTimeline;
 use App\Modules\Vehicle\Support\ShareQr;
 use App\Modules\Vehicle\Support\VehicleDataOrigin;
@@ -114,6 +115,7 @@ class VehicleController extends Controller
                 'expires_at' => $transfer->expires_at->toDateString(),
             ] : null,
             'alertPanel' => VehicleAlertPanel::for($vehicle),
+            'itvPanel' => ItvPanel::for($vehicle),
             'kmTimeline' => $timeline->toArray(),
             'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
             'issues' => $this->issues($vehicle),
@@ -159,6 +161,7 @@ class VehicleController extends Controller
         $validated = $request->validate([
             'share_history' => ['required', 'boolean'],
             'share_invoices' => ['required', 'boolean'],
+            'share_itv' => ['sometimes', 'boolean'],
         ]);
 
         $wasShared = $vehicle->share_history;

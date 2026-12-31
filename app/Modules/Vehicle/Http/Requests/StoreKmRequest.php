@@ -29,16 +29,10 @@ class StoreKmRequest extends FormRequest
                 return;
             }
 
-            $bounds = KmTimeline::for($this->route('vehicle'))->boundsAt($this->date('recorded_at'));
-            $km = $this->integer('km');
-            $format = fn (int $value) => number_format($value, 0, ',', '.');
+            $error = KmTimeline::for($this->route('vehicle'))->errorFor($this->date('recorded_at'), $this->integer('km'));
 
-            if ($bounds['min'] !== null && $km < $bounds['min']) {
-                $validator->errors()->add('km', "Antes de esa fecha ya tenía {$format($bounds['min'])} km.");
-            }
-
-            if ($bounds['max'] !== null && $km > $bounds['max']) {
-                $validator->errors()->add('km', "Después de esa fecha tenía {$format($bounds['max'])} km.");
+            if ($error !== null) {
+                $validator->errors()->add('km', $error);
             }
         }];
     }
