@@ -46,7 +46,7 @@ defineProps<{
     <div class="container mx-auto py-6">
       <div class="flex items-center gap-4 mb-6">
         <div>
-          <h1 class="text-2xl font-bold">{{ provider.name }}</h1>
+          <p class="text-2xl font-bold">{{ provider.name }}</p>
           <p class="text-muted-foreground">{{ provider.workshop?.city }}, {{ provider.workshop?.country }}</p>
         </div>
       </div>

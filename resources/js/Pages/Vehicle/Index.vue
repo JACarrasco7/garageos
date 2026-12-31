@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import { Car, Plus } from 'lucide-vue-next'
 import PlateBadge from '@/Components/PlateBadge.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -38,12 +39,14 @@ defineProps<{
   <WebLayout>
     <template #header>Mis coches</template>
 
-    <div v-if="!vehicles.length" class="py-16 text-center">
-      <Car class="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
-      <h2 class="text-lg font-semibold">Todavía no tienes ningún coche</h2>
-      <p class="mb-5 mt-1 text-sm text-muted-foreground">Con seis datos basta para empezar.</p>
-      <Button as-child><Link :href="route('vehicles.create')">Añadir un coche</Link></Button>
-    </div>
+    <EmptyState
+      v-if="!vehicles.length"
+      :icon="Car"
+      title="Todavía no tienes ningún coche"
+      description="Con seis datos basta para empezar."
+      action-label="Añadir un coche"
+      :action-href="route('vehicles.create')"
+    />
 
     <template v-else>
       <div class="mb-4 flex justify-end">

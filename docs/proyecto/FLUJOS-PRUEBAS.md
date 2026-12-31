@@ -137,7 +137,7 @@ Servicio externo caído: FL-04-E05 y FL-03-E04. Sin clave configurada, la pantal
 
 | ID | Caso | Resultado esperado | Prueba |
 |---|---|---|---|
-| FL-07-E01 | Activar enlace público y abrir sin cuenta | Enseña solo lo permitido, sin matrícula, costes ni datos privados | `SharePermissionsTest.php`, `QrTest.php` |
+| FL-07-E01 | Activar enlace público y abrir sin cuenta | Enseña solo lo permitido, sin matrícula completa ni datos privados; costes, facturas y documentos solo si se marcan | `SharePermissionsTest.php`, `QrTest.php` |
 | FL-07-E02 | Crear enlaces con nombre y permisos | Hasta cinco enlaces, cada uno con sus permisos, y se pueden revocar | `SharePermissionsTest.php` |
 | FL-07-E03 | Invitar a una persona al coche | Acepta una vez, con permisos concretos; caduca a los 7 días | `SharedVehicleTest.php`, `SharePermissionsTest.php` |
 | FL-07-E04 | Invitación usada, caducada, revocada o del propio dueño | Mensaje claro y no enseña datos | `SharedVehicleTest.php` |

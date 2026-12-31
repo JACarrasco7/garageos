@@ -1,15 +1,19 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import { Download, Share2, Smartphone, X } from 'lucide-vue-next';
 import { Button } from '@/Components/ui/button';
 import { usePwaInstall } from '@/Composables/usePwaInstall';
 
 const { showInstallPrompt, canInstall, isIos, install, dismiss } = usePwaInstall();
+const page = usePage();
+const canShowInstallPrompt = computed(() => Boolean(page.props.auth?.user) && Boolean(page.props.hasVehicles));
 </script>
 
 <template>
     <aside
-        v-if="showInstallPrompt"
-        class="fixed bottom-20 left-4 right-4 z-40 mx-auto flex max-w-md items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-lg sm:bottom-4 sm:left-4 sm:right-auto sm:mx-0"
+        v-if="showInstallPrompt && canShowInstallPrompt"
+        class="relative mx-4 mb-4 flex shrink-0 items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-sm sm:mx-auto sm:max-w-md"
         role="status"
         aria-live="polite"
     >
@@ -24,13 +28,14 @@ const { showInstallPrompt, canInstall, isIos, install, dismiss } = usePwaInstall
             </p>
         </div>
         <div class="flex shrink-0 items-center gap-1">
-            <Button v-if="canInstall" type="button" size="sm" @click="install">
+            <Button v-if="canInstall" type="button" size="sm" class="min-h-11" @click="install">
                 <Download class="h-4 w-4" /> Instalar
             </Button>
             <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
+                class="h-11 w-11"
                 aria-label="Descartar aviso de instalación"
                 @click="dismiss"
             >

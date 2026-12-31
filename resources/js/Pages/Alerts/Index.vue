@@ -10,6 +10,7 @@ import { Bell, CheckCircle, AlertTriangle } from 'lucide-vue-next';
 import Badge from '@/Components/ui/badge/Badge.vue';
 import { cn } from '@/lib/utils';
 import UpcomingAlerts from '@/Components/UpcomingAlerts.vue';
+import EmptyState from '@/Components/EmptyState.vue';
 
 defineProps<{
     alerts?: {
@@ -53,10 +54,13 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
         </Button>
       </CardHeader>
       <CardContent>
-        <div v-if="!alerts?.data?.length" class="py-12 text-center">
-          <Bell class="mx-auto h-10 w-10 text-muted-foreground" />
-          <p class="mt-3 text-sm text-muted-foreground">Ninguno por ahora. Te escribimos cuando se acerque algo de lo de arriba.</p>
-        </div>
+        <EmptyState
+          v-if="!alerts?.data?.length"
+          compact
+          :icon="Bell"
+          title="Ninguno por ahora"
+          description="Te escribimos cuando se acerque algo de lo de arriba."
+        />
 
         <div v-else class="space-y-3">
           <div

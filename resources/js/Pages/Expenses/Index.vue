@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -223,7 +224,12 @@ const remove = async (expense: Expense) => {
       </PageCard>
 
       <PageCard :title="`Gastos de ${summary.year}`">
-        <p v-if="!expenses.data.length" class="text-sm text-muted-foreground">No hay gastos apuntados este año.</p>
+        <EmptyState
+          v-if="!expenses.data.length"
+          compact
+          title="No hay gastos apuntados este año"
+          description="Apunta combustible, seguro, impuestos u otros gastos para ver lo que cuesta de verdad."
+        />
         <ul v-else class="divide-y divide-border">
           <li v-for="expense in expenses.data" :key="expense.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
             <div class="min-w-0">

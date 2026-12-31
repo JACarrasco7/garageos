@@ -38,7 +38,7 @@ const accept = () => {
           </span>
           <div class="min-w-0">
             <p class="text-sm text-muted-foreground">Te invitan a compartir este coche</p>
-            <h1 class="text-2xl font-bold">{{ props.invite.vehicle.brand }} {{ props.invite.vehicle.model }}</h1>
+            <h2 class="text-2xl font-bold">{{ props.invite.vehicle.brand }} {{ props.invite.vehicle.model }}</h2>
             <p class="text-sm text-muted-foreground">{{ props.invite.vehicle.year }}</p>
           </div>
         </div>
@@ -63,7 +63,7 @@ const accept = () => {
       </div>
 
       <div v-else class="space-y-4 rounded-xl border border-border bg-card p-6">
-        <h1 class="text-xl font-semibold">No se puede usar este enlace</h1>
+        <h2 class="text-xl font-semibold">No se puede usar este enlace</h2>
         <p class="text-sm text-muted-foreground">{{ props.message }}</p>
         <Button as-child variant="outline" size="sm">
           <Link :href="route('vehicles.index')"><ArrowLeft class="h-4 w-4" /> Volver a Mis coches</Link>

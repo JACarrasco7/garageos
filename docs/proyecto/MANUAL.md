@@ -48,7 +48,7 @@ Sin tu permiso no se envía nada. El permiso de circulación no se lee con IA.
 3. En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).
 4. En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.
 
-La fecha de la ITV es una estimación hecha con la fecha de matriculación y las reglas de un turismo particular: confírmala siempre con tu ficha técnica.
+La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.
 
 ## 6. Kilómetros, gastos y averías
 
@@ -59,8 +59,8 @@ La fecha de la ITV es una estimación hecha con la fecha de matriculación y las
 ## 7. Compartir el coche con un enlace
 
 1. Abre el coche y entra en la pestaña «Compartir».
-2. Revisa lo que se enseña por defecto: fotos del coche, marca, modelo, año, matrícula, kilómetros, motor e ITV. Nunca se enseña el bastidor, lo que pagaste, los costes ni tus notas.
-3. Si quieres, marca «Mostrar el historial de mantenimiento, con las fotos de cada trabajo» y «Permitir abrir las facturas». Las facturas pueden llevar tu nombre, DNI y dirección: tápala al subirla si no quieres que se vea.
+2. En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula parcial (12•• •BC). La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.
+3. Si quieres, marca «Historial de trabajos», «Facturas», «Documentos» o «Precios y gastos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.
 4. Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.
 5. Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».
 

@@ -74,7 +74,7 @@ En local se puede probar la restauración sin tocar la base de la app:
 php scripts/probar-copia.php
 ```
 
-El script crea una base temporal, restaura la última copia `.dump` de `storage/app/private/backups-local`, enseña las tablas principales y borra la base temporal al terminar. **Solo funciona en local**: en producción se niega a ejecutarse. [por decidir] dónde y quién hace la prueba completa de restauración en producción antes de abrir a más gente.
+El script crea una base temporal, restaura la última copia `.dump` de `storage/app/private/backups-local`, enseña las tablas principales y borra la base temporal al terminar. Esas copias `.dump` son las que crea `php artisan app:migrate-local` antes de migrar en el PC de desarrollo; no son las copias programadas de producción, que van a los discos de `BACKUP_DISKS`. **Solo funciona en local**: en producción se niega a ejecutarse. No se puede comprobar desde el repositorio si la copia programada de producción se está restaurando ni dónde: [por decidir] dónde y quién hace la prueba completa de restauración en producción antes de abrir a más gente.
 
 ## Copias de seguridad
 

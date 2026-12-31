@@ -10,6 +10,7 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Providers\Models\Provider;
+use App\Modules\Vehicle\Models\VehicleMember;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -63,6 +64,12 @@ class User extends Authenticatable implements MustVerifyEmail
     public function garages(): HasMany
     {
         return $this->hasMany(Garage::class);
+    }
+
+    public function hasVehicles(): bool
+    {
+        return $this->garages()->whereHas('vehicles')->exists()
+            || VehicleMember::query()->where('user_id', $this->id)->accepted()->exists();
     }
 
     public function workshop(): HasOne

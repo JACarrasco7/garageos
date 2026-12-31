@@ -50,7 +50,7 @@ Según la ficha, la propuesta es: **a 60 días de abrirlo, 20 coches reales y 10
 
 ## Qué medir en el embudo del panel
 
-Hoy no se mide ninguno de estos pasos (la ficha dice que no hay medición puesta). Cuando se añada, medir:
+El panel de administrador ya enseña un embudo semanal con la medición propia sin cookies (`app/Support/Analytics.php`, tabla `daily_events`): visitas a la portada, registros, correos verificados, primer coche (por canal), primer trabajo, enlaces compartidos creados y abiertos y temas publicados. No mide la vuelta al mes: [por decidir] cómo hacerlo sin cookies ni datos personales de más.
 
 | Paso | Qué significa |
 |---|---|
@@ -61,7 +61,7 @@ Hoy no se mide ninguno de estos pasos (la ficha dice que no hay medición puesta
 | Comparte enlace | Cuentas que comparten un coche. |
 | Vuelve al mes | Personas que vuelven a entrar o apuntar algo al mes siguiente. |
 
-Marcar cada paso por semana y por canal. Sin permisos de cookies ni datos personales de más: [por decidir] cómo se mide y si se pide permiso.
+Los cinco primeros pasos se ven por semana y el alta de coche por canal; la vuelta al mes está pendiente.
 
 ## Mensajes listos para conocidos
 

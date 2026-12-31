@@ -48,8 +48,7 @@ defineProps<{
     </template>
 
     <div class="container mx-auto py-6">
-      <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold">{{ request.brand }} {{ request.model }}</h1>
+      <div class="mb-6 flex justify-end">
         <Badge :variant="request.status === 'open' ? 'default' : 'secondary'">
           {{ request.status === 'open' ? 'Abierta' : 'Cerrada' }}
         </Badge>
@@ -61,7 +60,7 @@ defineProps<{
             <CardTitle>Detalles de la Solicitud</CardTitle>
           </CardHeader>
           <CardContent>
-            <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
               <div><span class="font-medium">Año:</span> {{ request.year || 'N/A' }}</div>
               <div><span class="font-medium">Combustible:</span> {{ request.fuel_type || 'N/A' }}</div>
               <div><span class="font-medium">Kilometraje:</span> {{ request.mileage || 'N/A' }}</div>
@@ -82,7 +81,7 @@ defineProps<{
 
             <div v-else class="space-y-4">
               <div v-for="offer in request.offers" :key="offer.id" class="border rounded-lg p-4">
-                <div class="flex justify-between items-start mb-2">
+                <div class="mb-2 flex flex-wrap justify-between items-start gap-2">
                   <div>
                     <div class="font-medium">{{ offer.provider.name }}</div>
                     <div class="text-2xl font-bold text-foreground">{{ offer.price }}€</div>

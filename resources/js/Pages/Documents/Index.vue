@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { ExternalLink, FileText } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -86,13 +87,12 @@ const remove = async (document: Document) => {
       </div>
 
       <PageCard v-if="!groups.length">
-        <div class="py-10 text-center">
-          <FileText class="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-          <h3 class="font-medium text-foreground">No hay documentos</h3>
-          <p class="text-sm text-muted-foreground">
-            {{ vehicles.length ? 'Guarda aquí la ITV, el seguro y las facturas. Solo los ves tú.' : 'Primero da de alta un coche.' }}
-          </p>
-        </div>
+        <EmptyState
+          compact
+          :icon="FileText"
+          title="No hay documentos"
+          :description="vehicles.length ? 'Guarda aquí la ITV, el seguro y las facturas. Solo los ves tú.' : 'Primero da de alta un coche.'"
+        />
       </PageCard>
 
       <PageCard v-for="[type, group] in groups" :key="type" :title="documentLabels[type] ?? type">

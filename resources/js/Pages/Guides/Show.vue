@@ -36,10 +36,11 @@ const remove = async () => {
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Guías</template>
+    <template v-else #title>Guías</template>
 
     <article class="mx-auto max-w-2xl" :class="loggedIn ? '' : 'px-4 py-8'">
       <Link :href="route('guides.index')" class="text-sm text-primary underline">Todas las guías</Link>
-      <h1 class="mt-4 text-4xl font-bold leading-tight">{{ guide.title }}</h1>
+      <h2 class="mt-4 text-4xl font-bold leading-tight">{{ guide.title }}</h2>
       <p class="mt-3 text-lg text-muted-foreground">{{ guide.summary }}</p>
       <p class="mt-2 text-sm text-muted-foreground">
         {{ guide.published_at ? `Revisada el ${formatDate(guide.updated_at)}` : 'Borrador: solo lo ves tú' }}

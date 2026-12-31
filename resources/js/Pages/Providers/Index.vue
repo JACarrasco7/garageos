@@ -4,6 +4,7 @@ import WebLayout from '@/layouts/WebLayout.vue';
 import { Button } from '@/Components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
+import EmptyState from '@/Components/EmptyState.vue';
 import { Star, Store } from 'lucide-vue-next';
 
 const props = defineProps<{
@@ -53,21 +54,18 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
                 </Button>
             </div>
 
-            <div
+            <EmptyState
                 v-if="!props.providers.data.length"
-                class="rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center"
+                :icon="Store"
+                title="Todavía no hay proveedores"
+                description="Cuando un taller o negocio se dé de alta, saldrá aquí. Si lo que buscas es un taller para tu coche, entra en Talleres."
             >
-                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
-                    <Store class="h-7 w-7 text-muted-foreground" />
-                </div>
-                <h2 class="mb-1 font-medium text-foreground">Todavía no hay proveedores</h2>
-                <p class="mx-auto mb-4 max-w-md text-sm text-muted-foreground">
-                    Cuando un taller o negocio se dé de alta, saldrá aquí. Si lo que buscas es un taller para tu coche, entra en Talleres.
-                </p>
-                <Button as-child>
-                    <Link :href="route('workshops.public')">Ir a Talleres</Link>
-                </Button>
-            </div>
+                <template #action>
+                    <Button as-child>
+                        <Link :href="route('workshops.public')">Ir a Talleres</Link>
+                    </Button>
+                </template>
+            </EmptyState>
 
             <div v-else class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card v-for="provider in props.providers.data" :key="provider.id">

@@ -4,7 +4,7 @@ Actualizado: 30/12/2026. Las mismas 10 preguntas están en la página «Ayuda» 
 
 ### 1. ¿Quién ve mis facturas y documentos?
 
-Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Las facturas de mantenimiento solo se ven en tu enlace de comprador si activas «Permitir abrir las facturas». Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.
+Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Si compartes un coche con un enlace o con una invitación, las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.
 
 ### 2. ¿Sustituye al libro de la DGT o a un informe oficial?
 
@@ -32,7 +32,7 @@ Si aceptas el permiso y pulsas «Leer la factura» o «Leer con IA», la foto o 
 
 ### 8. ¿Por qué la fecha de la ITV es una estimación?
 
-La app calcula la fecha con la fecha de matriculación y las reglas de un turismo particular. Puede no coincidir con tu caso: confírmala siempre con tu ficha técnica o con la DGT.
+La app usa la fecha de tu aviso de ITV o la caducidad del documento de ITV si lo hay. Si no hay fecha, la estima con la fecha de matriculación y las reglas de un turismo particular. Puede no coincidir con tu caso: confírmala siempre con tu ficha técnica o con la DGT.
 
 ### 9. ¿Está verificado el historial?
 

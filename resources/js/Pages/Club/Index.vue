@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { Car, Heart } from 'lucide-vue-next'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -52,23 +53,22 @@ const publishLabel = computed(() =>
       </div>
 
       <PageCard v-if="!cars.data.length">
-        <div class="flex flex-col items-center gap-4 py-10 text-center">
-          <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent text-primary">
-            <Car class="h-8 w-8" aria-hidden="true" />
-          </span>
-          <div class="max-w-sm space-y-1">
-            <h2 class="text-lg font-semibold text-foreground">{{ props.search ? 'Nadie ha enseñado uno así' : 'Estrena el club' }}</h2>
-            <p class="text-sm text-muted-foreground">Aquí cada uno enseña su coche: fotos, qué le ha hecho y por qué.</p>
-          </div>
-          <div class="flex flex-wrap justify-center gap-2">
-            <Button v-if="props.search" as-child variant="outline" class="h-11">
-              <Link :href="route('club.index')">Ver todos los coches</Link>
-            </Button>
-            <Button as-child class="min-h-11 whitespace-normal py-2">
-              <Link :href="publishHref">{{ publishLabel }}</Link>
-            </Button>
-          </div>
-        </div>
+        <EmptyState
+          :icon="Car"
+          :title="props.search ? 'Nadie ha enseñado uno así' : 'Estrena el club'"
+          description="Aquí cada uno enseña su coche: fotos, qué le ha hecho y por qué."
+        >
+          <template #action>
+            <div class="flex flex-wrap justify-center gap-2">
+              <Button v-if="props.search" as-child variant="outline" class="h-11">
+                <Link :href="route('club.index')">Ver todos los coches</Link>
+              </Button>
+              <Button as-child class="min-h-11 whitespace-normal py-2">
+                <Link :href="publishHref">{{ publishLabel }}</Link>
+              </Button>
+            </div>
+          </template>
+        </EmptyState>
       </PageCard>
 
       <ul v-else class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

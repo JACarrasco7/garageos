@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import { formatDate } from '@/lib/format'
 
 defineProps<{
@@ -17,9 +18,12 @@ defineProps<{
 
     <div class="mx-auto max-w-2xl">
       <PageCard>
-        <p v-if="!conversations.length" class="py-10 text-center text-muted-foreground">
-          Aquí verás lo que hables con compradores y vendedores.
-        </p>
+        <EmptyState
+          v-if="!conversations.length"
+          compact
+          title="Sin mensajes todavía"
+          description="Aquí verás lo que hables con compradores y vendedores."
+        />
         <ul v-else class="divide-y divide-border pt-2">
           <li v-for="conversation in conversations" :key="conversation.id">
             <Link :href="route('messaging.show', conversation.id)" class="flex items-start justify-between gap-4 py-4">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
-import { CalendarClock, Share2 } from 'lucide-vue-next'
+import { CalendarClock, Pencil, Share2 } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate, formatKm, today } from '@/lib/format'
 import { fuelTypes } from '@/lib/vehicle'
@@ -37,6 +37,7 @@ const props = defineProps<{
     maintenance_entries: HistoryEntry[]
   }
   maintenanceTotal: number
+  coverUrl?: string | null
   oil: OilInterval | null
   itvDate: string | null
   itvPanel?: {
@@ -78,11 +79,31 @@ const ariaLabel = computed(() => {
 
 <template>
   <div class="space-y-4 font-overpass lg:hidden">
-    <section class="rounded-b-[22px] bg-car-night px-5 pb-6 pt-5 text-car-night-fg">
-      <h1 class="text-[30px] font-extrabold leading-tight">{{ vehicle.brand }} {{ vehicle.model }}</h1>
-      <p class="mt-1 text-sm font-medium text-car-night-muted">
-        {{ vehicle.plate }} · {{ vehicle.year }} · {{ fuelLabel }}
-      </p>
+    <section class="overflow-hidden rounded-b-[22px] bg-car-night px-5 pb-6 pt-5 text-car-night-fg">
+      <Link
+        v-if="coverUrl"
+        :href="route('vehicles.photos.index', vehicle.id)"
+        class="-mx-5 -mt-5 mb-4 block"
+        :aria-label="'Ver las fotos de ' + vehicle.brand + ' ' + vehicle.model"
+      >
+        <img :src="coverUrl" alt="" class="h-48 w-full object-cover" />
+      </Link>
+
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="break-words text-[30px] font-extrabold leading-tight">{{ vehicle.brand }} {{ vehicle.model }}</h2>
+          <p class="mt-1 text-sm font-medium text-car-night-muted">
+            {{ vehicle.plate }} · {{ vehicle.year }} · {{ fuelLabel }}
+          </p>
+        </div>
+        <Link
+          :href="route('vehicles.edit', vehicle.id)"
+          class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-car-night-muted/40 px-3 text-sm font-semibold text-car-night-fg"
+        >
+          <Pencil class="h-4 w-4" />
+          Editar
+        </Link>
+      </div>
 
       <div class="mt-4" role="img" :aria-label="ariaLabel">
         <div class="relative mx-auto w-full max-w-[300px]">

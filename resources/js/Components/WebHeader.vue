@@ -17,21 +17,19 @@ const unread = computed(() => page.props.unreadAlerts ?? 0);
 </script>
 
 <template>
-    <header class="flex items-center justify-between gap-4 border-b border-border bg-card px-4 py-3 md:px-8">
-        <Button variant="ghost" size="icon" class="h-9 w-9 shrink-0 rounded-full md:hidden" aria-label="Abrir el menú" @click="openMenu">
+    <header class="flex min-w-0 items-center gap-2 border-b border-border bg-card px-4 py-3 md:gap-4 md:px-8">
+        <Button variant="ghost" size="icon" class="h-11 w-11 shrink-0 rounded-full md:hidden" aria-label="Abrir el menú" @click="openMenu">
             <Menu class="h-5 w-5" />
         </Button>
 
-        <div class="flex items-center gap-6 flex-1 min-w-0">
-            <div class="flex min-w-0 flex-1 flex-col font-display text-lg font-semibold">
-                <slot name="header" />
-            </div>
-        </div>
+        <h1 class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-foreground">
+            <slot name="header">{{ page.props.title }}</slot>
+        </h1>
 
-        <div class="flex items-center gap-3">
+        <div class="flex shrink-0 items-center gap-1 md:gap-2">
             <slot name="header-actions" />
             <ThemeToggle />
-            <Button as-child variant="ghost" size="icon" class="rounded-full h-9 w-9">
+            <Button as-child variant="ghost" size="icon" class="relative h-11 w-11 rounded-full">
                 <Link :href="route('alerts.index')" :aria-label="unread ? `Avisos: ${unread} sin leer` : 'Avisos'">
                     <span class="relative">
                         <Bell class="h-4 w-4" />

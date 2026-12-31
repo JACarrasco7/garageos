@@ -49,7 +49,7 @@ defineProps<{
         <h2 class="text-xl font-semibold">Quién los ve</h2>
         <ul class="list-disc space-y-1 pl-5">
           <li>Tú. Los documentos no tienen dirección pública.</li>
-          <li>Quien tenga el enlace de un coche ve la ficha y, solo si lo activas, el historial y las facturas.</li>
+          <li>Quien tenga el enlace de un coche ve la ficha y, solo si lo activas, el historial, las facturas y los documentos.</li>
           <li v-if="assistant">
             Si escribes al asistente, tu mensaje se envía primero a OpenRouter (su modelo gratuito puede conservar o usar lo enviado) y, si
             no responde, a DeepSeek, un servicio de IA en China, que genera la respuesta. No le mandes datos personales.

@@ -113,7 +113,7 @@ Se hace una vez antes de abrir a más gente, con reloj en marcha. Sirve para sab
 | 0 a 3 | Se elige un incidente simulado (por ejemplo, «la web no carga» o «se ha visto una factura de otro»). Se avisa a todos los participantes de que es un simulacro. | Hora de inicio y tipo elegido. |
 | 3 a 6 | Contener: poner en mantenimiento o cortar la vía de entrada. Sin tocar datos reales de usuarios. | Quién lo hizo y cuánto tardó. |
 | 6 a 10 | Comprobar el alcance: qué está caído, qué datos podrían estar afectados. | Qué se sabe y qué falta por saber. |
-| 10 a 14 | Probar una copia: en local, `php scripts/probar-copia.php`. En producción, revisar que la copia del día existe y que se sabe descargar. | Si la copia restaura y cuánto tarda. |
+| 10 a 14 | Probar una copia: en local, `php scripts/probar-copia.php` (prueba los `.dump` de desarrollo de `app:migrate-local`, no las copias programadas). En producción, revisar que la copia del día existe en `BACKUP_DISKS` y que se sabe descargar; desde el repositorio no se puede comprobar. | Si la copia restaura y cuánto tarda. |
 | 14 a 18 | Comprobar la web y los datos como en [DESPLIEGUE.md](DESPLIEGUE.md) (salud, portada, entrar, coche). | Resultado de cada comprobación. |
 | 18 a 22 | Escribir el mensaje con la plantilla del tipo de incidente, sin datos personales ni culpables. | Mensaje final y quién lo revisó. |
 | 22 a 26 | Decidir si hace falta aviso en 72 horas (solo fuga o pérdida de datos personales) y quién lo decide. | Decisión y motivo. |

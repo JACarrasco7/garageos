@@ -47,6 +47,12 @@ class HandleInertiaRequests extends Middleware
             'aiInvoiceConsentAt' => fn () => $request->user()?->ai_invoice_consent_at?->toIso8601String(),
             'aiDocumentConsentAt' => fn () => $request->user()?->ai_document_consent_at?->toIso8601String(),
             'unreadAlerts' => fn () => $request->user()?->notifications()->inApp()->whereNull('read_at')->count() ?? 0,
+            'menu' => [
+                'marketEnabled' => (bool) config('features.market_enabled'),
+                'importEnabled' => (bool) config('features.import_enabled'),
+                'providersEnabled' => (bool) config('features.providers_enabled'),
+            ],
+            'hasVehicles' => fn () => $request->user()?->hasVehicles() ?? false,
         ];
     }
 }

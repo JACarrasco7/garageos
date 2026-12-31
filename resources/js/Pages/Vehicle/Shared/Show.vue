@@ -142,7 +142,7 @@ const leave = async () => {
     <div class="max-w-4xl space-y-6">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0 space-y-2">
-          <h1 class="text-3xl font-bold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h1>
+          <h2 class="text-3xl font-bold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h2>
           <p class="flex flex-wrap items-center gap-3 text-base">
             <PlateBadge :plate="props.vehicle.plate" />
             <span>{{ props.vehicle.year }}</span>

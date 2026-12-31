@@ -32,7 +32,7 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">Bienvenido</h2>
+                <h1 class="text-2xl font-bold text-foreground">Bienvenido</h1>
                 <p class="text-sm text-muted-foreground mt-1">Entra en tu cuenta</p>
             </div>
 
