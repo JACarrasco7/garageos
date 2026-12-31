@@ -51,7 +51,8 @@ defineProps<{
           <li>Tú. Los documentos no tienen dirección pública.</li>
           <li>Quien tenga el enlace de un coche ve la ficha y, solo si lo activas, el historial y las facturas.</li>
           <li v-if="assistant">
-            Si escribes al asistente, tu mensaje se envía a Mistral AI, que genera la respuesta. No le mandes datos personales.
+            Si escribes al asistente, tu mensaje se envía primero a OpenRouter (su modelo gratuito puede conservar o usar lo enviado) y, si
+            no responde, a DeepSeek, un servicio de IA en China, que genera la respuesta. No le mandes datos personales.
           </li>
           <li v-if="invoiceReader">
             Si aceptas el permiso y pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los
@@ -93,7 +94,7 @@ defineProps<{
             </thead>
             <tbody>
               <tr v-if="assistant" class="border-b border-border">
-                <td class="py-2 pr-3">Mistral AI</td>
+                <td class="py-2 pr-3">OpenRouter y DeepSeek</td>
                 <td class="py-2 pr-3">El texto que escribes al asistente y sus respuestas recientes.</td>
                 <td class="py-2 pr-3">Generar la respuesta del asistente.</td>
                 <td class="py-2">Cuando usas el asistente.</td>

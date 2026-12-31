@@ -4,10 +4,12 @@ namespace App\Modules\Trips\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Services\CommentService;
-use App\Modules\Community\Services\UserFollowNotifier;
+use App\Modules\Trips\Actions\AttendMeetupAction;
+use App\Modules\Trips\Actions\CancelMeetupAction;
+use App\Modules\Trips\Actions\PublishMeetupAction;
+use App\Modules\Trips\Actions\UpdateMeetupAction;
 use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
 use App\Modules\Trips\Http\Requests\AttendMeetupRequest;
 use App\Modules\Trips\Models\Meetup;
@@ -17,7 +19,6 @@ use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -29,7 +30,10 @@ class MeetupController extends Controller
 
     public function __construct(
         private readonly CommentService $comments,
-        private readonly UserFollowNotifier $followNotifier,
+        private readonly PublishMeetupAction $publishMeetup,
+        private readonly UpdateMeetupAction $updateMeetup,
+        private readonly CancelMeetupAction $cancelMeetup,
+        private readonly AttendMeetupAction $attendMeetup,
     ) {}
 
     public function index(Request $request): Response
@@ -203,9 +207,7 @@ class MeetupController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $meetup = Meetup::create([...$this->validated($request), 'user_id' => $request->user()->id]);
-        $meetup->attendees()->attach($request->user()->id);
-        $this->followNotifier->notifyMeetup($meetup);
+        $meetup = $this->publishMeetup->execute($request->user(), $this->validated($request));
 
         return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada publicada.');
     }
@@ -214,13 +216,7 @@ class MeetupController extends Controller
     {
         Gate::authorize('update-content', $meetup);
 
-        $meetup->fill($this->validated($request));
-        $moved = $meetup->isDirty(['starts_at', 'place', 'city']);
-        $meetup->save();
-
-        if ($moved) {
-            $this->notifyAttendees($meetup, 'Cambia el sitio o la hora de una quedada');
-        }
+        $this->updateMeetup->execute($meetup, $this->validated($request));
 
         return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada guardada.');
     }
@@ -229,46 +225,14 @@ class MeetupController extends Controller
     {
         Gate::authorize('update-content', $meetup);
 
-        if (! $meetup->cancelled_at) {
-            $meetup->update(['cancelled_at' => now()]);
-            $this->notifyAttendees($meetup, 'Quedada cancelada');
-        }
+        $this->cancelMeetup->execute($meetup);
 
         return back()->with('success', 'Quedada cancelada. Hemos avisado a los apuntados.');
     }
 
     public function attend(AttendMeetupRequest $request, Meetup $meetup): RedirectResponse
     {
-        $data = $request->validated();
-
-        $result = DB::transaction(function () use ($request, $meetup, $data) {
-            $meetup = Meetup::visible()->lockForUpdate()->findOrFail($meetup->id);
-
-            if ($meetup->cancelled_at || $meetup->starts_at->isPast()) {
-                return 'closed';
-            }
-
-            $userId = $request->user()->id;
-            $alreadyGoing = $meetup->attendees()->where('users.id', $userId)->exists();
-
-            if ($alreadyGoing) {
-                if (array_key_exists('club_car_id', $data)) {
-                    $meetup->attendees()->updateExistingPivot($userId, ['club_car_id' => $data['club_car_id']]);
-                }
-
-                return 'updated';
-            }
-
-            $full = $meetup->max_attendees && $meetup->attendees()->count() >= $meetup->max_attendees;
-
-            if ($full) {
-                return 'full';
-            }
-
-            $meetup->attendees()->attach($userId, ['club_car_id' => $data['club_car_id'] ?? null]);
-
-            return 'joined';
-        });
+        $result = $this->attendMeetup->execute($request->user(), $meetup, $request->validated());
 
         return match ($result) {
             'joined' => back()->with('success', 'Te esperan. Si no puedes ir, bórrate para dejar el sitio.'),
@@ -313,17 +277,5 @@ class MeetupController extends Controller
             'full' => $meetup->isFull(),
             'photo' => $meetup->coverPhotoUrl(),
         ];
-    }
-
-    private function notifyAttendees(Meetup $meetup, string $title): void
-    {
-        $meetup->attendees()->where('users.id', '!=', $meetup->user_id)->get()->each(fn (User $user) => Notification::create([
-            'user_id' => $user->id,
-            'type' => 'quedada',
-            'title' => $title,
-            'body' => $meetup->title,
-            'channel' => 'in_app',
-            'data' => ['url' => route('trips.meetups.show', $meetup, false)],
-        ]));
     }
 }

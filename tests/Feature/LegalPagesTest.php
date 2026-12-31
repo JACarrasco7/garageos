@@ -19,8 +19,8 @@ test('privacidad y condiciones cargan sin sesión', function () {
 test('la privacidad oculta IA y Google cuando no hay claves configuradas', function () {
     config([
         'services.deepseek.api_key' => null,
+        'services.document_ai.openrouter.key' => null,
         'services.google_places.api_key' => null,
-        'services.mistral.api_key' => null,
         'services.vehicle_lookup.apivehiculo.api_key' => null,
     ]);
 
@@ -37,7 +37,7 @@ test('la privacidad muestra IA y Google cuando hay claves configuradas', functio
     config([
         'services.deepseek.api_key' => 'sk-test',
         'services.google_places.api_key' => 'google-test',
-        'services.mistral.api_key' => 'mistral-test',
+        'services.document_ai.openrouter.key' => 'or-test',
         'services.vehicle_lookup.apivehiculo.api_key' => 'apivehiculo-test',
     ]);
 

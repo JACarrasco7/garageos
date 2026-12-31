@@ -61,6 +61,6 @@ test('detrás del proxy HTTPS se reconoce la petición como segura y se envía H
 });
 
 test('no se lee env() fuera de config en los servicios revisados', function () {
-    expect(file_get_contents(app_path('Services/ScraperAPIService.php')))->not->toContain('env(')
+    expect(file_get_contents(app_path('Modules/Vehicle/Services/CarDataService.php')))->not->toContain('env(')
         ->and(file_get_contents(app_path('Modules/Billing/Providers/BillingServiceProvider.php')))->not->toContain('env(');
 });

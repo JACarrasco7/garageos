@@ -3,6 +3,7 @@
 use App\Modules\Alerts\Jobs\EvaluateAlertsJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -10,6 +11,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // En el servidor hace falta una tarea cada minuto: php artisan schedule:run
+// El latido permite a app:comprobar-produccion saber si el programador se está ejecutando.
+Schedule::call(fn () => Cache::put('schedule:heartbeat', now()->timestamp, 3600))
+    ->everyMinute()
+    ->name('latido-del-programador');
+
 Schedule::job(new EvaluateAlertsJob)->dailyAt('08:00')->name('avisos-de-vehiculos')->withoutOverlapping();
 Schedule::command('import:check-plates-expiry')->dailyAt('08:10');
 Schedule::command('meetups:remind')->dailyAt('09:00')->name('recordatorio-quedadas')->withoutOverlapping();

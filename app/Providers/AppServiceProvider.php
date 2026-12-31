@@ -5,13 +5,18 @@ namespace App\Providers;
 use App\Support\BackupAudit;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use RuntimeException;
 use Spatie\Permission\PermissionServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimits();
 
+        Event::listen(DiagnosingHealth::class, fn () => $this->checkHealth());
+
         if ($this->app->environment('production')) {
             if (str_starts_with((string) config('app.url'), 'https://')) {
                 URL::forceScheme('https');
@@ -45,6 +52,24 @@ class AppServiceProvider extends ServiceProvider
             foreach ($warnings as $warning) {
                 Log::warning($warning);
             }
+        }
+    }
+
+    /**
+     * Lo que comprueba /up: la base responde, la caché guarda datos y el disco deja escribir.
+     */
+    private function checkHealth(): void
+    {
+        DB::select('select 1');
+
+        Cache::put('health:latido', 'ok', 5);
+
+        if (Cache::get('health:latido') !== 'ok') {
+            throw new RuntimeException('La caché no guarda datos.');
+        }
+
+        if (! is_writable(storage_path('app'))) {
+            throw new RuntimeException('No se puede escribir en storage/app.');
         }
     }
 

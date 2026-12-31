@@ -6,10 +6,24 @@ use App\Modules\Marketplace\Models\MarketplaceListing;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class OfferReceivedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public int $tries = 3;
+
+    public int $timeout = 30;
+
+    public function failed(Throwable $exception): void
+    {
+        Log::error('No se ha podido enviar el aviso de oferta', [
+            'listing_id' => $this->listing->id,
+            'error' => $exception->getMessage(),
+        ]);
+    }
 
     public function __construct(
         public MarketplaceListing $listing,
@@ -18,7 +32,7 @@ class OfferReceivedNotification extends Notification implements ShouldQueue
 
     public function via($notifiable): array
     {
-        return ['database', 'fcm', 'mail'];
+        return ['database', 'mail'];
     }
 
     public function toFcm($notifiable): array

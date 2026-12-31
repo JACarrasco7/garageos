@@ -9,6 +9,7 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use App\Modules\Identity\Http\Controllers\DataExportController;
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
+use App\Services\AiChatService;
 use App\Support\Analytics;
 use App\Support\HomeContent;
 use Illuminate\Support\Facades\Route;
@@ -42,7 +43,7 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'invoiceReader' => filled(config('services.deepseek.api_key')),
     'documentReader' => app(DocumentReaderInterface::class)->available(),
     'googleReviews' => filled(config('services.google_places.api_key')),
-    'assistant' => filled(config('services.mistral.api_key')),
+    'assistant' => app(AiChatService::class)->available(),
     'vehicleLookup' => filled(config('services.vehicle_lookup.apivehiculo.api_key')),
     'sentry' => filled(config('sentry.dsn')),
 ]))->name('privacy');

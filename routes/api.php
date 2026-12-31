@@ -1,21 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\VehicleController;
-use App\Http\Controllers\VehicleDatabaseController;
 use App\Modules\Vehicle\Http\Controllers\PublicVehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleApiController;
 use Illuminate\Support\Facades\Route;
-
-// Vehicle database API endpoints (curated data)
-Route::get('/database/brands', [VehicleDatabaseController::class, 'getBrands']);
-Route::get('/database/{brand}/models', [VehicleDatabaseController::class, 'getModels']);
-Route::get('/database/{brand}/{model}/generations', [VehicleDatabaseController::class, 'getGenerations']);
-Route::get('/database/{brand}/{model}/{generation}/engines', [VehicleDatabaseController::class, 'getEngines']);
-Route::get('/database/{brand}/{model}/{generation}/trims', [VehicleDatabaseController::class, 'getTrims']);
-Route::get('/database/{brand}/{model}/{generation}/type-codes', [VehicleDatabaseController::class, 'getTypeCodes']);
-Route::get('/database/{brand}/{model}/data', [VehicleDatabaseController::class, 'getModelData']);
-Route::get('/database/{brand}/common-trims', [VehicleDatabaseController::class, 'getCommonTrims']);
-Route::post('/database/{brand}/{model}/validate-engine', [VehicleDatabaseController::class, 'validateEngine']);
 
 // Vehicle API endpoints (external data)
 Route::get('/vehicles/brands', [VehicleApiController::class, 'getBrands']);
