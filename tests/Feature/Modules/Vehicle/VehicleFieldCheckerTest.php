@@ -138,9 +138,9 @@ test('el alta ofrece foto, busqueda y relleno a mano en ese orden y revisa antes
     $form = file_get_contents(resource_path('js/Components/VehicleForm.vue'));
     $read = file_get_contents(resource_path('js/Pages/Documents/Read.vue'));
 
-    $posFoto = strpos($create, '1. Foto de la ficha técnica');
-    $posBuscar = strpos($create, '2. Buscar por matrícula o bastidor');
-    $posMano = strpos($create, '3. Rellenar a mano');
+    $posFoto = strpos($create, 'Foto de la ficha técnica');
+    $posBuscar = strpos($create, 'Buscar por matrícula o bastidor');
+    $posMano = strpos($create, 'Rellenar a mano');
 
     expect($posFoto)->not->toBeFalse()
         ->and($posBuscar)->not->toBeFalse()
