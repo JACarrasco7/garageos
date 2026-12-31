@@ -44,6 +44,8 @@ use Illuminate\Support\Str;
 use function Pest\Laravel\actingAs;
 
 beforeEach(function () {
+    config(['billing.peer_payments_enabled' => true]);
+
     Storage::fake('local');
     Storage::fake('public');
     Queue::fake();
@@ -599,6 +601,14 @@ test('sin sesión las rutas protegidas llevan a iniciar sesión', function () {
         expect($response->getStatusCode(), "{$method} {$name} ({$url})")->toBe(302)
             ->and((string) $response->headers->get('Location'))->toContain('/login');
     }
+});
+
+test('la descarga de factura da 404 con los cobros entre usuarios apagados', function () {
+    config(['billing.peer_payments_enabled' => false]);
+
+    $this->get(route('billing.invoices.download', 999999))->assertNotFound();
+
+    actingAs($this->owner)->get(route('billing.invoices.download', 999999))->assertNotFound();
 });
 
 test('lo público a propósito sigue accesible para otro usuario', function () {

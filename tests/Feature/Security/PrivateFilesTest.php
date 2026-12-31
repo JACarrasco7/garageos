@@ -39,6 +39,8 @@ function invoiceFor(User $user): PlatformFee
 }
 
 test('la factura se guarda en el disco privado y solo la descarga su dueño', function () {
+    config(['billing.peer_payments_enabled' => true]);
+
     $fee = invoiceFor($this->owner);
     $path = (new GenerateInvoiceAction)->execute($fee);
 
@@ -51,6 +53,18 @@ test('la factura se guarda en el disco privado y solo la descarga su dueño', fu
 
     auth()->logout();
     $this->get(route('billing.invoices.download', $fee))->assertRedirect(route('login'));
+});
+
+test('la descarga de factura da 404 con los cobros entre usuarios apagados', function () {
+    expect(config('billing.peer_payments_enabled'))->toBeFalse();
+
+    $fee = invoiceFor($this->owner);
+    (new GenerateInvoiceAction)->execute($fee);
+
+    actingAs($this->owner)->get(route('billing.invoices.download', $fee))->assertNotFound();
+
+    auth()->logout();
+    $this->get(route('billing.invoices.download', $fee))->assertNotFound();
 });
 
 test('una foto privada se guarda en el disco privado y solo la ve quien puede ver el coche', function () {
