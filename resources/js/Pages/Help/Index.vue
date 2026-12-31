@@ -66,8 +66,8 @@ const manual = [
     title: '7. Compartir el coche con un enlace',
     steps: [
       'Abre el coche y entra en la pestaña «Compartir».',
-      'En la pestaña «Compartir» marcas lo que se enseña. Por defecto el enlace muestra fotos del coche, marca, modelo, año, matrícula parcial (12•• •BC), kilómetros y motor; la ITV, las averías, el historial, las facturas, los documentos, los precios y gastos y la matrícula y bastidor completos solo salen si los marcas tú. Nunca se enseña lo que pagaste, los costes ni tus notas.',
-      'Si quieres, marca «Historial de trabajos», «Facturas» o «Documentos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.',
+      'En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula parcial (12•• •BC). La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.',
+      'Si quieres, marca «Historial de trabajos», «Facturas», «Documentos» o «Precios y gastos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.',
       'Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.',
       'Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».',
     ],
