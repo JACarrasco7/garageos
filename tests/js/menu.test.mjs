@@ -8,7 +8,7 @@ test('por defecto no se enseña mercado, importar ni proveedores', () => {
   assert.equal(menuConfig.providersEnabled, false)
 })
 
-test('filterNavItems quita las secciones aparcadas y deja el resto', () => {
+test('filterNavItems quita las secciones aparcadas y deja el resto, con Talleres y Guias', () => {
   const items = [
     { route: 'dashboard' },
     { route: 'marketplace.index' },
@@ -20,7 +20,7 @@ test('filterNavItems quita las secciones aparcadas y deja el resto', () => {
 
   assert.deepEqual(
     filterNavItems(items, menuConfig).map((item) => item.route),
-    ['dashboard'],
+    ['dashboard', 'workshops.public', 'guides.index'],
   )
 })
 

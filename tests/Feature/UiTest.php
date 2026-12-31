@@ -125,37 +125,48 @@ test('menu: Mercado, Importar y Proveedores estan apagados por defecto', functio
         ->and(config('features.providers_enabled'))->toBeFalse();
 });
 
-test('menu: la cabecera publica y los blades no enlazan a Guias ni Talleres y leen las opciones', function () {
+test('menu: la cabecera y el pie publicos enlazan a Talleres y Guias y esconden Mercado con la opcion apagada', function () {
     $public = File::get(resource_path('js/layouts/PublicLayout.vue'));
     $header = File::get(resource_path('views/initial/_header.blade.php'));
     $footer = File::get(resource_path('views/initial/_footer.blade.php'));
 
     expect($public)
         ->toContain('menu.marketEnabled')
-        ->not->toContain("route('guides.index')")
-        ->not->toContain("route('workshops.public')");
+        ->toContain("route('workshops.public')")
+        ->toContain("route('guides.index')");
 
     expect($header)
         ->toContain("config('features.market_enabled')")
-        ->not->toContain("route('guides.index')")
-        ->not->toContain("route('workshops.public')");
+        ->toContain("route('workshops.public')")
+        ->toContain("route('guides.index')");
 
     expect($footer)
-        ->not->toContain("route('guides.index')")
-        ->not->toContain("route('workshops.public')");
+        ->toContain("route('workshops.public')")
+        ->toContain("route('guides.index')");
+
+    $home = $this->get('/')->assertOk();
+    $home->assertSee(route('workshops.public'), false)
+        ->assertSee(route('guides.index'), false)
+        ->assertDontSee(route('marketplace.index'), false)
+        ->assertDontSee(route('imports.index'), false)
+        ->assertDontSee(route('providers.index'), false);
 });
 
-test('menu: el lateral usa las opciones, oculta Talleres y Guias y conserva el codigo aparcado', function () {
+test('menu: el lateral y el menu movil enlazan a Talleres y Guias y conservan el codigo aparcado', function () {
     $sidebar = File::get(resource_path('js/Components/WebSidebar.vue'));
 
     expect($sidebar)
         ->toContain('filterNavItems')
         ->toContain('page.props.menu')
+        ->toContain("route: 'workshops.public'")
+        ->toContain("route: 'guides.index'")
         ->toContain("route: 'marketplace.index'")
         ->toContain("route: 'imports.index'")
-        ->toContain("route: 'providers.index'")
-        ->not->toContain("route: 'workshops.public'")
-        ->not->toContain("route: 'guides.index'");
+        ->toContain("route: 'providers.index'");
+
+    expect(File::get(resource_path('js/layouts/WebLayout.vue')))
+        ->toContain('<WebSidebar :collapsed="!sidebarOpen"')
+        ->toContain('<WebSidebar :collapsed="false"');
 });
 
 test('menu: las rutas aparcadas siguen existiendo y protegidas', function () {

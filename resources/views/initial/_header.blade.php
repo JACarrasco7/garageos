@@ -4,7 +4,9 @@
         @if (config('features.market_enabled'))
             <a class="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline" href="{{ route('marketplace.index') }}">Mercado</a>
         @endif
+        <a class="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline" href="{{ route('workshops.public') }}">Talleres</a>
         <a class="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline" href="{{ route('community.index') }}">Foro</a>
+        <a class="inline-flex min-h-11 items-center px-3 underline-offset-4 hover:underline" href="{{ route('guides.index') }}">Guías</a>
         @auth
             <a class="inline-flex min-h-11 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground" href="{{ route('dashboard') }}">Mi garaje</a>
         @else

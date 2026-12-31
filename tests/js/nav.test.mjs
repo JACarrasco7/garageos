@@ -17,7 +17,7 @@ test('isActivePath no confunde secciones que empiezan igual ni la portada', () =
   assert.equal(isActivePath('/?utm=1', '/'), true)
 })
 
-test('filterNavItems quita las secciones aparcadas y las que aun no tienen contenido', () => {
+test('filterNavItems quita las secciones aparcadas y mantiene Talleres y Guias', () => {
   const items = [
     { route: 'dashboard' },
     { route: 'marketplace.index' },
@@ -29,7 +29,7 @@ test('filterNavItems quita las secciones aparcadas y las que aun no tienen conte
 
   assert.deepEqual(
     filterNavItems(items, menuConfig).map((item) => item.route),
-    ['dashboard'],
+    ['dashboard', 'workshops.public', 'guides.index'],
   )
 })
 

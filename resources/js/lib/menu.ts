@@ -11,10 +11,7 @@ export const menuConfig: MenuConfig = {
   providersEnabled: false,
 }
 
-const hiddenUntilContent = ['workshops.public', 'guides.index']
-
 const hiddenRoutes = (config: MenuConfig): string[] => [
-  ...hiddenUntilContent,
   ...(config.marketEnabled ? [] : ['marketplace.index', 'marketplace.my-listings', 'marketplace.create', 'marketplace.analyze']),
   ...(config.importEnabled ? [] : ['imports.index', 'imports.calculator.index', 'vehicle-import.requests.index', 'vehicle-import.offers.index']),
   ...(config.providersEnabled ? [] : ['providers.index', 'providers.create']),
