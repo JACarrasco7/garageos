@@ -32,7 +32,7 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">Nueva contraseña</h2>
+                <h1 class="text-2xl font-bold text-foreground">Nueva contraseña</h1>
                 <p class="text-sm text-muted-foreground mt-1">Elige una contraseña segura</p>
             </div>
 

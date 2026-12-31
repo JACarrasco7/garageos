@@ -2,6 +2,7 @@
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -20,9 +21,12 @@ const create = () => form.post(route('garages.store'), { preserveScroll: true, o
 
     <div class="mx-auto max-w-2xl space-y-6">
       <PageCard title="Tus garajes">
-        <p v-if="!garages.length" class="text-sm text-muted-foreground">
-          Se crea uno solo al dar de alta tu primer coche. Te sirven para separar, por ejemplo, los de casa y los del trabajo.
-        </p>
+        <EmptyState
+          v-if="!garages.length"
+          compact
+          title="Todavía no tienes garajes"
+          description="Se crea uno solo al dar de alta tu primer coche. Te sirven para separar, por ejemplo, los de casa y los del trabajo."
+        />
         <ul v-else class="divide-y divide-border">
           <li v-for="garage in garages" :key="garage.id">
             <Link :href="route('garages.show', garage.id)" class="flex items-center justify-between py-3">

@@ -23,11 +23,11 @@ const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Guías</template>
+    <template v-else #title>Guías</template>
 
     <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
-      <div v-if="!loggedIn || canManage" class="flex flex-wrap items-center justify-between gap-3" :class="loggedIn ? '' : 'mb-8'">
-        <h1 v-if="!loggedIn" class="text-4xl font-bold">Guías</h1>
-        <Button v-if="canManage" as-child size="sm" class="ml-auto"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
+      <div v-if="canManage" class="flex flex-wrap items-center justify-between gap-3">
+        <Button as-child size="sm" class="ml-auto"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
       </div>
       <div v-if="!guides.length" class="space-y-4">
         <p class="text-muted-foreground">Estamos preparando las primeras. Mientras tanto, puedes preguntar en el foro.</p>

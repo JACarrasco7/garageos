@@ -31,6 +31,6 @@ Actualizado: 30/12/2026. Aquí se apuntan las decisiones tomadas y las que queda
 | Copias | Disco externo para `BACKUP_DISKS`, quién hace la prueba de restauración en producción y presupuesto mensual. | [por decidir] |
 | Dependencias | Saltos mayores pendientes (`laravel/cashier` 16, `zod` 4, `i18next` 27) y cuándo se hacen. | [por decidir] |
 | Despliegue | Qué hacer con `.github/workflows/deploy.yml` y `supervisord.conf` antiguos. | [por decidir] |
-| Medición | Cuándo se añade el embudo de visitas, altas, coches, trabajos, enlaces y vuelta al mes. | [por decidir] |
+| Medición | Embudo semanal ya hecho sin cookies (visitas, altas, coches, trabajos, enlaces y canales). Falta decidir cómo medir la vuelta al mes. | [por decidir] vuelta al mes |
 | Foro | Revisar y publicar los temas de [TEMAS-FORO.md](TEMAS-FORO.md) solo con respuestas comprobadas. | [por decidir] |
 | Pruebas manuales | Pasar a mano la lista pendiente de [FICHA.md](FICHA.md), incluido el móvil. | [por decidir] |

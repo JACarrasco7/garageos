@@ -4,7 +4,6 @@ import WebLayout from '@/layouts/WebLayout.vue'
 import { Head } from '@inertiajs/vue3'
 import { Button } from '@/Components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/Components/ui/table'
 import { Badge } from '@/Components/ui/badge'
 
 interface ImportRequest {
@@ -34,8 +33,7 @@ defineProps<{
     </template>
 
     <div class="container mx-auto py-6">
-      <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold">Mis Solicitudes de Importación</h1>
+      <div class="mb-6 flex justify-end">
         <Button as-child>
           <Link :href="route('vehicle-import.requests.create')">Nueva Solicitud</Link>
         </Button>
@@ -46,42 +44,36 @@ defineProps<{
           <CardTitle>Solicitudes</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Vehículo</TableHead>
-                <TableHead>Presupuesto</TableHead>
-                <TableHead>Estado</TableHead>
-                <TableHead>Ofertas</TableHead>
-                <TableHead class="text-right">Acciones</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              <TableRow v-for="request in requests.data" :key="request.id">
-                <TableCell>
-                  <div class="font-medium">{{ request.brand }} {{ request.model }}</div>
-                  <div class="text-sm text-muted-foreground" v-if="request.year">{{ request.year }}</div>
-                </TableCell>
-                <TableCell>
+          <p v-if="!requests.data.length" class="text-sm text-muted-foreground">Todavía no has hecho ninguna solicitud.</p>
+          <ul v-else class="divide-y divide-border">
+            <li
+              v-for="request in requests.data"
+              :key="request.id"
+              class="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="min-w-0 space-y-1">
+                <div class="font-medium">
+                  {{ request.brand }} {{ request.model }}
+                  <span v-if="request.year" class="font-normal text-muted-foreground">({{ request.year }})</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   <span v-if="request.budget_min && request.budget_max">
                     {{ request.budget_min }}€ - {{ request.budget_max }}€
                   </span>
-                  <span v-else class="text-muted-foreground">Sin rango</span>
-                </TableCell>
-                <TableCell>
-                  <Badge :variant="request.status === 'open' ? 'default' : 'secondary'">
-                    {{ request.status === 'open' ? 'Abierta' : 'Cerrada' }}
-                  </Badge>
-                </TableCell>
-                <TableCell>{{ request.offers_count || 0 }}</TableCell>
-                <TableCell class="text-right">
-                  <Button variant="ghost" size="sm" as-child>
-                    <Link :href="route('vehicle-import.requests.show', request.id)">Ver</Link>
-                  </Button>
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
+                  <span v-else>Sin rango</span>
+                  <span>{{ request.offers_count || 0 }} {{ (request.offers_count || 0) === 1 ? 'oferta' : 'ofertas' }}</span>
+                </div>
+              </div>
+              <div class="flex shrink-0 items-center gap-2">
+                <Badge :variant="request.status === 'open' ? 'default' : 'secondary'">
+                  {{ request.status === 'open' ? 'Abierta' : 'Cerrada' }}
+                </Badge>
+                <Button variant="outline" size="sm" class="min-h-11" as-child>
+                  <Link :href="route('vehicle-import.requests.show', request.id)">Ver</Link>
+                </Button>
+              </div>
+            </li>
+          </ul>
         </CardContent>
       </Card>
     </div>

@@ -121,6 +121,7 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Foro</template>
+    <template v-else #title>Foro</template>
 
     <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <Link :href="route('community.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todos los temas</Link>
@@ -129,7 +130,7 @@ const clearSolution = () => router.delete(route('community.solution.destroy', pr
         <article class="space-y-4 pt-5">
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="break-words text-2xl font-semibold text-foreground">{{ topic.title }}</h1>
+              <p class="break-words text-2xl font-semibold text-foreground">{{ topic.title }}</p>
               <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
             </div>
             <p class="text-sm text-muted-foreground">

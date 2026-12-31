@@ -65,11 +65,11 @@ onMounted(() => {
             <WebMainContent>
                 <slot />
             </WebMainContent>
+            <InstallAppPrompt />
         </div>
 
         <!-- IA Chat Widget -->
         <AiChatWidget v-if="$page.props.assistant" />
-        <InstallAppPrompt />
         <FlashMessages />
     </div>
 </template>

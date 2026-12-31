@@ -2,7 +2,7 @@
 
 Actualizado: 30/12/2026.
 
-> **Pendiente de revisión por un profesional.** Las bases legales y los plazos son propuestas para que las revise una persona especializada. No es un documento legal definitivo. El responsable y su correo de contacto están en `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL`; ahora mismo [por decidir].
+> **Pendiente de revisión por un profesional.** Las bases legales y los plazos son propuestas para que las revise una persona especializada. No es un documento legal definitivo. El responsable y su correo de contacto se leen de `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL` (`config/app.php`); mientras falten, las páginas legales muestran «Pendiente». Desde el repositorio no se puede comprobar si están definidos en el `.env` de producción: [por decidir].
 
 ## Registro de tratamientos
 
@@ -14,7 +14,7 @@ Actualizado: 30/12/2026.
 | Averías | Apuntar averías abiertas y su historial | Ejecución del contrato | Mientras la cuenta esté activa | Propio (Forge) | Coche y `vehicle_issues` |
 | Avisos y plan de mantenimiento | Calcular y recordar vencimientos e ITV | Ejecución del contrato | Mientras la cuenta esté activa | Propio (Forge); correo por Brevo | Avisos, reglas y notificaciones |
 | Kilómetros y gastos | Historial de kilometraje y gastos del coche | Ejecución del contrato | Mientras la cuenta esté activa | Propio (Forge) | Ficha del coche y gastos |
-| Compartir un coche: invitaciones, permisos, enlaces y traspasos | Enseñar el historial a un comprador o compartirlo con alguien de casa | Ejecución del contrato y consentimiento del dueño al crear el enlace o la invitación | Invitaciones y traspasos caducados: se borran 7 días después de caducar; enlaces mientras el dueño los tenga | Propio (Forge) | `vehicle_members`, `vehicle_transfers` y enlaces de compartir |
+| Compartir un coche: invitaciones, permisos, enlaces y traspasos; facturas y documentos si el dueño los marca | Enseñar el historial a un comprador o compartirlo con alguien de casa | Ejecución del contrato y consentimiento del dueño al crear el enlace o la invitación | Invitaciones y traspasos caducados: se borran 7 días después de caducar; enlaces mientras el dueño los tenga | Propio (Forge) | `vehicle_members`, `vehicle_transfers` y enlaces de compartir |
 | Comunidad: perfil, club, foro, respuestas, comentarios, fotos, rutas, quedadas, mensajes, denuncias y seguimiento | Que los usuarios compartan contenido, hablen y se ayuden | Ejecución del contrato y consentimiento al publicar | Mientras la cuenta esté activa. Al borrarla, el contenido del foro se anonimiza (se queda sin nombre) y las fotos se borran; las denuncias se anonimizan | Propio (Forge) | Club, foro, rutas y quedadas; mapa técnico en `app/Support/PersonalDataMap.php` |
 | Talleres y presupuestos: ficha del taller, reseñas, presupuestos, reclamaciones y trabajos confirmados | Poner en contacto a clientes y talleres y enseñar opiniones | Ejecución del contrato; el taller responde de los datos que publica | Mientras la cuenta esté activa. Al borrar la cuenta del taller, su perfil pasa a anónimo; los presupuestos y reseñas se borran | Propio (Forge); Google Places si el usuario pulsa «Ver reseñas de Google» | Talleres, presupuestos y reseñas |
 | Anuncios y mercado: anuncios, fotos, favoritos y traspasos | Publicar y consultar anuncios de coches | Ejecución del contrato | Se borran con la cuenta o el anuncio | Propio (Forge) | Mercado y tablas de anuncios |

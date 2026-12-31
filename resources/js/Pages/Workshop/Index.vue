@@ -127,10 +127,10 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Talleres</template>
+    <template v-else #title>Talleres</template>
 
     <div class="mx-auto max-w-6xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <div class="space-y-1">
-        <h1 v-if="!loggedIn" class="text-3xl font-bold">Talleres</h1>
         <p class="text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>
       </div>
 

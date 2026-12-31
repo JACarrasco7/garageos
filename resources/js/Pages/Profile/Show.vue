@@ -81,7 +81,7 @@ const toggleFollow = () => {
       <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
           <p class="text-sm text-muted-foreground">Aficionado</p>
-          <h1 class="break-words text-3xl font-bold text-foreground">{{ profile.name }}</h1>
+          <p class="break-words text-3xl font-bold text-foreground">{{ profile.name }}</p>
           <p class="text-sm text-muted-foreground">
             {{ profile.followers_count }} {{ profile.followers_count === 1 ? 'seguidor' : 'seguidores' }}
           </p>

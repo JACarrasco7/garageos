@@ -92,7 +92,7 @@ defineProps<{
 
       <Card>
         <CardHeader>
-          <CardTitle class="text-2xl">{{ vehicle.brand }} {{ vehicle.model }}</CardTitle>
+          <h1 class="text-2xl font-semibold leading-none tracking-tight">{{ vehicle.brand }} {{ vehicle.model }}</h1>
         </CardHeader>
         <CardContent>
           <dl class="grid grid-cols-2 gap-4 text-sm">

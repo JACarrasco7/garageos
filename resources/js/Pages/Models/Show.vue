@@ -101,10 +101,11 @@ const copyWelcome = async () => {
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Tu modelo</template>
+    <template v-else #title>Tu modelo</template>
 
     <div class="mx-auto max-w-4xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <header class="space-y-2">
-        <h1 class="text-3xl font-bold">{{ brand }} {{ model }}</h1>
+        <h2 class="text-3xl font-bold">{{ brand }} {{ model }}</h2>
         <p class="text-muted-foreground">Temas del foro, coches del club, guías y talleres de {{ brand }} {{ model }}.</p>
         <div class="flex flex-wrap items-center gap-2">
           <ShareButtons :url="url" :title="`${brand} ${model}`" />

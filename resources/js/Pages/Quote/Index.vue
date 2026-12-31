@@ -2,6 +2,7 @@
 import { Head, Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate } from '@/lib/format'
@@ -39,7 +40,12 @@ defineProps<{
       </div>
 
       <PageCard title="Tus presupuestos">
-        <p v-if="!quotes.data.length" class="text-sm text-muted-foreground">Todavía no has pedido ningún presupuesto.</p>
+        <EmptyState
+          v-if="!quotes.data.length"
+          compact
+          title="Todavía no has pedido ningún presupuesto"
+          description="Cuando pidas uno a un taller, lo verás aquí."
+        />
         <ul v-else class="divide-y divide-border">
           <li v-for="quote in quotes.data" :key="quote.id" class="space-y-3 py-4 first:pt-0 last:pb-0">
             <div class="flex flex-wrap items-start justify-between gap-2">

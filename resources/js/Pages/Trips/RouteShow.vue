@@ -79,11 +79,11 @@ const uploadPhotos = () =>
   <Head :title="trip.title" />
 
   <component :is="layout">
-    <template #header>{{ trip.title }}</template>
+    <template v-if="loggedIn" #header>{{ trip.title }}</template>
+    <template v-else #title>{{ trip.title }}</template>
 
     <div class="mx-auto max-w-4xl space-y-6" :class="{ 'px-4 py-6': !loggedIn }">
-      <h1 v-if="!loggedIn" class="break-words text-3xl font-bold">{{ trip.title }}</h1>
-      <Link v-else :href="route('trips.routes.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las rutas</Link>
+      <Link :href="route('trips.routes.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las rutas</Link>
       <RouteMap :points="trip.points" />
 
       <PageCard>

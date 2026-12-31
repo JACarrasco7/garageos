@@ -34,7 +34,6 @@ const submit = () => {
     </template>
 
     <div class="container mx-auto py-6">
-      <h1 class="text-2xl font-bold mb-6">Nueva Solicitud de Importación</h1>
 
       <Card class="max-w-2xl">
         <CardHeader>

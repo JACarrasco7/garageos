@@ -25,7 +25,7 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">¿Olvidaste tu contraseña?</h2>
+                <h1 class="text-2xl font-bold text-foreground">¿Olvidaste tu contraseña?</h1>
                 <p class="text-sm text-muted-foreground mt-1">Te enviamos un enlace para restablecerla</p>
             </div>
 

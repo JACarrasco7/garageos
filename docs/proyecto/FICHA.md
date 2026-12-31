@@ -52,4 +52,4 @@ Falta probar a mano: recuperar contraseña con el correo real, contestar un pres
 | 9. Pruebas | A medias | Pruebas automáticas en verde en las tandas anteriores. Recorrido manual incompleto; sin usuarios reales ni prueba de carga. |
 | 10. Publicación | En marcha | Publicado en Forge con PostgreSQL. Falta salida gradual, vigilancia con avisos que lleguen a alguien y soporte ([por decidir]). Ver [DESPLIEGUE.md](DESPLIEGUE.md). |
 | 11. Marketing | Empezado | Documentos de marca y lanzamiento escritos. Nada enviado ni publicado. Ver [MARCA.md](MARCA.md) y [LANZAMIENTO.md](LANZAMIENTO.md). |
-| 12. Medir y mantener | Pendiente | No hay medición puesta ni embudo en el panel. Plan de tareas en [MANTENIMIENTO.md](MANTENIMIENTO.md). |
+| 12. Medir y mantener | Empezado | Medición propia sin cookies (`app/Support/Analytics.php`, tabla `daily_events`) con embudo semanal en el panel de administrador; falta decidir cómo medir la vuelta al mes. Plan de tareas en [MANTENIMIENTO.md](MANTENIMIENTO.md). |

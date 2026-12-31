@@ -51,7 +51,7 @@ const manual = [
       'Confirma o cambia cada intervalo. Cuando apuntas un trabajo, la app prepara el aviso del siguiente.',
       'En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).',
       'En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.',
-      'La fecha de la ITV es una estimación hecha con la fecha de matriculación y las reglas de un turismo particular: confírmala siempre con tu ficha técnica.',
+      'La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.',
     ],
   },
   {
@@ -66,8 +66,8 @@ const manual = [
     title: '7. Compartir el coche con un enlace',
     steps: [
       'Abre el coche y entra en la pestaña «Compartir».',
-      'En la pestaña «Compartir» marcas lo que se enseña. Por defecto el enlace muestra fotos del coche, marca, modelo, año, matrícula parcial (12•• •BC), kilómetros y motor; la ITV, las averías, el historial, las facturas y la matrícula y bastidor completos solo salen si los marcas tú. Nunca se enseña lo que pagaste, los costes ni tus notas.',
-      'Si quieres, marca «Mostrar el historial de mantenimiento, con las fotos de cada trabajo» y «Permitir abrir las facturas». Las facturas pueden llevar tu nombre, DNI y dirección: tápala al subirla si no quieres que se vea.',
+      'En la pestaña «Compartir» marcas lo que se enseña. Por defecto el enlace muestra fotos del coche, marca, modelo, año, matrícula parcial (12•• •BC), kilómetros y motor; la ITV, las averías, el historial, las facturas, los documentos, los precios y gastos y la matrícula y bastidor completos solo salen si los marcas tú. Nunca se enseña lo que pagaste, los costes ni tus notas.',
+      'Si quieres, marca «Historial de trabajos», «Facturas» o «Documentos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.',
       'Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.',
       'Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».',
     ],
@@ -122,7 +122,7 @@ const faqs = [
   {
     question: '1. ¿Quién ve mis facturas y documentos?',
     answer:
-      'Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Las facturas de mantenimiento solo se ven en tu enlace de comprador si activas «Permitir abrir las facturas». Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.',
+      'Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Si compartes un coche con un enlace o con una invitación, las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.',
   },
   {
     question: '2. ¿Sustituye al libro de la DGT o a un informe oficial?',
@@ -157,7 +157,7 @@ const faqs = [
   {
     question: '8. ¿Por qué la fecha de la ITV es una estimación?',
     answer:
-      'La app calcula la fecha con la fecha de matriculación y las reglas de un turismo particular. Puede no coincidir con tu caso: confírmala siempre con tu ficha técnica o con la DGT.',
+      'La app usa la fecha de tu aviso de ITV o la caducidad del documento de ITV si lo hay. Si no hay fecha, la estima con la fecha de matriculación y las reglas de un turismo particular. Puede no coincidir con tu caso: confírmala siempre con tu ficha técnica o con la DGT.',
   },
   {
     question: '9. ¿Está verificado el historial?',

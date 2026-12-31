@@ -173,13 +173,14 @@ const sendClaim = () =>
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Talleres</template>
+    <template v-else #title>Talleres</template>
 
     <div class="mx-auto space-y-8" :class="loggedIn ? 'max-w-4xl' : 'max-w-3xl px-4 py-8'">
       <Link :href="route('workshops.public')" class="block w-fit text-sm text-primary underline">Todos los talleres</Link>
       <p v-if="!workshop.is_verified" class="rounded-lg bg-muted p-3 text-sm">Pendiente de comprobar: aún no sale en el directorio.</p>
 
       <header class="space-y-2">
-        <h1 class="text-4xl font-bold">{{ workshop.name }}</h1>
+        <h2 class="text-4xl font-bold">{{ workshop.name }}</h2>
         <p>
           <a
             :href="`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`"

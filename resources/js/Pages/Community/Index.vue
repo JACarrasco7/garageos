@@ -105,9 +105,9 @@ const setBrand = (event: Event) => {
 
   <component :is="layout">
     <template v-if="loggedIn" #header>Foro</template>
+    <template v-else #title>Foro</template>
 
     <div class="mx-auto max-w-4xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
-      <h1 v-if="!loggedIn" class="text-2xl font-semibold text-foreground">Foro</h1>
 
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <form class="flex min-w-0 flex-1 flex-wrap items-end gap-2" @submit.prevent="filter({ search })">

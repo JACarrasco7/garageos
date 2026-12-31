@@ -24,7 +24,7 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h2 class="text-2xl font-bold text-foreground">Área segura</h2>
+                <h1 class="text-2xl font-bold text-foreground">Área segura</h1>
                 <p class="text-sm text-muted-foreground mt-1">Confirma tu contraseña para continuar</p>
             </div>
 

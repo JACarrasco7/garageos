@@ -5,6 +5,7 @@ import ServiceStamp from '@/Components/ServiceStamp.vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import JobPhotos from '@/Components/JobPhotos.vue'
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
 import { Button } from '@/Components/ui/button'
@@ -129,13 +130,13 @@ const shown = computed(() =>
       </template>
 
       <CardContent>
-        <div v-if="!entries.length" class="text-center py-12">
-          <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted mb-4">
-            <Wrench class="h-8 w-8 text-muted-foreground" />
-          </div>
-          <h3 class="font-medium text-foreground mb-1">No hay nada apuntado</h3>
-          <p class="text-sm text-muted-foreground">Empieza por el último cambio de aceite.</p>
-        </div>
+        <EmptyState
+          v-if="!entries.length"
+          compact
+          :icon="Wrench"
+          title="No hay nada apuntado"
+          description="Empieza por el último cambio de aceite."
+        />
 
         <div v-if="entries.length > 3" class="flex flex-wrap gap-2 pb-2">
           <Input v-model="search" type="search" placeholder="Buscar en el historial" aria-label="Buscar en el historial" class="min-w-0 flex-1 basis-48" />

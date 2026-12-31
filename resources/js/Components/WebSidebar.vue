@@ -9,16 +9,17 @@ import {
     User,
     LogOut,
     HelpCircle,
-    BookOpen,
     MessagesSquare,
     Activity,
     Route,
     Store,
+    Building2,
     Bell,
     Receipt,
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
+import { filterNavItems, menuConfig, type MenuConfig } from '@/lib/menu';
 import { isActivePath } from '@/lib/nav';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
 import {
@@ -46,35 +47,50 @@ type NavItem = {
     icon: typeof Car;
 };
 
-const navGroups = computed<{ label: string; items: NavItem[] }[]>(() => [
-    {
-        label: 'Mi garaje',
-        items: [
-            { title: 'Inicio', route: 'dashboard', icon: LayoutDashboard },
-            { title: 'Mis coches', route: 'vehicles.index', icon: Car },
-            { title: 'Presupuestos', route: 'quotes.index', icon: Receipt },
-            { title: 'Avisos', route: 'alerts.index', icon: Bell },
-        ],
-    },
-    {
-        label: 'Comunidad',
-        items: [
-            { title: 'Actividad', route: 'community.activity', icon: Activity },
-            { title: 'Club', route: 'club.index', icon: CarFront },
-            { title: 'Foro', route: 'community.index', icon: MessagesSquare },
-            { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
-            { title: 'Talleres', route: 'workshops.public', icon: Store },
-            { title: 'Guías', route: 'guides.index', icon: BookOpen },
-        ],
-    },
-    {
-        label: 'Cuenta',
-        items: [
-            { title: 'Ayuda', route: 'help.index', icon: HelpCircle },
-            { title: 'Configuración', route: 'profile.edit', icon: Settings },
-        ],
-    },
-]);
+const menuProps = computed<MenuConfig>(() => ({
+    ...menuConfig,
+    ...((page.props.menu as Partial<MenuConfig> | undefined) ?? {}),
+}));
+
+const navGroups = computed<{ label: string; items: NavItem[] }[]>(() =>
+    [
+        {
+            label: 'Mi garaje',
+            items: [
+                { title: 'Inicio', route: 'dashboard', icon: LayoutDashboard },
+                { title: 'Mis coches', route: 'vehicles.index', icon: Car },
+                { title: 'Presupuestos', route: 'quotes.index', icon: Receipt },
+                { title: 'Avisos', route: 'alerts.index', icon: Bell },
+            ],
+        },
+        {
+            label: 'Comunidad',
+            items: [
+                { title: 'Actividad', route: 'community.activity', icon: Activity },
+                { title: 'Club', route: 'club.index', icon: CarFront },
+                { title: 'Foro', route: 'community.index', icon: MessagesSquare },
+                { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
+            ],
+        },
+        {
+            label: 'Comprar y vender',
+            items: [
+                { title: 'Mercado', route: 'marketplace.index', icon: Store },
+                { title: 'Importar', route: 'imports.index', icon: CarFront },
+                { title: 'Proveedores', route: 'providers.index', icon: Building2 },
+            ],
+        },
+        {
+            label: 'Cuenta',
+            items: [
+                { title: 'Ayuda', route: 'help.index', icon: HelpCircle },
+                { title: 'Configuración', route: 'profile.edit', icon: Settings },
+            ],
+        },
+    ]
+        .map((group) => ({ ...group, items: filterNavItems(group.items, menuProps.value) }))
+        .filter((group) => group.items.length > 0),
+);
 
 const isActive = (routeName: string) => {
     try {

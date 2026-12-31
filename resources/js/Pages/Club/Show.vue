@@ -136,7 +136,7 @@ const remove = async () => {
         <div class="space-y-5 pt-5">
           <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-              <h1 class="break-words text-3xl font-bold text-foreground">{{ car.name }}</h1>
+              <p class="break-words text-3xl font-bold text-foreground">{{ car.name }}</p>
               <p class="mt-1 text-sm text-muted-foreground">
                 De
                 <Link :href="route('profile.show', car.author_id)" class="font-medium text-primary underline underline-offset-2">{{ car.author }}</Link>

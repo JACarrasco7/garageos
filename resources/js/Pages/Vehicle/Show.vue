@@ -315,6 +315,7 @@ const ecoLabelColors: Record<string, string> = {
       <VehicleMobileHero
         :vehicle="props.vehicle"
         :maintenance-total="props.maintenanceTotal"
+        :cover-url="props.cover"
         :oil="oilInterval"
         :itv-date="itvDate"
         :itv-panel="props.itvPanel"
@@ -337,7 +338,7 @@ const ecoLabelColors: Record<string, string> = {
         </Link>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
           <div class="min-w-0 flex-1 basis-64 space-y-2">
-            <h1 class="text-3xl font-bold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h1>
+            <h2 class="text-3xl font-bold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h2>
             <p class="flex flex-wrap items-center gap-3 text-base">
               <PlateBadge :plate="props.vehicle.plate" />
               <span class="tabular-nums text-muted-foreground">{{ formatKm(props.vehicle.current_km) }}</span>
