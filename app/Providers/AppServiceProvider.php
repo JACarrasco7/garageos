@@ -83,6 +83,8 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('vehicle-api', fn (Request $request) => Limit::perMinute((int) config('limits.vehicle_api.per_minute'))->by($request->ip()));
 
+        RateLimiter::for('vehicle-catalog', fn (Request $request) => Limit::perMinute((int) config('limits.vehicle_catalog.per_minute'))->by($byUserOrIp($request)));
+
         foreach (['contact', 'quotes', 'reports', 'comments', 'messages'] as $name) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute((int) config("limits.{$name}.per_minute"))->by($byUserOrIp($request)));
         }

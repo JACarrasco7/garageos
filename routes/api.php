@@ -5,12 +5,16 @@ use App\Modules\Vehicle\Http\Controllers\PublicVehicleController;
 use App\Modules\Vehicle\Http\Controllers\VehicleApiController;
 use Illuminate\Support\Facades\Route;
 
-// Vehicle API endpoints (external data)
-Route::middleware('throttle:vehicle-api')->group(function () {
+// Catálogo del formulario de coche: tope holgado para encadenar marcas, modelos y motores.
+Route::middleware('throttle:vehicle-catalog')->group(function () {
     Route::get('/vehicles/brands', [VehicleApiController::class, 'getBrands']);
     Route::get('/vehicles/engines', [VehicleApiController::class, 'getEngines'])->name('api.vehicles.engines');
     Route::get('/vehicles/models/{brand}', [VehicleApiController::class, 'getModels']);
     Route::get('/vehicles/versions/{brand}/{model}', [VehicleApiController::class, 'getVersions']);
+});
+
+// Consulta por bastidor: tope estricto.
+Route::middleware('throttle:vehicle-api')->group(function () {
     Route::get('/vehicles/decode-vin/{vin}', [VehicleApiController::class, 'decodeVin']);
 });
 

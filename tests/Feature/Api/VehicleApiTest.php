@@ -162,8 +162,8 @@ test('las rutas públicas de coche tienen límite de peticiones', function () {
     getJson(route('api.vehicles.show', $vehicle->qr_token))->assertStatus(429);
 });
 
-test('las consultas públicas de marcas, motores y bastidor tienen límite de peticiones', function () {
-    config(['limits.vehicle_api.per_minute' => 1]);
+test('el catálogo de marcas, modelos y motores tiene un tope holgado configurable', function () {
+    config(['limits.vehicle_catalog.per_minute' => 1]);
 
     getJson('/api/vehicles/brands')->assertOk();
     getJson('/api/vehicles/brands')->assertStatus(429);
@@ -173,6 +173,25 @@ test('las consultas públicas de marcas, motores y bastidor tienen límite de pe
     getJson('/api/vehicles/engines?brand=seat&model=ibiza')->assertStatus(429);
 
     cache()->flush();
+    getJson('/api/vehicles/models/seat')->assertOk();
+    getJson('/api/vehicles/models/seat')->assertStatus(429);
+});
+
+test('el catálogo aguanta encadenar todas las marcas y sus modelos', function () {
+    $marcas = getJson('/api/vehicles/brands')->assertOk()->json('*.name');
+
+    expect(config('limits.vehicle_catalog.per_minute'))->toBeGreaterThanOrEqual(count($marcas) * 2);
+
+    foreach ($marcas as $marca) {
+        getJson('/api/vehicles/models/'.rawurlencode($marca))->assertOk();
+    }
+});
+
+test('la consulta por bastidor mantiene el límite estricto', function () {
+    config(['limits.vehicle_api.per_minute' => 1, 'limits.vehicle_catalog.per_minute' => 100]);
+
     getJson('/api/vehicles/decode-vin/123')->assertStatus(400);
     getJson('/api/vehicles/decode-vin/123')->assertStatus(429);
+
+    getJson('/api/vehicles/brands')->assertOk();
 });
