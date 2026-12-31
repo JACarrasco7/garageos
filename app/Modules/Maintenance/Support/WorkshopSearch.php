@@ -72,27 +72,32 @@ class WorkshopSearch
         $lat = $this->criteria['lat'];
         $lng = $this->criteria['lng'];
 
-        if ($lat !== null && $lng !== null && $this->criteria['distance'] !== null) {
-            $matches = $query->get()
-                ->map(fn (Workshop $workshop) => $this->withDistance($workshop, $lat, $lng))
-                ->filter(fn (Workshop $workshop) => $workshop->distance_km !== null && $workshop->distance_km <= $this->criteria['distance'])
-                ->values();
+        if ($lat === null || $lng === null) {
+            $rows = $query->orderBy('name')->orderBy('id')->limit(self::PLACES_LIMIT + 1)->get();
 
             return [
-                'items' => $matches->take(self::PLACES_LIMIT)
+                'items' => $rows->take(self::PLACES_LIMIT)
                     ->map(fn (Workshop $workshop) => $this->place($workshop))
                     ->values(),
-                'truncated' => $matches->count() > self::PLACES_LIMIT,
+                'truncated' => $rows->count() > self::PLACES_LIMIT,
             ];
         }
 
-        $rows = $query->limit(self::PLACES_LIMIT + 1)->get();
+        $radius = $this->criteria['distance'];
+
+        $matches = $query->get()
+            ->map(fn (Workshop $workshop) => $this->withDistance($workshop, $lat, $lng))
+            ->when($radius !== null, fn (Collection $workshops) => $workshops->filter(
+                fn (Workshop $workshop) => $workshop->distance_km !== null && $workshop->distance_km <= $radius,
+            ))
+            ->sort(fn (Workshop $a, Workshop $b) => $this->comparePlaces($a, $b))
+            ->values();
 
         return [
-            'items' => $rows->take(self::PLACES_LIMIT)
+            'items' => $matches->take(self::PLACES_LIMIT)
                 ->map(fn (Workshop $workshop) => $this->place($workshop))
                 ->values(),
-            'truncated' => $rows->count() > self::PLACES_LIMIT,
+            'truncated' => $matches->count() > self::PLACES_LIMIT,
         ];
     }
 
@@ -217,6 +222,23 @@ class WorkshopSearch
         }
 
         return strcasecmp($a->name, $b->name);
+    }
+
+    private function comparePlaces(Workshop $a, Workshop $b): int
+    {
+        $aDistance = $a->distance_km;
+        $bDistance = $b->distance_km;
+        if ($aDistance === null && $bDistance !== null) {
+            return 1;
+        }
+        if ($aDistance !== null && $bDistance === null) {
+            return -1;
+        }
+        if ($aDistance !== null && $bDistance !== null && $aDistance !== $bDistance) {
+            return $aDistance <=> $bDistance;
+        }
+
+        return strcasecmp($a->name, $b->name) ?: $a->id <=> $b->id;
     }
 
     private function present(Workshop $workshop): array
