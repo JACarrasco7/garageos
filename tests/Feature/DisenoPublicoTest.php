@@ -5,6 +5,17 @@ use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Support\Facades\File;
 
+test('G8 portada: la ficha de ejemplo calcula la ITV y el historial desde hoy', function () {
+    $this->travelTo('2030-06-15 10:00:00');
+
+    $this->get('/')->assertOk()->assertInertia(fn ($page) => $page
+        ->where('exampleVehicle.itv_date', '2030-07-30')
+        ->where('exampleVehicle.itv_days', 45)
+        ->where('example.0.date', '2030-04-15')
+        ->where('example.1.date', '2029-10-15')
+        ->where('example.2.date', '2029-02-15'));
+});
+
 // --- G8 portada: ficha de ejemplo en marco de móvil y un solo botón ---
 
 test('G8 portada: ficha de ejemplo con cuentakilómetros, ITV e historial dentro de un marco de móvil', function () {

@@ -11,6 +11,8 @@ final class HomeContent
 
     public const PRIVACY = 'Tus datos son privados: el historial solo lo ves tú y quien tú elijas con un enlace; no se publica ni se vende.';
 
+    public const EXAMPLE_ITV_DAYS = 45;
+
     /** @return array{brand: string, model: string, plate: string, km: int, itv_date: string, itv_days: int} */
     public static function exampleVehicle(): array
     {
@@ -19,8 +21,8 @@ final class HomeContent
             'model' => 'León 1.4 TSI',
             'plate' => '0000 XXX',
             'km' => 211900,
-            'itv_date' => '2027-02-15',
-            'itv_days' => 45,
+            'itv_date' => today()->addDays(self::EXAMPLE_ITV_DAYS)->toDateString(),
+            'itv_days' => self::EXAMPLE_ITV_DAYS,
         ];
     }
 
@@ -28,9 +30,9 @@ final class HomeContent
     public static function example(): array
     {
         return [
-            ['date' => '2026-11-12', 'km' => 211900, 'title' => 'Cambio de aceite y filtros'],
-            ['date' => '2026-05-20', 'km' => 203400, 'title' => 'Pastillas y discos delanteros'],
-            ['date' => '2025-09-03', 'km' => 184200, 'title' => 'Correa de distribución y bomba de agua'],
+            ['date' => today()->subMonthsNoOverflow(2)->toDateString(), 'km' => 211900, 'title' => 'Cambio de aceite y filtros'],
+            ['date' => today()->subMonthsNoOverflow(8)->toDateString(), 'km' => 203400, 'title' => 'Pastillas y discos delanteros'],
+            ['date' => today()->subMonthsNoOverflow(16)->toDateString(), 'km' => 184200, 'title' => 'Correa de distribución y bomba de agua'],
         ];
     }
 
