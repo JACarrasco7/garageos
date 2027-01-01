@@ -162,13 +162,13 @@ test('el taller del mantenimiento sigue siendo opcional y solo admite publicados
 
 test('el buscador de talleres del formulario busca sin tildes ni mayúsculas y escapa comodines', function () {
     $workshop = Workshop::factory()->create([
-        'name' => 'Mecánica del Sur', 'city' => 'Alcalá de Guadaíra', 'province' => 'Sevilla', 'is_verified' => true,
+        'name' => 'Mecánica del Sur', 'city' => 'Alcalá de Guadaíra', 'province' => 'Huelva', 'is_verified' => true,
     ]);
     Workshop::factory()->create(['name' => 'Taller 100%', 'is_verified' => true]);
     Workshop::factory()->create(['name' => 'Taller 100 grados', 'is_verified' => true]);
     actingAs($this->user);
 
-    foreach (['mecanica', 'MECÁNICA', 'alcala', 'sevilla'] as $term) {
+    foreach (['mecanica', 'MECÁNICA', 'alcala', 'huelva'] as $term) {
         $results = $this->getJson(route('workshops.search', ['q' => $term]))->assertOk()->json('workshops');
         expect($results)->toHaveCount(1)->and($results[0]['id'])->toBe($workshop->id);
     }
