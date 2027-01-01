@@ -7,6 +7,9 @@ Hola:
 @if ($note)
 - Nota: {{ $note }}
 @endif
+@if ($validUntil)
+- Válido hasta: **{{ $validUntil }}**
+@endif
 
 <x-mail::button :url="$url">
 Ver mis presupuestos

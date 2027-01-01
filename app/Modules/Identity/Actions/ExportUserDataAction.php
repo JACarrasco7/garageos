@@ -238,10 +238,11 @@ class ExportUserDataAction
         ));
 
         $zip->addFromString('presupuestos.csv', $this->csv(
-            ['Matrícula', 'Taller', 'Tipo de trabajo', 'Mensaje', 'Estado', 'Importe', 'Respuesta', 'Respondido'],
+            ['Matrícula', 'Taller', 'Tipo de trabajo', 'Mensaje', 'Estado', 'Importe', 'Respuesta', 'Respondido', 'Validez', 'Motivo del taller'],
             WorkshopQuote::where('user_id', $user->id)->with(['workshop:id,name', 'vehicle:id,plate'])->latest('id')->get()->map(fn (WorkshopQuote $quote) => [
                 $quote->vehicle?->plate, $quote->workshop?->name, $quote->work_type, $quote->message,
                 $quote->status, $quote->amount, $quote->response_note, $quote->responded_at?->format('Y-m-d H:i'),
+                $quote->valid_until?->toDateString(), $quote->decline_reason,
             ])->all(),
         ));
 

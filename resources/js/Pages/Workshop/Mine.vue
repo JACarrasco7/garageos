@@ -6,12 +6,14 @@ import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import PaginationNav from '@/Components/PaginationNav.vue'
 import QuoteResponseForm from '@/Components/QuoteResponseForm.vue'
+import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { euros, formatDate, formatKm } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
+import { quoteStatusVariant, workshopQuoteStatusLabel, type QuoteStatus } from '@/lib/quotes'
 import { engineDescription } from '@/lib/vehicle'
 
 // Leaflet solo se descarga si hay talleres que enseñar en el mapa.
@@ -34,9 +36,12 @@ type Quote = {
   client: string
   work_type: string
   message: string
-  status: 'pending' | 'answered'
+  status: QuoteStatus
   amount: number | null
   response_note: string | null
+  decline_reason: string | null
+  valid_until: string | null
+  is_expired: boolean
   date: string
   answered_date: string | null
   vehicle: QuoteVehicle
@@ -167,16 +172,33 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
                 <p v-if="quote.vehicle.plate" class="text-[15px] text-muted-foreground">Matrícula: {{ quote.vehicle.plate }}</p>
                 <p v-if="quote.vehicle.vin" class="text-[15px] text-muted-foreground">Bastidor: {{ quote.vehicle.vin }}</p>
               </div>
-              <span class="shrink-0 text-[15px] text-muted-foreground">{{ formatDate(quote.date) }}</span>
+              <div class="flex shrink-0 flex-wrap items-center gap-2">
+                <Badge :variant="quoteStatusVariant(quote.status, quote.is_expired)">
+                  {{ workshopQuoteStatusLabel(quote.status, quote.is_expired) }}
+                </Badge>
+                <span class="text-[15px] text-muted-foreground">{{ formatDate(quote.date) }}</span>
+              </div>
             </div>
             <p class="whitespace-pre-line break-words">{{ quote.message }}</p>
             <QuoteResponseForm v-if="quote.status === 'pending'" :quote-id="quote.id" />
-            <div v-else class="border-t border-rule-soft pt-2">
-              <p class="text-[15px] font-bold text-foreground">
-                {{ quote.amount !== null ? euros(quote.amount) : '' }}
-                <span v-if="quote.answered_date" class="font-normal text-muted-foreground"> · {{ formatDate(quote.answered_date) }}</span>
+            <div v-else class="space-y-1 border-t border-rule-soft pt-2 text-[15px]">
+              <template v-if="['answered', 'accepted', 'rejected', 'done'].includes(quote.status)">
+                <p class="font-bold text-foreground">
+                  {{ quote.amount !== null ? euros(quote.amount) : '' }}
+                  <span v-if="quote.answered_date" class="font-normal text-muted-foreground"> · {{ formatDate(quote.answered_date) }}</span>
+                </p>
+                <p v-if="quote.valid_until" class="text-muted-foreground">
+                  Válido hasta el {{ formatDate(quote.valid_until) }}.
+                </p>
+                <p v-if="quote.response_note" class="whitespace-pre-line break-words">{{ quote.response_note }}</p>
+              </template>
+              <template v-else-if="quote.status === 'declined'">
+                <p class="text-muted-foreground">Le has dicho al cliente que no puedes hacerlo.</p>
+                <p v-if="quote.decline_reason" class="whitespace-pre-line break-words">{{ quote.decline_reason }}</p>
+              </template>
+              <p v-else-if="quote.status === 'cancelled'" class="text-muted-foreground">
+                El cliente ha anulado esta petición.
               </p>
-              <p v-if="quote.response_note" class="whitespace-pre-line break-words">{{ quote.response_note }}</p>
             </div>
           </li>
         </ul>
