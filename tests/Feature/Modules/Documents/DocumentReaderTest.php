@@ -126,6 +126,38 @@ test('lee una ficha técnica y devuelve los campos fijos sin guardar nada', func
     });
 });
 
+test('lee la potencia de la ficha con coma o punto como decimal aunque tenga tres cifras detras', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'potencia_kw' => '11,640',
+        'potencia_fiscal' => '73,500',
+    ]);
+
+    $datos = ($this->analyze)()->assertOk()->json('datos');
+
+    expect($datos['potencia_kw'])->toBe(11.64)
+        ->and($datos['potencia_fiscal'])->toBe(73.5);
+});
+
+test('lee la potencia de la ficha con punto decimal y descarta valores fuera de rango', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'potencia_kw' => '11.640',
+        'potencia_fiscal' => '120,5',
+    ]);
+
+    $datos = ($this->analyze)()->assertOk()->json('datos');
+
+    expect($datos['potencia_kw'])->toBe(11.64)
+        ->and($datos['potencia_fiscal'])->toBeNull();
+});
+
 test('lee una factura con fecha, km, taller, líneas e importe y descarta lo que no vale', function () {
     ($this->fakeModel)([
         'fecha' => now()->subDay()->toDateString(),
@@ -440,4 +472,25 @@ test('si falla un campo clave hace una segunda lectura con otro modelo y si no c
         ->and($response->json('campos.bastidor.estado'))->toBe('dudoso')
         ->and($response->json('campos.bastidor.opciones'))->toBe(['WVWZZZ1KZAW000001', 'WVWZZZ1KZAW999999'])
         ->and($response->json('campos.bastidor.motivo'))->toContain('no coinciden');
+});
+
+test('F13: lee importes con separador de miles en vez de confundirlos con decimales', function () {
+    ($this->fakeModel)([
+        'fecha' => now()->subDay()->toDateString(),
+        'importe' => '1.234,56 €',
+        'lineas' => [
+            ['concepto' => 'Aceite', 'importe' => '18.450'],
+            ['concepto' => 'Filtro', 'importe' => '1,234.50 EUR'],
+            ['concepto' => 'Mano de obra', 'importe' => '1.250,00'],
+            ['concepto' => 'Tornillo', 'importe' => '1.234.567,89'],
+        ],
+    ]);
+
+    $datos = ($this->analyze)(null, 'factura')->assertOk()->json('datos');
+
+    expect($datos['importe'])->toBe(1234.56)
+        ->and((float) $datos['lineas'][0]['importe'])->toBe(18450.0)
+        ->and($datos['lineas'][1]['importe'])->toBe(1234.5)
+        ->and((float) $datos['lineas'][2]['importe'])->toBe(1250.0)
+        ->and($datos['lineas'][3]['importe'])->toBe(1234567.89);
 });

@@ -171,6 +171,33 @@ test('F7: el invitado no recibe fotos privadas del coche', function () {
     actingAs($this->guest)->get(route('shared.vehicles.photo', [$this->vehicle, $privatePhoto]))->assertNotFound();
 });
 
+test('F7: un enlace publico con fotos activadas no ensena ni sirve las fotos privadas', function () {
+    Storage::disk('public')->put('vehicles/1/photos/ok.jpg', 'ok');
+    Storage::disk('local')->put('vehicles/1/photos/averia.jpg', 'privada');
+
+    $publicPhoto = VehiclePhoto::factory()->create([
+        'vehicle_id' => $this->vehicle->id,
+        'category' => 'principal',
+        'file_path' => 'vehicles/1/photos/ok.jpg',
+    ]);
+    $privatePhoto = VehiclePhoto::factory()->create([
+        'vehicle_id' => $this->vehicle->id,
+        'category' => 'averia',
+        'file_path' => 'vehicles/1/photos/averia.jpg',
+    ]);
+
+    $link = publicLink($this->vehicle, ['photos' => true]);
+
+    get(route('public.vehicles.show', $link->token))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->has('photos', 1)
+            ->where('photos.0.url', route('public.vehicles.car-photo', [$link->token, $publicPhoto->id])));
+
+    get(route('public.vehicles.car-photo', [$link->token, $publicPhoto->id]))->assertOk();
+    get(route('public.vehicles.car-photo', [$link->token, $privatePhoto->id]))->assertNotFound();
+});
+
 test('F5: el dueño puede apagar y encender el enlace principal', function () {
     expect($this->vehicle->fresh()->share_enabled)->toBeTrue();
 

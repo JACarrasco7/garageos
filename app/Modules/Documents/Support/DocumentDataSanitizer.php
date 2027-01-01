@@ -3,6 +3,7 @@
 namespace App\Modules\Documents\Support;
 
 use App\Modules\Maintenance\Support\InvoiceDataSanitizer;
+use App\Support\Money;
 use DateTimeImmutable;
 use Illuminate\Support\Str;
 
@@ -323,6 +324,9 @@ class DocumentDataSanitizer
         return $int >= $min && $int <= $max ? $int : null;
     }
 
+    /**
+     * Medida tecnica de la ficha (potencia): la coma o el punto siempre son decimales.
+     */
     private function decimal(mixed $value, float $min, float $max): ?float
     {
         if (is_string($value)) {
@@ -344,9 +348,13 @@ class DocumentDataSanitizer
 
     private function money(mixed $value): ?float
     {
-        $amount = $this->decimal($value, 0.01, 99_999_999);
+        $amount = Money::parse($value);
 
-        return $amount === null ? null : round($amount, 2);
+        if ($amount === null || $amount < 0.01 || $amount > 99_999_999) {
+            return null;
+        }
+
+        return round($amount, 2);
     }
 
     private function transmission(mixed $value): ?string
