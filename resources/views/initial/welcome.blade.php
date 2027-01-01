@@ -1,79 +1,98 @@
 <div class="min-h-screen bg-background text-foreground">
     @include('initial._header')
+    @php($car = $props['exampleVehicle'])
 
     <main>
-        <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 lg:grid-cols-2 lg:py-20">
+        <section class="grid items-center gap-10 px-4 py-8 lg:grid-cols-2 lg:gap-14 lg:py-14">
             <div class="space-y-6">
-                <h1 class="text-4xl font-bold leading-tight sm:text-5xl">{{ $props['headline'] }}</h1>
+                <h1 class="break-words text-[34px] font-extrabold leading-tight sm:text-5xl">{{ $props['headline'] }}</h1>
                 <p class="max-w-prose text-lg text-muted-foreground">
                     Para quien quiere llevar al día su coche y demostrar lo que se le ha hecho al venderlo.
                     Guarda cada revisión con su factura y comparte un enlace cuando haga falta.
                 </p>
-                <a href="{{ route('register') }}" class="inline-flex items-center justify-center rounded-md bg-primary px-6 py-3 text-base font-medium text-primary-foreground">
-                    Añadir mi coche
-                </a>
-                <p class="text-sm text-muted-foreground">{{ $props['privacy'] }}</p>
+                <div class="max-w-sm space-y-3">
+                    <a href="{{ route('register') }}" class="inline-flex min-h-14 w-full items-center justify-center rounded-[10px] bg-primary px-5 text-lg font-bold text-primary-foreground">
+                        Añadir mi coche
+                    </a>
+                    <p class="text-sm text-muted-foreground">{{ $props['privacy'] }}</p>
+                </div>
             </div>
 
-            <figure class="rounded-2xl bg-primary p-3 shadow-xl" aria-label="Ejemplo de historial">
-                <div class="space-y-5 rounded-xl bg-card p-6">
-                    <div>
-                        <p class="text-xl font-semibold">Seat León 1.4 TSI</p>
-                        <p class="mt-2 text-sm text-muted-foreground">Ejemplo · 1234 BCD · Del 2016, con ITV hasta mayo de 2028</p>
+            <figure class="mx-auto w-full max-w-[390px]" aria-label="Ejemplo de ficha del coche">
+                <div class="rounded-[30px] border-[6px] border-rule bg-card p-1.5 shadow-xl">
+                    <div class="overflow-hidden rounded-[22px] bg-background">
+                        <header class="rounded-b-[22px] bg-night px-4 pb-4 pt-3 text-night-fg">
+                            <p class="break-words text-[30px] font-extrabold leading-tight text-night-fg">{{ $car['brand'] }} {{ $car['model'] }}</p>
+                            <p class="mt-1 flex flex-wrap items-center gap-2 text-base font-medium text-night-muted">
+                                <span class="rounded-[5px] border border-rule bg-card px-2 py-1 text-sm font-semibold tracking-wide text-foreground">{{ $car['plate'] }}</span>
+                                <span class="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold text-secondary-foreground">Ejemplo</span>
+                            </p>
+                            <p class="mt-4 text-center text-sm text-night-muted">Kilómetros</p>
+                            <p class="text-center text-[44px] font-extrabold leading-none tabular-nums">{{ number_format($car['km'], 0, ',', '.') }}</p>
+                        </header>
+                        <div class="space-y-3 p-4">
+                            <div class="flex items-center justify-between gap-3 rounded-[10px] bg-itv px-4 py-3 text-itv-fg">
+                                <div>
+                                    <p class="text-sm font-extrabold uppercase tracking-wide">ITV</p>
+                                    <p class="mt-0.5 text-[15px] font-semibold">Fecha límite: {{ \Illuminate\Support\Carbon::parse($car['itv_date'])->format('d/m/Y') }}</p>
+                                </div>
+                                <p class="shrink-0 text-right text-[28px] font-extrabold leading-none">{{ $car['itv_days'] }}<span class="ml-1 text-sm font-bold">días</span></p>
+                            </div>
+                            <ol class="rounded-[10px] border border-border bg-card p-4">
+                                @foreach ($props['example'] as $item)
+                                    <li class="flex items-start justify-between gap-3 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0">
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-[17px] font-bold leading-snug text-foreground">{{ $item['title'] }}</span>
+                                            <span class="mt-0.5 block text-[15px] text-muted-foreground">
+                                                <span class="font-bold text-link">km {{ number_format($item['km'], 0, ',', '.') }}</span>,
+                                                {{ \Illuminate\Support\Carbon::parse($item['date'])->format('d/m/Y') }}, con factura
+                                            </span>
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ol>
+                            <p class="text-center text-sm font-medium text-muted-foreground">Ejemplo con datos inventados: matrícula 0000 XXX.</p>
+                        </div>
                     </div>
-                    <ol class="space-y-4">
-                        @foreach ($props['example'] as $item)
-                            <li class="flex items-center gap-4">
-                                <span class="flex flex-col items-center rounded-lg border border-border px-3 py-2 text-sm">
-                                    <span class="font-semibold">{{ \Illuminate\Support\Carbon::parse($item['date'])->format('d/m/Y') }}</span>
-                                    <span class="text-muted-foreground">{{ number_format($item['km'], 0, ',', '.') }} km</span>
-                                </span>
-                                <span>
-                                    <span class="block font-medium">{{ $item['title'] }}</span>
-                                    <span class="block text-sm text-primary">Con factura</span>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ol>
                 </div>
-                <figcaption class="px-3 pb-1 pt-3 text-sm text-primary-foreground">Ejemplo: así ve el comprador el historial</figcaption>
+                <figcaption class="mt-3 text-center text-sm text-muted-foreground">Así ve el comprador el historial con el enlace.</figcaption>
             </figure>
         </section>
 
         <section class="border-y border-border bg-card">
-            <ol class="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
+            <ol class="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-3">
                 @foreach ($props['steps'] as $index => $step)
                     <li class="flex gap-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{{ $index + 1 }}</span>
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-accent text-[17px] font-bold text-primary">{{ $index + 1 }}</span>
                         <div>
-                            <p class="text-lg font-semibold">{{ $step['title'] }}</p>
-                            <p class="text-muted-foreground">{{ $step['text'] }}</p>
+                            <p class="text-[17px] font-bold">{{ $step['title'] }}</p>
+                            <p class="mt-1 text-[15px] text-muted-foreground">{{ $step['text'] }}</p>
                         </div>
                     </li>
                 @endforeach
             </ol>
         </section>
 
-        <section class="mx-auto max-w-6xl px-4 py-16">
+        <section class="mx-auto max-w-6xl px-4 py-12">
             <h2 class="mb-8 text-2xl font-bold">Y mientras tanto, te lleva el coche al día</h2>
             <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2">
                 @foreach ($props['features'] as $feature)
                     <div>
-                        <dt class="font-semibold">{{ $feature['title'] }}</dt>
-                        <dd class="text-muted-foreground">{{ $feature['text'] }}</dd>
+                        <dt class="text-[17px] font-bold">{{ $feature['title'] }}</dt>
+                        <dd class="mt-1 text-[15px] text-muted-foreground">{{ $feature['text'] }}</dd>
                     </div>
                 @endforeach
             </dl>
         </section>
 
         <section class="border-t border-border" aria-labelledby="faq">
-            <div class="mx-auto max-w-3xl px-4 py-16">
+            <div class="mx-auto max-w-3xl px-4 py-12">
                 <h2 id="faq" class="mb-8 text-2xl font-bold">Preguntas frecuentes</h2>
                 <div class="space-y-3">
                     @foreach ($props['faqs'] as $faq)
-                        <details class="rounded-xl border border-border bg-card p-4">
-                            <summary class="cursor-pointer font-medium">{{ $faq['question'] }}</summary>
-                            <p class="mt-3 text-muted-foreground">{{ $faq['answer'] }}</p>
+                        <details class="rounded-[10px] border border-border bg-card p-4">
+                            <summary class="min-h-11 cursor-pointer content-center text-[17px] font-bold">{{ $faq['question'] }}</summary>
+                            <p class="mt-2 text-[15px] text-muted-foreground">{{ $faq['answer'] }}</p>
                         </details>
                     @endforeach
                 </div>

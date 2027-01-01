@@ -26,6 +26,7 @@ defineProps<{
         <template v-if="invoice">, con factura</template>
       </p>
       <p v-if="note" class="text-[15px] text-muted-foreground">{{ note }}</p>
+      <slot />
     </component>
     <p v-if="amount" class="shrink-0 text-right text-[15px] font-bold tabular-nums text-foreground">{{ amount }}</p>
   </li>

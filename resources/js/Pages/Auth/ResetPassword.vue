@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -32,8 +32,8 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">Nueva contraseña</h1>
-                <p class="text-sm text-muted-foreground mt-1">Elige una contraseña segura</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Nueva contraseña</h1>
+                <p class="mt-1 text-base text-muted-foreground">Elige una contraseña segura</p>
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -43,6 +43,7 @@ const submit = () => {
                         id="email"
                         type="email"
                         v-model="form.email"
+                        class="h-11"
                         required
                         autofocus
                         autocomplete="username"
@@ -57,6 +58,7 @@ const submit = () => {
                         id="password"
                         type="password"
                         v-model="form.password"
+                        class="h-11"
                         required
                         autocomplete="new-password"
                         placeholder="••••••••"
@@ -70,6 +72,7 @@ const submit = () => {
                         id="password_confirmation"
                         type="password"
                         v-model="form.password_confirmation"
+                        class="h-11"
                         required
                         autocomplete="new-password"
                         placeholder="••••••••"
@@ -77,13 +80,9 @@ const submit = () => {
                     <p v-if="form.errors.password_confirmation" class="text-sm text-destructive">{{ form.errors.password_confirmation }}</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
+                <BigButton type="submit" :disabled="form.processing">
                     Guardar contraseña
-                </Button>
+                </BigButton>
             </form>
         </div>
     </AuthCardLayout>

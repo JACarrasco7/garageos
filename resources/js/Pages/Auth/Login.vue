@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Checkbox } from '@/Components/ui/checkbox';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
@@ -32,21 +32,22 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">Bienvenido</h1>
-                <p class="text-sm text-muted-foreground mt-1">Entra en tu cuenta</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Entrar</h1>
+                <p class="mt-1 text-base text-muted-foreground">Entra en tu cuenta</p>
             </div>
 
-            <div v-if="status" class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-600 dark:text-green-400">
+            <div v-if="status" class="rounded-[10px] bg-success/10 p-3 text-sm font-medium text-success">
                 {{ status }}
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
                 <div class="space-y-2">
-                    <Label for="email">Email</Label>
+                    <Label for="email">Correo electrónico</Label>
                     <Input
                         id="email"
                         type="email"
                         v-model="form.email"
+                        class="h-11"
                         required
                         autofocus
                         autocomplete="username"
@@ -61,6 +62,7 @@ const submit = () => {
                         id="password"
                         type="password"
                         v-model="form.password"
+                        class="h-11"
                         required
                         autocomplete="current-password"
                         placeholder="••••••••"
@@ -68,35 +70,31 @@ const submit = () => {
                     <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <Checkbox id="remember" v-model:checked="form.remember" />
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex min-h-11 items-center gap-2">
+                        <Checkbox id="remember" class="h-5 w-5" v-model:checked="form.remember" />
                         <Label for="remember" class="text-sm text-muted-foreground">Recordarme</Label>
                     </div>
 
                     <Link
                         v-if="canResetPassword"
                         :href="route('password.request')"
-                        class="text-sm text-primary hover:underline"
+                        class="inline-flex min-h-11 items-center text-sm font-bold text-link underline"
                     >
                         ¿Olvidaste tu contraseña?
                     </Link>
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
-                    <span v-if="form.processing">Iniciando sesión...</span>
-                    <span v-else>Iniciar sesión</span>
-                </Button>
+                <BigButton type="submit" :disabled="form.processing">
+                    <span v-if="form.processing">Entrando…</span>
+                    <span v-else>Entrar</span>
+                </BigButton>
             </form>
 
             <p class="text-center text-sm text-muted-foreground">
                 ¿No tienes cuenta?
-                <Link :href="route('register')" class="text-primary hover:underline ml-1">
-                    Regístrate
+                <Link :href="route('register')" class="ml-1 inline-flex min-h-11 items-center font-bold text-link underline">
+                    Crear cuenta
                 </Link>
             </p>
         </div>

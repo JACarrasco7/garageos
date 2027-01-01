@@ -11,13 +11,28 @@ final class HomeContent
 
     public const PRIVACY = 'Tus datos son privados: el historial solo lo ves tú y quien tú elijas con un enlace; no se publica ni se vende.';
 
+    public const EXAMPLE_ITV_DAYS = 45;
+
+    /** @return array{brand: string, model: string, plate: string, km: int, itv_date: string, itv_days: int} */
+    public static function exampleVehicle(): array
+    {
+        return [
+            'brand' => 'Seat',
+            'model' => 'León 1.4 TSI',
+            'plate' => '0000 XXX',
+            'km' => 211900,
+            'itv_date' => today()->addDays(self::EXAMPLE_ITV_DAYS)->toDateString(),
+            'itv_days' => self::EXAMPLE_ITV_DAYS,
+        ];
+    }
+
     /** @return array<int, array{date: string, km: int, title: string}> */
     public static function example(): array
     {
         return [
-            ['date' => '2026-03-14', 'km' => 118400, 'title' => 'Correa de distribución y bomba de agua'],
-            ['date' => '2025-10-02', 'km' => 109700, 'title' => 'Aceite 5W-30 y filtros'],
-            ['date' => '2025-01-20', 'km' => 101250, 'title' => 'Discos y pastillas delanteras'],
+            ['date' => today()->subMonthsNoOverflow(2)->toDateString(), 'km' => 211900, 'title' => 'Cambio de aceite y filtros'],
+            ['date' => today()->subMonthsNoOverflow(8)->toDateString(), 'km' => 203400, 'title' => 'Pastillas y discos delanteros'],
+            ['date' => today()->subMonthsNoOverflow(16)->toDateString(), 'km' => 184200, 'title' => 'Correa de distribución y bomba de agua'],
         ];
     }
 
@@ -25,9 +40,9 @@ final class HomeContent
     public static function steps(): array
     {
         return [
-            ['key' => 'vehicle', 'title' => 'Añade tu coche', 'text' => 'Marca, modelo, año, combustible, kilómetros y matrícula. Menos de un minuto.'],
-            ['key' => 'maintenance', 'title' => 'Apunta cada trabajo', 'text' => 'Revisiones, reparaciones e ITV con su factura y sus kilómetros.'],
-            ['key' => 'share', 'title' => 'Enseña el historial', 'text' => 'Cuando lo vendas, comparte un enlace o el QR en el anuncio.'],
+            ['key' => 'itv', 'title' => 'Te avisa de la ITV', 'text' => 'Pon la fecha de la ITV, del seguro o del aceite y te avisamos antes de que se pase.'],
+            ['key' => 'invoice', 'title' => 'Guardas la factura con una foto', 'text' => 'Apunta cada trabajo con sus kilómetros y guarda la factura junto a él.'],
+            ['key' => 'share', 'title' => 'Enseñas el historial al vender', 'text' => 'Comparte un enlace cuando vendas el coche; el comprador lo ve sin crear cuenta.'],
         ];
     }
 
@@ -79,6 +94,7 @@ final class HomeContent
         return [
             'headline' => self::HEADLINE,
             'privacy' => self::PRIVACY,
+            'exampleVehicle' => self::exampleVehicle(),
             'example' => self::example(),
             'steps' => self::steps(),
             'features' => self::features(),

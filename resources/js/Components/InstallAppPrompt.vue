@@ -13,7 +13,7 @@ const canShowInstallPrompt = computed(() => Boolean(page.props.auth?.user) && Bo
 <template>
     <aside
         v-if="showInstallPrompt && canShowInstallPrompt"
-        class="relative mx-4 mb-4 flex shrink-0 items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-sm sm:mx-auto sm:max-w-md"
+        class="relative mt-4 flex shrink-0 items-start gap-3 rounded-[10px] border border-border bg-card p-3 shadow-sm sm:max-w-md"
         role="status"
         aria-live="polite"
     >
