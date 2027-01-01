@@ -36,7 +36,7 @@ const featureIcons = { alerts: Bell, documents: FileText, km: Gauge, cost: Walle
   </Head>
 
   <PublicLayout>
-    <section class="grid items-center gap-10 px-4 py-8 lg:grid-cols-2 lg:gap-14 lg:py-14">
+    <section class="page-wrap grid items-center gap-10 py-8 lg:grid-cols-2 lg:gap-14 lg:py-14">
       <div class="space-y-6">
         <h1 class="break-words text-[34px] font-extrabold leading-tight sm:text-5xl">{{ headline }}</h1>
         <p class="max-w-prose text-lg text-muted-foreground">
@@ -76,6 +76,7 @@ const featureIcons = { alerts: Bell, documents: FileText, km: Gauge, cost: Walle
               </NoticeBar>
 
               <section class="rounded-[10px] border border-border bg-card p-4">
+                <h3 class="text-[17px] font-bold">Últimos trabajos</h3>
                 <ul>
                   <HistoryRow
                     v-for="item in example"
@@ -97,7 +98,7 @@ const featureIcons = { alerts: Bell, documents: FileText, km: Gauge, cost: Walle
     </section>
 
     <section class="border-y border-border bg-card">
-      <ol class="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-3">
+      <ol class="page-wrap grid gap-6 py-10 md:grid-cols-3">
         <li v-for="(step, index) in steps" :key="step.key" class="flex gap-4">
           <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-accent text-primary">
             <component :is="stepIcons[step.key as keyof typeof stepIcons] ?? Bell" class="h-5 w-5" />
@@ -110,7 +111,7 @@ const featureIcons = { alerts: Bell, documents: FileText, km: Gauge, cost: Walle
       </ol>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 py-12">
+    <section class="page-wrap py-12">
       <h2 class="mb-8 text-2xl font-bold">Y mientras tanto, te lleva el coche al día</h2>
       <dl class="grid gap-x-12 gap-y-8 sm:grid-cols-2">
         <div v-for="feature in features" :key="feature.key" class="flex gap-4">

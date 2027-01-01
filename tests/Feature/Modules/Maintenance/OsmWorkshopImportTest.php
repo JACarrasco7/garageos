@@ -96,6 +96,26 @@ test('reimportar actualiza sin duplicar y no pisa las fichas ya reclamadas', fun
         ->and(Workshop::where('source_id', 'node/3003')->sole()->name)->toBe('Mecánica Sevilla Centro');
 });
 
+test('importa dos veces una muestra del JSON de database/data sin duplicar', function () {
+    $data = json_decode((string) file_get_contents(base_path('database/data/osm-talleres.json')), true, flags: JSON_THROW_ON_ERROR);
+    $sample = array_slice(array_values(array_filter(
+        $data['elements'],
+        fn (array $element) => is_string($element['tags']['name'] ?? null),
+    )), 0, 5);
+    $path = osmJsonPath(json_encode(['elements' => $sample]));
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 5. Actualizados: 0. Reclamados sin tocar: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 0. Actualizados: 5. Reclamados sin tocar: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(5)
+        ->and(Workshop::where('source_id', 'node/3935973227')->sole()->attribution())->toBe('OpenStreetMap');
+});
+
 test('descarta elementos sin nombre o sin coordenadas y sigue con el resto', function () {
     $path = osmJsonPath(json_encode(['elements' => [
         ['type' => 'way', 'id' => 10, 'tags' => ['shop' => 'car_repair', 'name' => 'Sin centro']],

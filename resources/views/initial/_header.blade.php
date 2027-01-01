@@ -1,5 +1,5 @@
 <header class="rounded-b-[22px] bg-night text-night-fg">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 md:px-8">
+    <div class="page-wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
         <a href="{{ url('/') }}" class="flex min-h-11 shrink-0 items-center gap-2 text-xl font-extrabold whitespace-nowrap text-night-fg">{{ config('app.name', 'GarageOS') }}</a>
         <nav class="flex min-w-0 flex-wrap items-center gap-1 text-[15px]" aria-label="Principal">
             @if (config('features.market_enabled'))

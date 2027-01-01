@@ -1,6 +1,6 @@
 # Despliegue, copias y marcha atrás
 
-Actualizado: 30/12/2026. Guía para la persona que mantiene la web. No guardes claves ni contraseñas en este documento.
+Actualizado: 01/01/2027. Guía para la persona que mantiene la web. No guardes claves ni contraseñas en este documento.
 
 ## Cómo está publicado
 
@@ -92,6 +92,22 @@ La configuración está en `config/backup.php` y usa el paquete de copias de Lar
 - **Cuánto se guarda:** 7 días todas, 16 días las diarias, 8 semanas las semanales, 4 meses las mensuales y 2 años las anuales; como máximo 5.000 MB.
 - **Avisos:** si una copia falla, está dañada o falla la limpieza, se envía un correo a `BACKUP_NOTIFICATIONS_EMAIL` (o, si está vacío, a `MAIL_FROM_ADDRESS`). Hace falta que el correo funcione.
 - **Sin probar:** estas copias programadas no se han restaurado nunca en producción. Lo único probado es que la configuración incluye la base de datos y la carpeta privada, que avisa si falla y que el script local `scripts/probar-copia.php` restaura los `.dump` de desarrollo en local. Hasta que alguien haga y anote una restauración completa de una copia programada, no se pueden dar por buenas.
+
+## Cargar los datos de base (motores y talleres)
+
+Los ficheros de partida están en `database/data/`:
+
+- `motores.csv`: catálogo de motores de la DGT (marca, modelo, combustible, potencia, emisiones, años y matriculaciones). Son datos agregados de vehículos, sin datos personales.
+- `osm-talleres.json`: talleres de OpenStreetMap de la provincia de Huelva. Son fichas públicas de negocios (nombre, dirección, teléfono, web y horario del taller); no traen datos de clientes ni de particulares.
+
+En el servidor, después de desplegar, hay que ejecutar los dos comandos:
+
+```bash
+php artisan engines:import database/data/motores.csv
+php artisan workshops:import-osm database/data/osm-talleres.json
+```
+
+Se pueden repetir sin miedo: la segunda vez actualizan lo que ya existe en lugar de duplicarlo. Los talleres que ya ha reclamado un taller no se tocan. Los talleres que vienen de OpenStreetMap se muestran en la web con el texto «Datos de OpenStreetMap». Al terminar, cada comando dice cuántos motores o talleres ha creado, actualizado y descartado; si descarta alguno, indica la línea o el elemento y el motivo.
 
 ## Variables obligatorias
 
