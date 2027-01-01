@@ -16,6 +16,7 @@ use App\Modules\Vehicle\Http\Requests\SaveSharedMaintenanceRequest;
 use App\Modules\Vehicle\Http\Requests\StoreSharedKmRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Modules\Vehicle\Services\SharedActivityNotifier;
 use App\Modules\Vehicle\Support\ShareAccess;
 use App\Modules\Vehicle\Support\VehicleSharing;
 use Illuminate\Http\RedirectResponse;
@@ -43,29 +44,32 @@ class SharedVehicleController extends Controller
         ]);
     }
 
-    public function storeKm(StoreSharedKmRequest $request, Vehicle $vehicle, UpdateKmAction $action): RedirectResponse
+    public function storeKm(StoreSharedKmRequest $request, Vehicle $vehicle, UpdateKmAction $action, SharedActivityNotifier $notifier): RedirectResponse
     {
-        $action->execute($vehicle, $request->validated());
+        $reading = $action->execute($vehicle, $request->validated());
+        $notifier->km($vehicle, $request->user(), $reading->km);
 
         return back()->with('success', 'Kilómetros guardados.');
     }
 
-    public function storeMaintenance(SaveSharedMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
+    public function storeMaintenance(SaveSharedMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action, SharedActivityNotifier $notifier): RedirectResponse
     {
         $data = Arr::only($request->validated(), [
             'type', 'title', 'description', 'km_at_service', 'service_date', 'cost',
         ]);
 
-        $action->execute($vehicle, $data, null);
+        $entry = $action->execute($vehicle, $data, null);
+        $notifier->maintenance($vehicle, $request->user(), $entry->title);
 
         return back()->with('success', 'Mantenimiento guardado.');
     }
 
-    public function storeIssue(SaveSharedIssueRequest $request, Vehicle $vehicle, SaveIssueAction $action): RedirectResponse
+    public function storeIssue(SaveSharedIssueRequest $request, Vehicle $vehicle, SaveIssueAction $action, SharedActivityNotifier $notifier): RedirectResponse
     {
         $data = Arr::only($request->validated(), ['title', 'description', 'reported_date', 'km']);
 
-        $action->execute($vehicle, $data, null);
+        $issue = $action->execute($vehicle, $data, null);
+        $notifier->issue($vehicle, $request->user(), $issue->title);
 
         return back()->with('success', 'Avería apuntada.');
     }

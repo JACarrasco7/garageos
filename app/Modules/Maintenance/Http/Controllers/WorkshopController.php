@@ -3,7 +3,7 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Alerts\Models\Notification;
+use App\Modules\Maintenance\Actions\ConfirmWorkshopJobAction;
 use App\Modules\Maintenance\Http\Requests\ManageWorkshopReplyRequest;
 use App\Modules\Maintenance\Http\Requests\SaveWorkshopRequest;
 use App\Modules\Maintenance\Http\Requests\UpdateWorkshopProfileRequest;
@@ -99,23 +99,14 @@ class WorkshopController extends Controller
     /**
      * El taller confirma que hizo ese trabajo, o dice que no es suyo.
      */
-    public function confirm(Request $request, MaintenanceEntry $entry): RedirectResponse
+    public function confirm(Request $request, MaintenanceEntry $entry, ConfirmWorkshopJobAction $action): RedirectResponse
     {
         $workshop = $request->user()->workshop;
         abort_unless($workshop?->is_verified && $entry->workshop_id === $workshop->id, 403);
         abort_if($entry->vehicle->garage->user_id === $request->user()->id, 403, 'No puedes confirmar trabajos de tu propio coche.');
 
-        $done = $request->validate(['done' => ['required', 'boolean']])['done'];
-        $entry->forceFill($done ? ['is_verified' => true] : ['is_verified' => false, 'workshop_id' => null])->save();
-
-        Notification::create([
-            'user_id' => $entry->vehicle->garage->user_id,
-            'type' => 'taller',
-            'title' => $done ? "{$workshop->name} ha confirmado un trabajo" : "{$workshop->name} no reconoce un trabajo",
-            'body' => $entry->title,
-            'channel' => 'in_app',
-            'data' => ['url' => route('maintenance.vehicle.index', $entry->vehicle_id, false)],
-        ]);
+        $done = (bool) $request->validate(['done' => ['required', 'boolean']])['done'];
+        $action->execute($entry, $done);
 
         return back()->with('success', $done ? 'Trabajo confirmado.' : 'Hecho. Ya no aparece como tuyo.');
     }

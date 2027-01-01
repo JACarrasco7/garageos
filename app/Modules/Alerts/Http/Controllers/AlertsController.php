@@ -14,6 +14,7 @@ use App\Modules\Vehicle\Support\ItvSchedule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -50,12 +51,14 @@ class AlertsController extends Controller
     {
         $data = $request->validated();
 
-        if ($data['type'] !== 'custom') {
-            $data['label'] = null;
-            $vehicle->alertRules()->where('type', $data['type'])->delete();
-        }
+        DB::transaction(function () use ($vehicle, $data) {
+            if ($data['type'] !== 'custom') {
+                $data['label'] = null;
+                $vehicle->alertRules()->where('type', $data['type'])->delete();
+            }
 
-        $vehicle->alertRules()->create($data);
+            $vehicle->alertRules()->create($data);
+        });
 
         return back()->with('success', 'Aviso añadido.');
     }

@@ -31,7 +31,8 @@ class HomeSummary
                     ->orderByDesc('id'),
             ])
             ->withMax('kmHistory', 'recorded_at')
-            ->withMax('maintenanceEntries', 'service_date')
+            ->withMax(['maintenanceEntries as maintenance_entries_max_service_date' => fn ($query) => $query->whereNotNull('km_at_service')], 'service_date')
+            ->withMax(['expenses as expenses_max_spent_at' => fn ($query) => $query->whereNotNull('km')], 'spent_at')
             ->latest('updated_at')
             ->get();
 
@@ -69,7 +70,11 @@ class HomeSummary
 
     private static function kmAreStale(Vehicle $vehicle): bool
     {
-        $last = max((string) $vehicle->km_history_max_recorded_at, (string) $vehicle->maintenance_entries_max_service_date);
+        $last = max(
+            (string) $vehicle->km_history_max_recorded_at,
+            (string) $vehicle->maintenance_entries_max_service_date,
+            (string) $vehicle->expenses_max_spent_at,
+        );
 
         return $last === '' || now()->subDays(self::KM_STALE_DAYS)->gt($last);
     }

@@ -20,6 +20,9 @@ class SendAlertJob implements ShouldQueue
 
     public int $tries = 3;
 
+    /** @var array<int, int> segundos de espera creciente entre intentos */
+    public array $backoff = [60, 300];
+
     public int $timeout = 30;
 
     /** Tipos de aviso que se pueden desactivar por tipo en Configuración. */
@@ -58,11 +61,25 @@ class SendAlertJob implements ShouldQueue
         try {
             Mail::to($user)->send(new VehicleAlertMail($this->notification));
         } catch (Throwable $e) {
+            if ($this->canRetry()) {
+                throw $e;
+            }
+
+            // Agotados los intentos (o sin cola real): se apunta el fallo y el resto de la app sigue.
             EmailFailures::record(VehicleAlertMail::class, $e);
 
             return;
         }
 
         $this->notification->update(['sent_at' => now()]);
+    }
+
+    private function canRetry(): bool
+    {
+        if ($this->job === null || $this->job->getConnectionName() === 'sync') {
+            return false;
+        }
+
+        return $this->attempts() < $this->tries;
     }
 }
