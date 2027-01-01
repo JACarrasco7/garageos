@@ -22,10 +22,10 @@ Los archivos de prueba están en `tests/` y se ejecutan con `php artisan test`.
 | Conservación de datos | Borra invitaciones y traspasos caducados, copias y temporales, fotos de factura sin confirmar, registros antiguos y conversaciones con IA pasados los plazos. | `tests/Feature/Security/RetentionTest.php:23`, `:47`, `:72`. |
 | Exportar y borrar | El mapa de datos personales obliga a tratar toda tabla con `user_id`; la exportación incluye fotos públicas y privadas; borrar la cuenta elimina también fotos privadas y miniaturas. | `tests/Feature/Security/PrivacyCoverageTest.php:22`, `:38`, `:81`; `DataExportTest.php`; `DeleteAccountTest.php`. |
 | Lectura con IA | Sin permiso del usuario no se envía nada; el permiso se guarda con fecha, se puede retirar y se borra con la cuenta; los límites diarios por usuario y globales cortan las lecturas; los PDF y el permiso de circulación no se mandan como imagen. | `tests/Feature/Modules/Identity/AiInvoiceConsentTest.php:17`, `:34`; `AiDocumentConsentTest.php:17`, `:34`; `ReadInvoiceTest.php:281`, `:308`; `DocumentReaderFailureTest.php:153`, `:173`, `:185`; `DocumentAiProvidersTest.php:337`; `DocumentReviewStoreTest.php:213`. |
-| Copias de seguridad | Las copias incluyen la carpeta privada y la base de datos, y avisan en producción. | `tests/Feature/Security/PrivateFilesTest.php:136`; `tests/Feature/ProbarCopiaTest.php:8`. |
 
 ### Lo que todavía no está cubierto o está pendiente
 
+- Copias de seguridad: solo están probados la configuración de las copias (incluyen la carpeta privada y la base de datos y avisan si fallan) y el script local `scripts/probar-copia.php` con los `.dump` de desarrollo (`tests/Feature/Security/PrivateFilesTest.php:136`, `tests/Feature/ProbarCopiaTest.php:8`). **No está probado que una copia programada de producción se pueda restaurar**, ni desde el repositorio se puede comprobar que exista o dónde está: ver [DESPLIEGUE.md](DESPLIEGUE.md).
 - Textos legales y de privacidad: borradores pendientes de revisión por un profesional.
 - Contacto y responsable de incidentes: [por decidir].
 - Avisos automáticos al dueño cuando hay un acceso raro o cae la web: hoy se escribe en el registro, pero nadie recibe un aviso.

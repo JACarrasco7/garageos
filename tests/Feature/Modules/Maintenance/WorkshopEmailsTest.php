@@ -171,12 +171,16 @@ test('el enlace firmado del taller abre sin cuenta, enseña solo lo justo y perm
     expect($entry->fresh()->is_verified)->toBeTrue()
         ->and($entry->fresh()->workshop_id)->toBe($directory->id);
 
+    $other = $this->vehicle->maintenanceEntries()->create([
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 91000, 'service_date' => '2026-01-11',
+        'workshop_id' => $directory->id,
+    ]);
     $reject = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
-        'workshop' => $directory->id, 'entry' => $entry->id, 'done' => 0,
+        'workshop' => $directory->id, 'entry' => $other->id, 'done' => 0,
     ]);
     $this->post($reject)->assertRedirect();
-    expect($entry->fresh()->is_verified)->toBeFalse()
-        ->and($entry->fresh()->workshop_id)->toBeNull();
+    expect($other->fresh()->is_verified)->toBeFalse()
+        ->and($other->fresh()->workshop_id)->toBeNull();
 });
 
 test('el enlace de acceso rápido caducado, manipulado o de otro taller no vale', function () {
@@ -200,4 +204,50 @@ test('el enlace de acceso rápido caducado, manipulado o de otro taller no vale'
 
     $this->travel(8)->days();
     $this->get($url)->assertForbidden();
+});
+
+test('un trabajo ya confirmado o rechazado no se puede cambiar desde el enlace del correo', function () {
+    $directory = Workshop::create([
+        'user_id' => null, 'name' => 'Taller del Directorio', 'email' => 'taller@directorio.test', 'is_verified' => true,
+    ]);
+    $entry = $this->vehicle->maintenanceEntries()->create([
+        'type' => 'frenos', 'title' => 'Discos', 'km_at_service' => 90000, 'service_date' => '2026-01-10',
+        'workshop_id' => $directory->id,
+    ]);
+
+    $confirm = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $entry->id, 'done' => 1,
+    ]);
+    $reject = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $entry->id, 'done' => 0,
+    ]);
+
+    auth()->logout();
+    $this->post($confirm)->assertRedirect();
+    expect($entry->fresh()->is_verified)->toBeTrue()
+        ->and($entry->fresh()->workshop_id)->toBe($directory->id);
+
+    // Lo ya confirmado no se deshace ni se vuelve a confirmar.
+    $this->post($reject)->assertNotFound();
+    $this->post($confirm)->assertNotFound();
+    expect($entry->fresh()->is_verified)->toBeTrue()
+        ->and($entry->fresh()->workshop_id)->toBe($directory->id);
+
+    // Lo ya rechazado no vuelve a confirmarse.
+    $other = $this->vehicle->maintenanceEntries()->create([
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 91000, 'service_date' => '2026-01-11',
+        'workshop_id' => $directory->id,
+    ]);
+    $rejectOther = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $other->id, 'done' => 0,
+    ]);
+    $confirmOther = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $other->id, 'done' => 1,
+    ]);
+    $this->post($rejectOther)->assertRedirect();
+    expect($other->fresh()->workshop_id)->toBeNull();
+
+    $this->post($confirmOther)->assertNotFound();
+    expect($other->fresh()->is_verified)->toBeFalse()
+        ->and($other->fresh()->workshop_id)->toBeNull();
 });

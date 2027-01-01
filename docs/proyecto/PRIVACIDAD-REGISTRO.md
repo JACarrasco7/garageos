@@ -2,7 +2,7 @@
 
 Actualizado: 30/12/2026.
 
-> **Pendiente de revisión por un profesional.** Las bases legales y los plazos son propuestas para que las revise una persona especializada. No es un documento legal definitivo. El responsable y su correo de contacto se leen de `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL` (`config/app.php`); mientras falten, las páginas legales muestran «Pendiente». Desde el repositorio no se puede comprobar si están definidos en el `.env` de producción: [por decidir].
+> **Pendiente de revisión por un profesional.** Las bases legales y los plazos son propuestas para que las revise una persona especializada. No es un documento legal definitivo. El responsable del tratamiento y su correo de contacto ya están decididos y se leen de `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL` (`config/app.php`); se configuran en el servidor y no se guardan en el repositorio. Las páginas legales muestran «Pendiente» solo si faltan en el servidor; desde el repositorio no se pueden ver sus valores.
 
 ## Registro de tratamientos
 
@@ -60,4 +60,4 @@ Derechos: acceso, rectificación, supresión, oposición, limitación y portabil
 - Contrato con proveedores que tratan datos (Forge, Brevo, OpenRouter, DeepSeek, APIVehiculo, Stripe, Sentry, Google y el servicio de rutas).
 - Texto de privacidad y condiciones de uso.
 - Necesidad de pedir consentimiento para enviar facturas a DeepSeek (China) o cambiar a un proveedor europeo.
-- Decidir responsable del tratamiento y correo de contacto (`LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL`).
+- El responsable del tratamiento y su correo de contacto ya están decididos y configurados en el servidor (`LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL`); aquí solo queda que el profesional revise que los datos del responsable que salen en las páginas legales son correctos.

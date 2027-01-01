@@ -60,7 +60,14 @@ class WorkshopQuickAccessController extends Controller
 
     public function confirm(Request $request, Workshop $workshop, MaintenanceEntry $entry): RedirectResponse
     {
-        abort_unless($entry->workshop_id === $workshop->id, 404);
+        // Solo trabajos pendientes de confirmar: uno ya confirmado o rechazado no se toca desde el correo.
+        abort_unless(
+            MaintenanceEntry::whereKey($entry->id)
+                ->where('workshop_id', $workshop->id)
+                ->pendingConfirmation()
+                ->exists(),
+            404,
+        );
 
         $done = $request->boolean('done');
 

@@ -51,11 +51,23 @@ const manual = [
       'Confirma o cambia cada intervalo. Cuando apuntas un trabajo, la app prepara el aviso del siguiente.',
       'En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).',
       'En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.',
-      'La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.',
+      'La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica. El apartado siguiente explica la pestaña «ITV».',
     ],
   },
   {
-    title: '6. Kilómetros, gastos y averías',
+    title: '6. La ITV',
+    steps: [
+      'Abre tu coche y entra en la pestaña «ITV». Arriba ves el estado, la última inspección, la fecha válida hasta y los días que quedan.',
+      'Pulsa «Apuntar ITV» y rellena la fecha de la inspección y el resultado: «Favorable», «Favorable con defectos leves» o «Desfavorable». Los kilómetros, la estación, los defectos leves y graves, la próxima ITV y el documento son opcionales; si adjuntas el documento, se guarda también en «Documentos».',
+      'Si no pones la próxima fecha, la app la estima para un turismo particular con la fecha de matriculación: 4 años, cada 2 años hasta los 10 y después cada año. La fecha estimada sale marcada como «Orientativa» y puedes cambiarla con «Guardar fecha» o «Usar la orientativa».',
+      'Si tu coche no es un turismo particular, desmarca «Es un turismo particular»: la app deja de estimar la fecha y te pide que la indiques.',
+      'Si la ITV sale desfavorable, la app te avisa de la fecha límite para pasar la segunda visita.',
+      'En «Historial de ITV» ves las inspecciones que has apuntado, con su resultado, kilómetros, estación, defectos y documento.',
+      'Al apuntar la ITV, la app pone la próxima fecha en el aviso de ITV.',
+    ],
+  },
+  {
+    title: '7. Kilómetros, gastos y averías',
     steps: [
       'En la pestaña «Km» apunta las lecturas de kilómetros. Si una lectura es mayor que otra posterior, la app avisa de que no cuadran.',
       'En «Gastos» (dentro del coche) apunta combustible, seguro, impuestos y otros gastos.',
@@ -63,17 +75,17 @@ const manual = [
     ],
   },
   {
-    title: '7. Compartir el coche con un enlace',
+    title: '8. Compartir el coche con un enlace',
     steps: [
       'Abre el coche y entra en la pestaña «Compartir».',
-      'En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula parcial (12•• •BC). La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.',
+      'En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula a medias (12•• •BC): se ven las dos primeras cifras y las dos últimas letras. La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.',
       'Si quieres, marca «Historial de trabajos», «Facturas», «Documentos» o «Precios y gastos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.',
       'Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.',
       'Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».',
     ],
   },
   {
-    title: '8. Compartir el coche con alguien de casa',
+    title: '9. Compartir el coche con alguien de casa',
     steps: [
       'En la pestaña «Compartir», entra en «Compartir con alguien de casa».',
       'Invita a la persona y elige qué puede ver y qué puede hacer.',
@@ -82,7 +94,7 @@ const manual = [
     ],
   },
   {
-    title: '9. Traspasar el coche al venderlo',
+    title: '10. Traspasar el coche al venderlo',
     steps: [
       'En la pestaña «Compartir», entra en «He vendido el coche».',
       'Crea el enlace de traspaso y pásaselo al comprador.',
@@ -91,7 +103,7 @@ const manual = [
     ],
   },
   {
-    title: '10. Foro, club, rutas y quedadas',
+    title: '11. Foro, club, rutas y quedadas',
     steps: [
       'Foro: en el menú «Foro» puedes leer temas sin cuenta. Para escribir, seguir un tema, marcar una solución o denunciar hace falta tener la cuenta verificada. Pulsa «Nuevo tema» para preguntar.',
       'Club: en «Club» puedes enseñar tu coche. Se ve tu nombre, la marca, el modelo, el año, la potencia, las fotos que no son privadas, lo que escribas y los trabajos apuntados como «Modificación», sin su coste.',
@@ -100,7 +112,7 @@ const manual = [
     ],
   },
   {
-    title: '11. Talleres y presupuestos',
+    title: '12. Talleres y presupuestos',
     steps: [
       'En «Talleres» busca por nombre, ciudad o provincia. Puedes ver reseñas de Google si pulsas «Ver reseñas de Google».',
       'En «Presupuestos» pides un presupuesto a un taller; el taller contesta desde su cuenta y te llega el aviso.',
@@ -108,7 +120,7 @@ const manual = [
     ],
   },
   {
-    title: '12. Exportar tus datos o borrar la cuenta',
+    title: '13. Exportar tus datos o borrar la cuenta',
     steps: [
       'Entra en «Configuración» y busca «Mis datos».',
       'Pulsa «Ver opciones».',
@@ -122,7 +134,7 @@ const faqs = [
   {
     question: '1. ¿Quién ve mis facturas y documentos?',
     answer:
-      'Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Si compartes un coche con un enlace o con una invitación, las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.',
+      'Por defecto solo tú, con tu sesión iniciada: los documentos no tienen dirección pública. Puedes compartirlos si compartes el coche con un enlace o con una invitación, pero las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.',
   },
   {
     question: '2. ¿Sustituye al libro de la DGT o a un informe oficial?',

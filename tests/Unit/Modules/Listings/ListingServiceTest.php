@@ -125,7 +125,7 @@ test('it fails when http request fails', function () {
         $url => Http::response([], 500),
     ]);
 
-    $listing = $this->service->extractFromUrl($url, ListingPortal::AUTOSCOUT24, 1);
+    $listing = $this->service->extractFromUrl($url, ListingPortal::AUTOSCOUT24, $this->user->id);
 
     expect($listing->extraction_status)->toBe('failed');
     expect($listing->extraction_error)->toContain('Failed to fetch content');
@@ -180,7 +180,7 @@ test('it extracts from url using json-ld parser', function () {
         $url => Http::response($html, 200),
     ]);
 
-    $listing = $this->service->extractFromUrl($url, ListingPortal::AUTOSCOUT24, 1);
+    $listing = $this->service->extractFromUrl($url, ListingPortal::AUTOSCOUT24, $this->user->id);
 
     if ($listing->extraction_status !== 'completed') {
         dump($listing->extraction_error);

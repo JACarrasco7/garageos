@@ -80,7 +80,41 @@ test('el aviso de ITV llega por correo una sola vez y trae enlace para darse de 
     expect($link)->toContain('/correo/baja/'.$this->user->id.'/itv');
 
     $this->get($link)->assertOk();
+    expect($this->user->fresh()->wantsEmail('itv'))->toBeTrue();
+
+    $this->post(EmailUnsubscribe::confirmUrl($this->user, 'itv'))->assertRedirect();
     expect($this->user->fresh()->wantsEmail('itv'))->toBeFalse();
+});
+
+test('abrir el enlace de baja del correo no da de baja: solo el botón (POST firmado) cambia la preferencia', function () {
+    $link = EmailUnsubscribe::url($this->user, 'seguro');
+    $confirm = EmailUnsubscribe::confirmUrl($this->user, 'seguro');
+
+    $this->get($link)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Email/Unsubscribed')
+            ->where('label', 'el seguro')
+            ->where('done', false)
+            ->where('confirmUrl', $confirm));
+
+    expect($this->user->fresh()->wantsEmail('seguro'))->toBeTrue();
+
+    // Sin firma, con la firma del enlace GET o con otro tipo no cambia nada.
+    $this->post(route('email.unsubscribe.confirm', ['user' => $this->user->id, 'type' => 'seguro']))->assertForbidden();
+    $this->post($link)->assertStatus(405);
+    $this->post(str_replace('/seguro/confirmar?', '/itv/confirmar?', $confirm))->assertForbidden();
+    $this->post(route('email.unsubscribe.confirm', ['user' => $this->user->id, 'type' => 'inventado']).'?signature=malo')->assertForbidden();
+
+    expect($this->user->fresh()->wantsEmail('seguro'))->toBeTrue()
+        ->and($this->user->fresh()->wantsEmail('itv'))->toBeTrue();
+
+    $this->post($confirm)->assertRedirect($link);
+    expect($this->user->fresh()->wantsEmail('seguro'))->toBeFalse();
+
+    $this->get($link)
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('done', true));
 });
 
 test('si el usuario apaga el correo de ITV no sale correo pero sí el aviso en la app', function () {
@@ -198,6 +232,9 @@ test('la respuesta del taller al presupuesto avisa por correo al cliente con enl
     expect($html)->toContain('Talleres Pepe')->toContain('199,90')->toContain('/correo/baja/'.$this->user->id.'/presupuesto');
 
     $this->get(unsubscribeLinkFrom($html))->assertOk();
+    expect($this->user->fresh()->wantsEmail('presupuesto'))->toBeTrue();
+
+    $this->post(EmailUnsubscribe::confirmUrl($this->user, 'presupuesto'))->assertRedirect();
     expect($this->user->fresh()->wantsEmail('presupuesto'))->toBeFalse();
 });
 
