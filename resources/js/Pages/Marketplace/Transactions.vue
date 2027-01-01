@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
 import PageCard from '@/Components/PageCard.vue';
+import PaginationNav from '@/Components/PaginationNav.vue';
 import { Button } from '@/Components/ui/button';
 import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Badge } from '@/Components/ui/badge';
@@ -85,16 +86,7 @@ const props = defineProps<{
                         </TableBody>
                     </Table>
 
-                    <div v-if="transactions.last_page > 1" class="flex justify-center gap-2 mt-6">
-                        <Link
-                            v-for="link in transactions.links"
-                            :key="link.label"
-                            :href="link.url || '#'"
-                            :class="{ 'opacity-50': !link.url, 'font-bold': link.active }"
-                            class="px-3 py-1 text-sm border rounded"
-                            v-html="link.label"
-                        />
-                    </div>
+                    <PaginationNav :links="transactions.links" />
                 </CardContent>
             </PageCard>
         </div>

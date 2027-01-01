@@ -589,11 +589,13 @@ const submit = () => {
     </div>
     </div>
 
-    <div class="flex flex-wrap justify-end gap-3">
-      <Button as-child variant="ghost">
+    <div class="sticky bottom-[4.5rem] z-30 -mx-5 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+      <Button as-child variant="ghost" class="min-h-11">
         <Link :href="cancelUrl">Cancelar</Link>
       </Button>
-      <Button type="submit" :disabled="form.processing">{{ form.processing ? 'Guardando…' : 'Guardar' }}</Button>
+      <Button type="submit" class="min-h-14 flex-1 text-lg font-bold md:min-h-11 md:flex-none md:text-sm md:font-medium" :disabled="form.processing">
+        {{ form.processing ? 'Guardando…' : 'Guardar' }}
+      </Button>
     </div>
   </form>
 </template>

@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import PaginationNav from '@/Components/PaginationNav.vue'
 import QuoteResponseForm from '@/Components/QuoteResponseForm.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -167,18 +168,7 @@ const answer = (id: number, done: boolean) => router.put(route('workshops.confir
             </div>
           </li>
         </ul>
-        <nav v-if="quotes.links.length > 3" class="mt-4 flex flex-wrap gap-2" aria-label="Páginas">
-          <template v-for="(link, index) in quotes.links" :key="index">
-            <Link
-              v-if="link.url"
-              :href="link.url"
-              preserve-scroll
-              class="rounded-md border px-3 py-1 text-sm"
-              :class="link.active ? 'bg-primary text-primary-foreground' : 'text-foreground'"
-              v-html="link.label"
-            />
-          </template>
-        </nav>
+        <PaginationNav :links="quotes.links" />
       </PageCard>
 
       <PageCard :title="workshop ? 'Datos del taller' : 'Da de alta tu taller'">

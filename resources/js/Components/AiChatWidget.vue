@@ -42,10 +42,10 @@ const send = async () => {
 </script>
 
 <template>
-  <div class="fixed bottom-4 right-4 z-30">
+  <div class="fixed bottom-[5.5rem] right-4 z-30 md:bottom-4">
     <section
       v-if="open"
-      class="flex h-[min(32rem,calc(100dvh-2rem))] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-2xl border border-border bg-card shadow-xl"
+      class="flex h-[min(32rem,calc(100dvh-8rem))] w-[min(24rem,calc(100vw-2rem))] flex-col rounded-2xl border border-border bg-card shadow-xl md:h-[min(32rem,calc(100dvh-2rem))]"
       aria-label="Asistente"
       @keydown.esc="open = false"
     >

@@ -2,12 +2,13 @@
 import { computed, inject, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import { Bell, Menu } from 'lucide-vue-next';
-import { Button } from '@/Components/ui/button';
+import PageHeader from '@/Components/PageHeader.vue';
 import ThemeToggle from '@/Components/ThemeToggle.vue';
 
 defineSlots<{
     header: [];
     'header-actions': [];
+    subtitle?: [];
 }>();
 
 const page = usePage();
@@ -17,31 +18,46 @@ const unread = computed(() => page.props.unreadAlerts ?? 0);
 </script>
 
 <template>
-    <header class="flex min-w-0 items-center gap-2 border-b border-border bg-card px-4 py-3 md:gap-4 md:px-8">
-        <Button variant="ghost" size="icon" class="h-11 w-11 shrink-0 rounded-full md:hidden" aria-label="Abrir el menú" @click="openMenu">
-            <Menu class="h-5 w-5" />
-        </Button>
+    <PageHeader>
+        <template #leading>
+            <button
+                type="button"
+                class="flex min-h-11 min-w-11 items-center justify-center rounded-full text-night-link hover:bg-night-track hover:text-night-fg md:hidden"
+                aria-label="Abrir el menú"
+                @click="openMenu"
+            >
+                <Menu class="h-5 w-5" />
+            </button>
+        </template>
 
-        <h1 class="min-w-0 flex-1 truncate font-display text-lg font-semibold text-foreground">
-            <slot name="header">{{ page.props.title }}</slot>
-        </h1>
+        <template #title>
+            <h1 class="min-w-0 truncate text-[30px] font-extrabold leading-tight text-night-fg">
+                <slot name="header">{{ page.props.title }}</slot>
+            </h1>
+        </template>
 
-        <div class="flex shrink-0 items-center gap-1 md:gap-2">
+        <template v-if="$slots.subtitle" #subtitle>
+            <slot name="subtitle" />
+        </template>
+
+        <template #actions>
             <slot name="header-actions" />
             <ThemeToggle />
-            <Button as-child variant="ghost" size="icon" class="relative h-11 w-11 rounded-full">
-                <Link :href="route('alerts.index')" :aria-label="unread ? `Avisos: ${unread} sin leer` : 'Avisos'">
-                    <span class="relative">
-                        <Bell class="h-4 w-4" />
-                        <span
-                            v-if="unread"
-                            class="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-white"
-                        >
-                            {{ unread > 9 ? '9+' : unread }}
-                        </span>
+            <Link
+                :href="route('alerts.index')"
+                class="relative flex min-h-11 min-w-11 items-center justify-center rounded-full text-night-link hover:bg-night-track hover:text-night-fg"
+                :aria-label="unread ? `Avisos: ${unread} sin leer` : 'Avisos'"
+            >
+                <span class="relative">
+                    <Bell class="h-5 w-5" />
+                    <span
+                        v-if="unread"
+                        class="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground"
+                    >
+                        {{ unread > 9 ? '9+' : unread }}
                     </span>
-                </Link>
-            </Button>
-        </div>
-    </header>
+                </span>
+            </Link>
+        </template>
+    </PageHeader>
 </template>

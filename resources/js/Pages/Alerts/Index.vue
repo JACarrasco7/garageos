@@ -11,6 +11,7 @@ import Badge from '@/Components/ui/badge/Badge.vue';
 import { cn } from '@/lib/utils';
 import UpcomingAlerts from '@/Components/UpcomingAlerts.vue';
 import EmptyState from '@/Components/EmptyState.vue';
+import PaginationNav from '@/Components/PaginationNav.vue';
 
 defineProps<{
     alerts?: {
@@ -109,18 +110,7 @@ const markAllRead = () => router.post(route('alerts.read-all'), {}, { preserveSc
           </div>
         </div>
 
-        <nav v-if="(alerts?.links?.length ?? 0) > 3" class="mt-6 flex flex-wrap gap-2" aria-label="Páginas">
-          <template v-for="(link, index) in alerts!.links" :key="index">
-            <Link
-              v-if="link.url"
-              :href="link.url"
-              preserve-scroll
-              class="rounded-md border px-3 py-1 text-sm"
-              :class="link.active ? 'bg-primary text-primary-foreground' : 'text-foreground'"
-              v-html="link.label"
-            />
-          </template>
-        </nav>
+        <PaginationNav :links="alerts?.links ?? []" />
       </CardContent>
     </Card>
     </div>

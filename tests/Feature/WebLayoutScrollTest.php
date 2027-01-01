@@ -29,8 +29,8 @@ test('en el móvil compartir y apuntar la ITV cambian de pestaña y llevan hasta
     $show = File::get(resource_path('js/Pages/Vehicle/Show.vue'));
 
     expect($show)
-        ->toContain("@share=\"openTab('share', true)\"")
-        ->toContain("@itv=\"openTab('itv', true)\"")
+        ->toContain("@share=\"openTab('compartir', true)\"")
+        ->toContain("@itv=\"openTab('avisos', true)\"")
         ->toContain('tabsBar.value?.scrollIntoView')
         ->toContain('ref="tabsBar"');
 });

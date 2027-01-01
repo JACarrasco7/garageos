@@ -4,15 +4,15 @@ import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import HistoryRow from '@/Components/HistoryRow.vue'
 import KmPanel from '@/Components/KmPanel.vue'
 import MaintenancePlan from '@/Components/MaintenancePlan.vue'
-import PlateBadge from '@/Components/PlateBadge.vue'
 import ServiceStamp from '@/Components/ServiceStamp.vue'
 import TransferPanel from '@/Components/TransferPanel.vue'
 import VehicleAlerts from '@/Components/VehicleAlerts.vue'
 import VehicleIssues from '@/Components/VehicleIssues.vue'
 import VehicleItv from '@/Components/VehicleItv.vue'
-import VehicleMobileHero from '@/Components/VehicleMobileHero.vue'
+import VehicleHero from '@/Components/VehicleHero.vue'
 import VehicleParts from '@/Components/VehicleParts.vue'
 import VehicleSharePanel from '@/Components/VehicleSharePanel.vue'
 import VehicleShareLinks from '@/Components/VehicleShareLinks.vue'
@@ -28,27 +28,20 @@ import { useConfirm } from '@/Composables/useConfirm'
 import {
   ArrowLeft,
   Pencil,
-  AlertTriangle,
   FileText,
   Wrench,
   TrendingUp,
   Car,
-  Gauge,
   MessagesSquare, Wallet,
   Image as ImageIcon,
   Share2,
-  Bell,
   ShieldCheck,
-  Camera,
   CarFront,
-  ClipboardList,
   Users,
-  Plus,
-  Receipt,
   Trash2,
   Download,
 } from 'lucide-vue-next'
-import { euros, formatDate, formatKm } from '@/lib/format'
+import { euros, formatDate } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 
 interface Vehicle {
@@ -142,7 +135,7 @@ const missing = computed(() => [
       ? '1 avería abierta: no sale en el enlace ni en el PDF'
       : `${openIssues.value.length} averías abiertas: no salen en el enlace ni en el PDF`,
     action: 'Ver',
-    tab: 'issues',
+    tab: 'avisos',
   },
   !props.cover && { text: 'Una foto del coche', action: 'Añadir', href: route('vehicles.photos.index', props.vehicle.id) },
   props.vehicle.maintenance_entries.length < 3 && { text: 'Al menos tres trabajos en el historial', action: 'Apuntar', href: route('maintenance.bulk', props.vehicle.id) },
@@ -222,41 +215,57 @@ const regenerateLink = async () => {
 }
 
 const tabs = [
-  { id: 'info', label: 'Ficha', icon: Car },
-  { id: 'maintenance', label: 'Historial', icon: Wrench },
-  { id: 'itv', label: 'ITV', icon: ShieldCheck },
-  { id: 'issues', label: 'Averías', icon: AlertTriangle },
-  { id: 'plan', label: 'Plan', icon: ClipboardList },
-  { id: 'km', label: 'Km', icon: Gauge },
-  { id: 'alerts', label: 'Avisos', icon: Bell },
-  { id: 'share', label: 'Compartir', icon: Share2 },
+  { id: 'resumen', label: 'Resumen', icon: Car },
+  { id: 'historial', label: 'Historial', icon: Wrench },
+  { id: 'avisos', label: 'Avisos e ITV', icon: ShieldCheck },
+  { id: 'compartir', label: 'Compartir', icon: Share2 },
 ]
+
+// Las direcciones antiguas (#info, ?tab=maintenance, #itv...) siguen llevando a su pestaña.
+const legacyTabs: Record<string, string> = {
+  info: 'resumen',
+  km: 'resumen',
+  maintenance: 'historial',
+  plan: 'historial',
+  itv: 'avisos',
+  alerts: 'avisos',
+  issues: 'avisos',
+  share: 'compartir',
+}
 
 const page = usePage()
 const tabsBar = ref<HTMLElement | null>(null)
 
-// La pestaña va en la dirección (#km) para volver a ella al recargar o enlazarla.
-const tabFromHash = () => {
-  const hash = window.location.hash.slice(1)
-  return tabs.some((tab) => tab.id === hash) ? hash : null
+const resolveTab = (raw: string | null) => {
+  const id = raw?.replace(/^#/, '')
+  if (!id) return null
+  const mapped = legacyTabs[id] ?? id
+  return tabs.some((tab) => tab.id === mapped) ? mapped : null
 }
 
-const activeTab = ref(tabFromHash() ?? 'info')
+const requestedTab = () => {
+  const query = new URLSearchParams(window.location.search).get('tab')
+  return resolveTab(window.location.hash.slice(1)) ?? resolveTab(query)
+}
 
-// El hash puede cambiar sin recargar: enlaces a otra pestaña de la misma ficha o atrás/adelante.
-const syncTabFromHash = () => {
-  const tab = tabFromHash()
+const activeTab = ref(requestedTab() ?? 'resumen')
+
+const syncTabFromAddress = () => {
+  const tab = requestedTab()
   if (tab) activeTab.value = tab
 }
 
-const onHashChange = () => syncTabFromHash()
-onMounted(() => window.addEventListener('hashchange', onHashChange))
+const onHashChange = () => syncTabFromAddress()
+onMounted(() => {
+  window.addEventListener('hashchange', onHashChange)
+  window.history.replaceState(window.history.state, '', `#${activeTab.value}`)
+})
 onBeforeUnmount(() => window.removeEventListener('hashchange', onHashChange))
-watch(() => page.url, syncTabFromHash)
+watch(() => page.url, syncTabFromAddress)
 
 const openTab = async (id: string, scroll = false) => {
-  activeTab.value = id
-  window.history.replaceState(window.history.state, '', `#${id}`)
+  activeTab.value = legacyTabs[id] ?? id
+  window.history.replaceState(window.history.state, '', `#${activeTab.value}`)
   if (scroll) {
     await nextTick()
     tabsBar.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -312,52 +321,21 @@ const ecoLabelColors: Record<string, string> = {
     </template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <VehicleMobileHero
+      <VehicleHero
         :vehicle="props.vehicle"
         :maintenance-total="props.maintenanceTotal"
         :cover-url="props.cover"
         :oil="oilInterval"
         :itv-date="itvDate"
         :itv-panel="props.itvPanel"
-        @share="openTab('share', true)"
-        @alerts="openTab('alerts', true)"
-        @itv="openTab('itv', true)"
+        @share="openTab('compartir', true)"
+        @history="openTab('historial', true)"
+        @itv="openTab('avisos', true)"
       />
 
-      <div class="hidden space-y-4 lg:block">
-        <Link
-          :href="route('vehicles.photos.index', props.vehicle.id)"
-          class="block overflow-hidden rounded-2xl"
-          :aria-label="props.cover ? 'Ver las fotos' : 'Añadir una foto del coche'"
-        >
-          <img v-if="props.cover" :src="props.cover" alt="" class="h-44 w-full object-cover sm:h-56" />
-          <span v-else class="flex h-24 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-input bg-card text-muted-foreground">
-            <Camera class="h-5 w-5" />
-            <span class="text-sm font-medium">Añadir una foto del coche</span>
-          </span>
-        </Link>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div class="min-w-0 flex-1 basis-64 space-y-2">
-            <h2 class="text-3xl font-bold">{{ props.vehicle.brand }} {{ props.vehicle.model }}</h2>
-            <p class="flex flex-wrap items-center gap-3 text-base">
-              <PlateBadge :plate="props.vehicle.plate" />
-              <span class="tabular-nums text-muted-foreground">{{ formatKm(props.vehicle.current_km) }}</span>
-            </p>
-          </div>
-          <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            <Button as-child size="lg" class="w-full sm:w-auto">
-              <Link :href="route('maintenance.create', props.vehicle.id)"><Plus class="h-4 w-4" /> Apuntar un trabajo</Link>
-            </Button>
-            <Button as-child size="lg" variant="outline" class="w-full sm:w-auto">
-              <Link :href="route('quotes.create', { vehicle: props.vehicle.id })"><Receipt class="h-4 w-4" /> Pedir presupuesto</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <ul v-if="due.length" class="divide-y divide-border rounded-xl border border-border bg-card">
+      <ul v-if="due.length" class="divide-y divide-rule-soft rounded-[10px] border border-border bg-card">
         <li v-for="rule in due" :key="rule.id">
-          <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium" @click="openTab('alerts')">
+          <button type="button" class="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-semibold" @click="openTab('avisos')">
             <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="rule.stage === 'vencida' ? 'bg-destructive' : 'bg-warning'" />
             {{ rule.message }}
           </button>
@@ -365,7 +343,7 @@ const ecoLabelColors: Record<string, string> = {
       </ul>
       <p v-else-if="!hasDates" class="text-sm text-muted-foreground">
         Sin fechas apuntadas.
-        <button type="button" class="font-medium text-primary underline" @click="openTab('alerts')">Pon la de la ITV o el seguro</button>
+        <button type="button" class="font-medium text-primary underline" @click="openTab('avisos')">Pon la de la ITV o el seguro</button>
         y te avisamos antes.
       </p>
 
@@ -375,7 +353,7 @@ const ecoLabelColors: Record<string, string> = {
           v-for="tab in tabs"
           :key="tab.id"
           type="button"
-          class="-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium"
+          class="-mb-px flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium"
           :class="activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'"
           :aria-current="activeTab === tab.id ? 'page' : undefined"
           @click="openTab(tab.id)"
@@ -387,8 +365,8 @@ const ecoLabelColors: Record<string, string> = {
 
       <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
         <div class="min-w-0 space-y-6">
-          <!-- Tab: Información -->
-          <PageCard v-show="activeTab === 'info'" class="data-tab">
+          <!-- Resumen -->
+          <PageCard v-show="activeTab === 'resumen'" class="data-tab">
         <template #title>
           <CardHeader class="pb-3">
             <CardTitle class="flex items-center gap-2 text-lg font-semibold">
@@ -445,18 +423,18 @@ const ecoLabelColors: Record<string, string> = {
         </CardContent>
       </PageCard>
 
-      <!-- Tab: Ficha técnica -->
+      <!-- Ficha técnica -->
       <VehicleTechnicalSheet
-        v-show="activeTab === 'info'"
+        v-show="activeTab === 'resumen'"
         :vehicle-id="props.vehicle.id"
         :specs="props.vehicle.specs"
         :data-origin="props.vehicle.data_origin"
       />
 
-      <!-- Tab: Piezas y medidas -->
-      <VehicleParts v-show="activeTab === 'info'" :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" class="parts-tab" />
+      <!-- Piezas y medidas -->
+      <VehicleParts v-show="activeTab === 'resumen'" :vehicle-id="props.vehicle.id" :parts="props.vehicle.parts" class="parts-tab" />
 
-      <div v-show="activeTab === 'info'" class="grid gap-3 sm:grid-cols-2">
+      <div v-show="activeTab === 'resumen'" class="grid gap-3 sm:grid-cols-2">
         <Link
           v-for="item in [
             { label: 'Fotos', href: route('vehicles.photos.index', props.vehicle.id), icon: ImageIcon },
@@ -475,23 +453,22 @@ const ecoLabelColors: Record<string, string> = {
         </Link>
       </div>
 
-      <!-- Tab: Mantenimiento -->
-      <PageCard v-show="activeTab === 'maintenance'" title="Últimos trabajos">
+      <!-- Historial -->
+      <PageCard v-show="activeTab === 'historial'" title="Últimos trabajos">
         <p v-if="!props.vehicle.maintenance_entries.length" class="text-sm text-muted-foreground">
           Todavía no hay nada apuntado. Empieza por el último cambio de aceite: te avisaremos del siguiente.
         </p>
-        <ul v-else class="divide-y divide-border">
-          <li v-for="entry in props.vehicle.maintenance_entries" :key="entry.id" class="flex gap-4 py-3 text-sm">
-            <ServiceStamp :date="entry.service_date" :km="entry.km_at_service" />
-            <div class="min-w-0 flex-1">
-              <p class="text-base font-medium">{{ entry.title }}</p>
-              <p class="text-muted-foreground">{{ maintenanceTypes[entry.type] ?? entry.type }}</p>
-              <p class="text-muted-foreground">
-                <span v-if="entry.cost" class="tabular-nums text-foreground">{{ euros(entry.cost) }}. </span>
-                {{ entry.document_id ? 'Con factura' : 'Sin factura' }}
-              </p>
-            </div>
-          </li>
+        <ul v-else>
+          <HistoryRow
+            v-for="entry in props.vehicle.maintenance_entries"
+            :key="entry.id"
+            :title="entry.title"
+            :date="entry.service_date"
+            :km="entry.km_at_service"
+            :invoice="Boolean(entry.document_id)"
+            :amount="entry.cost ? euros(entry.cost) : null"
+            :note="maintenanceTypes[entry.type] ?? entry.type"
+          />
         </ul>
         <div class="mt-4 flex flex-wrap gap-2">
           <Button as-child size="sm">
@@ -506,36 +483,34 @@ const ecoLabelColors: Record<string, string> = {
         </div>
       </PageCard>
 
-      <!-- Tab: Averías -->
+      <PageCard v-show="activeTab === 'historial'" class="plan-tab" title="Plan de mantenimiento">
+        <MaintenancePlan :vehicle-id="props.vehicle.id" :plan="props.maintenancePlan" />
+      </PageCard>
+
+      <!-- Kilómetros, dentro de Resumen -->
+      <PageCard v-show="activeTab === 'resumen'" title="Kilómetros">
+        <KmPanel :vehicle-id="props.vehicle.id" :timeline="props.kmTimeline" />
+      </PageCard>
+
+      <!-- Avisos e ITV -->
       <VehicleItv
-        v-show="activeTab === 'itv'"
+        v-show="activeTab === 'avisos'"
         class="itv-tab"
         :vehicle-id="props.vehicle.id"
         :current-km="props.vehicle.current_km"
         :panel="props.itvPanel"
       />
 
-      <PageCard v-show="activeTab === 'issues'" class="issues-tab" title="Averías">
-        <VehicleIssues :vehicle-id="props.vehicle.id" :current-km="props.vehicle.current_km" :issues="props.issues" />
-      </PageCard>
-
-      <!-- Tab: Plan de mantenimiento -->
-      <PageCard v-show="activeTab === 'plan'" class="plan-tab" title="Plan de mantenimiento">
-        <MaintenancePlan :vehicle-id="props.vehicle.id" :plan="props.maintenancePlan" />
-      </PageCard>
-
-      <!-- Tab: Kilómetros -->
-      <PageCard v-show="activeTab === 'km'" title="Kilómetros">
-        <KmPanel :vehicle-id="props.vehicle.id" :timeline="props.kmTimeline" />
-      </PageCard>
-
-      <!-- Tab: Avisos -->
-      <PageCard v-show="activeTab === 'alerts'" class="alerts-tab" title="Avisos">
+      <PageCard v-show="activeTab === 'avisos'" class="alerts-tab" title="Avisos">
         <VehicleAlerts :panel="props.alertPanel" />
       </PageCard>
 
+      <PageCard v-show="activeTab === 'avisos'" class="issues-tab" title="Averías">
+        <VehicleIssues :vehicle-id="props.vehicle.id" :current-km="props.vehicle.current_km" :issues="props.issues" />
+      </PageCard>
+
       <!-- Tab: Compartir -->
-      <PageCard v-show="activeTab === 'share'" v-if="missing.length" title="Antes de enseñarlo">
+      <PageCard v-show="activeTab === 'compartir'" v-if="missing.length" title="Antes de enseñarlo">
         <ul class="divide-y divide-border text-sm">
           <li v-for="item in missing" :key="item.text" class="flex items-center justify-between gap-3 py-2">
             <span>{{ item.text }}</span>
@@ -545,7 +520,7 @@ const ecoLabelColors: Record<string, string> = {
         </ul>
       </PageCard>
 
-      <PageCard v-show="activeTab === 'share'" class="share-tab" title="Compartir">
+      <PageCard v-show="activeTab === 'compartir'" class="share-tab" title="Compartir">
         <div class="space-y-4 text-sm">
           <label class="flex items-start gap-2">
             <input
@@ -680,11 +655,11 @@ const ecoLabelColors: Record<string, string> = {
         </div>
       </PageCard>
 
-      <PageCard v-show="activeTab === 'share'" class="members-tab" title="Compartir con alguien de casa">
+      <PageCard v-show="activeTab === 'compartir'" class="members-tab" title="Compartir con alguien de casa">
         <VehicleSharePanel :vehicle-id="props.vehicle.id" :members="props.members" />
       </PageCard>
 
-      <PageCard v-show="activeTab === 'share'" title="He vendido el coche">
+      <PageCard v-show="activeTab === 'compartir'" title="He vendido el coche">
         <TransferPanel :vehicle-id="props.vehicle.id" :transfer="props.transfer" />
       </PageCard>
         </div>
@@ -699,12 +674,12 @@ const ecoLabelColors: Record<string, string> = {
                   <p class="font-medium">{{ lastJob.title }}</p>
                 </div>
               </div>
-              <button type="button" class="text-sm font-medium text-primary underline" @click="openTab('maintenance')">Ver el historial</button>
+              <button type="button" class="text-sm font-medium text-primary underline" @click="openTab('historial')">Ver el historial</button>
             </div>
             <p v-else class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>
           </PageCard>
 
-          <div :class="activeTab === 'share' ? 'hidden lg:block' : ''">
+          <div :class="activeTab === 'compartir' ? 'hidden lg:block' : ''">
             <PageCard title="Compartir">
               <div class="space-y-3 text-sm">
                 <p class="text-muted-foreground">Enlace para que un comprador vea el historial del coche.</p>
@@ -714,7 +689,7 @@ const ecoLabelColors: Record<string, string> = {
                 </div>
                 <div class="flex flex-wrap gap-2">
                   <Button type="button" size="sm" @click="copyLink">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
-                  <Button type="button" size="sm" variant="outline" @click="openTab('share')">Más opciones</Button>
+                  <Button type="button" size="sm" variant="outline" @click="openTab('compartir')">Más opciones</Button>
                 </div>
               </div>
             </PageCard>
