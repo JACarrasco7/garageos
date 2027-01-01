@@ -1,6 +1,6 @@
 # Mantenimiento
 
-Actualizado: 30/12/2026. Marca las casillas cada vez que lo hagas. Si algo falla, anótalo en [CAMBIOS.md](CAMBIOS.md) y, si es una decisión, en [DECISIONES.md](DECISIONES.md).
+Actualizado: 01/01/2027. Marca las casillas cada vez que lo hagas. Si algo falla, anótalo en [CAMBIOS.md](CAMBIOS.md) y, si es una decisión, en [DECISIONES.md](DECISIONES.md).
 
 ## Cada semana
 
@@ -18,7 +18,7 @@ Actualizado: 30/12/2026. Marca las casillas cada vez que lo hagas. Si algo falla
 
 - [ ] Actualizar dependencias y revisar vulnerabilidades: `composer audit` y `npm audit`. No está automatizado en el servidor.
 - [ ] Revisar los avisos de dependencias pendientes (por ejemplo, saltos mayores que no se han hecho todavía).
-- [ ] Probar que se puede recuperar una copia: en local, `php scripts/probar-copia.php` (prueba los `.dump` de desarrollo que crea `php artisan app:migrate-local`, no las copias programadas de producción); en producción, revisar que la copia se descarga y que se sabe restaurar (ver [DESPLIEGUE.md](DESPLIEGUE.md)).
+- [ ] Probar que se puede recuperar una copia: en local, `php scripts/probar-copia.php` (restaura en una base vacía la última copia `.dump` de `app:migrate-local` o el `.zip` de `backup:run` y comprueba tablas y usuarios); en producción, revisar que la copia se descarga y restaurarla siguiendo [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md).
 - [ ] Revisar el espacio en disco del servidor y la limpieza de copias (máximo 5.000 MB).
 - [ ] Revisar los costes del mes: Forge, Brevo, APIVehiculo, OpenRouter, DeepSeek, Stripe y los que se añadan. [por decidir] el presupuesto mensual.
 - [ ] Revisar la entrega de correo de Brevo (rebotes, quejas y límites).

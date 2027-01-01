@@ -11,7 +11,7 @@ Actualizado: 01/01/2027. Guía para la persona que mantiene la web. No guardes c
 - **Matrícula y bastidor:** APIVehiculo.
 - **Lectura con IA:** OpenRouter y DeepSeek.
 
-El archivo `.github/workflows/deploy.yml` es antiguo (habla de Render, rama `main`, PHP 8.3 y MySQL). No se usa para el despliegue actual. [por decidir] si se borra o se actualiza.
+La integración continua está en `.github/workflows/ci.yml`: en cada subida a `master` (y en los cambios propuestos) ejecuta el formato con Pint, la batería de PHP con la base SQLite de `phpunit.xml`, las pruebas de JavaScript (`npm test`) y la compilación (`npm run build`). No despliega ni usa secretos: el despliegue lo sigue haciendo Forge al subir a `master`.
 
 ## Subir un cambio
 
@@ -56,22 +56,14 @@ No reescribas la historia de `master` ni borres commits ya publicados. Si Forge 
 
 ## Volver atrás la base de datos
 
-Antes de tocar la base de producción:
+Los pasos exactos, los comandos y las comprobaciones de datos están en [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md). En resumen, antes de tocar la base de producción:
 
 1. Avisa a quien decide (ver [SEGURIDAD-E-INCIDENTES.md](SEGURIDAD-E-INCIDENTES.md)).
-2. Pon la web en mantenimiento:
-   ```bash
-   php artisan down
-   ```
-3. Haz una copia nueva de la base actual antes de restaurar.
-4. Descarga la última copia buena y descomprímela. Dentro va una copia de la base (PostgreSQL) y las carpetas de documentos y fotos (`storage/app/private` y `storage/app/public`).
-5. Restaura la base en una base temporal primero y comprueba que tiene las tablas y filas esperadas. Si está bien, restaura sobre la base de producción con `pg_restore` usando el usuario y la base de PostgreSQL del servidor. No escribas la contraseña en la línea de comandos: pásala por el entorno del proceso.
-6. Copia los documentos y fotos de la copia a `storage/app/private` y `storage/app/public` con los permisos del servidor.
-7. Quita el mantenimiento:
-   ```bash
-   php artisan up
-   ```
-8. Comprueba la web con la lista de comprobación de la subida y anota qué se ha restaurado.
+2. Pon la web en mantenimiento (`php artisan down`) y haz una copia nueva de la base actual antes de restaurar.
+3. Descarga la última copia buena y descomprímela. Dentro va la base (PostgreSQL) y los documentos y fotos (`storage/app/private` y `storage/app/public`).
+4. Restaura en una base vacía o temporal primero y comprueba que tiene las tablas y filas esperadas; solo entonces cambia la base de la app a la restaurada, sin borrar la anterior hasta comprobar que la web funciona. No escribas la contraseña en la línea de comandos: pásala por el entorno del proceso.
+5. Copia los documentos y fotos de la copia a `storage/app/private` y `storage/app/public` con los permisos del servidor.
+6. Reinicia la cola, quita el mantenimiento (`php artisan up`) y comprueba la web con la lista de la subida. Anota en [CAMBIOS.md](CAMBIOS.md) qué se ha restaurado y qué se ha perdido.
 
 En local se puede probar la restauración sin tocar la base de la app:
 
@@ -79,7 +71,7 @@ En local se puede probar la restauración sin tocar la base de la app:
 php scripts/probar-copia.php
 ```
 
-El script crea una base temporal, restaura la última copia `.dump` de `storage/app/private/backups-local`, enseña las tablas principales y borra la base temporal al terminar. Esas copias `.dump` son las que crea `php artisan app:migrate-local` antes de migrar en el PC de desarrollo; no son las copias programadas de producción, que van a los discos de `BACKUP_DISKS`. **Solo funciona en local**: en producción se niega a ejecutarse. No se puede comprobar desde el repositorio si la copia programada de producción se está restaurando ni dónde: [por decidir] dónde y quién hace la prueba completa de restauración en producción antes de abrir a más gente.
+El script elige la copia local más reciente (`.dump` de `storage/app/private/backups-local` de `app:migrate-local` o `.zip` de `backup:run`), la restaura en una base temporal vacía, comprueba que existen las tablas principales y que hay usuarios, enseña las filas y borra la base temporal al terminar. También acepta la ruta de una copia concreta como argumento. **Solo funciona en local**: en producción se niega a ejecutarse. Los pasos completos y los casos en que falla están en [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md). No se puede comprobar desde el repositorio si la copia programada de producción se está restaurando ni dónde: [por decidir] dónde y quién hace la prueba completa de restauración en producción antes de abrir a más gente.
 
 ## Copias de seguridad
 
@@ -91,7 +83,8 @@ La configuración está en `config/backup.php` y usa el paquete de copias de Lar
 - **Cuándo:** cada día a las 02:00 (`backup:run`), limpieza a las 03:00 (`backup:clean`), vigilancia a las 04:00 (`backup:monitor`).
 - **Cuánto se guarda:** 7 días todas, 16 días las diarias, 8 semanas las semanales, 4 meses las mensuales y 2 años las anuales; como máximo 5.000 MB.
 - **Avisos:** si una copia falla, está dañada o falla la limpieza, se envía un correo a `BACKUP_NOTIFICATIONS_EMAIL` (o, si está vacío, a `MAIL_FROM_ADDRESS`). Hace falta que el correo funcione.
-- **Sin probar:** estas copias programadas no se han restaurado nunca en producción. Lo único probado es que la configuración incluye la base de datos y la carpeta privada, que avisa si falla y que el script local `scripts/probar-copia.php` restaura los `.dump` de desarrollo en local. Hasta que alguien haga y anote una restauración completa de una copia programada, no se pueden dar por buenas.
+- **Probado en local:** la configuración (incluye la base de datos y la carpeta privada, cifra solo si hay contraseña y avisa si falla), las tareas programadas y que `backup:run` vuelca la base, comprime y verifica el zip y lo copia al disco. También está probado que una copia local `.dump` o `.zip` se restaura en una base vacía y tiene datos (`tests/Feature/BackupConfigTest.php`, `tests/Feature/MigrateLocalTest.php` y `tests/Feature/ProbarCopiaTest.php`; ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md)).
+- **Sin probar:** estas copias programadas no se han restaurado nunca en producción. Hasta que alguien haga y anote una restauración completa de una copia programada en el servidor, no se pueden dar por buenas.
 
 ## Cargar los datos de base (motores y talleres)
 

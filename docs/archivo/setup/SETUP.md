@@ -172,5 +172,5 @@ docker-compose logs -f app
 
 - [Setup Docker](DOCKER.md)
 - [Setup WSL](WSL-SETUP.md)
-- [Setup PostgreSQL](POSTGRESQL.md)
-- [Convenciones de desarrollo](../development/CONVENTIONS.md)
+- [Setup PostgreSQL](../../setup/POSTGRESQL.md)
+- [Convenciones de desarrollo](../../development/CONVENTIONS.md)

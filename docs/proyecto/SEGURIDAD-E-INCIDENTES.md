@@ -1,6 +1,6 @@
 # Seguridad e incidentes
 
-Actualizado: 30/12/2026. Es una lista de comprobación, no un certificado. Los textos legales y de privacidad los debe revisar un profesional (ver [PRIVACIDAD-REGISTRO.md](PRIVACIDAD-REGISTRO.md)).
+Actualizado: 01/01/2027. Es una lista de comprobación, no un certificado. Los textos legales y de privacidad los debe revisar un profesional (ver [PRIVACIDAD-REGISTRO.md](PRIVACIDAD-REGISTRO.md)).
 
 ## Qué está cubierto y con qué prueba
 
@@ -21,11 +21,12 @@ Los archivos de prueba están en `tests/` y se ejecutan con `php artisan test`.
 | Registro de seguridad | Entradas fallidas, bloqueos, cambios y recuperaciones de contraseña, cuenta borrada y traspaso aceptado, con id e IP y sin correo ni contraseña. Se guarda 30 días. | `tests/Feature/Security/SecurityLogTest.php:27`, `:35`, `:63`, `:81`, `:98`, `:125`, `:140`. |
 | Conservación de datos | Borra invitaciones y traspasos caducados, copias y temporales, fotos de factura sin confirmar, registros antiguos y conversaciones con IA pasados los plazos. | `tests/Feature/Security/RetentionTest.php:23`, `:47`, `:72`. |
 | Exportar y borrar | El mapa de datos personales obliga a tratar toda tabla con `user_id`; la exportación incluye fotos públicas y privadas; borrar la cuenta elimina también fotos privadas y miniaturas. | `tests/Feature/Security/PrivacyCoverageTest.php:22`, `:38`, `:81`; `DataExportTest.php`; `DeleteAccountTest.php`. |
+| Copias de seguridad | La copia diaria guarda base de datos, documentos y fotos, verifica el zip, avisa si falla y se limpia según los plazos; una copia local `.dump` o `.zip` se restaura en una base vacía y se comprueba que existen las tablas principales y que hay usuarios. | `tests/Feature/BackupConfigTest.php`; `tests/Feature/ProbarCopiaTest.php`; `tests/Feature/Security/PrivateFilesTest.php:136`; ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md). |
 | Lectura con IA | Sin permiso del usuario no se envía nada; el permiso se guarda con fecha, se puede retirar y se borra con la cuenta; los límites diarios por usuario y globales cortan las lecturas; los PDF y el permiso de circulación no se mandan como imagen. | `tests/Feature/Modules/Identity/AiInvoiceConsentTest.php:17`, `:34`; `AiDocumentConsentTest.php:17`, `:34`; `ReadInvoiceTest.php:281`, `:308`; `DocumentReaderFailureTest.php:153`, `:173`, `:185`; `DocumentAiProvidersTest.php:337`; `DocumentReviewStoreTest.php:213`. |
 
 ### Lo que todavía no está cubierto o está pendiente
 
-- Copias de seguridad: solo están probados la configuración de las copias (incluyen la carpeta privada y la base de datos y avisan si fallan) y el script local `scripts/probar-copia.php` con los `.dump` de desarrollo (`tests/Feature/Security/PrivateFilesTest.php:136`, `tests/Feature/ProbarCopiaTest.php:8`). **No está probado que una copia programada de producción se pueda restaurar**, ni desde el repositorio se puede comprobar que exista o dónde está: ver [DESPLIEGUE.md](DESPLIEGUE.md).
+- Copias de seguridad: están probados en local la configuración, las tareas programadas, que `backup:run` genera y verifica la copia, y que una copia local `.dump` o `.zip` se restaura en una base vacía y tiene datos (`tests/Feature/BackupConfigTest.php`, `tests/Feature/ProbarCopiaTest.php`). **No está probado que una copia programada de producción se pueda restaurar en el servidor**, ni desde el repositorio se puede comprobar que exista o dónde está: ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md) y [DESPLIEGUE.md](DESPLIEGUE.md).
 - Textos legales y de privacidad: borradores pendientes de revisión por un profesional.
 - Contacto y responsable de incidentes: [por decidir].
 - Avisos automáticos al dueño cuando hay un acceso raro o cae la web: hoy se escribe en el registro, pero nadie recibe un aviso.
@@ -113,7 +114,7 @@ Se hace una vez antes de abrir a más gente, con reloj en marcha. Sirve para sab
 | 0 a 3 | Se elige un incidente simulado (por ejemplo, «la web no carga» o «se ha visto una factura de otro»). Se avisa a todos los participantes de que es un simulacro. | Hora de inicio y tipo elegido. |
 | 3 a 6 | Contener: poner en mantenimiento o cortar la vía de entrada. Sin tocar datos reales de usuarios. | Quién lo hizo y cuánto tardó. |
 | 6 a 10 | Comprobar el alcance: qué está caído, qué datos podrían estar afectados. | Qué se sabe y qué falta por saber. |
-| 10 a 14 | Probar una copia: en local, `php scripts/probar-copia.php` (prueba los `.dump` de desarrollo de `app:migrate-local`, no las copias programadas). En producción, revisar que la copia del día existe en `BACKUP_DISKS` y que se sabe descargar; desde el repositorio no se puede comprobar. | Si la copia restaura y cuánto tarda. |
+| 10 a 14 | Probar una copia: en local, `php scripts/probar-copia.php` (restaura en una base vacía la última copia `.dump` de `app:migrate-local` o el `.zip` de `backup:run` y comprueba datos; ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md)). En producción, revisar que la copia del día existe en `BACKUP_DISKS` y que se sabe descargar; desde el repositorio no se puede comprobar. | Si la copia restaura y cuánto tarda. |
 | 14 a 18 | Comprobar la web y los datos como en [DESPLIEGUE.md](DESPLIEGUE.md) (salud, portada, entrar, coche). | Resultado de cada comprobación. |
 | 18 a 22 | Escribir el mensaje con la plantilla del tipo de incidente, sin datos personales ni culpables. | Mensaje final y quién lo revisó. |
 | 22 a 26 | Decidir si hace falta aviso en 72 horas (solo fuga o pérdida de datos personales) y quién lo decide. | Decisión y motivo. |

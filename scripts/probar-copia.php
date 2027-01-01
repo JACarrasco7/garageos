@@ -1,14 +1,17 @@
 <?php
 
 /**
- * Restaura la última copia local en una base temporal para comprobar que se puede recuperar.
- * Nunca escribe en la base de la app y borra la base temporal al terminar, aunque falle.
+ * Restaura una copia local en una base temporal vacía y comprueba que tiene los datos mínimos.
+ * Acepta una copia .dump (de app:migrate-local) o el .zip de backup:run; si no se indica
+ * ruta, usa la copia local más reciente. Nunca escribe en la base de la app y borra la base
+ * temporal al terminar, aunque falle.
  *
- * Uso: php scripts/probar-copia.php
+ * Uso: php scripts/probar-copia.php [ruta-a-copia.dump|.zip]
  */
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 require __DIR__.'/../vendor/autoload.php';
@@ -17,22 +20,23 @@ $app->make(Kernel::class)->bootstrap();
 
 const TEST_DATABASE = 'garageos_prueba_copia';
 const REQUIRED_TABLES = ['users', 'vehicles', 'maintenance_entries', 'workshops'];
+const NON_EMPTY_TABLES = ['users'];
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1'];
 const RESTORE_TIMEOUT = 600;
 
-function findPgRestore(): ?string
+function findPgBinary(string $name): ?string
 {
     $folder = rtrim((string) config('database.connections.pgsql.dump.dump_binary_path'), '/\\');
 
     $candidates = [
-        $folder ? $folder.'/pg_restore.exe' : null,
-        $folder ? $folder.'/pg_restore' : null,
-        ...(glob('C:/laragon/bin/postgresql/*/bin/pg_restore.exe') ?: []),
-        ...(glob('C:/Program Files/PostgreSQL/*/bin/pg_restore.exe') ?: []),
-        '/usr/bin/pg_restore',
+        $folder ? $folder.'/'.$name.'.exe' : null,
+        $folder ? $folder.'/'.$name : null,
+        ...(glob('C:/laragon/bin/postgresql/*/bin/'.$name.'.exe') ?: []),
+        ...(glob('C:/Program Files/PostgreSQL/*/bin/'.$name.'.exe') ?: []),
+        '/usr/bin/'.$name,
     ];
 
-    // La versión más nueva: pg_restore puede leer copias de servidores más antiguos, pero no al contrario.
+    // La versión más nueva: las herramientas nuevas leen copias de servidores más antiguos, pero no al contrario.
     return collect($candidates)->filter(fn ($path) => $path && is_file($path))->sort(SORT_NATURAL)->last();
 }
 
@@ -45,13 +49,57 @@ function connect(array $config, string $database): PDO
     ]);
 }
 
-function latestDump(string $directory): ?string
+function latestLocalBackup(): ?string
 {
-    $dumps = glob($directory.DIRECTORY_SEPARATOR.'*.dump') ?: [];
+    $name = (string) config('backup.backup.name', 'garageos');
+    $candidates = [
+        ...(glob(storage_path('app/private/backups-local').DIRECTORY_SEPARATOR.'*.dump') ?: []),
+        ...(glob(storage_path('app/private/'.$name).DIRECTORY_SEPARATOR.'*.zip') ?: []),
+    ];
 
-    usort($dumps, fn ($a, $b) => [filemtime($b), basename($b)] <=> [filemtime($a), basename($a)]);
+    usort($candidates, fn ($a, $b) => [filemtime($b), basename($b)] <=> [filemtime($a), basename($a)]);
 
-    return $dumps[0] ?? null;
+    return $candidates[0] ?? null;
+}
+
+/**
+ * Saca la copia SQL que guarda backup:run dentro del .zip a una carpeta temporal.
+ *
+ * @return array{sql: ?string, directory: ?string}
+ */
+function extractSqlFromZip(string $zipPath): array
+{
+    $zip = new ZipArchive;
+
+    if ($zip->open($zipPath) !== true) {
+        return ['sql' => null, 'directory' => null];
+    }
+
+    for ($index = 0; $index < $zip->numFiles; $index++) {
+        $entry = str_replace('\\', '/', (string) $zip->getNameIndex($index));
+
+        if (! preg_match('#^db-dumps/[^/]+\.sql$#', $entry)) {
+            continue;
+        }
+
+        $sql = $zip->getFromIndex($index);
+
+        if ($sql === false) {
+            continue;
+        }
+
+        $directory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'garageos-copia-'.bin2hex(random_bytes(6));
+        File::ensureDirectoryExists($directory);
+        $file = $directory.DIRECTORY_SEPARATOR.basename($entry);
+        File::put($file, $sql);
+        $zip->close();
+
+        return ['sql' => $file, 'directory' => $directory];
+    }
+
+    $zip->close();
+
+    return ['sql' => null, 'directory' => null];
 }
 
 $connection = DB::connection();
@@ -67,18 +115,37 @@ if ($connection->getDriverName() !== 'pgsql') {
     exit(1);
 }
 
-$directory = storage_path('app/private/backups-local');
-$dump = latestDump($directory);
+$copy = $argv[1] ?? latestLocalBackup();
 
-if ($dump === null) {
-    fwrite(STDERR, "No hay ninguna copia .dump en {$directory}.\n");
+if ($copy === null || ! is_file($copy)) {
+    fwrite(STDERR, 'No hay ninguna copia local (.dump o .zip)'.($copy ? " en {$copy}." : ' en storage/app/private.')."\n");
     exit(1);
 }
 
-$binary = findPgRestore();
+$isZip = strtolower(pathinfo($copy, PATHINFO_EXTENSION)) === 'zip';
+$sql = null;
+$extractDirectory = null;
+
+if ($isZip) {
+    $extracted = extractSqlFromZip($copy);
+    $sql = $extracted['sql'];
+    $extractDirectory = $extracted['directory'];
+
+    if ($sql === null) {
+        fwrite(STDERR, 'La copia zip no contiene ninguna copia de la base en db-dumps/*.sql.'."\n");
+        exit(1);
+    }
+}
+
+$binary = findPgBinary($isZip ? 'psql' : 'pg_restore');
 
 if ($binary === null) {
-    fwrite(STDERR, "No encuentro pg_restore. Indica su carpeta en PG_DUMP_DIR.\n");
+    fwrite(STDERR, 'No encuentro '.($isZip ? 'psql' : 'pg_restore').". Indica su carpeta en PG_DUMP_DIR.\n");
+
+    if ($extractDirectory !== null) {
+        File::deleteDirectory($extractDirectory);
+    }
+
     exit(1);
 }
 
@@ -88,6 +155,11 @@ $exists->execute([TEST_DATABASE]);
 
 if ($exists->fetchColumn()) {
     fwrite(STDERR, 'La base '.TEST_DATABASE." ya existe; no se toca. Bórrala a mano si es de una prueba anterior.\n");
+
+    if ($extractDirectory !== null) {
+        File::deleteDirectory($extractDirectory);
+    }
+
     exit(1);
 }
 
@@ -96,32 +168,61 @@ $exitCode = 0;
 
 try {
     // Se le pasa la contraseña por el entorno del proceso para que no aparezca en la salida.
-    $restore = Process::timeout(RESTORE_TIMEOUT)
-        ->env(['PGPASSWORD' => (string) $config['password']])
-        ->run([
+    $command = $isZip
+        ? [
+            $binary, '--no-password', '--quiet', '-v', 'ON_ERROR_STOP=1',
+            '--host='.$config['host'], '--port='.$config['port'], '--username='.$config['username'],
+            '--dbname='.TEST_DATABASE, '--file='.$sql,
+        ]
+        : [
             $binary, '--no-password', '--exit-on-error',
             '--host='.$config['host'], '--port='.$config['port'], '--username='.$config['username'],
-            '--dbname='.TEST_DATABASE, $dump,
-        ]);
+            '--dbname='.TEST_DATABASE, $copy,
+        ];
+
+    $restore = Process::timeout(RESTORE_TIMEOUT)
+        ->env(['PGPASSWORD' => (string) $config['password']])
+        ->run($command);
 
     if ($restore->failed()) {
-        fwrite(STDERR, "pg_restore ha fallado.\n".$restore->errorOutput()."\n");
+        fwrite(STDERR, ($isZip ? 'psql' : 'pg_restore')." ha fallado.\n".$restore->errorOutput()."\n");
         $exitCode = 1;
     } else {
         $database = connect($config, TEST_DATABASE);
         $tables = $database->query("select table_name from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE'")
             ->fetchAll(PDO::FETCH_COLUMN);
 
-        echo 'Copia restaurada: '.basename($dump).' ('.number_format(filesize($dump) / 1024, 0, ',', '.')." KB)\n";
+        echo 'Copia restaurada: '.basename($copy).' ('.number_format(filesize($copy) / 1024, 0, ',', '.')." KB)\n";
         echo 'Tablas: '.count($tables)."\n";
+
+        $missing = [];
+        $empty = [];
 
         foreach (REQUIRED_TABLES as $table) {
             if (in_array($table, $tables, true)) {
-                $rows = $database->query('select count(*) from public."'.$table.'"')->fetchColumn();
+                $rows = (int) $database->query('select count(*) from public."'.$table.'"')->fetchColumn();
                 echo "  {$table}: {$rows} filas\n";
+
+                if (in_array($table, NON_EMPTY_TABLES, true) && $rows === 0) {
+                    $empty[] = $table;
+                }
             } else {
                 echo "  {$table}: no existe\n";
+                $missing[] = $table;
             }
+        }
+
+        if ($missing !== [] || $empty !== []) {
+            if ($missing !== []) {
+                fwrite(STDERR, 'Faltan tablas: '.implode(', ', $missing)."\n");
+            }
+
+            if ($empty !== []) {
+                fwrite(STDERR, 'Tablas sin datos: '.implode(', ', $empty)."\n");
+            }
+
+            fwrite(STDERR, "La copia no tiene los datos mínimos esperados.\n");
+            $exitCode = 1;
         }
 
         $database = null;
@@ -130,6 +231,10 @@ try {
     fwrite(STDERR, $exception->getMessage()."\n");
     $exitCode = 1;
 } finally {
+    if ($extractDirectory !== null) {
+        File::deleteDirectory($extractDirectory);
+    }
+
     try {
         $admin->exec('DROP DATABASE "'.TEST_DATABASE.'"');
     } catch (PDOException $exception) {
