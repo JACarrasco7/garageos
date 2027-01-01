@@ -4,6 +4,8 @@ import { router } from '@inertiajs/vue3'
 import { Users } from 'lucide-vue-next'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
+import { Input } from '@/Components/ui/input'
+import { Label } from '@/Components/ui/label'
 import SharePermissionsFields, { type SharePermissions } from '@/Components/SharePermissionsFields.vue'
 import { formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -33,6 +35,7 @@ const defaultPermissions = (): SharePermissions => ({
 })
 
 const showCreate = ref(false)
+const inviteEmail = ref('')
 const newPermissions = ref<SharePermissions>(defaultPermissions())
 const editingId = ref<number | null>(null)
 const editPermissions = ref<SharePermissions>(defaultPermissions())
@@ -49,10 +52,14 @@ const summary = (permissions: SharePermissions) =>
   (Object.keys(labels) as (keyof SharePermissions)[]).filter((key) => permissions?.[key]).map((key) => labels[key])
 
 const createInvite = () => {
-  router.post(route('vehicles.members.store', props.vehicleId), { permissions: newPermissions.value }, {
+  router.post(route('vehicles.members.store', props.vehicleId), {
+    permissions: newPermissions.value,
+    email: inviteEmail.value.trim() || null,
+  }, {
     ...keep,
     onSuccess: () => {
       newPermissions.value = defaultPermissions()
+      inviteEmail.value = ''
       showCreate.value = false
     },
   })
@@ -120,6 +127,20 @@ const statusLabel = (status: Member['status']) =>
     </Button>
 
     <form v-if="showCreate" class="space-y-4 rounded-xl border border-border p-4" @submit.prevent="createInvite">
+      <div class="space-y-2">
+        <Label for="invite_email">Correo de la persona (opcional)</Label>
+        <Input
+          id="invite_email"
+          v-model="inviteEmail"
+          type="email"
+          inputmode="email"
+          autocomplete="off"
+          placeholder="nombre@ejemplo.com"
+        />
+        <p class="text-xs text-muted-foreground">
+          Si tiene cuenta en GarageOS, le avisamos por correo. También puedes copiar el enlace y mandárselo tú.
+        </p>
+      </div>
       <SharePermissionsFields v-model="newPermissions" mode="member" />
       <div class="flex justify-end gap-2">
         <Button type="button" variant="ghost" @click="showCreate = false">Cancelar</Button>

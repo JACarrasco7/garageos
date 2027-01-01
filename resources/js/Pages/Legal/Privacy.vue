@@ -4,7 +4,6 @@ import PublicLayout from '@/layouts/PublicLayout.vue'
 
 defineProps<{
   controller: { name: string | null; email: string | null }
-  invoiceReader: boolean
   documentReader: boolean
   googleReviews: boolean
   assistant: boolean
@@ -54,10 +53,6 @@ defineProps<{
             Si escribes al asistente, tu mensaje se envía primero a OpenRouter (su modelo gratuito puede conservar o usar lo enviado) y, si
             no responde, a DeepSeek, un servicio de IA en China, que genera la respuesta. No le mandes datos personales.
           </li>
-          <li v-if="invoiceReader">
-            Si aceptas el permiso y pulsas «Leer la factura», la foto se envía a DeepSeek, un servicio de IA en China, para sacar los
-            datos; puedes retirar el permiso cuando quieras en «Configuración».
-          </li>
           <li v-if="documentReader">
             Si aceptas el permiso y pulsas «Leer con IA» en un documento (ficha técnica, factura o informe de ITV), la foto o el texto
             del PDF se envía a un servicio externo de IA para sacar los datos: primero a OpenRouter (su modelo gratuito puede conservar
@@ -98,12 +93,6 @@ defineProps<{
                 <td class="py-2 pr-3">El texto que escribes al asistente y sus respuestas recientes.</td>
                 <td class="py-2 pr-3">Generar la respuesta del asistente.</td>
                 <td class="py-2">Cuando usas el asistente.</td>
-              </tr>
-              <tr v-if="invoiceReader" class="border-b border-border">
-                <td class="py-2 pr-3">DeepSeek</td>
-                <td class="py-2 pr-3">La foto de la factura que decides leer.</td>
-                <td class="py-2 pr-3">Extraer los datos de la factura.</td>
-                <td class="py-2">Cuando aceptas el permiso y pulsas «Leer la factura».</td>
               </tr>
               <tr v-if="documentReader" class="border-b border-border">
                 <td class="py-2 pr-3">OpenRouter y DeepSeek</td>

@@ -57,7 +57,7 @@ class ExportUserDataAction
                 $user->name,
                 $user->email,
                 $user->created_at?->format('Y-m-d'),
-                $user->hasAiInvoiceConsent() ? 'Sí' : 'No',
+                $user->ai_invoice_consent_at !== null ? 'Sí' : 'No',
                 $user->ai_invoice_consent_at?->toIso8601String(),
                 $user->hasAiDocumentConsent() ? 'Sí' : 'No',
                 $user->ai_document_consent_at?->toIso8601String(),

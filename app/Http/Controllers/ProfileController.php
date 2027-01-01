@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateAlertPreferencesRequest;
+use App\Http\Requests\UpdateEmailPreferencesRequest;
 use App\Http\Requests\UpdateProfileVisibilityRequest;
 use App\Mail\EmailChangedMail;
+use App\Models\User;
 use App\Support\MailDelivery;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +31,7 @@ class ProfileController extends Controller
             'profileHidden' => (bool) $request->user()->profile_hidden,
             'alertInApp' => (bool) ($request->user()->alert_in_app ?? true),
             'alertByEmail' => (bool) ($request->user()->alert_by_email ?? true),
+            'emailPreferences' => $request->user()->emailPreferences(),
         ]);
     }
 
@@ -51,8 +54,8 @@ class ProfileController extends Controller
         $user->save();
 
         if ($emailChanged) {
-            $verificationSent = MailDelivery::attempt(fn () => $user->sendEmailVerificationNotification());
-            $noticeSent = MailDelivery::attempt(fn () => Mail::to($oldEmail)->send(new EmailChangedMail($user->email)));
+            $verificationSent = MailDelivery::attempt(fn () => $user->sendEmailVerificationNotification(), 'Verificación de correo');
+            $noticeSent = MailDelivery::attempt(fn () => Mail::to($oldEmail)->send(new EmailChangedMail($user->email)), EmailChangedMail::class);
 
             if (! $verificationSent || ! $noticeSent) {
                 return Redirect::route('profile.edit')->with('error', MailDelivery::FAILURE_MESSAGE);
@@ -72,6 +75,19 @@ class ProfileController extends Controller
         ])->save();
 
         return back()->with('success', 'Preferencias de avisos guardadas.');
+    }
+
+    public function updateEmailPreferences(UpdateEmailPreferencesRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $preferences = collect(User::EMAIL_TYPES)
+            ->mapWithKeys(fn (string $type) => [$type => (bool) $data[$type]])
+            ->all();
+
+        $request->user()->forceFill(['email_preferences' => $preferences])->save();
+
+        return back()->with('success', 'Preferencias de correo guardadas.');
     }
 
     public function updateVisibility(UpdateProfileVisibilityRequest $request): RedirectResponse

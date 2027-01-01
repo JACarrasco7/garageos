@@ -3,10 +3,12 @@
 namespace App\Modules\Messaging\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Mail\NewMessageMail;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Messaging\Models\Conversation;
 use App\Modules\Messaging\Models\Message;
+use App\Support\UserMailer;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response as InertiaResponse;
@@ -90,14 +92,14 @@ class MessagingController extends Controller
             ]
         );
 
-        Message::create([
+        $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id' => auth()->id(),
             'content' => $validated['message'],
         ]);
 
         $conversation->update(['last_message_at' => now(), 'status' => 'active']);
-        $this->notify($conversation);
+        $this->notify($conversation, $message);
 
         return redirect()->route('messaging.show', $conversation)
             ->with('success', 'Mensaje enviado.');
@@ -111,14 +113,14 @@ class MessagingController extends Controller
             'message' => ['required', 'string', 'min:1', 'max:2000'],
         ]);
 
-        Message::create([
+        $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id' => auth()->id(),
             'content' => $validated['message'],
         ]);
 
         $conversation->update(['last_message_at' => now(), 'status' => 'active']);
-        $this->notify($conversation);
+        $this->notify($conversation, $message);
 
         return back();
     }
@@ -142,17 +144,27 @@ class MessagingController extends Controller
             ->with('success', 'Conversación archivada');
     }
 
-    private function notify(Conversation $conversation): void
+    private function notify(Conversation $conversation, Message $message): void
     {
         $sender = auth()->user();
+        $recipient = $conversation->getOtherUser($sender->id);
 
         Notification::create([
-            'user_id' => $conversation->getOtherUser($sender->id)->id,
+            'user_id' => $recipient->id,
             'type' => 'mensaje',
             'title' => "Mensaje de {$sender->shortName()}",
             'body' => $conversation->subject ?? 'Nuevo mensaje',
             'channel' => 'in_app',
             'data' => ['url' => route('messaging.show', $conversation, false)],
         ]);
+
+        $message->loadMissing('sender');
+
+        UserMailer::queue(
+            $recipient,
+            new NewMessageMail($recipient, $message),
+            'mensaje',
+            'mensaje:'.$message->id,
+        );
     }
 }

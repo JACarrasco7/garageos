@@ -3,11 +3,14 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Mail\VehicleInviteMail;
+use App\Models\User;
 use App\Modules\Vehicle\Actions\InviteVehicleMemberAction;
 use App\Modules\Vehicle\Http\Requests\SaveVehicleMemberPermissionsRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
 use App\Modules\Vehicle\Support\SharePermissions;
+use App\Support\UserMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -18,9 +21,37 @@ class VehicleMemberController extends Controller
         Gate::authorize('update', $vehicle->garage);
 
         $permissions = SharePermissions::forMember($request->validated());
-        $action->execute($vehicle, $request->user(), $permissions);
+        $member = $action->execute($vehicle, $request->user(), $permissions);
+
+        $this->sendInviteEmail($member, (string) ($request->validated('email') ?? ''));
 
         return back()->with('success', 'Enlace de invitación creado. Vale 7 días y solo se puede usar una vez.');
+    }
+
+    /**
+     * Si el correo es de alguien con cuenta en GarageOS, se le avisa según sus preferencias.
+     * No se dice si ese correo tiene cuenta o no.
+     */
+    private function sendInviteEmail(VehicleMember $member, string $email): void
+    {
+        if (trim($email) === '') {
+            return;
+        }
+
+        $invitee = User::whereRaw('LOWER(email) = ?', [mb_strtolower(trim($email))])->first();
+
+        if ($invitee === null || $invitee->id === $member->invited_by) {
+            return;
+        }
+
+        $member->loadMissing(['vehicle', 'inviter']);
+
+        UserMailer::queue(
+            $invitee,
+            new VehicleInviteMail($invitee, $member),
+            'invitacion',
+            'invite:'.$member->id,
+        );
     }
 
     public function update(SaveVehicleMemberPermissionsRequest $request, Vehicle $vehicle, VehicleMember $member): RedirectResponse

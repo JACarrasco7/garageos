@@ -49,7 +49,7 @@ test('comprueba cada campo y devuelve ok, dudoso o no valido con motivo en espaÃ
     'batalla ok' => ['batalla_mm', 2578, 'ok'],
     'fecha ok' => ['fecha_matriculacion', '2008-03-14', 'ok'],
     'fecha de 1899' => ['fecha_matriculacion', '1899-12-31', 'no_valido', '1900'],
-    'fecha futura' => ['fecha_matriculacion', now()->addDay()->toDateString(), 'no_valido', '1900'],
+    'fecha futura' => ['fecha_matriculacion', '2999-01-01', 'no_valido', '1900'],
     'fecha que no existe' => ['fecha_matriculacion', '2020-02-31', 'no_valido', 'existe'],
 ]);
 

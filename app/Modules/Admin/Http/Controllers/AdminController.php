@@ -12,12 +12,17 @@ use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopClaim;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\Analytics;
+use App\Support\BackupStatus;
+use App\Support\EmailFailures;
+use App\Support\QueueStatus;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AdminController extends Controller
 {
+    private const USERS_LIMIT = 50;
+
     public function dashboard(): Response
     {
         return Inertia::render('Admin/Dashboard', [
@@ -31,6 +36,19 @@ class AdminController extends Controller
             'weeklyFunnel' => Analytics::weeklyFunnel(),
             'funnelLabels' => Analytics::LABELS,
             'vehicleChannels' => Analytics::VEHICLE_CHANNELS,
+            'users' => User::with('roles:id,name')->latest('id')->limit(self::USERS_LIMIT)
+                ->get(['id', 'name', 'email', 'email_verified_at', 'created_at'])
+                ->map(fn (User $user) => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'roles' => $user->roles->pluck('name')->values()->all(),
+                    'verified' => $user->email_verified_at !== null,
+                    'created_at' => $user->created_at?->toDateString(),
+                ]),
+            'queue' => QueueStatus::summary(),
+            'backup' => BackupStatus::latest(),
+            'emailErrors' => EmailFailures::recent(10),
             'pendingWorkshops' => Workshop::where('is_verified', false)->oldest()->limit(50)
                 ->get(['id', 'name', 'address', 'city', 'phone', 'email']),
             'pendingClaims' => WorkshopClaim::pending()

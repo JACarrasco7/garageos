@@ -34,17 +34,6 @@ class AiDocumentReader implements DocumentReaderInterface
         private DocumentAiAlert $alerts,
     ) {}
 
-    public function read(string $imagePath, string $mime): array
-    {
-        $contents = file_get_contents($imagePath);
-
-        if ($contents === false) {
-            throw new DocumentReadingException('No se ha podido leer la foto de la factura.');
-        }
-
-        return $this->analyze(DocumentInput::image($contents, $mime), 'factura')->data;
-    }
-
     public function analyze(DocumentInput $input, string $type, ?DocumentInput $second = null, ?float $deadline = null): DocumentReadingResult
     {
         return $this->run($input, $type, [], $second, $deadline ?? $this->deadline());

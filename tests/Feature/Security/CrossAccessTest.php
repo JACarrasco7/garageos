@@ -390,8 +390,6 @@ beforeEach(function () {
         'community.solution.update' => ['PUT', route('community.solution.update', ['topic' => $this->topic->id])],
         'community.solution.destroy' => ['DELETE', route('community.solution.destroy', ['topic' => $this->topic->id])],
         // Solo cambian la cuenta de quien llama; con sesión ajena no tocan los datos de Ana.
-        'ai-invoice-consent.store' => ['POST', route('ai-invoice-consent.store'), [302]],
-        'ai-invoice-consent.destroy' => ['DELETE', route('ai-invoice-consent.destroy'), [302]],
         'ai-document-consent.store' => ['POST', route('ai-document-consent.store'), [302]],
         'ai-document-consent.destroy' => ['DELETE', route('ai-document-consent.destroy'), [302]],
         'data-export.download' => ['GET', route('data-export.download', $this->exportFile), [404]],
@@ -445,7 +443,6 @@ beforeEach(function () {
         'maintenance.invoice' => ['GET', route('maintenance.invoice', $this->entry)],
         'maintenance.vehicle.index' => ['GET', route('maintenance.vehicle.index', $this->vehicle)],
         'maintenance.store' => ['POST', route('maintenance.store', $this->vehicle)],
-        'maintenance.invoice.read' => ['POST', route('maintenance.invoice.read', $this->vehicle)],
         'maintenance-plan.store' => ['POST', route('maintenance-plan.store', $this->vehicle)],
         'maintenance-plan.propose' => ['POST', route('maintenance-plan.propose', $this->vehicle)],
         'maintenance-plan.update' => ['PUT', route('maintenance-plan.update', ['vehicle' => $this->vehicle, 'interval' => $this->interval])],
@@ -575,6 +572,10 @@ beforeEach(function () {
         'marketplace.checkout',
         'storage.local',
         'storage.local.upload',
+        // Enlaces firmados y con caducidad: sin firma válida no abren ni cambian nada.
+        'workshops.quick.show',
+        'workshops.quick.confirm',
+        'email.unsubscribe',
     ];
 });
 

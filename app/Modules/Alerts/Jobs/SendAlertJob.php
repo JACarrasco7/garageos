@@ -4,6 +4,7 @@ namespace App\Modules\Alerts\Jobs;
 
 use App\Mail\VehicleAlertMail;
 use App\Modules\Alerts\Models\Notification;
+use App\Support\EmailFailures;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -21,12 +22,17 @@ class SendAlertJob implements ShouldQueue
 
     public int $timeout = 30;
 
+    /** Tipos de aviso que se pueden desactivar por tipo en Configuración. */
+    private const EMAIL_TYPES = ['itv', 'seguro'];
+
     public function __construct(
         public Notification $notification
     ) {}
 
     public function failed(Throwable $exception): void
     {
+        EmailFailures::record(VehicleAlertMail::class, $exception);
+
         Log::error('No se ha podido enviar el aviso por correo', [
             'notification_id' => $this->notification->id,
             'error' => $exception->getMessage(),
@@ -35,11 +41,27 @@ class SendAlertJob implements ShouldQueue
 
     public function handle(): void
     {
-        if ($this->notification->user && ($this->notification->user->alert_by_email ?? true) === false) {
+        $user = $this->notification->user;
+
+        if ($user === null || $this->notification->sent_at !== null) {
             return;
         }
 
-        Mail::to($this->notification->user)->send(new VehicleAlertMail($this->notification));
+        if (($user->alert_by_email ?? true) === false) {
+            return;
+        }
+
+        if (in_array($this->notification->type, self::EMAIL_TYPES, true) && ! $user->wantsEmail($this->notification->type)) {
+            return;
+        }
+
+        try {
+            Mail::to($user)->send(new VehicleAlertMail($this->notification));
+        } catch (Throwable $e) {
+            EmailFailures::record(VehicleAlertMail::class, $e);
+
+            return;
+        }
 
         $this->notification->update(['sent_at' => now()]);
     }
