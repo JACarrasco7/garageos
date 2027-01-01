@@ -84,7 +84,7 @@ const deleteAccount = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Verifica tu correo</h1>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Verifica tu correo electrónico</h1>
                 <p class="mt-1 text-base text-muted-foreground">Antes de continuar, confirma tu correo electrónico</p>
             </div>
 

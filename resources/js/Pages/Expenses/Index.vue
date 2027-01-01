@@ -2,14 +2,16 @@
 import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
-import PageCard from '@/Components/PageCard.vue'
+import BigButton from '@/Components/BigButton.vue'
 import EmptyState from '@/Components/EmptyState.vue'
+import HistoryRow from '@/Components/HistoryRow.vue'
+import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/Components/ui/select'
 import { expenseCategories } from '@/lib/expenses'
-import { euros, formatDate, formatKm, today } from '@/lib/format'
+import { euros, today } from '@/lib/format'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { useConfirm } from '@/Composables/useConfirm'
 
@@ -113,6 +115,7 @@ const remove = async (expense: Expense) => {
             :key="year"
             as-child
             size="sm"
+            class="min-h-11"
             :variant="year === summary.year ? 'default' : 'outline'"
           >
             <Link :href="route('expenses.index', { vehicle: vehicle.id, year })" preserve-scroll>{{ year }}</Link>
@@ -176,7 +179,7 @@ const remove = async (expense: Expense) => {
             <div class="space-y-1">
               <Label for="category">Tipo</Label>
               <Select v-model="form.category">
-                <SelectTrigger id="category" class="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="category" class="h-11 w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="category in categories" :key="category" :value="category">
                     {{ expenseCategories[category] ?? category }}
@@ -187,38 +190,38 @@ const remove = async (expense: Expense) => {
             </div>
             <div class="space-y-1">
               <Label for="amount">Importe (€)</Label>
-              <Input id="amount" v-model="form.amount" type="number" inputmode="decimal" step="0.01" min="0.01" required />
+              <Input id="amount" v-model="form.amount" type="number" inputmode="decimal" step="0.01" min="0.01" class="h-11" required />
               <p v-if="form.errors.amount" class="text-sm text-destructive">{{ form.errors.amount }}</p>
             </div>
             <div class="space-y-1">
               <Label for="spent_at">Fecha</Label>
-              <Input id="spent_at" v-model="form.spent_at" type="date" :max="today()" required />
+              <Input id="spent_at" v-model="form.spent_at" type="date" :max="today()" class="h-11" required />
               <p v-if="form.errors.spent_at" class="text-sm text-destructive">{{ form.errors.spent_at }}</p>
             </div>
             <template v-if="form.category === 'combustible'">
               <div class="space-y-1">
                 <Label for="litres">Litros</Label>
-                <Input id="litres" v-model="form.litres" type="number" inputmode="decimal" step="0.01" min="0.01" />
+                <Input id="litres" v-model="form.litres" type="number" inputmode="decimal" step="0.01" min="0.01" class="h-11" />
                 <p v-if="form.errors.litres" class="text-sm text-destructive">{{ form.errors.litres }}</p>
               </div>
               <div class="space-y-1">
                 <Label for="expense-km">Kilómetros</Label>
-                <Input id="expense-km" v-model="form.km" type="number" inputmode="numeric" min="1" />
+                <Input id="expense-km" v-model="form.km" type="number" inputmode="numeric" min="1" class="h-11" />
                 <p v-if="form.errors.km" class="text-sm text-destructive">{{ form.errors.km }}</p>
               </div>
             </template>
             <div class="space-y-1">
               <Label for="expense-notes">Nota</Label>
-              <Input id="expense-notes" v-model="form.notes" maxlength="255" />
+              <Input id="expense-notes" v-model="form.notes" maxlength="255" class="h-11" />
               <p v-if="form.errors.notes" class="text-sm text-destructive">{{ form.errors.notes }}</p>
             </div>
           </div>
           <p v-if="form.category === 'combustible'" class="text-xs text-muted-foreground">
             Con los litros y los km de dos depósitos llenos te calculamos el consumo real.
           </p>
-          <div class="flex gap-3">
-            <Button type="submit" :disabled="form.processing">{{ editing ? 'Guardar cambios' : 'Añadir' }}</Button>
-            <Button v-if="editing" type="button" variant="ghost" @click="reset">Cancelar</Button>
+          <div class="sticky bottom-[4.5rem] z-30 -mx-5 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+            <Button v-if="editing" type="button" variant="ghost" class="min-h-11" @click="reset">Cancelar</Button>
+            <BigButton type="submit" :disabled="form.processing">{{ editing ? 'Guardar cambios' : 'Añadir gasto' }}</BigButton>
           </div>
         </form>
       </PageCard>
@@ -226,33 +229,28 @@ const remove = async (expense: Expense) => {
       <PageCard :title="`Gastos de ${summary.year}`">
         <EmptyState
           v-if="!expenses.data.length"
-          compact
           title="No hay gastos apuntados este año"
           description="Apunta combustible, seguro, impuestos u otros gastos para ver lo que cuesta de verdad."
         />
-        <ul v-else class="divide-y divide-border">
-          <li v-for="expense in expenses.data" :key="expense.id" class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-            <div class="min-w-0">
-              <p class="font-medium text-foreground">
-                {{ expenseCategories[expense.category] ?? expense.category }}
-                <span v-if="expense.notes" class="font-normal text-muted-foreground">· {{ expense.notes }}</span>
-              </p>
-              <p class="text-muted-foreground">
-                {{ formatDate(expense.spent_at) }}
-                <template v-if="expense.km"> · {{ formatKm(expense.km) }}</template>
-                <template v-if="expense.litres"> · {{ Number(expense.litres).toLocaleString('es-ES') }} l</template>
-              </p>
-            </div>
-            <div class="flex items-center gap-1">
-              <span class="mr-2 font-medium tabular-nums">{{ euros(expense.amount) }}</span>
-              <Button type="button" size="sm" variant="ghost" @click="edit(expense)">Editar</Button>
-              <Button type="button" size="sm" variant="ghost" @click="remove(expense)">Borrar</Button>
-            </div>
-          </li>
+        <ul v-else>
+          <HistoryRow
+            v-for="expense in expenses.data"
+            :key="expense.id"
+            :title="expenseCategories[expense.category] ?? expense.category"
+            :date="expense.spent_at"
+            :km="expense.km"
+            :amount="euros(expense.amount)"
+            :note="[expense.notes, expense.litres ? `${Number(expense.litres).toLocaleString('es-ES')} l` : ''].filter(Boolean).join(' · ') || null"
+          >
+            <template #actions>
+              <Button type="button" size="sm" variant="ghost" class="min-h-11" @click="edit(expense)">Editar</Button>
+              <Button type="button" size="sm" variant="ghost" class="min-h-11" @click="remove(expense)">Borrar</Button>
+            </template>
+          </HistoryRow>
         </ul>
-        <div v-if="expenses.prev_page_url || expenses.next_page_url" class="flex justify-between pt-3">
-          <Button v-if="expenses.prev_page_url" as-child variant="outline" size="sm"><Link :href="expenses.prev_page_url">Anteriores</Link></Button>
-          <Button v-if="expenses.next_page_url" as-child variant="outline" size="sm" class="ml-auto"><Link :href="expenses.next_page_url">Siguientes</Link></Button>
+        <div v-if="expenses.prev_page_url || expenses.next_page_url" class="flex justify-between gap-2 pt-3">
+          <Button v-if="expenses.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="expenses.prev_page_url">Anteriores</Link></Button>
+          <Button v-if="expenses.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="expenses.next_page_url">Siguientes</Link></Button>
         </div>
       </PageCard>
     </div>

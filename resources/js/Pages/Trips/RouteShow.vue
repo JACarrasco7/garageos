@@ -5,6 +5,7 @@ import { Bookmark, Download, ThumbsUp } from 'lucide-vue-next'
 import PublicLayout from '@/layouts/PublicLayout.vue'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import BigButton from '@/Components/BigButton.vue'
 import CommentSection from '@/Components/CommentSection.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
@@ -83,12 +84,12 @@ const uploadPhotos = () =>
     <template v-else #title>{{ trip.title }}</template>
 
     <div class="mx-auto max-w-4xl space-y-6" :class="{ 'px-4 py-6': !loggedIn }">
-      <Link :href="route('trips.routes.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las rutas</Link>
+      <Link :href="route('trips.routes.index')" class="inline-flex min-h-11 w-fit items-center text-[15px] text-link underline">Todas las rutas</Link>
       <RouteMap :points="trip.points" />
 
-      <PageCard>
-        <div class="space-y-4 pt-5">
-          <p class="text-sm text-muted-foreground">
+      <div class="rounded-[10px] border border-border bg-card p-4">
+        <div class="space-y-4">
+          <p class="text-[15px] text-muted-foreground">
             {{ trip.region }} · unos {{ Math.round(trip.distance_km) }} km en línea recta entre puntos, algo más por carretera<template v-if="trip.author"> · <Link v-if="trip.author_id" :href="route('profile.show', trip.author_id)" class="underline">{{ trip.author }}</Link><template v-else>{{ trip.author }}</template></template>
             <template v-if="trip.recommendations"> · {{ trip.recommendations === 1 ? 'La recomienda 1 persona' : `La recomiendan ${trip.recommendations} personas` }}</template>
           </p>
@@ -96,31 +97,31 @@ const uploadPhotos = () =>
             <Badge v-for="tag in trip.tags" :key="tag" variant="secondary">{{ tag }}</Badge>
           </div>
           <p v-if="trip.description" class="whitespace-pre-line break-words leading-relaxed">{{ trip.description }}</p>
-          <div class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
-            <Button as-child size="sm"><a :href="googleMapsUrl(trip.points)" target="_blank" rel="noopener">Abrir en Google Maps</a></Button>
-            <Button v-if="trip.shareable" as-child size="sm" variant="outline">
-              <a :href="route('trips.routes.gpx', trip.id)" download><Download class="h-4 w-4" /> Descargar GPX</a>
-            </Button>
-            <ShareButtons v-if="trip.shareable" :url="route('trips.routes.show', trip.id)" :title="trip.title" />
-            <template v-if="loggedIn">
-              <Button size="sm" :variant="trip.saved ? 'default' : 'outline'" :aria-pressed="trip.saved" @click="mark('saved')">
-                <Bookmark class="h-4 w-4" /> {{ trip.saved ? 'Guardada' : 'Guardar' }}
-              </Button>
-              <Button v-if="!trip.mine" size="sm" :variant="trip.recommended ? 'default' : 'outline'" :aria-pressed="trip.recommended" @click="mark('recommended')">
-                <ThumbsUp class="h-4 w-4" /> La recomiendo
-              </Button>
-            </template>
-            <Button v-if="loggedIn" as-child size="sm" variant="outline">
-              <Link :href="route('trips.meetups.create', { route: trip.id })">Organizar una quedada</Link>
-            </Button>
-            <template v-if="trip.mine">
-              <Button as-child size="sm" variant="ghost"><Link :href="route('trips.routes.edit', trip.id)">Editar</Link></Button>
-              <Button size="sm" variant="ghost" @click="remove">Borrar</Button>
-            </template>
-            <span v-else-if="loggedIn" class="text-sm text-muted-foreground"><ReportButton type="route" :id="trip.id" /></span>
-          </div>
         </div>
-      </PageCard>
+      </div>
+
+      <BigButton v-if="loggedIn" :href="route('trips.meetups.create', { route: trip.id })">Organizar una quedada</BigButton>
+
+      <div class="flex flex-wrap items-center gap-2 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center">
+        <Button as-child size="sm" variant="outline"><a :href="googleMapsUrl(trip.points)" target="_blank" rel="noopener">Abrir en Google Maps</a></Button>
+        <Button v-if="trip.shareable" as-child size="sm" variant="outline">
+          <a :href="route('trips.routes.gpx', trip.id)" download><Download class="h-4 w-4" /> Descargar GPX</a>
+        </Button>
+        <ShareButtons v-if="trip.shareable" :url="route('trips.routes.show', trip.id)" :title="trip.title" />
+        <template v-if="loggedIn">
+          <Button size="sm" :variant="trip.saved ? 'default' : 'outline'" :aria-pressed="trip.saved" @click="mark('saved')">
+            <Bookmark class="h-4 w-4" /> {{ trip.saved ? 'Guardada' : 'Guardar' }}
+          </Button>
+          <Button v-if="!trip.mine" size="sm" :variant="trip.recommended ? 'default' : 'outline'" :aria-pressed="trip.recommended" @click="mark('recommended')">
+            <ThumbsUp class="h-4 w-4" /> La recomiendo
+          </Button>
+        </template>
+        <template v-if="trip.mine">
+          <Button as-child size="sm" variant="ghost"><Link :href="route('trips.routes.edit', trip.id)">Editar</Link></Button>
+          <Button size="sm" variant="ghost" @click="remove">Borrar</Button>
+        </template>
+        <span v-else-if="loggedIn" class="text-sm text-muted-foreground"><ReportButton type="route" :id="trip.id" /></span>
+      </div>
 
       <PageCard v-if="trip.photos.length || trip.canUploadPhotos" title="Fotos de la ruta">
         <div class="space-y-4 pt-2">
@@ -130,7 +131,7 @@ const uploadPhotos = () =>
             <form v-else class="space-y-3 border-t border-border pt-4" @submit.prevent="uploadPhotos">
               <p class="text-sm text-muted-foreground">Puedes subir hasta {{ trip.photoLimit }} fotos por ruta. Te quedan {{ trip.photosLeft }}.</p>
               <PhotoPicker v-model="photoForm.photos" :max="Math.min(trip.photoLimit, trip.photosLeft)" :error="photoError" />
-              <Button type="submit" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</Button>
+              <BigButton type="submit" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</BigButton>
             </form>
           </template>
         </div>

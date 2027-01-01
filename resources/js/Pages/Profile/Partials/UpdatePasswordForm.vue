@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { useForm } from '@inertiajs/vue3';
@@ -36,8 +36,8 @@ const updatePassword = () => {
 
 <template>
     <section>
-        <form @submit.prevent="updatePassword" class="space-y-6">
-            <div>
+        <form @submit.prevent="updatePassword" class="space-y-5">
+            <div class="space-y-1">
                 <Label for="current_password">Contraseña actual</Label>
 
                 <Input
@@ -45,14 +45,14 @@ const updatePassword = () => {
                     ref="currentPasswordInput"
                     v-model="form.current_password"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     autocomplete="current-password"
                 />
 
-                <p v-if="form.errors.current_password" class="text-sm text-destructive mt-2">{{ form.errors.current_password }}</p>
+                <p v-if="form.errors.current_password" class="text-sm text-destructive">{{ form.errors.current_password }}</p>
             </div>
 
-            <div>
+            <div class="space-y-1">
                 <Label for="password">Contraseña nueva</Label>
 
                 <Input
@@ -60,43 +60,34 @@ const updatePassword = () => {
                     ref="passwordInput"
                     v-model="form.password"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     autocomplete="new-password"
                 />
 
-                <p v-if="form.errors.password" class="text-sm text-destructive mt-2">{{ form.errors.password }}</p>
+                <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
             </div>
 
-            <div>
+            <div class="space-y-1">
                 <Label for="password_confirmation">Repite la contraseña nueva</Label>
 
                 <Input
                     id="password_confirmation"
                     v-model="form.password_confirmation"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     autocomplete="new-password"
                 />
 
-                <p v-if="form.errors.password_confirmation" class="text-sm text-destructive mt-2">{{ form.errors.password_confirmation }}</p>
+                <p v-if="form.errors.password_confirmation" class="text-sm text-destructive">{{ form.errors.password_confirmation }}</p>
             </div>
 
-            <div class="flex items-center gap-4">
-                <Button :disabled="form.processing">Guardar</Button>
-
-                <Transition
-                    enter-active-class="transition ease-in-out"
-                    enter-from-class="opacity-0"
-                    leave-active-class="transition ease-in-out"
-                    leave-to-class="opacity-0"
-                >
-                    <p
-                        v-if="form.recentlySuccessful"
-                        class="text-sm text-muted-foreground"
-                    >
-                        Guardado.
-                    </p>
-                </Transition>
+            <div class="sticky bottom-[4.5rem] z-30 -mx-5 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+                <p v-if="form.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">
+                    Guardado.
+                </p>
+                <BigButton type="submit" :disabled="form.processing" class="md:w-auto">
+                    Guardar contraseña
+                </BigButton>
             </div>
         </form>
     </section>

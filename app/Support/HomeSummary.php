@@ -21,7 +21,15 @@ class HomeSummary
     {
         $vehicles = Vehicle::whereHas('garage', fn (Builder $query) => $query->where('user_id', $user->id))
             ->active()
-            ->with('photos')
+            ->with([
+                'photos',
+                'maintenancePlanItems' => fn ($query) => $query->where('type', 'aceite'),
+                'maintenanceEntries' => fn ($query) => $query
+                    ->where('type', 'aceite')
+                    ->orderByDesc('service_date')
+                    ->orderByDesc('km_at_service')
+                    ->orderByDesc('id'),
+            ])
             ->withMax('kmHistory', 'recorded_at')
             ->withMax('maintenanceEntries', 'service_date')
             ->latest('updated_at')
@@ -32,9 +40,30 @@ class HomeSummary
                 ...$vehicle->only(['id', 'plate', 'brand', 'model', 'year', 'current_km']),
                 'photo' => $vehicle->coverUrl(),
                 'km_stale' => self::kmAreStale($vehicle),
+                'oil' => self::oilInterval($vehicle),
             ]),
             'due' => self::due($user),
             'firstSteps' => self::firstSteps($vehicles),
+        ];
+    }
+
+    /**
+     * El mismo tramo de aceite que enseña la ficha: del último cambio al próximo.
+     *
+     * @return array{lastKm: int, nextKm: int}|null
+     */
+    private static function oilInterval(Vehicle $vehicle): ?array
+    {
+        $item = $vehicle->maintenancePlanItems->firstWhere('type', 'aceite');
+        $last = $vehicle->maintenanceEntries->first();
+
+        if (! $item || ! $item->interval_km || ! $last || $last->km_at_service === null) {
+            return null;
+        }
+
+        return [
+            'lastKm' => $last->km_at_service,
+            'nextKm' => $last->km_at_service + $item->interval_km,
         ];
     }
 

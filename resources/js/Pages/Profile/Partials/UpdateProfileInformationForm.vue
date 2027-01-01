@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
@@ -27,91 +27,83 @@ const emailChanged = computed(() => form.email !== user.email);
             @submit.prevent="form.patch(route('profile.update'), {
                 onSuccess: () => { form.current_password = ''; },
             })"
-            class="space-y-6"
+            class="space-y-5"
         >
-            <div>
+            <div class="space-y-1">
                 <Label for="name">Nombre</Label>
 
                 <Input
                     id="name"
                     type="text"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     v-model="form.name"
                     required
                     autofocus
                     autocomplete="name"
                 />
 
-                <p v-if="form.errors.name" class="text-sm text-destructive mt-2">{{ form.errors.name }}</p>
+                <p v-if="form.errors.name" class="text-sm text-destructive">{{ form.errors.name }}</p>
             </div>
 
-            <div>
+            <div class="space-y-1">
                 <Label for="email">Correo</Label>
 
                 <Input
                     id="email"
                     type="email"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     v-model="form.email"
                     required
                     autocomplete="username"
                 />
 
-                <p v-if="form.errors.email" class="text-sm text-destructive mt-2">{{ form.errors.email }}</p>
+                <p v-if="form.errors.email" class="text-sm text-destructive">{{ form.errors.email }}</p>
             </div>
 
-            <div v-if="emailChanged">
+            <div v-if="emailChanged" class="space-y-1">
                 <Label for="current_password">Contraseña actual</Label>
 
                 <Input
                     id="current_password"
                     type="password"
-                    class="mt-1 block w-full"
+                    class="h-11 w-full"
                     v-model="form.current_password"
                     autocomplete="current-password"
                 />
 
-                <p class="mt-1 text-xs text-muted-foreground">Te la pedimos para confirmar el cambio de correo.</p>
-                <p v-if="form.errors.current_password" class="text-sm text-destructive mt-2">{{ form.errors.current_password }}</p>
+                <p class="text-sm text-muted-foreground">Te la pedimos para confirmar el cambio de correo.</p>
+                <p v-if="form.errors.current_password" class="text-sm text-destructive">{{ form.errors.current_password }}</p>
             </div>
 
-            <div v-if="mustVerifyEmail && user.email_verified_at === null">
-                <p class="mt-2 text-sm text-muted-foreground">
+            <div v-if="mustVerifyEmail && user.email_verified_at === null" class="space-y-1">
+                <p class="text-[15px] text-muted-foreground">
                     Todavía no has confirmado tu correo.
                     <Link
                         :href="route('verification.send')"
                         method="post"
                         as="button"
-                        class="rounded-md text-sm text-muted-foreground underline hover:text-foreground focus:outline-none"
+                        class="inline-flex min-h-11 items-center text-[15px] text-link underline"
                     >
                         Volver a mandar el correo de confirmación.
                     </Link>
                 </p>
 
-                <div
-                    v-show="status === 'verification-link-sent'"
-                    class="mt-2 text-sm font-medium text-green-600 dark:text-green-400"
+                <p
+                    v-if="status === 'verification-link-sent'"
+                    class="text-sm font-medium text-success"
+                    role="status"
                 >
                     Te hemos mandado otro correo de confirmación.
-                </div>
+                </p>
             </div>
 
-            <div class="flex items-center gap-4">
-                <Button :disabled="form.processing">Guardar</Button>
-
-                <Transition
-                    enter-active-class="transition ease-in-out"
-                    enter-from-class="opacity-0"
-                    leave-active-class="transition ease-in-out"
-                    leave-to-class="opacity-0"
-                >
-                    <p
-                        v-if="form.recentlySuccessful"
-                        class="text-sm text-muted-foreground"
-                    >
-                        Guardado.
-                    </p>
-                </Transition>
+            <div class="sticky bottom-[4.5rem] z-30 -mx-5 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+                <p v-if="form.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">
+                    Guardado.
+                </p>
+                <BigButton type="submit" :disabled="form.processing" class="md:w-auto">
+                    Guardar
+                </BigButton>
             </div>
         </form>
     </section>

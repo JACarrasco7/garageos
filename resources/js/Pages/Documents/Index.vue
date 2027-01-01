@@ -3,8 +3,10 @@ import { computed } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { ExternalLink, FileText } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
-import PageCard from '@/Components/PageCard.vue'
+import BigButton from '@/Components/BigButton.vue'
 import EmptyState from '@/Components/EmptyState.vue'
+import HistoryRow from '@/Components/HistoryRow.vue'
+import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
@@ -71,51 +73,52 @@ const remove = async (document: Document) => {
     <template #header>Documentos{{ single ? ` · ${single.brand} ${single.model}` : '' }}</template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <div class="flex flex-wrap gap-2">
+      <div v-if="single" class="space-y-2">
+        <BigButton :href="route('documents.create', single.id)">Subir documento</BigButton>
+        <BigButton v-if="documentReaderAvailable" variant="secondary" :href="route('documents.read.create', single.id)">Leer documento con IA</BigButton>
+      </div>
+      <div v-else-if="vehicles.length" class="flex flex-wrap gap-2">
         <template v-for="item in vehicles" :key="item.id">
-          <Button as-child size="sm" variant="outline">
+          <Button as-child class="min-h-11 whitespace-normal">
             <Link :href="route('documents.create', item.id)">
-              Subir documento{{ single ? '' : ` a ${item.brand} ${item.model}` }}
+              Subir documento a {{ item.brand }} {{ item.model }}
             </Link>
           </Button>
-          <Button v-if="documentReaderAvailable" as-child size="sm">
+          <Button v-if="documentReaderAvailable" as-child variant="outline" class="min-h-11 whitespace-normal">
             <Link :href="route('documents.read.create', item.id)">
-              Leer documento con IA{{ single ? '' : ` de ${item.brand} ${item.model}` }}
+              Leer documento con IA de {{ item.brand }} {{ item.model }}
             </Link>
           </Button>
         </template>
       </div>
 
-      <PageCard v-if="!groups.length">
+      <div v-if="!groups.length" class="rounded-[10px] border border-border bg-card">
         <EmptyState
-          compact
           :icon="FileText"
           title="No hay documentos"
           :description="vehicles.length ? 'Guarda aquí la ITV, el seguro y las facturas. Solo los ves tú.' : 'Primero da de alta un coche.'"
         />
-      </PageCard>
+      </div>
 
       <PageCard v-for="[type, group] in groups" :key="type" :title="documentLabels[type] ?? type">
-        <ul class="divide-y divide-border">
-          <li v-for="document in group" :key="document.id" class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <div class="min-w-0">
-              <p class="font-medium text-foreground">{{ document.title }}</p>
-              <p class="text-muted-foreground">
-                <template v-if="!single">{{ vehicleName(document.vehicle_id) }}</template>
-                <template v-if="document.document_date"> {{ formatDate(document.document_date) }}</template>
-                <template v-if="document.expiry_date"> · vence el {{ formatDate(document.expiry_date) }}</template>
-                <template v-if="document.amount"> · {{ euros(document.amount) }}</template>
-              </p>
-            </div>
-            <div class="flex items-center gap-1">
-              <Button as-child size="sm" variant="ghost">
+        <ul>
+          <HistoryRow
+            v-for="document in group"
+            :key="document.id"
+            :title="document.title"
+            :date="document.document_date"
+            :amount="document.amount ? euros(document.amount) : null"
+            :note="[!single ? vehicleName(document.vehicle_id) : '', document.expiry_date ? `Vence el ${formatDate(document.expiry_date)}` : ''].filter(Boolean).join(' · ') || null"
+          >
+            <template #actions>
+              <Button as-child size="sm" variant="ghost" class="min-h-11">
                 <a :href="route('documents.file', document.id)" target="_blank" rel="noopener">
                   Ver <ExternalLink class="ml-1 h-3 w-3" />
                 </a>
               </Button>
-              <Button type="button" size="sm" variant="ghost" @click="remove(document)">Borrar</Button>
-            </div>
-          </li>
+              <Button type="button" size="sm" variant="ghost" class="min-h-11" @click="remove(document)">Borrar</Button>
+            </template>
+          </HistoryRow>
         </ul>
       </PageCard>
     </div>

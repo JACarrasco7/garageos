@@ -3,16 +3,15 @@ import { computed, ref } from 'vue';
 import WebLayout from '@/layouts/WebLayout.vue';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm.vue';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm.vue';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { Button } from '@/Components/ui/button';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import BigButton from '@/Components/BigButton.vue';
 import PageCard from '@/Components/PageCard.vue';
-import { CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
 import { useConfirm } from '@/Composables/useConfirm';
 import { usePwaInstall } from '@/Composables/usePwaInstall';
 import { formatDate } from '@/lib/format';
-import { User, Lock, Download, Eye, Smartphone, Share2, Sparkles, Bell } from 'lucide-vue-next';
+import { Share2 } from 'lucide-vue-next';
 
 type EmailType = 'itv' | 'seguro' | 'mensaje' | 'presupuesto' | 'invitacion';
 
@@ -91,60 +90,28 @@ const revokeDocumentConsent = async () => {
             Perfil
         </template>
 
-        <div class="space-y-6">
-            <div>
-                <h2 class="text-xl font-semibold text-foreground mb-1">Configuración de la cuenta</h2>
-                <p class="text-sm text-muted-foreground">Administra tu perfil y preferencias</p>
-            </div>
-
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <User class="h-5 w-5" />
-                            Información personal
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
+        <div class="mx-auto max-w-2xl space-y-6">
+            <PageCard title="Información personal">
+                <div class="pt-1">
                     <UpdateProfileInformationForm
                         :must-verify-email="mustVerifyEmail"
                         :status="status"
                     />
-                </CardContent>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Lock class="h-5 w-5" />
-                            Cambiar contraseña
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
+            <PageCard title="Cambiar contraseña">
+                <div class="pt-1">
                     <UpdatePasswordForm />
-                </CardContent>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Eye class="h-5 w-5" />
-                            Perfil de aficionado
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
-                    <p class="mb-4 text-sm text-muted-foreground">
+            <PageCard title="Perfil de aficionado">
+                <div class="space-y-3 pt-1">
+                    <p class="text-[15px] text-muted-foreground">
                         Los usuarios con cuenta pueden ver tu nombre, tus coches del club, tus rutas públicas y lo que aportas al foro.
                     </p>
-                    <div class="flex items-center gap-3">
+                    <div class="flex min-h-11 items-center gap-3">
                         <Switch
                             id="profile_hidden"
                             :model-value="visibilityForm.hidden"
@@ -153,59 +120,46 @@ const revokeDocumentConsent = async () => {
                         />
                         <Label for="profile_hidden">Ocultar mi perfil a los demás</Label>
                     </div>
-                    <p v-if="visibilityForm.errors.hidden" class="mt-2 text-sm text-destructive">{{ visibilityForm.errors.hidden }}</p>
-                    <p v-if="visibilityForm.recentlySuccessful" class="mt-2 text-sm text-muted-foreground">Guardado.</p>
-                    <Button as-child variant="outline" class="mt-4">
-                        <Link :href="route('profile.show', user.id)">Ver mi perfil</Link>
-                    </Button>
-                </CardContent>
+                    <p v-if="visibilityForm.errors.hidden" class="text-sm text-destructive">{{ visibilityForm.errors.hidden }}</p>
+                    <p v-if="visibilityForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
+                    <BigButton variant="secondary" :href="route('profile.show', user.id)">Ver mi perfil</BigButton>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Bell class="h-5 w-5" />
-                            Avisos
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
-                    <p class="mb-4 text-sm text-muted-foreground">
+            <PageCard title="Avisos">
+                <div class="space-y-3 pt-1">
+                    <p class="text-[15px] text-muted-foreground">
                         Elige por dónde quieres recibir los avisos de ITV, seguro y mantenimiento.
                     </p>
-                    <div class="space-y-3">
-                        <div class="flex items-center gap-3">
-                            <Switch
-                                id="alert_in_app"
-                                :model-value="alertForm.in_app"
-                                :disabled="alertForm.processing"
-                                @update:model-value="saveAlertPreferences({ in_app: $event })"
-                            />
-                            <Label for="alert_in_app">En la app</Label>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <Switch
-                                id="alert_by_email"
-                                :model-value="alertForm.email"
-                                :disabled="alertForm.processing"
-                                @update:model-value="saveAlertPreferences({ email: $event })"
-                            />
-                            <Label for="alert_by_email">Por correo</Label>
-                        </div>
+                    <div class="flex min-h-11 items-center gap-3">
+                        <Switch
+                            id="alert_in_app"
+                            :model-value="alertForm.in_app"
+                            :disabled="alertForm.processing"
+                            @update:model-value="saveAlertPreferences({ in_app: $event })"
+                        />
+                        <Label for="alert_in_app">En la app</Label>
                     </div>
-                    <p v-if="alertForm.errors.in_app || alertForm.errors.email" class="mt-2 text-sm text-destructive">
+                    <div class="flex min-h-11 items-center gap-3">
+                        <Switch
+                            id="alert_by_email"
+                            :model-value="alertForm.email"
+                            :disabled="alertForm.processing"
+                            @update:model-value="saveAlertPreferences({ email: $event })"
+                        />
+                        <Label for="alert_by_email">Por correo</Label>
+                    </div>
+                    <p v-if="alertForm.errors.in_app || alertForm.errors.email" class="text-sm text-destructive">
                         {{ alertForm.errors.in_app || alertForm.errors.email }}
                     </p>
-                    <p v-if="alertForm.recentlySuccessful" class="mt-2 text-sm text-muted-foreground">Guardado.</p>
+                    <p v-if="alertForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
 
-                    <div class="mt-6 space-y-3 border-t border-border pt-4">
-                        <p class="text-sm font-medium text-foreground">Qué correos quieres recibir</p>
-                        <p class="text-sm text-muted-foreground">
+                    <div class="space-y-3 border-t border-rule-soft pt-4">
+                        <p class="text-[17px] font-bold text-foreground">Qué correos quieres recibir</p>
+                        <p class="text-[15px] text-muted-foreground">
                             Elige uno a uno los avisos que te llegan por correo. Cada correo trae un enlace para darte de baja de ese tipo.
                         </p>
-                        <div v-for="option in emailTypeOptions" :key="option.key" class="flex items-start gap-3">
+                        <div v-for="option in emailTypeOptions" :key="option.key" class="flex min-h-11 items-start gap-3">
                             <Switch
                                 :id="`email_${option.key}`"
                                 :model-value="emailForm[option.key]"
@@ -214,96 +168,66 @@ const revokeDocumentConsent = async () => {
                             />
                             <div class="min-w-0">
                                 <Label :for="`email_${option.key}`">{{ option.label }}</Label>
-                                <p class="text-xs text-muted-foreground">{{ option.hint }}</p>
+                                <p class="text-[15px] text-muted-foreground">{{ option.hint }}</p>
                             </div>
                         </div>
                         <p v-if="Object.keys(emailForm.errors).length" class="text-sm text-destructive" role="alert">
                             {{ Object.values(emailForm.errors)[0] }}
                         </p>
-                        <p v-if="emailForm.recentlySuccessful" class="text-sm text-muted-foreground">Guardado.</p>
+                        <p v-if="emailForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
                     </div>
-                </CardContent>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Smartphone class="h-5 w-5" />
-                            Instalar la app
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
-                    <p v-if="appInstalled" class="text-sm text-muted-foreground">
+            <PageCard title="Instalar la app">
+                <div class="space-y-3 pt-1">
+                    <p v-if="appInstalled" class="text-[15px] text-muted-foreground">
                         GarageOS ya está instalada en este dispositivo.
                     </p>
                     <template v-else>
-                        <p class="mb-4 text-sm text-muted-foreground">
+                        <p class="text-[15px] text-muted-foreground">
                             Ten GarageOS en la pantalla de inicio de tu móvil o como una app en el ordenador.
                         </p>
-                        <Button v-if="canInstall" type="button" @click="installApp">
-                            <Download class="h-4 w-4" />
+                        <BigButton v-if="canInstall" type="button" @click="installApp">
                             Instalar GarageOS
-                        </Button>
-                        <p v-else-if="isIos" class="text-sm text-foreground">
+                        </BigButton>
+                        <p v-else-if="isIos" class="text-[15px] text-foreground">
                             En iPhone: pulsa <Share2 class="inline h-4 w-4" aria-hidden="true" /> Compartir y luego «Añadir a pantalla de inicio».
                         </p>
-                        <p v-else class="text-sm text-muted-foreground">
+                        <p v-else class="text-[15px] text-muted-foreground">
                             Desde el menú de tu navegador elige «Instalar aplicación» o «Añadir a pantalla de inicio».
                         </p>
                     </template>
-                </CardContent>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Sparkles class="h-5 w-5" />
-                            Leer documentos con IA
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
+            <PageCard title="Leer documentos con IA">
+                <div class="space-y-3 pt-1">
                     <template v-if="hasAiDocumentConsent">
-                        <p class="mb-2 text-sm text-muted-foreground">
+                        <p class="text-[15px] text-muted-foreground">
                             Has dado permiso para enviar fichas técnicas, facturas e informes de ITV a un servicio externo de IA solo para leerlos.
-                            <span v-if="aiDocumentConsentAt" class="block text-xs">Aceptado el {{ formatDate(aiDocumentConsentAt) }}.</span>
+                            <span v-if="aiDocumentConsentAt" class="block text-sm">Aceptado el {{ formatDate(aiDocumentConsentAt) }}.</span>
                         </p>
-                        <Button variant="outline" :disabled="revokingDocumentConsent" @click="revokeDocumentConsent">
+                        <BigButton variant="secondary" :disabled="revokingDocumentConsent" @click="revokeDocumentConsent">
                             {{ revokingDocumentConsent ? 'Retirando…' : 'Retirar permiso' }}
-                        </Button>
+                        </BigButton>
                     </template>
-                    <p v-else class="text-sm text-muted-foreground">
+                    <p v-else class="text-[15px] text-muted-foreground">
                         No has dado permiso para leer documentos con IA. Te lo pediremos la primera vez que pulses «Leer con IA».
                     </p>
-                    <p class="mt-3 text-xs text-muted-foreground">
-                        <a :href="route('privacy')" class="text-primary underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
+                    <p class="text-[15px]">
+                        <a :href="route('privacy')" class="inline-flex min-h-11 items-center text-link underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
                     </p>
-                </CardContent>
+                </div>
             </PageCard>
 
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Download class="h-5 w-5" />
-                            Mis datos
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
-                    <p class="mb-4 text-sm text-muted-foreground">
+            <PageCard title="Mis datos">
+                <div class="space-y-3 pt-1">
+                    <p class="text-[15px] text-muted-foreground">
                         Descarga una copia de todo lo que has guardado o borra tu cuenta.
                     </p>
-                    <Button as-child variant="outline">
-                        <Link :href="route('data-export.index')">Ver opciones</Link>
-                    </Button>
-                </CardContent>
+                    <BigButton variant="secondary" :href="route('data-export.index')">Ver opciones</BigButton>
+                </div>
             </PageCard>
         </div>
     </WebLayout>

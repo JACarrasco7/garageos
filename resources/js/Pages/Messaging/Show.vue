@@ -2,8 +2,7 @@
 import { nextTick, ref, watch } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
-import PageCard from '@/Components/PageCard.vue'
-import { Button } from '@/Components/ui/button'
+import BigButton from '@/Components/BigButton.vue'
 import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 
@@ -39,32 +38,32 @@ const time = (date: string) => new Date(date).toLocaleString('es-ES', { day: 'nu
     <template #header>{{ conversation.with }}</template>
 
     <div class="mx-auto max-w-2xl space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <Link :href="route('messaging.index')" class="text-primary underline">Todos los mensajes</Link>
+      <div class="flex flex-wrap items-center gap-4 text-[15px] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center">
+        <Link :href="route('messaging.index')" class="text-link underline">Todos los mensajes</Link>
         <Link v-if="conversation.listing_id" :href="route('marketplace.show-listing', conversation.listing_id)" class="underline">
           {{ conversation.title }}
         </Link>
         <button type="button" class="underline" @click="archive">Archivar</button>
       </div>
 
-      <PageCard>
-        <ol class="space-y-3 pt-5">
+      <div class="space-y-6 rounded-[10px] border border-border bg-card p-4">
+        <ol class="space-y-3">
           <li v-for="message in messages" :key="message.id" class="flex" :class="{ 'justify-end': message.mine }">
-            <div class="max-w-[85%] rounded-2xl px-4 py-2" :class="message.mine ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground'">
+            <div class="max-w-[85%] rounded-[16px] px-4 py-2" :class="message.mine ? 'bg-primary text-primary-foreground' : 'bg-muted text-foreground'">
               <p class="whitespace-pre-line break-words">{{ message.content }}</p>
               <p class="mt-1 text-xs opacity-80">{{ time(message.sent_at) }}</p>
             </div>
           </li>
         </ol>
 
-        <form class="mt-6 space-y-3" @submit.prevent="send">
+        <form class="space-y-3 border-t border-rule-soft pt-4" @submit.prevent="send">
           <Label for="reply" class="sr-only">Tu mensaje</Label>
           <Textarea id="reply" v-model="form.message" rows="2" maxlength="2000" placeholder="Escribe un mensaje" required />
           <p v-if="form.errors.message" class="text-sm text-destructive">{{ form.errors.message }}</p>
-          <Button type="submit" :disabled="form.processing">Enviar</Button>
+          <BigButton type="submit" :disabled="form.processing">Enviar</BigButton>
         </form>
         <div ref="end" />
-      </PageCard>
+      </div>
     </div>
   </WebLayout>
 </template>

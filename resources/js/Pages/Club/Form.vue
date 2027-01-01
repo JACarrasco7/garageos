@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { Image as ImageIcon } from 'lucide-vue-next'
+import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Label } from '@/Components/ui/label'
@@ -56,12 +57,12 @@ const remove = async () => {
               />
             </li>
           </ul>
-          <p v-else class="flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+          <p v-else class="flex items-center gap-2 border-t border-rule-soft pt-3 text-[15px] text-muted-foreground">
             <ImageIcon class="h-5 w-5 shrink-0" aria-hidden="true" /> Hace falta al menos una foto del coche.
           </p>
           <p v-if="photosError" role="alert" class="text-sm text-destructive">{{ photosError }}</p>
-          <p class="text-sm text-muted-foreground">Salen las que no son privadas. Si no quieres que se vea la matrícula, tápala antes de subirlas.</p>
-          <Button as-child class="h-11" variant="outline">
+          <p class="text-[15px] text-muted-foreground">Salen las que no son privadas. Si no quieres que se vea la matrícula, tápala antes de subirlas.</p>
+          <Button as-child class="min-h-11" variant="outline">
             <Link :href="route('vehicles.photos.index', vehicle.id)">{{ photos.length ? 'Cambiar fotos' : 'Subir fotos' }}</Link>
           </Button>
         </div>
@@ -69,14 +70,14 @@ const remove = async () => {
 
       <PageCard title="Qué lleva hecho">
         <div class="space-y-4">
-          <ul v-if="mods.length" class="divide-y divide-border">
-            <li v-for="mod in mods" :key="mod.id" class="flex justify-between gap-4 py-3">
-              <span class="min-w-0 break-words">{{ mod.title }}</span>
-              <span class="shrink-0 tabular-nums text-muted-foreground">{{ mod.year }}</span>
+          <ul v-if="mods.length">
+            <li v-for="mod in mods" :key="mod.id" class="flex justify-between gap-4 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0">
+              <span class="min-w-0 break-words text-[17px] font-bold">{{ mod.title }}</span>
+              <span class="shrink-0 text-[15px] tabular-nums text-muted-foreground">{{ mod.year }}</span>
             </li>
           </ul>
-          <p class="text-sm text-muted-foreground">Salen los trabajos que apuntes como «Modificación», con sus detalles y sin lo que costaron.</p>
-          <Button as-child class="h-11" variant="outline">
+          <p class="text-[15px] text-muted-foreground">Salen los trabajos que apuntes como «Modificación», con sus detalles y sin lo que costaron.</p>
+          <Button as-child class="min-h-11" variant="outline">
             <Link :href="route('maintenance.create', { vehicle: vehicle.id, type: 'modificacion' })">Apuntar una modificación</Link>
           </Button>
         </div>
@@ -100,9 +101,11 @@ const remove = async () => {
             </p>
           </div>
         </PageCard>
-        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button v-if="car" type="button" variant="ghost" class="h-11" @click="remove">Quitar del club</Button>
-          <Button type="submit" class="h-11" :disabled="form.processing || !photos.length">{{ car ? 'Guardar' : 'Enseñarlo en el club' }}</Button>
+        <div class="sticky bottom-[4.5rem] z-30 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+          <BigButton type="submit" :disabled="form.processing || !photos.length">{{ car ? 'Guardar' : 'Enseñarlo en el club' }}</BigButton>
+        </div>
+        <div v-if="car" class="text-center">
+          <button type="button" class="inline-flex min-h-11 items-center text-[15px] text-destructive underline" @click="remove">Quitar del club</button>
         </div>
       </form>
     </div>

@@ -134,11 +134,11 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
         <p class="text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>
       </div>
 
-      <form class="space-y-3 rounded-xl border border-border bg-card p-4" @submit.prevent="find">
+      <form class="space-y-3 rounded-[10px] border border-border bg-card p-4" @submit.prevent="find">
         <div class="flex flex-col gap-3 md:flex-row md:items-end">
           <div class="min-w-0 flex-1 space-y-1">
             <Label for="search">Nombre, ciudad o provincia</Label>
-            <Input id="search" v-model="form.search" type="search" maxlength="100" />
+            <Input id="search" v-model="form.search" type="search" maxlength="100" class="h-11" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <Button class="min-h-11" type="submit">Buscar</Button>
@@ -244,21 +244,24 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
               <Button class="min-h-11" as-child variant="outline"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
             </div>
           </div>
-          <ul v-else class="divide-y divide-border">
+          <ul v-else class="rounded-[10px] border border-border bg-card px-4">
             <li v-for="workshop in workshops.data" :key="workshop.id">
-              <Link :href="route('workshops.public.show', workshop.id)" class="flex justify-between gap-4 py-5">
-                <span>
-                  <span class="block text-lg font-semibold">{{ workshop.name }}</span>
-                  <span class="text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
-                  <span v-if="workshop.attribution" class="block text-xs text-muted-foreground">Datos de {{ workshop.attribution }}</span>
-                  <span v-if="workshop.distance_km !== null" class="block text-sm text-muted-foreground">
+              <Link
+                :href="route('workshops.public.show', workshop.id)"
+                class="flex min-h-11 items-start justify-between gap-3 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-3"
+              >
+                <span class="min-w-0 flex-1">
+                  <span class="block break-words text-[17px] font-bold leading-snug text-foreground">{{ workshop.name }}</span>
+                  <span class="block text-[15px] text-muted-foreground">{{ [workshop.city, workshop.province].filter(Boolean).join(', ') }}</span>
+                  <span v-if="workshop.attribution" class="block text-sm text-muted-foreground">Datos de {{ workshop.attribution }}</span>
+                  <span v-if="workshop.distance_km !== null" class="block text-[15px] text-muted-foreground">
                     a {{ km(workshop.distance_km) }} km
                   </span>
                 </span>
-                <span class="shrink-0 text-right text-muted-foreground">
+                <span class="shrink-0 text-right text-[15px] text-muted-foreground">
                   <template v-if="workshop.rating !== null">
-                    <strong class="text-foreground">{{ workshop.rating.toLocaleString('es-ES') }}</strong> de 5
-                    <span class="block text-sm">{{ workshop.reviews_count }} {{ workshop.reviews_count === 1 ? 'opinión' : 'opiniones' }}</span>
+                    <strong class="font-bold text-foreground">{{ workshop.rating.toLocaleString('es-ES') }}</strong> de 5
+                    <span class="block">{{ workshop.reviews_count }} {{ workshop.reviews_count === 1 ? 'opinión' : 'opiniones' }}</span>
                   </template>
                   <template v-else>Sin opiniones</template>
                 </span>
@@ -275,7 +278,7 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
 
       <p class="border-t border-border pt-6">
         ¿Tienes un taller?
-        <Link :href="route('workshops.mine')" class="text-primary underline">Date de alta</Link>
+        <Link :href="route('workshops.mine')" class="inline-flex min-h-11 items-center text-link underline">Date de alta</Link>
       </p>
     </div>
   </component>

@@ -94,7 +94,7 @@ const remove = async () => {
     <template #header>Club</template>
 
     <article class="mx-auto max-w-4xl space-y-6">
-      <Link :href="route('club.index')" class="inline-flex min-h-11 w-fit items-center text-sm text-primary underline underline-offset-2">Todos los coches</Link>
+      <Link :href="route('club.index')" class="inline-flex min-h-11 w-fit items-center text-sm text-link underline underline-offset-2">Todos los coches</Link>
       <p v-if="car.hidden" class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm text-destructive">Oculto por moderación.</p>
 
       <section v-if="car.photos.length" class="space-y-3" :aria-label="`Fotos de ${car.name}`">
@@ -136,7 +136,7 @@ const remove = async () => {
         <div class="space-y-5 pt-5">
           <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div class="min-w-0">
-              <p class="break-words text-3xl font-bold text-foreground">{{ car.name }}</p>
+              <h2 class="break-words text-[26px] font-bold leading-tight text-foreground">{{ car.name }}</h2>
               <p class="mt-1 text-sm text-muted-foreground">
                 De
                 <Link :href="route('profile.show', car.author_id)" class="font-medium text-primary underline underline-offset-2">{{ car.author }}</Link>
@@ -184,13 +184,13 @@ const remove = async () => {
       </PageCard>
 
       <PageCard v-if="car.mods.length" title="Qué lleva hecho">
-        <ul class="divide-y divide-border">
-          <li v-for="mod in car.mods" :key="mod.id" class="flex justify-between gap-6 py-3">
+        <ul>
+          <li v-for="mod in car.mods" :key="mod.id" class="flex justify-between gap-4 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0">
             <div class="min-w-0">
-              <h3 class="font-medium text-foreground">{{ mod.title }}</h3>
-              <p v-if="mod.description" class="whitespace-pre-line break-words text-sm text-muted-foreground">{{ mod.description }}</p>
+              <h3 class="text-[17px] font-bold text-foreground">{{ mod.title }}</h3>
+              <p v-if="mod.description" class="whitespace-pre-line break-words text-[15px] text-muted-foreground">{{ mod.description }}</p>
             </div>
-            <span class="shrink-0 text-sm tabular-nums text-muted-foreground">{{ mod.year }}</span>
+            <span class="shrink-0 text-[15px] tabular-nums text-muted-foreground">{{ mod.year }}</span>
           </li>
         </ul>
       </PageCard>

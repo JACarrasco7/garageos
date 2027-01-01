@@ -21,7 +21,7 @@ const isNavigation = computed(() => props.items.some((item) => item.href))
 
 const segmentClass = (active?: boolean) =>
   cn(
-    'inline-flex h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    'inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-sm px-3 text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
   )
 </script>

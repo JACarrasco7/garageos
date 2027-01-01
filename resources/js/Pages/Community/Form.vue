@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
+import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -113,7 +114,7 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
         <form class="space-y-5 pt-5" @submit.prevent="save">
           <div class="space-y-2">
             <Label for="category">De qué va</Label>
-            <select id="category" v-model="form.category" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <select id="category" v-model="form.category" class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
               <option v-for="(label, value) in categories" :key="value" :value="value">{{ label }}</option>
             </select>
           </div>
@@ -122,15 +123,15 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
             <div class="grid grid-cols-2 gap-4">
               <div class="space-y-2">
                 <Label for="brand">Marca (opcional)</Label>
-                <Input id="brand" v-model="form.brand" maxlength="50" />
+                <Input id="brand" v-model="form.brand" maxlength="50" class="h-11" />
               </div>
               <div class="space-y-2">
                 <Label for="model">Modelo (opcional)</Label>
-                <Input id="model" v-model="form.model" maxlength="80" />
+                <Input id="model" v-model="form.model" maxlength="80" class="h-11" />
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <Button v-for="vehicle in vehicles" :key="vehicle.id" type="button" size="sm" variant="outline" class="h-10" @click="useVehicle(vehicle)">
+              <Button v-for="vehicle in vehicles" :key="vehicle.id" type="button" size="sm" variant="outline" class="min-h-11" @click="useVehicle(vehicle)">
                 Mi {{ vehicle.brand }} {{ vehicle.model }}
               </Button>
             </div>
@@ -140,12 +141,12 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
             <div class="grid grid-cols-2 gap-4">
               <div class="space-y-2">
                 <Label for="engine">Motor (opcional)</Label>
-                <Input id="engine" v-model="form.engine" maxlength="80" placeholder="1.6 TDI 115 CV" />
+                <Input id="engine" v-model="form.engine" maxlength="80" placeholder="1.6 TDI 115 CV" class="h-11" />
                 <p v-if="form.errors.engine" class="text-sm text-destructive">{{ form.errors.engine }}</p>
               </div>
               <div class="space-y-2">
                 <Label for="km">Kilómetros (opcional)</Label>
-                <Input id="km" v-model="form.km" type="number" inputmode="numeric" min="0" />
+                <Input id="km" v-model="form.km" type="number" inputmode="numeric" min="0" class="h-11" />
                 <p v-if="form.errors.km" class="text-sm text-destructive">{{ form.errors.km }}</p>
               </div>
             </div>
@@ -153,13 +154,13 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
 
           <div class="space-y-2">
             <Label for="title">Título</Label>
-            <Input id="title" v-model="form.title" maxlength="150" placeholder="Tirones en frío a 2.000 vueltas" required />
+            <Input id="title" v-model="form.title" maxlength="150" placeholder="Tirones en frío a 2.000 vueltas" required class="h-11" />
             <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
-            <div v-if="similarTopics.length" class="space-y-1 rounded-md border border-border bg-muted/40 p-3 text-sm">
-              <p class="font-medium text-foreground">¿Es alguno de estos?</p>
+            <div v-if="similarTopics.length" class="space-y-1 border-t border-rule-soft pt-2 text-[15px]">
+              <p class="font-bold text-foreground">¿Es alguno de estos?</p>
               <ul class="space-y-1">
                 <li v-for="item in similarTopics" :key="item.id">
-                  <a :href="item.url" target="_blank" rel="noopener noreferrer" class="text-primary underline">{{ item.title }}</a>
+                  <a :href="item.url" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center text-link underline">{{ item.title }}</a>
                   <span v-if="item.brand" class="text-muted-foreground"> · {{ item.brand }} {{ item.model }}</span>
                 </li>
               </ul>
@@ -177,12 +178,17 @@ const save = () => (props.topic ? form.put(route('community.update', props.topic
 
           <PhotoPicker v-if="!topic" v-model="form.photos" :error="photoError" />
 
-          <div class="flex justify-end gap-3">
-            <Button as-child variant="ghost">
-              <Link :href="topic ? route('community.show', topic.id) : route('community.index')">Cancelar</Link>
-            </Button>
-            <Button type="submit" :disabled="form.processing">{{ topic ? 'Guardar' : 'Publicar' }}</Button>
+          <div class="sticky bottom-[4.5rem] z-30 -mx-5 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+            <BigButton type="submit" :disabled="form.processing">{{ topic ? 'Guardar' : 'Publicar' }}</BigButton>
           </div>
+          <p class="text-center">
+            <Link
+              :href="topic ? route('community.show', topic.id) : route('community.index')"
+              class="inline-flex min-h-11 items-center text-[15px] text-link underline"
+            >
+              Cancelar
+            </Link>
+          </p>
         </form>
       </PageCard>
     </div>
