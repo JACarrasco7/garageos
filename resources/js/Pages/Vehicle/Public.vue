@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { fuelTypes } from '@/lib/vehicle'
-import { Head } from '@inertiajs/vue3'
-import JobPhotos from '@/Components/JobPhotos.vue'
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card'
-import { Badge } from '@/Components/ui/badge'
+import { computed } from 'vue'
+import { Head, Link } from '@inertiajs/vue3'
 import { BadgeCheck, FileText } from 'lucide-vue-next'
-import PlateBadge from '@/Components/PlateBadge.vue'
+import HistoryRow from '@/Components/HistoryRow.vue'
+import JobPhotos from '@/Components/JobPhotos.vue'
 import KmChart from '@/Components/KmChart.vue'
-import { maintenanceTypes } from '@/lib/maintenance'
+import KmGauge from '@/Components/KmGauge.vue'
+import NoticeBar from '@/Components/NoticeBar.vue'
+import PageHeader from '@/Components/PageHeader.vue'
+import PlateBadge from '@/Components/PlateBadge.vue'
+import { Badge } from '@/Components/ui/badge'
 import { euros, formatDate, formatKm } from '@/lib/format'
+import { maintenanceTypes } from '@/lib/maintenance'
+import { fuelTypes } from '@/lib/vehicle'
 
 interface PublicVehicle {
   plate: string
@@ -29,7 +33,7 @@ interface PublicEntry {
   title: string
   description: string | null
   service_date: string
-  km_at_service: number | null
+  km_at_service?: number | null
   confirmed_by: string | null
   has_invoice: boolean
   cost?: string | null
@@ -37,7 +41,7 @@ interface PublicEntry {
   invoice_url: string | null
 }
 
-defineProps<{
+const props = defineProps<{
   vehicle: PublicVehicle
   photos: { url: string; caption: string | null }[]
   historyShared: boolean
@@ -68,6 +72,12 @@ defineProps<{
   documents?: { id: number; type: string; title: string | null; document_date: string | null; expiry_date: string | null; url: string; amount?: string | null }[]
   expenses?: { id: number; category: string; amount: string; spent_at: string; km: number | null; litres: string | null }[]
 }>()
+
+const hasKm = computed(() => props.vehicle.current_km !== undefined && props.vehicle.current_km !== null)
+const kmValue = computed(() => props.vehicle.current_km ?? 0)
+const itvDays = computed(() => (props.itv?.days_left !== null && props.itv?.days_left !== undefined ? Math.abs(props.itv.days_left) : null))
+const fuelLabel = computed(() => fuelTypes[props.vehicle.fuel_type] ?? props.vehicle.fuel_type)
+const sectionClass = 'rounded-[10px] border border-border bg-card p-4'
 </script>
 
 <template>
@@ -75,26 +85,55 @@ defineProps<{
     <meta name="robots" content="noindex" />
   </Head>
 
-  <div class="min-h-screen bg-background py-8">
-    <div class="max-w-2xl mx-auto px-4 space-y-4">
-      <div v-if="photos.length" class="flex snap-x gap-3 overflow-x-auto pb-2">
-        <img
-          v-for="(photo, index) in photos"
-          :key="photo.url"
-          :src="photo.url"
-          :alt="photo.caption || `${vehicle.brand} ${vehicle.model}, foto ${index + 1}`"
-          width="640"
-          height="256"
-          :loading="index ? 'lazy' : 'eager'"
-          class="h-64 max-w-[85%] shrink-0 snap-start rounded-xl object-cover"
-        />
-      </div>
+  <div class="min-h-screen bg-background">
+    <div class="mx-auto w-full max-w-3xl">
+      <PageHeader>
+        <template #title>
+          <h1 class="min-w-0 break-words text-[30px] font-extrabold leading-tight text-night-fg">{{ vehicle.brand }} {{ vehicle.model }}</h1>
+        </template>
+        <template #subtitle>
+          <span class="flex flex-wrap items-center gap-2">
+            <PlateBadge :plate="vehicle.plate" />
+            <span>{{ vehicle.year }} · {{ fuelLabel }}</span>
+          </span>
+        </template>
+        <div v-if="hasKm" class="mt-4">
+          <KmGauge :km="kmValue" />
+        </div>
+      </PageHeader>
 
-      <Card>
-        <CardHeader>
-          <h1 class="text-2xl font-semibold leading-none tracking-tight">{{ vehicle.brand }} {{ vehicle.model }}</h1>
-        </CardHeader>
-        <CardContent>
+      <div class="space-y-4 px-4 py-4">
+        <div v-if="photos.length" class="flex snap-x gap-3 overflow-x-auto pb-2">
+          <img
+            v-for="(photo, index) in photos"
+            :key="photo.url"
+            :src="photo.url"
+            :alt="photo.caption || `${vehicle.brand} ${vehicle.model}, foto ${index + 1}`"
+            width="640"
+            height="256"
+            :loading="index ? 'lazy' : 'eager'"
+            class="h-56 w-[85%] max-w-sm shrink-0 snap-start rounded-[10px] object-cover"
+          />
+        </div>
+
+        <NoticeBar v-if="itv" title="ITV">
+          {{ itv.status_label }}
+          <template v-if="itv.next_date"> · hasta el {{ formatDate(itv.next_date) }}</template>
+          <template v-if="itvDays !== null" #value>
+            {{ itvDays }}<span class="ml-1 text-sm font-bold">{{ itvDays === 1 ? 'día' : 'días' }}</span>
+          </template>
+        </NoticeBar>
+
+        <p v-if="itv && (itv.last_date || itv.second_visit_deadline)" class="text-sm text-muted-foreground">
+          <template v-if="itv.last_date">
+            Última: {{ formatDate(itv.last_date) }}<template v-if="itv.last_result_label"> · {{ itv.last_result_label }}</template>
+          </template>
+          <template v-if="itv.second_visit_deadline">
+            <span class="block font-medium text-destructive">Segunda visita hasta el {{ formatDate(itv.second_visit_deadline) }}</span>
+          </template>
+        </p>
+
+        <section :class="sectionClass">
           <dl class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt class="text-muted-foreground">Matrícula</dt>
@@ -102,19 +141,15 @@ defineProps<{
             </div>
             <div v-if="vehicle.vin">
               <dt class="text-muted-foreground">Bastidor</dt>
-              <dd class="font-medium">{{ vehicle.vin }}</dd>
+              <dd class="break-all font-medium">{{ vehicle.vin }}</dd>
             </div>
             <div>
               <dt class="text-muted-foreground">Año</dt>
               <dd class="font-medium">{{ vehicle.year }}</dd>
             </div>
-            <div v-if="vehicle.current_km !== undefined">
-              <dt class="text-muted-foreground">Km</dt>
-              <dd class="font-medium">{{ formatKm(vehicle.current_km) }}</dd>
-            </div>
             <div>
               <dt class="text-muted-foreground">Combustible</dt>
-              <dd class="font-medium">{{ fuelTypes[vehicle.fuel_type] ?? vehicle.fuel_type }}</dd>
+              <dd class="font-medium">{{ fuelLabel }}</dd>
             </div>
             <div v-if="vehicle.engine_cc">
               <dt class="text-muted-foreground">Cilindrada</dt>
@@ -132,34 +167,11 @@ defineProps<{
               </dd>
             </div>
           </dl>
-        </CardContent>
-      </Card>
+        </section>
 
-      <Card v-if="itv">
-        <CardHeader>
-          <CardTitle class="text-lg">ITV</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-2 text-sm">
-          <p class="flex flex-wrap items-center gap-2">
-            <Badge variant="outline">{{ itv.status_label }}</Badge>
-            <span v-if="itv.last_date" class="text-muted-foreground">Última: {{ formatDate(itv.last_date) }}</span>
-            <span v-if="itv.last_result_label" class="text-muted-foreground">· {{ itv.last_result_label }}</span>
-          </p>
-          <p v-if="itv.days_left !== null" class="text-muted-foreground">
-            {{ itv.days_left < 0 ? 'Caducada' : itv.days_left === 0 ? 'Vence hoy' : `Faltan ${itv.days_left} días` }}
-          </p>
-          <p v-if="itv.second_visit_deadline" class="text-muted-foreground">
-            Segunda visita hasta el {{ formatDate(itv.second_visit_deadline) }}
-          </p>
-        </CardContent>
-      </Card>
-
-      <Card v-if="summary">
-        <CardHeader>
-          <CardTitle class="text-lg">Qué respalda este historial</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-4 text-sm">
-          <ul class="space-y-2">
+        <section v-if="summary" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Qué respalda este historial</h2>
+          <ul class="mt-2 space-y-2 text-[15px]">
             <li>
               <template v-if="summary.entries === 1">Un trabajo apuntado, {{ summary.with_invoice ? 'con' : 'sin' }} factura guardada.</template>
               <template v-else><strong>{{ summary.with_invoice }} de {{ summary.entries }}</strong> trabajos tienen factura guardada.</template>
@@ -175,116 +187,108 @@ defineProps<{
             </li>
             <li v-if="kmPerYear !== null">Hace unos {{ formatKm(kmPerYear) }} al año.</li>
           </ul>
-          <KmChart :readings="kmReadings" />
-        </CardContent>
-      </Card>
+          <KmChart class="mt-4" :readings="kmReadings" />
+        </section>
 
-      <Card v-if="historyShared">
-        <CardHeader>
-          <CardTitle class="text-lg">Historial de mantenimiento</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <p v-if="!entries.length" class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>
-
-          <div v-for="entry in entries" :key="entry.id" class="border-l-2 border-border pl-4">
-            <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <Badge variant="outline">{{ maintenanceTypes[entry.type] ?? entry.type }}</Badge>
-              <span>{{ formatDate(entry.service_date) }}</span>
-              <span v-if="entry.km_at_service !== null">{{ formatKm(entry.km_at_service) }}</span>
-            </div>
-            <p class="font-medium mt-1">{{ entry.title }}</p>
-            <p v-if="entry.description" class="text-sm text-muted-foreground">{{ entry.description }}</p>
-            <p v-if="entry.cost !== undefined && entry.cost !== null" class="text-sm text-muted-foreground">{{ euros(entry.cost) }}</p>
-            <JobPhotos :urls="entry.photos" :title="entry.title" />
-            <p v-if="entry.confirmed_by" class="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
-              <BadgeCheck class="h-4 w-4" /> Confirmado por {{ entry.confirmed_by }}
-            </p>
-            <a
-              v-if="entry.invoice_url"
-              :href="entry.invoice_url"
-              target="_blank"
-              rel="noopener"
-              class="inline-flex items-center gap-1 text-sm text-primary underline mt-1"
+        <section v-if="historyShared" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Historial de mantenimiento</h2>
+          <p v-if="!entries.length" class="mt-2 text-[15px] text-muted-foreground">Todavía no hay trabajos apuntados.</p>
+          <ul v-else class="mt-2">
+            <HistoryRow
+              v-for="entry in entries"
+              :key="entry.id"
+              :title="entry.title"
+              :date="entry.service_date"
+              :km="entry.km_at_service"
+              :invoice="entry.has_invoice"
+              :amount="entry.cost !== undefined && entry.cost !== null ? euros(entry.cost) : null"
             >
-              <FileText class="h-3 w-3" />
-              Ver factura
-            </a>
-            <p v-else-if="entry.has_invoice" class="text-xs text-muted-foreground mt-1">
-              Con factura (el dueño no la ha hecho pública)
-            </p>
-            <p v-else-if="!entry.confirmed_by" class="text-xs text-muted-foreground mt-1">Sin factura: dato aportado por el dueño</p>
-          </div>
-
-          <p class="text-xs text-muted-foreground">
+              <p class="mt-1 text-sm text-muted-foreground">{{ maintenanceTypes[entry.type] ?? entry.type }}</p>
+              <p v-if="entry.description" class="mt-1 text-[15px] text-muted-foreground">{{ entry.description }}</p>
+              <JobPhotos v-if="entry.photos.length" :urls="entry.photos" :title="entry.title" />
+              <p v-if="entry.confirmed_by" class="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
+                <BadgeCheck class="h-4 w-4" /> Confirmado por {{ entry.confirmed_by }}
+              </p>
+              <a
+                v-if="entry.invoice_url"
+                :href="entry.invoice_url"
+                target="_blank"
+                rel="noopener"
+                class="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-link underline"
+              >
+                <FileText class="h-3.5 w-3.5" />
+                Ver factura
+              </a>
+              <p v-else-if="entry.has_invoice" class="mt-1 text-sm text-muted-foreground">
+                Con factura: el dueño no la ha hecho pública.
+              </p>
+              <p v-else-if="!entry.confirmed_by" class="mt-1 text-sm text-muted-foreground">
+                Sin factura: dato aportado por el dueño.
+              </p>
+            </HistoryRow>
+          </ul>
+          <p class="mt-3 text-sm text-muted-foreground">
             El historial lo introduce el propietario. Solo están comprobados por un tercero los trabajos que confirma un taller.
           </p>
-        </CardContent>
-      </Card>
+        </section>
 
-      <p v-else class="text-sm text-muted-foreground text-center">
-        El propietario no ha compartido el historial de mantenimiento.
-      </p>
+        <p v-else class="text-center text-[15px] text-muted-foreground">
+          El propietario no ha compartido el historial de mantenimiento.
+        </p>
 
-      <Card v-if="issues">
-        <CardHeader>
-          <CardTitle class="text-lg">Averías abiertas</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-3 text-sm">
-          <p v-if="!issues.length" class="text-muted-foreground">No hay averías abiertas.</p>
-          <div v-for="issue in issues" :key="issue.id" class="border-l-2 border-border pl-4">
-            <p class="font-medium">{{ issue.title }}</p>
-            <p class="text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
-            <p v-if="issue.description" class="text-muted-foreground">{{ issue.description }}</p>
-          </div>
-        </CardContent>
-      </Card>
+        <section v-if="issues" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Averías abiertas</h2>
+          <p v-if="!issues.length" class="mt-2 text-[15px] text-muted-foreground">No hay averías abiertas.</p>
+          <ul v-else class="mt-2">
+            <li v-for="issue in issues" :key="issue.id" class="border-t border-rule-soft py-2 first:border-t-0 first:pt-0 last:pb-0">
+              <p class="text-[17px] font-bold">{{ issue.title }}</p>
+              <p class="text-[15px] text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
+              <p v-if="issue.description" class="text-[15px] text-muted-foreground">{{ issue.description }}</p>
+            </li>
+          </ul>
+        </section>
 
-      <Card v-if="alerts?.length">
-        <CardHeader>
-          <CardTitle class="text-lg">Avisos</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-2 text-sm">
-          <p v-for="alert in alerts" :key="alert.id" class="flex items-center gap-2">
-            <span class="h-2 w-2 shrink-0 rounded-full" :class="alert.stage === 'vencida' ? 'bg-destructive' : 'bg-warning'" />
-            {{ alert.message }}
-          </p>
-        </CardContent>
-      </Card>
+        <section v-if="alerts?.length" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Avisos</h2>
+          <ul class="mt-2 space-y-2 text-[15px]">
+            <li v-for="alert in alerts" :key="alert.id" class="flex items-center gap-2">
+              <span class="h-2 w-2 shrink-0 rounded-full" :class="alert.stage === 'vencida' ? 'bg-destructive' : 'bg-warning'" />
+              {{ alert.message }}
+            </li>
+          </ul>
+        </section>
 
-      <Card v-if="documents">
-        <CardHeader>
-          <CardTitle class="text-lg">Documentos</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-2 text-sm">
-          <p v-if="!documents.length" class="text-muted-foreground">No hay documentos para enseñar.</p>
-          <div v-for="document in documents" :key="document.id" class="flex flex-wrap items-center justify-between gap-2">
-            <span>
-              {{ document.title || document.type }}
-              <span v-if="document.document_date" class="text-muted-foreground"> · {{ formatDate(document.document_date) }}</span>
-              <span v-if="document.amount !== undefined && document.amount !== null" class="text-muted-foreground"> · {{ euros(document.amount) }}</span>
-            </span>
-            <a :href="document.url" target="_blank" rel="noopener" class="text-primary underline">Abrir</a>
-          </div>
-        </CardContent>
-      </Card>
+        <section v-if="documents" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Documentos</h2>
+          <p v-if="!documents.length" class="mt-2 text-[15px] text-muted-foreground">No hay documentos para enseñar.</p>
+          <ul v-else class="mt-2">
+            <li v-for="document in documents" :key="document.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-rule-soft py-2 text-[15px] first:border-t-0 first:pt-0 last:pb-0">
+              <span>
+                {{ document.title || document.type }}
+                <span v-if="document.document_date" class="text-muted-foreground"> · {{ formatDate(document.document_date) }}</span>
+                <span v-if="document.amount !== undefined && document.amount !== null" class="text-muted-foreground"> · {{ euros(document.amount) }}</span>
+              </span>
+              <a :href="document.url" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center font-bold text-link underline">Abrir</a>
+            </li>
+          </ul>
+        </section>
 
-      <Card v-if="expenses">
-        <CardHeader>
-          <CardTitle class="text-lg">Gastos</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-2 text-sm">
-          <p v-if="!expenses.length" class="text-muted-foreground">Todavía no hay gastos apuntados.</p>
-          <div v-for="expense in expenses" :key="expense.id" class="flex items-center justify-between gap-3">
-            <span>{{ expense.category }} <span class="text-muted-foreground">· {{ formatDate(expense.spent_at) }}</span></span>
-            <span class="font-medium tabular-nums">{{ euros(expense.amount) }}</span>
-          </div>
-        </CardContent>
-      </Card>
+        <section v-if="expenses" :class="sectionClass">
+          <h2 class="text-[17px] font-bold">Gastos</h2>
+          <p v-if="!expenses.length" class="mt-2 text-[15px] text-muted-foreground">Todavía no hay gastos apuntados.</p>
+          <ul v-else class="mt-2">
+            <li v-for="expense in expenses" :key="expense.id" class="flex items-center justify-between gap-3 border-t border-rule-soft py-2 text-[15px] first:border-t-0 first:pt-0 last:pb-0">
+              <span>{{ expense.category }} <span class="text-muted-foreground">· {{ formatDate(expense.spent_at) }}</span></span>
+              <span class="shrink-0 font-bold tabular-nums">{{ euros(expense.amount) }}</span>
+            </li>
+          </ul>
+        </section>
 
-      <p class="pt-4 text-center text-sm text-muted-foreground">
-        Historial guardado en GarageOS.
-        <a :href="route('register')" class="text-primary underline">Lleva el de tu coche gratis</a>
-      </p>
+        <p class="py-4 text-center text-sm text-muted-foreground">
+          Historial guardado en GarageOS.
+          <Link :href="route('register')" class="font-bold text-link underline">Crea tu cuenta y lleva el de tu coche</Link>
+        </p>
+      </div>
     </div>
   </div>
 </template>

@@ -3,6 +3,7 @@ import { computed, defineAsyncComponent, ref } from 'vue'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
 import ReportButton from '@/Components/ReportButton.vue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
@@ -204,8 +205,8 @@ const sendClaim = () =>
         class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
       >
         <p class="text-sm text-muted-foreground">¿Quieres que te digan cuánto costaría un arreglo? Pídeles un presupuesto.</p>
-        <Button v-if="loggedIn" as-child><Link :href="route('quotes.create', { workshop: workshop.id })">Pedir presupuesto</Link></Button>
-        <Button v-else as-child variant="outline"><Link :href="loginUrl">Entrar para pedir presupuesto</Link></Button>
+        <BigButton v-if="loggedIn" :href="route('quotes.create', { workshop: workshop.id })">Pedir presupuesto</BigButton>
+        <BigButton v-else :href="loginUrl" variant="secondary">Entrar para pedir presupuesto</BigButton>
       </section>
 
       <p v-if="workshop.description" class="whitespace-pre-line leading-relaxed">{{ workshop.description }}</p>
@@ -220,7 +221,7 @@ const sendClaim = () =>
         <h2 class="text-lg font-semibold">¿Es tuyo este taller?</h2>
         <template v-if="!loggedIn">
           <p class="text-sm text-muted-foreground">Entra con tu cuenta para reclamar la ficha y poder gestionarla.</p>
-          <Button as-child><Link :href="loginUrl">Entrar</Link></Button>
+          <BigButton :href="loginUrl" class="max-w-xs">Entrar</BigButton>
         </template>
         <template v-else-if="myClaim?.status === 'pending'">
           <p class="text-sm text-muted-foreground">
@@ -254,7 +255,7 @@ const sendClaim = () =>
             </div>
           </div>
           <p v-if="pageErrors.claim" class="text-sm text-destructive">{{ pageErrors.claim }}</p>
-          <Button type="submit" :disabled="claimForm.processing">Enviar reclamación</Button>
+          <Button class="min-h-11" type="submit" :disabled="claimForm.processing">Enviar reclamación</Button>
         </form>
       </section>
 
@@ -280,7 +281,7 @@ const sendClaim = () =>
           <Input id="profile_services" v-model="profileForm.services" maxlength="500" placeholder="Mecánica, neumáticos, aire acondicionado" />
           <p v-if="profileForm.errors.services" class="text-sm text-destructive">{{ profileForm.errors.services }}</p>
         </div>
-        <Button type="submit" :disabled="profileForm.processing">Guardar ficha</Button>
+        <Button class="min-h-11" type="submit" :disabled="profileForm.processing">Guardar ficha</Button>
       </form>
 
       <section class="space-y-4">
@@ -291,10 +292,10 @@ const sendClaim = () =>
           </span>
         </h2>
         <div v-if="typeCounts.length" class="flex flex-wrap gap-2">
-          <Button as-child size="sm" :variant="filter === null ? 'default' : 'outline'">
+          <Button class="min-h-11" as-child size="sm" :variant="filter === null ? 'default' : 'outline'">
             <Link :href="route('workshops.public.show', workshop.id)">Todas ({{ workshop.reviews_count }})</Link>
           </Button>
-          <Button
+          <Button class="min-h-11"
             v-for="item in typeCounts"
             :key="item.work_type"
             as-child
@@ -332,8 +333,8 @@ const sendClaim = () =>
               <p class="font-medium">Respuesta del taller</p>
               <p class="whitespace-pre-line break-words">{{ review.reply }}</p>
               <div v-if="isOwner" class="flex flex-wrap gap-2 pt-1">
-                <Button type="button" size="sm" variant="outline" @click="editReply(review)">Editar respuesta</Button>
-                <Button type="button" size="sm" variant="outline" @click="deleteReply(review.id)">Borrar respuesta</Button>
+                <Button class="min-h-11" type="button" size="sm" variant="outline" @click="editReply(review)">Editar respuesta</Button>
+                <Button class="min-h-11" type="button" size="sm" variant="outline" @click="deleteReply(review.id)">Borrar respuesta</Button>
               </div>
             </div>
             <form v-else-if="isOwner && replyingTo === review.id" class="mt-2 space-y-2" @submit.prevent="saveReply(review.id)">
@@ -341,11 +342,11 @@ const sendClaim = () =>
               <Textarea :id="`reply-${review.id}`" v-model="replyForm.reply" rows="2" maxlength="500" />
               <p v-if="replyForm.errors.reply" class="text-sm text-destructive">{{ replyForm.errors.reply }}</p>
               <div class="flex flex-wrap gap-2">
-                <Button type="submit" size="sm" :disabled="replyForm.processing">Guardar respuesta</Button>
-                <Button type="button" size="sm" variant="outline" @click="cancelReply">Cancelar</Button>
+                <Button class="min-h-11" type="submit" size="sm" :disabled="replyForm.processing">Guardar respuesta</Button>
+                <Button class="min-h-11" type="button" size="sm" variant="outline" @click="cancelReply">Cancelar</Button>
               </div>
             </form>
-            <Button v-else-if="isOwner" type="button" size="sm" variant="outline" @click="editReply(review)">Responder</Button>
+            <Button class="min-h-11" v-else-if="isOwner" type="button" size="sm" variant="outline" @click="editReply(review)">Responder</Button>
           </li>
         </ul>
       </section>
@@ -356,7 +357,7 @@ const sendClaim = () =>
             <h2 class="text-2xl font-semibold">Reseñas en Google</h2>
             <p class="text-sm text-muted-foreground">Son las opiniones de la ficha de Google del taller, aparte de las de GarageOS.</p>
           </div>
-          <Button v-if="!googleReviews" type="button" :disabled="googleReviewsLoading" @click="loadGoogleReviews">
+          <Button class="min-h-11" v-if="!googleReviews" type="button" :disabled="googleReviewsLoading" @click="loadGoogleReviews">
             {{ googleReviewsLoading ? 'Buscando...' : 'Ver reseñas de Google' }}
           </Button>
         </div>
@@ -464,7 +465,7 @@ const sendClaim = () =>
           <Label for="comment">Cuéntalo (opcional)</Label>
           <Textarea id="comment" v-model="form.comment" rows="3" maxlength="500" />
         </div>
-        <Button type="submit" :disabled="form.processing || !form.rating">Guardar opinión</Button>
+        <Button class="min-h-11" type="submit" :disabled="form.processing || !form.rating">Guardar opinión</Button>
       </form>
     </div>
   </component>

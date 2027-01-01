@@ -9,10 +9,10 @@ defineProps<{ controller: { name: string | null; email: string | null } }>()
   <Head title="Condiciones de uso" />
 
   <PublicLayout>
-    <article class="mx-auto max-w-2xl space-y-6 px-4 py-8">
-      <h1 class="text-3xl font-bold">Condiciones de uso</h1>
+    <template #title>Condiciones de uso</template>
 
-      <p class="rounded-lg border border-destructive bg-destructive/10 p-3 text-sm font-medium" role="note">
+    <article class="mx-auto max-w-2xl space-y-6 px-4 py-8">
+      <p class="rounded-[10px] border border-destructive bg-destructive/10 p-3 text-sm font-medium" role="note">
         Borrador pendiente de revisión por un profesional.
       </p>
 

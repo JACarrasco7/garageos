@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Checkbox } from '@/Components/ui/checkbox';
@@ -35,8 +35,8 @@ const showConfirmation = ref(false);
 
         <div class="space-y-5">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">Crear cuenta</h1>
-                <p class="text-sm text-muted-foreground mt-1">Gratis. Después añades tu coche con seis datos.</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Crear cuenta</h1>
+                <p class="mt-1 text-base text-muted-foreground">Gratis. Después añades tu coche con seis datos.</p>
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -46,6 +46,7 @@ const showConfirmation = ref(false);
                         id="name"
                         type="text"
                         v-model="form.name"
+                        class="h-11"
                         required
                         autofocus
                         autocomplete="name"
@@ -55,11 +56,12 @@ const showConfirmation = ref(false);
                 </div>
 
                 <div class="space-y-2">
-                    <Label for="email">Email</Label>
+                    <Label for="email">Correo electrónico</Label>
                     <Input
                         id="email"
                         type="email"
                         v-model="form.email"
+                        class="h-11"
                         required
                         autocomplete="username"
                         placeholder="tu@email.com"
@@ -77,7 +79,7 @@ const showConfirmation = ref(false);
                             required
                             minlength="8"
                             autocomplete="new-password"
-                            class="pr-12"
+                            class="h-11 pr-12"
                         />
                         <button
                             type="button"
@@ -102,7 +104,7 @@ const showConfirmation = ref(false);
                             v-model="form.password_confirmation"
                             required
                             autocomplete="new-password"
-                            class="pr-12"
+                            class="h-11 pr-12"
                         />
                         <button
                             type="button"
@@ -117,36 +119,33 @@ const showConfirmation = ref(false);
                     <p v-if="form.errors.password_confirmation" class="text-sm text-destructive">{{ form.errors.password_confirmation }}</p>
                 </div>
 
-                <div class="flex items-start space-x-2">
+                <div class="flex items-start gap-2 py-1">
                     <Checkbox
                         id="gdpr_consent"
+                        class="mt-0.5 h-5 w-5"
                         :model-value="form.gdpr_consent"
                         @update:model-value="form.gdpr_consent = Boolean($event)"
                     />
                     <Label for="gdpr_consent" class="text-sm font-normal leading-snug">
                         <span>
-                            Acepto las <a :href="route('terms')" target="_blank" rel="noopener noreferrer" class="text-primary underline">condiciones de uso</a>
-                            y la <a :href="route('privacy')" target="_blank" rel="noopener noreferrer" class="text-primary underline">política de privacidad</a>
+                            Acepto las <a :href="route('terms')" target="_blank" rel="noopener noreferrer" class="font-semibold text-link underline">condiciones de uso</a>
+                            y la <a :href="route('privacy')" target="_blank" rel="noopener noreferrer" class="font-semibold text-link underline">política de privacidad</a>
                             y el tratamiento de mis datos
                         </span>
                     </Label>
                 </div>
                 <p v-if="form.errors.gdpr_consent" class="text-sm text-destructive">{{ form.errors.gdpr_consent }}</p>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
-                    <span v-if="form.processing">Creando cuenta...</span>
+                <BigButton type="submit" :disabled="form.processing">
+                    <span v-if="form.processing">Creando cuenta…</span>
                     <span v-else>Crear cuenta</span>
-                </Button>
+                </BigButton>
             </form>
 
             <p class="text-center text-sm text-muted-foreground">
                 ¿Ya tienes cuenta?
-                <Link :href="route('login')" class="text-primary hover:underline ml-1">
-                    Inicia sesión
+                <Link :href="route('login')" class="ml-1 inline-flex min-h-11 items-center font-bold text-link underline">
+                    Entrar
                 </Link>
             </p>
         </div>

@@ -141,14 +141,14 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             <Input id="search" v-model="form.search" type="search" maxlength="100" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <Button type="submit">Buscar</Button>
-            <Button type="button" variant="outline" :disabled="locating" @click="useLocation">
+            <Button class="min-h-11" type="submit">Buscar</Button>
+            <Button class="min-h-11" type="button" variant="outline" :disabled="locating" @click="useLocation">
               {{ locating ? 'Buscando…' : location ? 'Cambiar mi ubicación' : 'Cerca de mí' }}
             </Button>
             <Button
               type="button"
               variant="outline"
-              class="md:hidden"
+              class="min-h-11 md:hidden"
               :aria-expanded="showMoreFilters"
               aria-controls="more-filters"
               @click="showMoreFilters = !showMoreFilters"
@@ -217,7 +217,7 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
           </div>
         </div>
         <div v-if="location || locationError" class="flex flex-wrap items-center gap-3">
-          <Button v-if="location" type="button" variant="ghost" size="sm" @click="clearLocation">Quitar ubicación</Button>
+          <Button class="min-h-11" v-if="location" type="button" variant="ghost" size="sm" @click="clearLocation">Quitar ubicación</Button>
           <span v-if="location" class="text-sm text-muted-foreground">
             Tu ubicación solo se usa para esta búsqueda; no la guardamos.
           </span>
@@ -240,8 +240,8 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
               {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
             </p>
             <div class="flex flex-wrap gap-2">
-              <Button v-if="hasFilters" as-child variant="outline"><Link :href="route('workshops.public')">Quitar filtros</Link></Button>
-              <Button as-child variant="outline"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
+              <Button class="min-h-11" v-if="hasFilters" as-child variant="outline"><Link :href="route('workshops.public')">Quitar filtros</Link></Button>
+              <Button class="min-h-11" as-child variant="outline"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
             </div>
           </div>
           <ul v-else class="divide-y divide-border">
@@ -267,8 +267,8 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
           </ul>
 
           <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between">
-            <Button v-if="workshops.prev_page_url" as-child variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="workshops.next_page_url" as-child variant="outline" class="ml-auto"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
+            <Button class="min-h-11" v-if="workshops.prev_page_url" as-child variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="workshops.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
           </div>
         </div>
       </div>

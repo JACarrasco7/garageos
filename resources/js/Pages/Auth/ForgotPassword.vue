@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -25,15 +25,15 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">¿Olvidaste tu contraseña?</h1>
-                <p class="text-sm text-muted-foreground mt-1">Te enviamos un enlace para restablecerla</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">¿Olvidaste tu contraseña?</h1>
+                <p class="mt-1 text-base text-muted-foreground">Te enviamos un enlace para restablecerla</p>
             </div>
 
             <div
                 v-if="status"
                 :class="mailFailed
-                    ? 'rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm font-medium text-red-700 dark:text-red-300'
-                    : 'rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300'"
+                    ? 'rounded-[10px] bg-destructive/10 p-3 text-sm font-medium text-destructive'
+                    : 'rounded-[10px] bg-success/10 p-3 text-sm font-medium text-success'"
             >
                 {{ status }}
             </div>
@@ -45,6 +45,7 @@ const submit = () => {
                         id="email"
                         type="email"
                         v-model="form.email"
+                        class="h-11"
                         required
                         autofocus
                         autocomplete="username"
@@ -53,13 +54,9 @@ const submit = () => {
                     <p v-if="form.errors.email" class="text-sm text-destructive">{{ form.errors.email }}</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
+                <BigButton type="submit" :disabled="form.processing">
                     Enviar enlace
-                </Button>
+                </BigButton>
             </form>
         </div>
     </AuthCardLayout>
