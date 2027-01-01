@@ -55,7 +55,7 @@ class DocumentDataSanitizer
 
     /**
      * @param  array<string, mixed>  $raw
-     * @return array{fecha: ?string, km: ?int, taller: ?string, lineas: array<int, array{concepto: ?string, importe: ?float}>, importe: ?float}
+     * @return array{fecha: ?string, km: ?int, taller: ?string, lineas: array<int, array{concepto: ?string, importe: ?float}>, importe: ?float, tipo: ?string, titulo: ?string}
      */
     private function factura(array $raw): array
     {
@@ -64,6 +64,8 @@ class DocumentDataSanitizer
             'km_at_service' => $raw['km_at_service'] ?? $raw['km'] ?? null,
             'workshop_name' => $raw['workshop_name'] ?? $raw['taller'] ?? null,
             'cost' => $raw['cost'] ?? $raw['importe'] ?? null,
+            'type' => $raw['type'] ?? $raw['tipo'] ?? null,
+            'title' => $raw['title'] ?? $raw['titulo'] ?? null,
         ]);
 
         return [
@@ -72,6 +74,8 @@ class DocumentDataSanitizer
             'taller' => $invoice['workshop_name'],
             'lineas' => $this->lines($raw['lineas'] ?? $raw['lines'] ?? null),
             'importe' => $invoice['cost'],
+            'tipo' => $invoice['type'],
+            'titulo' => $invoice['title'],
         ];
     }
 

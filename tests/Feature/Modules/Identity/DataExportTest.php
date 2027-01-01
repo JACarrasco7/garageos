@@ -85,8 +85,8 @@ it('incluye las piezas y medidas de sus coches y no las de otros', function () {
     $zip->close();
 });
 
-it('incluye el permiso de lectura de facturas con IA y su fecha', function () {
-    $this->user->forceFill(['ai_invoice_consent_at' => '2026-12-27 10:30:00'])->save();
+it('incluye el permiso de lectura de documentos con IA y su fecha', function () {
+    $this->user->forceFill(['ai_document_consent_at' => '2026-12-27 10:30:00'])->save();
 
     actingAs($this->user)->get(route('data-export.export'))->assertOk();
 
@@ -96,7 +96,7 @@ it('incluye el permiso de lectura de facturas con IA y su fecha', function () {
 
     $csv = $zip->getFromName('cuenta.csv');
 
-    expect($csv)->toContain('Lectura de facturas con IA')
+    expect($csv)->toContain('Lectura de documentos con IA')
         ->toContain('Sí')
         ->toContain('2026-12-27');
 

@@ -17,6 +17,7 @@ class SaveVehicleMemberPermissionsRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'email' => ['nullable', 'email', 'max:255'],
             'preset' => ['nullable', 'string', Rule::in(array_keys(SharePermissions::MEMBER_PRESETS))],
             'permissions' => ['nullable', 'array'],
             'permissions.history' => ['sometimes', 'boolean'],

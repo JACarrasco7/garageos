@@ -60,11 +60,11 @@ const initialValues = {
 
 const page = usePage()
 const { confirm } = useConfirm()
-const canReadInvoice = computed(() => Boolean(page.props.invoiceReader))
-const hasInvoiceConsent = ref(Boolean(page.props.aiInvoiceConsentAt))
+const canReadInvoice = computed(() => Boolean(page.props.documentReader))
+const hasInvoiceConsent = ref(Boolean(page.props.aiDocumentConsentAt))
 
 watch(
-  () => page.props.aiInvoiceConsentAt,
+  () => page.props.aiDocumentConsentAt,
   (value) => {
     hasInvoiceConsent.value = Boolean(value)
   },
@@ -211,13 +211,14 @@ const applyInvoiceData = (data: Record<string, unknown> | null) => {
   const filled: string[] = []
   const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
-  const date = text(data.service_date)
+  // Mismos datos que devuelve el lector de documentos para una factura.
+  const date = text(data.fecha)
   if (date && (!form.service_date || (!props.entry && form.service_date === initialValues.service_date))) {
     form.service_date = date
     filled.push('service_date')
   }
 
-  const km = data.km_at_service
+  const km = data.km
   const currentKm = Number(form.km_at_service)
   if (
     typeof km === 'number' &&
@@ -229,26 +230,26 @@ const applyInvoiceData = (data: Record<string, unknown> | null) => {
     filled.push('km_at_service')
   }
 
-  const cost = data.cost
+  const cost = data.importe
   if (typeof cost === 'number' && Number.isFinite(cost) && cost > 0 && (!form.cost || form.cost === '')) {
     form.cost = String(cost)
     filled.push('cost')
   }
 
-  const type = text(data.type)
+  const type = text(data.tipo)
   if (type && type in maintenanceTypes && !props.entry && form.type === initialValues.type) {
     form.type = type
     filled.push('type')
     if (!common.includes(type)) allTypes.value = true
   }
 
-  const title = text(data.title)
+  const title = text(data.titulo)
   if (title && !form.title.trim()) {
     form.title = title
     filled.push('title')
   }
 
-  const workshopName = text(data.workshop_name)
+  const workshopName = text(data.taller)
   if (workshopName && !selectedWorkshop.value && !workshopQuery.value.trim()) {
     workshopQuery.value = workshopName
     filled.push('workshop_name')
@@ -274,10 +275,11 @@ const readInvoice = async () => {
   filledFields.value = []
 
   const body = new FormData()
-  body.append('invoice', form.invoice)
+  body.append('tipo', 'factura')
+  body.append('file', form.invoice)
 
   try {
-    const response = await fetch(route('maintenance.invoice.read', props.vehicle.id), {
+    const response = await fetch(route('documents.read.analyze', props.vehicle.id), {
       method: 'POST',
       credentials: 'include',
       headers: jsonHeaders(),
@@ -289,11 +291,11 @@ const readInvoice = async () => {
 
     if (!response.ok) {
       if (response.status === 403) hasInvoiceConsent.value = false
-      const invoiceError = payload?.errors?.invoice
-      const message = typeof invoiceError === 'string'
-        ? invoiceError
-        : Array.isArray(invoiceError)
-          ? invoiceError[0]
+      const fileError = payload?.errors?.file
+      const message = typeof fileError === 'string'
+        ? fileError
+        : Array.isArray(fileError)
+          ? fileError[0]
           : typeof payload?.message === 'string'
             ? payload.message
             : ''
@@ -301,7 +303,7 @@ const readInvoice = async () => {
       return
     }
 
-    applyInvoiceData(payload)
+    applyInvoiceData(payload?.datos ?? null)
   } catch {
     if (request !== invoiceReadRequest) return
     invoiceReadError.value = 'No se pudo leer la factura. Comprueba tu conexión o rellena los datos a mano.'
@@ -316,7 +318,7 @@ const requestInvoiceRead = async () => {
   if (!hasInvoiceConsent.value) {
     const accepted = await confirm({
       title: 'Leer la factura con IA',
-      message: 'La foto se enviará a DeepSeek, una empresa de China, para leer la factura. Tapa antes nombres, matrícula y otros datos personales. Puedes retirar el permiso en Configuración.',
+      message: 'La foto se enviará a un servicio externo de IA para leer la factura. Tapa antes tu nombre y tu dirección. Puedes retirar el permiso en Configuración.',
       confirmLabel: 'Aceptar y leer',
       link: { href: route('privacy'), label: 'Política de privacidad' },
     })
@@ -325,7 +327,7 @@ const requestInvoiceRead = async () => {
     savingConsent.value = true
     invoiceReadError.value = ''
     try {
-      const response = await fetch(route('ai-invoice-consent.store'), {
+      const response = await fetch(route('ai-document-consent.store'), {
         method: 'POST',
         credentials: 'include',
         headers: jsonHeaders(),

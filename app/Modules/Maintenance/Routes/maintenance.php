@@ -3,13 +3,13 @@
 use App\Http\Middleware\PreventDuplicateSubmission;
 use App\Modules\Maintenance\Http\Controllers\ItvController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
-use App\Modules\Maintenance\Http\Controllers\MaintenanceInvoiceReaderController;
 use App\Modules\Maintenance\Http\Controllers\MaintenancePlanController;
 use App\Modules\Maintenance\Http\Controllers\PublicWorkshopController;
 use App\Modules\Maintenance\Http\Controllers\QuoteController;
 use App\Modules\Maintenance\Http\Controllers\VehicleIssueController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopClaimController;
 use App\Modules\Maintenance\Http\Controllers\WorkshopController;
+use App\Modules\Maintenance\Http\Controllers\WorkshopQuickAccessController;
 use Illuminate\Support\Facades\Route;
 
 // User workshop management (auth required)
@@ -18,9 +18,6 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::get('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'indexForVehicle'])->name('maintenance.vehicle.index');
     Route::get('/vehicles/{vehicle}/maintenance/create', [MaintenanceController::class, 'create'])->name('maintenance.create');
     Route::post('/vehicles/{vehicle}/maintenance', [MaintenanceController::class, 'store'])->name('maintenance.store')->middleware(['throttle:uploads', PreventDuplicateSubmission::class]);
-    Route::post('/vehicles/{vehicle}/maintenance/read-invoice', MaintenanceInvoiceReaderController::class)
-        ->name('maintenance.invoice.read')
-        ->middleware(['throttle:6,1', 'throttle:invoice-reader']);
     Route::post('/vehicles/{vehicle}/itv', [ItvController::class, 'store'])->name('itv.store')->middleware('throttle:uploads');
     Route::put('/vehicles/{vehicle}/itv/settings', [ItvController::class, 'updateSettings'])->name('itv.settings');
 
@@ -68,6 +65,12 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
 });
 
 // Directorio público
+// Acceso rápido del taller desde el correo: enlace firmado y con caducidad, sin cuenta.
+Route::middleware(['web', 'signed', 'throttle:30,1'])->group(function () {
+    Route::get('/taller/acceso/{workshop}', [WorkshopQuickAccessController::class, 'show'])->name('workshops.quick.show');
+    Route::post('/taller/acceso/{workshop}/trabajos/{entry}', [WorkshopQuickAccessController::class, 'confirm'])->name('workshops.quick.confirm');
+});
+
 Route::middleware('web')->group(function () {
     Route::get('/workshops', [PublicWorkshopController::class, 'index'])->name('workshops.public');
     Route::get('/workshops/{workshop}/google-reviews', [PublicWorkshopController::class, 'googleReviews'])

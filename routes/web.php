@@ -7,6 +7,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\UnsubscribeEmailController;
 use App\Modules\Identity\Http\Controllers\DataExportController;
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Services\AiChatService;
@@ -40,7 +41,6 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
         'canonical' => route('privacy'),
     ],
     'controller' => config('app.controller'),
-    'invoiceReader' => filled(config('services.deepseek.api_key')),
     'documentReader' => app(DocumentReaderInterface::class)->available(),
     'googleReviews' => filled(config('services.google_places.api_key')),
     'assistant' => app(AiChatService::class)->available(),
@@ -48,6 +48,11 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
     'sentry' => filled(config('sentry.dsn')),
 ]))->name('privacy');
 Route::redirect('/privacy', '/privacidad');
+
+// Baja de un tipo de correo desde el enlace firmado que va en cada aviso, sin necesidad de entrar.
+Route::get('/correo/baja/{user}/{type}', UnsubscribeEmailController::class)
+    ->middleware(['signed', 'throttle:30,1'])
+    ->name('email.unsubscribe');
 Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', [
     'meta' => [
         'title' => 'Condiciones de uso',
@@ -69,6 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/visibility', [ProfileController::class, 'updateVisibility'])->name('profile.visibility');
     Route::patch('/profile/alerts', [ProfileController::class, 'updateAlertPreferences'])->name('profile.alerts');
+    Route::patch('/profile/emails', [ProfileController::class, 'updateEmailPreferences'])->name('profile.emails');
     Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
 
     // En web y no en api: el asistente usa la sesión del usuario.

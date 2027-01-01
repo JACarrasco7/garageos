@@ -23,7 +23,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_invoice_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -36,12 +36,57 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'gdpr_consent' => 'boolean',
             'gdpr_consent_at' => 'timestamp',
-            'ai_invoice_consent_at' => 'datetime',
             'ai_document_consent_at' => 'datetime',
             'profile_hidden' => 'boolean',
             'alert_in_app' => 'boolean',
             'alert_by_email' => 'boolean',
+            'email_preferences' => 'array',
         ];
+    }
+
+    /** Tipos de correo de aviso que se pueden elegir en Configuración. */
+    public const EMAIL_TYPES = ['itv', 'seguro', 'mensaje', 'presupuesto', 'invitacion'];
+
+    public static function emailTypeLabel(string $type): string
+    {
+        return [
+            'itv' => 'la ITV',
+            'seguro' => 'el seguro',
+            'mensaje' => 'los mensajes nuevos',
+            'presupuesto' => 'los presupuestos',
+            'invitacion' => 'las invitaciones',
+        ][$type] ?? $type;
+    }
+
+    /** @return array<string, bool> */
+    public function emailPreferences(): array
+    {
+        $saved = is_array($this->email_preferences) ? $this->email_preferences : [];
+
+        return collect(self::EMAIL_TYPES)
+            ->mapWithKeys(fn (string $type) => [$type => (bool) ($saved[$type] ?? true)])
+            ->all();
+    }
+
+    public function wantsEmail(string $type): bool
+    {
+        if (! in_array($type, self::EMAIL_TYPES, true)) {
+            return false;
+        }
+
+        return $this->emailPreferences()[$type];
+    }
+
+    public function setEmailPreference(string $type, bool $enabled): void
+    {
+        if (! in_array($type, self::EMAIL_TYPES, true)) {
+            return;
+        }
+
+        $preferences = $this->emailPreferences();
+        $preferences[$type] = $enabled;
+
+        $this->forceFill(['email_preferences' => $preferences])->save();
     }
 
     /** Solo el primer nombre: es lo que se enseña en el foro público. */
@@ -113,21 +158,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function contact(): HasOne
     {
         return $this->hasOne(Contact::class);
-    }
-
-    public function hasAiInvoiceConsent(): bool
-    {
-        return $this->ai_invoice_consent_at !== null;
-    }
-
-    public function grantAiInvoiceConsent(): void
-    {
-        $this->forceFill(['ai_invoice_consent_at' => now()])->save();
-    }
-
-    public function revokeAiInvoiceConsent(): void
-    {
-        $this->forceFill(['ai_invoice_consent_at' => null])->save();
     }
 
     public function hasAiDocumentConsent(): bool

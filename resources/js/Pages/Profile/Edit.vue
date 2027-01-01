@@ -14,25 +14,39 @@ import { usePwaInstall } from '@/Composables/usePwaInstall';
 import { formatDate } from '@/lib/format';
 import { User, Lock, Download, Eye, Smartphone, Share2, Sparkles, Bell } from 'lucide-vue-next';
 
+type EmailType = 'itv' | 'seguro' | 'mensaje' | 'presupuesto' | 'invitacion';
+
 const props = defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
     profileHidden?: boolean;
     alertInApp?: boolean;
     alertByEmail?: boolean;
+    emailPreferences?: Record<EmailType, boolean>;
 }>();
 
 const page = usePage();
 const user = (page.props.auth as any).user;
-const aiInvoiceConsentAt = computed(() => (page.props.aiInvoiceConsentAt as string | null | undefined) ?? null);
-const hasAiInvoiceConsent = computed(() => Boolean(aiInvoiceConsentAt.value));
 const aiDocumentConsentAt = computed(() => (page.props.aiDocumentConsentAt as string | null | undefined) ?? null);
 const hasAiDocumentConsent = computed(() => Boolean(aiDocumentConsentAt.value));
 const { confirm } = useConfirm();
-const revokingAiConsent = ref(false);
 const revokingDocumentConsent = ref(false);
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
 const alertForm = useForm({ in_app: props.alertInApp ?? true, email: props.alertByEmail ?? true });
+const emailForm = useForm({
+    itv: props.emailPreferences?.itv ?? true,
+    seguro: props.emailPreferences?.seguro ?? true,
+    mensaje: props.emailPreferences?.mensaje ?? true,
+    presupuesto: props.emailPreferences?.presupuesto ?? true,
+    invitacion: props.emailPreferences?.invitacion ?? true,
+});
+const emailTypeOptions: { key: EmailType; label: string; hint: string }[] = [
+    { key: 'itv', label: 'Avisos de ITV', hint: 'Cuando se acerca o vence la ITV de un coche tuyo.' },
+    { key: 'seguro', label: 'Avisos del seguro', hint: 'Cuando se acerca o vence el seguro de un coche tuyo.' },
+    { key: 'mensaje', label: 'Mensajes nuevos', hint: 'Cuando alguien te escribe por un anuncio.' },
+    { key: 'presupuesto', label: 'Presupuestos', hint: 'Cuando un taller te responde o un cliente te pide presupuesto.' },
+    { key: 'invitacion', label: 'Invitaciones', hint: 'Cuando alguien te invita a compartir su coche.' },
+];
 const { installed: appInstalled, canInstall, isIos, install: installApp } = usePwaInstall();
 
 const saveAlertPreferences = (changes: { in_app?: boolean; email?: boolean }) => {
@@ -40,27 +54,14 @@ const saveAlertPreferences = (changes: { in_app?: boolean; email?: boolean }) =>
     alertForm.patch(route('profile.alerts'), { preserveScroll: true });
 };
 
+const saveEmailPreferences = (type: EmailType, value: boolean) => {
+    emailForm[type] = value;
+    emailForm.patch(route('profile.emails'), { preserveScroll: true });
+};
+
 const toggleProfile = (hidden: boolean) => {
     visibilityForm.hidden = hidden;
     visibilityForm.patch(route('profile.visibility'), { preserveScroll: true });
-};
-
-const revokeAiConsent = async () => {
-    const accepted = await confirm({
-        title: 'Retirar permiso de lectura con IA',
-        message: 'Si retiras el permiso, la próxima vez que quieras leer una factura con IA tendrás que aceptarlo de nuevo.',
-        confirmLabel: 'Retirar permiso',
-        destructive: true,
-    });
-    if (!accepted) return;
-
-    revokingAiConsent.value = true;
-    router.delete(route('ai-invoice-consent.destroy'), {
-        preserveScroll: true,
-        onFinish: () => {
-            revokingAiConsent.value = false;
-        },
-    });
 };
 
 const revokeDocumentConsent = async () => {
@@ -198,6 +199,29 @@ const revokeDocumentConsent = async () => {
                         {{ alertForm.errors.in_app || alertForm.errors.email }}
                     </p>
                     <p v-if="alertForm.recentlySuccessful" class="mt-2 text-sm text-muted-foreground">Guardado.</p>
+
+                    <div class="mt-6 space-y-3 border-t border-border pt-4">
+                        <p class="text-sm font-medium text-foreground">Qué correos quieres recibir</p>
+                        <p class="text-sm text-muted-foreground">
+                            Elige uno a uno los avisos que te llegan por correo. Cada correo trae un enlace para darte de baja de ese tipo.
+                        </p>
+                        <div v-for="option in emailTypeOptions" :key="option.key" class="flex items-start gap-3">
+                            <Switch
+                                :id="`email_${option.key}`"
+                                :model-value="emailForm[option.key]"
+                                :disabled="emailForm.processing"
+                                @update:model-value="saveEmailPreferences(option.key, $event)"
+                            />
+                            <div class="min-w-0">
+                                <Label :for="`email_${option.key}`">{{ option.label }}</Label>
+                                <p class="text-xs text-muted-foreground">{{ option.hint }}</p>
+                            </div>
+                        </div>
+                        <p v-if="Object.keys(emailForm.errors).length" class="text-sm text-destructive" role="alert">
+                            {{ Object.values(emailForm.errors)[0] }}
+                        </p>
+                        <p v-if="emailForm.recentlySuccessful" class="text-sm text-muted-foreground">Guardado.</p>
+                    </div>
                 </CardContent>
             </PageCard>
 
@@ -230,35 +254,6 @@ const revokeDocumentConsent = async () => {
                             Desde el menú de tu navegador elige «Instalar aplicación» o «Añadir a pantalla de inicio».
                         </p>
                     </template>
-                </CardContent>
-            </PageCard>
-
-            <PageCard>
-                <template #title>
-                    <CardHeader class="pb-3">
-                        <CardTitle class="flex items-center gap-2 text-lg font-semibold">
-                            <Sparkles class="h-5 w-5" />
-                            Leer facturas con IA
-                        </CardTitle>
-                    </CardHeader>
-                </template>
-
-                <CardContent>
-                    <template v-if="hasAiInvoiceConsent">
-                        <p class="mb-2 text-sm text-muted-foreground">
-                            Has dado permiso para enviar fotos de facturas a DeepSeek (una empresa de China) solo para leerlas.
-                            <span v-if="aiInvoiceConsentAt" class="block text-xs">Aceptado el {{ formatDate(aiInvoiceConsentAt) }}.</span>
-                        </p>
-                        <Button variant="outline" :disabled="revokingAiConsent" @click="revokeAiConsent">
-                            {{ revokingAiConsent ? 'Retirando…' : 'Retirar permiso' }}
-                        </Button>
-                    </template>
-                    <p v-else class="text-sm text-muted-foreground">
-                        No has dado permiso para leer facturas con IA. Te lo pediremos la primera vez que pulses «Leer la factura».
-                    </p>
-                    <p class="mt-3 text-xs text-muted-foreground">
-                        <a :href="route('privacy')" class="text-primary underline" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
-                    </p>
                 </CardContent>
             </PageCard>
 

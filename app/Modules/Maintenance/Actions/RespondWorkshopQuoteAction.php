@@ -2,8 +2,10 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Mail\QuoteAnsweredMail;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\WorkshopQuote;
+use App\Support\UserMailer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -11,7 +13,7 @@ class RespondWorkshopQuoteAction
 {
     public function execute(WorkshopQuote $quote, array $data): WorkshopQuote
     {
-        return DB::transaction(function () use ($quote, $data) {
+        $quote = DB::transaction(function () use ($quote, $data) {
             $quote = WorkshopQuote::whereKey($quote->id)->lockForUpdate()->firstOrFail();
 
             if (! $quote->isPending()) {
@@ -37,6 +39,19 @@ class RespondWorkshopQuoteAction
 
             return $quote;
         });
+
+        $quote->loadMissing(['workshop', 'user']);
+
+        if ($quote->user !== null) {
+            UserMailer::queue(
+                $quote->user,
+                new QuoteAnsweredMail($quote->user, $quote),
+                'presupuesto',
+                'quote-answer:'.$quote->id,
+            );
+        }
+
+        return $quote;
     }
 
     private function summary(WorkshopQuote $quote): string

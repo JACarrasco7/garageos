@@ -7,11 +7,6 @@ use App\Modules\Documents\Support\DocumentReadingResult;
 
 interface DocumentReaderInterface
 {
-    /**
-     * @return array<string, mixed>
-     */
-    public function read(string $imagePath, string $mime): array;
-
     public function analyze(DocumentInput $input, string $type, ?DocumentInput $second = null, ?float $deadline = null): DocumentReadingResult;
 
     /**

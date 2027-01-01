@@ -27,7 +27,7 @@ test('la privacidad oculta IA y Google cuando no hay claves configuradas', funct
     $this->get(route('privacy'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('invoiceReader', false)
+            ->where('documentReader', false)
             ->where('googleReviews', false)
             ->where('assistant', false)
             ->where('vehicleLookup', false));
@@ -44,7 +44,7 @@ test('la privacidad muestra IA y Google cuando hay claves configuradas', functio
     $this->get(route('privacy'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('invoiceReader', true)
+            ->where('documentReader', true)
             ->where('googleReviews', true)
             ->where('assistant', true)
             ->where('vehicleLookup', true));

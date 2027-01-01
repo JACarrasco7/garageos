@@ -132,6 +132,8 @@ test('lee una factura con fecha, km, taller, líneas e importe y descarta lo que
         'km' => '123456',
         'taller' => '  Talleres Pérez  ',
         'importe' => '234,50',
+        'tipo' => 'aceite',
+        'titulo' => '  Cambio de aceite y filtro  ',
         'lineas' => [
             ['concepto' => ' Cambio de aceite ', 'importe' => '120,50'],
             ['concepto' => 'Filtro de aire', 'importe' => 'no-es-numero'],
@@ -153,6 +155,8 @@ test('lee una factura con fecha, km, taller, líneas e importe y descarta lo que
             ['concepto' => null, 'importe' => 50],
         ],
         'importe' => 234.5,
+        'tipo' => 'aceite',
+        'titulo' => 'Cambio de aceite y filtro',
     ]);
 });
 

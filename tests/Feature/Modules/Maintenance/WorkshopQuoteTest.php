@@ -51,7 +51,11 @@ test('pedir presupuesto guarda solo los datos permitidos y el taller lo ve en su
         ->and($quote->vehicle_km)->toBe(85000)
         ->and($quote->plate)->toBeNull()
         ->and($quote->vin)->toBeNull()
-        ->and(Notification::count())->toBe(0);
+        ->and(Notification::where('user_id', $this->client->id)->count())->toBe(0);
+
+    $aviso = Notification::where('user_id', $this->owner->id)->sole();
+    expect($aviso->title)->toBe('Un cliente te pide presupuesto')
+        ->and($aviso->data['url'])->toBe(route('workshops.mine', [], false));
 
     actingAs($this->owner)->get(route('workshops.mine'))
         ->assertInertia(fn ($page) => $page
@@ -246,7 +250,7 @@ test('la respuesta exige un importe positivo y una nota razonable', function () 
         ->assertSessionHasErrors('response_note');
 
     expect($quote->fresh()->status)->toBe(WorkshopQuote::STATUS_PENDING)
-        ->and(Notification::count())->toBe(0);
+        ->and(Notification::where('user_id', $this->client->id)->count())->toBe(0);
 });
 
 test('pedir presupuesto explica que solo salen talleres que lo reciben y enlaza al directorio también si está vacío', function () {

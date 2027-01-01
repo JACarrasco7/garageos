@@ -18,6 +18,18 @@ class MaintenanceEntry extends Model
         'embrague', 'bateria', 'liquidos', 'itv', 'revision_general', 'modificacion', 'otro',
     ];
 
+    public const TYPE_LABELS = [
+        'aceite' => 'Cambio de aceite', 'filtros' => 'Filtros', 'neumaticos' => 'Neumáticos',
+        'frenos' => 'Frenos', 'distribucion' => 'Correa de distribución', 'embrague' => 'Embrague',
+        'bateria' => 'Batería', 'liquidos' => 'Líquidos', 'itv' => 'ITV',
+        'revision_general' => 'Revisión general', 'modificacion' => 'Modificación', 'otro' => 'Otro trabajo',
+    ];
+
+    public static function typeLabel(string $type): string
+    {
+        return self::TYPE_LABELS[$type] ?? self::TYPE_LABELS['otro'];
+    }
+
     protected $fillable = [
         'vehicle_id',
         'document_id',
@@ -71,6 +83,12 @@ class MaintenanceEntry extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(MaintenancePhoto::class);
+    }
+
+    /** Trabajos apuntados en un taller que el taller aún no ha confirmado. */
+    public function scopePendingConfirmation($query)
+    {
+        return $query->whereNotNull('workshop_id')->where('is_verified', false);
     }
 
     /**

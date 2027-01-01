@@ -16,6 +16,10 @@ class SendNotification
         $inApp = $user->alert_in_app ?? true;
         $email = $user->alert_by_email ?? true;
 
+        if (in_array($rule->type, ['itv', 'seguro'], true) && ! $user->wantsEmail($rule->type)) {
+            $email = false;
+        }
+
         if (! $inApp && ! $email) {
             return;
         }

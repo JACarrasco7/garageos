@@ -2,10 +2,12 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Mail\WorkshopClaimResolvedMail;
 use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopClaim;
+use App\Support\MailQueue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -91,5 +93,15 @@ class ResolveWorkshopClaimAction
             'channel' => 'in_app',
             'data' => ['url' => $url],
         ]);
+
+        $claimant = $claim->user;
+
+        if ($claimant !== null) {
+            MailQueue::dispatch(
+                (string) $claimant->email,
+                new WorkshopClaimResolvedMail($claimant, $title, $body, url($url)),
+                'claim-resolved:'.$claim->id,
+            );
+        }
     }
 }

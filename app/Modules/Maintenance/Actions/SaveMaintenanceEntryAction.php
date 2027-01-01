@@ -2,6 +2,8 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Mail\WorkshopJobMail;
+use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
@@ -13,11 +15,13 @@ use App\Modules\Vehicle\Actions\SyncCurrentKmAction;
 use App\Modules\Vehicle\Events\KmUpdated;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\Analytics;
+use App\Support\MailQueue;
 use App\Support\PhotoStore;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -161,19 +165,83 @@ class SaveMaintenanceEntryAction
         }
     }
 
+    /**
+     * Avisa al taller del trabajo por confirmar: en la app y por correo si tiene dueño,
+     * o solo por correo con enlace firmado si es una ficha del directorio sin dueño.
+     */
     private function askWorkshop(MaintenanceEntry $entry): void
     {
-        $owner = Workshop::whereKey($entry->workshop_id)->value('user_id');
+        $workshop = Workshop::find($entry->workshop_id);
 
-        if ($owner !== null && $owner !== $entry->vehicle->garage->user_id) {
+        if ($workshop === null) {
+            return;
+        }
+
+        $ownerId = $workshop->user_id;
+        $carOwnerId = $entry->vehicle->garage->user_id;
+
+        if ($ownerId !== null && $ownerId === $carOwnerId) {
+            return;
+        }
+
+        $entry->loadMissing('vehicle:id,brand,model,year');
+        $vehicleName = trim(implode(' ', array_filter([
+            $entry->vehicle->brand,
+            $entry->vehicle->model,
+            $entry->vehicle->year,
+        ])));
+        $dedupeKey = "workshop-job:{$entry->id}:{$workshop->id}:{$entry->updated_at?->getTimestamp()}";
+
+        if ($ownerId !== null) {
+            $owner = User::find($ownerId);
+
+            if ($owner === null) {
+                return;
+            }
+
             Notification::create([
-                'user_id' => $owner,
+                'user_id' => $owner->id,
                 'type' => 'taller',
                 'title' => 'Un cliente te pide confirmar un trabajo',
                 'body' => $entry->title,
                 'channel' => 'in_app',
                 'data' => ['url' => route('workshops.mine', [], false)],
             ]);
+
+            MailQueue::dispatch(
+                (string) $owner->email,
+                new WorkshopJobMail(
+                    $workshop->name,
+                    $entry->title,
+                    $vehicleName,
+                    $entry->service_date->toDateString(),
+                    $entry->km_at_service,
+                    route('workshops.mine'),
+                ),
+                $dedupeKey,
+            );
+
+            return;
         }
+
+        if (blank($workshop->email)) {
+            return;
+        }
+
+        MailQueue::dispatch(
+            (string) $workshop->email,
+            new WorkshopJobMail(
+                $workshop->name,
+                $entry->title,
+                $vehicleName,
+                $entry->service_date->toDateString(),
+                $entry->km_at_service,
+                URL::temporarySignedRoute('workshops.quick.show', now()->addDays(Workshop::QUICK_ACCESS_DAYS), [
+                    'workshop' => $workshop->id,
+                ]),
+                true,
+            ),
+            $dedupeKey,
+        );
     }
 }

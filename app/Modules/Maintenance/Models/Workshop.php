@@ -15,6 +15,9 @@ class Workshop extends Model
 
     public const SOURCE_OSM = 'osm';
 
+    /** Días que vale el enlace firmado de acceso rápido para confirmar trabajos sin cuenta. */
+    public const QUICK_ACCESS_DAYS = 7;
+
     private const ATTRIBUTIONS = [
         self::SOURCE_OSM => 'OpenStreetMap',
     ];

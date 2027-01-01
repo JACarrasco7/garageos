@@ -11,6 +11,15 @@ defineProps<{
   weeklyFunnel: { week: string; start: string; end: string; label: string; events: Record<string, number>; channels: Record<string, number> }[]
   funnelLabels: Record<string, string>
   vehicleChannels: Record<string, string>
+  users: { id: number; name: string; email: string; roles: string[]; verified: boolean; created_at: string | null }[]
+  queue: {
+    pending_count: number
+    failed_count: number
+    pending: { id: number; name: string; queue: string; attempts: number; available_at: string | null; created_at: string | null }[]
+    failed: { id: number; name: string; queue: string; error: string; failed_at: string | null }[]
+  }
+  backup: { date: string | null; disk: string | null; size_mb: number | null; stale: boolean }
+  emailErrors: { mailable: string; error: string; failed_at: string | null }[]
   pendingWorkshops: { id: number; name: string; address: string | null; city: string | null; phone: string | null; email: string | null }[]
   pendingClaims: {
     id: number
@@ -29,6 +38,9 @@ const rejectClaim = (id: number) => router.put(route('admin.claims.reject', id),
 const pageErrors = computed(() => usePage().props.errors as Record<string, string>)
 
 const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimientos', topics: 'Temas', pending_reports: 'Denuncias' } as const
+
+const fmtDateTime = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
 </script>
 
 <template>
@@ -80,6 +92,96 @@ const labels = { users: 'Usuarios', vehicles: 'Coches', maintenance: 'Mantenimie
         <Button as-child variant="outline"><Link :href="route('guides.index')">Guías</Link></Button>
         <Button as-child variant="outline"><Link :href="route('admin.stripe-keys')">Claves de Stripe</Link></Button>
       </div>
+
+      <PageCard title="Cola de trabajos">
+        <div class="space-y-4 pt-4 text-sm">
+          <div class="flex flex-wrap gap-4">
+            <p><span class="text-muted-foreground">Pendientes:</span> <strong class="tabular-nums">{{ queue.pending_count }}</strong></p>
+            <p>
+              <span class="text-muted-foreground">Fallidos:</span>
+              <strong class="tabular-nums" :class="queue.failed_count ? 'text-destructive' : ''">{{ queue.failed_count }}</strong>
+            </p>
+          </div>
+
+          <div v-if="queue.failed.length">
+            <h3 class="mb-2 font-medium">Últimos fallidos</h3>
+            <ul class="divide-y divide-border">
+              <li v-for="job in queue.failed" :key="job.id" class="space-y-1 py-2">
+                <p class="break-all font-medium">{{ job.name }}</p>
+                <p class="text-xs text-muted-foreground">
+                  Cola {{ job.queue }} · {{ fmtDateTime(job.failed_at) }} · {{ job.error }}
+                </p>
+              </li>
+            </ul>
+          </div>
+
+          <div v-if="queue.pending.length">
+            <h3 class="mb-2 font-medium">Pendientes</h3>
+            <ul class="divide-y divide-border">
+              <li v-for="job in queue.pending" :key="job.id" class="flex flex-wrap justify-between gap-2 py-2">
+                <span class="break-all">{{ job.name }}</span>
+                <span class="text-xs text-muted-foreground">
+                  Cola {{ job.queue }} · {{ job.attempts }} intentos · {{ fmtDateTime(job.created_at) }}
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <p v-if="!queue.pending.length && !queue.failed.length" class="text-muted-foreground">No hay trabajos en la cola.</p>
+          <p class="text-xs text-muted-foreground">No se enseña el contenido de los trabajos porque puede llevar datos privados.</p>
+        </div>
+      </PageCard>
+
+      <PageCard title="Última copia y errores de correo">
+        <div class="space-y-4 pt-4 text-sm">
+          <div>
+            <h3 class="mb-1 font-medium">Última copia</h3>
+            <p v-if="backup.date">
+              {{ fmtDateTime(backup.date) }} · disco {{ backup.disk }} · {{ backup.size_mb }} MB
+              <span v-if="backup.stale" class="block text-destructive">Hace más de 2 días de la última copia: revisa el programador.</span>
+            </p>
+            <p v-else class="text-muted-foreground">No hay copias disponibles en los discos configurados.</p>
+          </div>
+
+          <div>
+            <h3 class="mb-1 font-medium">Últimos errores de correo</h3>
+            <ul v-if="emailErrors.length" class="divide-y divide-border">
+              <li v-for="(error, index) in emailErrors" :key="index" class="space-y-1 py-2">
+                <p class="break-all font-medium">{{ error.mailable }}</p>
+                <p class="text-xs text-muted-foreground">{{ fmtDateTime(error.failed_at) }} · {{ error.error }}</p>
+              </li>
+            </ul>
+            <p v-else class="text-muted-foreground">No hay errores de correo registrados.</p>
+          </div>
+        </div>
+      </PageCard>
+
+      <PageCard title="Últimos usuarios">
+        <div class="overflow-x-auto pt-4">
+          <table class="w-full min-w-[32rem] text-left text-sm">
+            <thead>
+              <tr class="border-b border-border text-muted-foreground">
+                <th class="py-2 pr-3 font-medium">Nombre</th>
+                <th class="py-2 pr-3 font-medium">Correo</th>
+                <th class="py-2 pr-3 font-medium">Alta</th>
+                <th class="py-2 font-medium">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="user in users" :key="user.id" class="border-b border-border">
+                <td class="py-2 pr-3">{{ user.name }}</td>
+                <td class="break-all py-2 pr-3">{{ user.email }}</td>
+                <td class="py-2 pr-3 tabular-nums">{{ user.created_at ? formatDate(user.created_at) : '—' }}</td>
+                <td class="py-2">
+                  <span v-if="!user.verified" class="text-muted-foreground">Sin verificar</span>
+                  <span v-else-if="user.roles.length">{{ user.roles.join(', ') }}</span>
+                  <span v-else class="text-muted-foreground">Usuario</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </PageCard>
 
       <PageCard v-if="pendingClaims.length" title="Fichas reclamadas">
         <p class="mb-2 text-sm text-muted-foreground">
