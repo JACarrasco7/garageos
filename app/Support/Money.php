@@ -58,8 +58,11 @@ final class Money
         $parts = explode($separator, $text);
         $decimals = end($parts);
         $groups = count($parts) - 1;
-        $isThousands = $groups > 1
-            || ($groups === 1 && strlen((string) $decimals) === 3 && strlen($parts[0]) >= 1 && strlen($parts[0]) <= 3);
+        // Un primer grupo '0' (o con cero delante) nunca es de miles: '0,125' son 0,125.
+        $firstGroup = $parts[0];
+        $isThousands = $groups > 1 || ($groups === 1
+            && strlen((string) $decimals) === 3
+            && preg_match('/^[1-9]\d{0,2}$/', $firstGroup) === 1);
 
         return $isThousands ? str_replace($separator, '', $text) : str_replace($separator, '.', $text);
     }

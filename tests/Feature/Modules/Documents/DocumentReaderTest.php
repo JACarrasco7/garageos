@@ -126,6 +126,38 @@ test('lee una ficha técnica y devuelve los campos fijos sin guardar nada', func
     });
 });
 
+test('lee la potencia de la ficha con coma o punto como decimal aunque tenga tres cifras detras', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'potencia_kw' => '11,640',
+        'potencia_fiscal' => '73,500',
+    ]);
+
+    $datos = ($this->analyze)()->assertOk()->json('datos');
+
+    expect($datos['potencia_kw'])->toBe(11.64)
+        ->and($datos['potencia_fiscal'])->toBe(73.5);
+});
+
+test('lee la potencia de la ficha con punto decimal y descarta valores fuera de rango', function () {
+    ($this->fakeModel)([
+        'marca' => 'Volkswagen',
+        'modelo' => 'Golf',
+        'bastidor' => 'WVWZZZ1KZAW000001',
+        'matricula' => '1234ABC',
+        'potencia_kw' => '11.640',
+        'potencia_fiscal' => '120,5',
+    ]);
+
+    $datos = ($this->analyze)()->assertOk()->json('datos');
+
+    expect($datos['potencia_kw'])->toBe(11.64)
+        ->and($datos['potencia_fiscal'])->toBeNull();
+});
+
 test('lee una factura con fecha, km, taller, líneas e importe y descarta lo que no vale', function () {
     ($this->fakeModel)([
         'fecha' => now()->subDay()->toDateString(),

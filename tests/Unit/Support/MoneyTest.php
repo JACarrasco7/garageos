@@ -16,6 +16,10 @@ test('F13: lee importes con coma o punto decimal y con separadores de miles', fu
     'con simbolo de euro' => ['1.234,56 €', 1234.56],
     'con moneda detras' => ['1,234.50 EUR', 1234.5],
     'con espacios' => [' 1 234,50 ', 1234.5],
+    'cero con coma decimal' => ['0,125', 0.125],
+    'cero con punto decimal' => ['0.125', 0.125],
+    'cero coma cinco' => ['0,5', 0.5],
+    'negativo con coma decimal' => ['-0,125', -0.125],
 ]);
 
 test('F13: rechaza lo que no es un importe', function (mixed $entrada) {
