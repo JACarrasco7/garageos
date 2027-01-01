@@ -135,6 +135,22 @@ test('falla si el fichero no está en UTF-8', function () {
     expect(EngineVariant::count())->toBe(0);
 });
 
+test('importa dos veces una muestra del CSV de database/data sin duplicar', function () {
+    $lines = file(base_path('database/data/motores.csv'), FILE_IGNORE_NEW_LINES);
+    $path = engineCsvPath(implode("\n", array_slice($lines, 0, 6))."\n");
+
+    $this->artisan('engines:import', ['file' => $path])->assertExitCode(0);
+    $created = EngineVariant::count();
+
+    expect($created)->toBe(5);
+
+    $this->artisan('engines:import', ['file' => $path])
+        ->expectsOutputToContain('Motores creados: 0. Actualizados: 5. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(EngineVariant::count())->toBe(5);
+});
+
 test('salta la fila con texto que no es UTF-8 y sigue con las demás', function () {
     $csv = "brand,model,commercial_name,fuel_type,engine_cc,power_kw,co2,year_from,year_to,source,source_ref,registrations\n"
         ."seat,ibiza,,gasolina,999,70,110,2020,,dgt,,100\n"

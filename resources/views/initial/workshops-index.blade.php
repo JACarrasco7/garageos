@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-background text-foreground">
     @include('initial._header')
 
-    <main class="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <main class="page-wrap space-y-6 py-8">
         <div class="space-y-1">
             <h1 class="text-3xl font-bold">Talleres</h1>
             <p class="text-muted-foreground">Pueden confirmar en tu historial los trabajos que te hacen.</p>

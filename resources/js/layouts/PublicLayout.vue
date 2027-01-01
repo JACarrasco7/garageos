@@ -21,7 +21,7 @@ const strongClass =
 <template>
   <div class="min-h-screen bg-background text-foreground">
     <header class="rounded-b-[22px] bg-night text-night-fg">
-      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3 md:px-8">
+      <div class="page-wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
         <Link href="/" class="flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap text-xl font-extrabold text-night-fg">
           <Car class="h-6 w-6 text-night-link" /> GarageOS
         </Link>
@@ -37,7 +37,7 @@ const strongClass =
           </template>
         </nav>
       </div>
-      <div v-if="$slots.title || $slots.subtitle" class="mx-auto max-w-6xl px-4 pb-5 pt-2 md:px-8">
+      <div v-if="$slots.title || $slots.subtitle" class="page-wrap pb-5 pt-2">
         <h1 v-if="$slots.title" class="min-w-0 break-words text-[30px] font-extrabold leading-tight text-night-fg">
           <slot name="title" />
         </h1>
@@ -52,7 +52,7 @@ const strongClass =
     </main>
 
     <footer class="mt-16 border-t border-border">
-      <div class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground md:px-8">
+      <div class="page-wrap flex flex-wrap gap-x-6 gap-y-2 py-6 text-sm text-muted-foreground">
         <span>GarageOS</span>
         <Link :href="route('guides.index')" class="inline-flex min-h-11 items-center underline">Guías</Link>
         <Link :href="route('community.index')" class="inline-flex min-h-11 items-center underline">Foro</Link>

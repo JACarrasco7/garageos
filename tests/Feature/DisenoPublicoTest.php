@@ -81,6 +81,47 @@ test('G8 cabecera pública: azul noche, «Crear cuenta» visible en móvil y sin
     $this->get(route('community.index', [], false))->assertOk()->assertSee('Crear cuenta');
 });
 
+// --- G10 portada alineada con la cabecera ---
+
+test('G10 portada: cabecera, pie y portada comparten el mismo contenedor centrado', function () {
+    $css = File::get(resource_path('css/app.css'));
+
+    expect($css)
+        ->toContain('.page-wrap')
+        ->toContain('mx-auto')
+        ->toContain('max-w-6xl')
+        ->toContain('px-4')
+        ->toContain('md:px-8');
+
+    foreach ([
+        'js/layouts/PublicLayout.vue',
+        'js/Pages/Welcome.vue',
+        'views/initial/_header.blade.php',
+        'views/initial/_footer.blade.php',
+        'views/initial/welcome.blade.php',
+    ] as $file) {
+        expect(File::get(resource_path($file)))->toContain('page-wrap');
+    }
+
+    expect(File::get(resource_path('js/Pages/Welcome.vue')))
+        ->not->toContain('gap-10 px-4 py-8')
+        ->and(File::get(resource_path('views/initial/welcome.blade.php')))
+        ->not->toContain('gap-10 px-4 py-8');
+});
+
+test('G10 portada: la ficha de ejemplo titula el historial antes de las filas', function () {
+    $vue = File::get(resource_path('js/Pages/Welcome.vue'));
+    $blade = File::get(resource_path('views/initial/welcome.blade.php'));
+
+    expect($vue)
+        ->toContain('Últimos trabajos')
+        ->toContain('<HistoryRow');
+
+    expect($blade)
+        ->toContain('Últimos trabajos')
+        ->toContain("@foreach (\$props['example'] as \$item)");
+});
+
 // --- G8 enlace del comprador ---
 
 test('G8 enlace del comprador: mismo diseño con los permisos de siempre e invitación discreta al final', function () {
