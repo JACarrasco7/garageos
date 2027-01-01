@@ -4,6 +4,7 @@ namespace App\Modules\Maintenance\Support;
 
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Models\WorkshopReview;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -106,11 +107,11 @@ class WorkshopSearch
         $query = Workshop::query()->where('is_verified', true);
 
         if ($this->criteria['search'] !== null) {
-            $like = '%'.mb_strtolower($this->criteria['search']).'%';
+            $like = SearchText::likePattern($this->criteria['search']);
             $query->where(fn (Builder $q) => $q
-                ->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(province) LIKE ?', [$like]));
+                ->whereRaw(SearchText::like('name'), [$like])
+                ->orWhereRaw(SearchText::like('city'), [$like])
+                ->orWhereRaw(SearchText::like('province'), [$like]));
         }
 
         if ($this->criteria['service'] !== null) {
@@ -139,12 +140,12 @@ class WorkshopSearch
 
     private function whereListContains(Builder $query, string $column, string $value): void
     {
-        $needle = mb_strtolower(trim($value));
+        $needle = SearchText::normalize(trim($value));
         $driver = $query->getConnection()->getDriverName();
 
         if ($driver === 'pgsql') {
             $query->whereRaw(
-                "EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(workshops.\"{$column}\"::jsonb, '[]'::jsonb)) AS item(value) WHERE LOWER(item.value) = ?)",
+                "EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(workshops.\"{$column}\"::jsonb, '[]'::jsonb)) AS item(value) WHERE ".SearchText::column('item.value').' = ?)',
                 [$needle],
             );
 
@@ -153,14 +154,14 @@ class WorkshopSearch
 
         if ($driver === 'sqlite') {
             $query->whereRaw(
-                "EXISTS (SELECT 1 FROM json_each(COALESCE(workshops.\"{$column}\", '[]')) WHERE LOWER(json_each.value) = ?)",
+                "EXISTS (SELECT 1 FROM json_each(COALESCE(workshops.\"{$column}\", '[]')) WHERE ".SearchText::column('json_each.value').' = ?)',
                 [$needle],
             );
 
             return;
         }
 
-        $query->whereRaw("LOWER(COALESCE(workshops.\"{$column}\", '[]')) LIKE ?", ['%'.$needle.'%']);
+        $query->whereRaw(SearchText::like("COALESCE(workshops.\"{$column}\", '[]')"), [SearchText::likePattern($value)]);
     }
 
     private function whereBoundingBox(Builder $query, float $lat, float $lng, float $radiusKm): void

@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Support;
 
 use App\Modules\Maintenance\Models\Workshop;
+use App\Support\SearchText;
 use Illuminate\Support\Collection;
 
 /**
@@ -14,20 +15,20 @@ class WorkshopPicker
 
     public function search(?string $term): Collection
     {
-        $needle = mb_strtolower(trim((string) $term));
+        $needle = SearchText::normalize(trim((string) $term));
 
         if ($needle === '') {
             return collect();
         }
 
-        $like = '%'.$needle.'%';
+        $like = SearchText::likePattern($needle);
 
         return Workshop::where('is_verified', true)
             ->where(fn ($query) => $query
-                ->whereRaw('LOWER(name) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(city) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(province) LIKE ?', [$like]))
-            ->orderByRaw('CASE WHEN LOWER(name) LIKE ? OR LOWER(city) LIKE ? THEN 0 ELSE 1 END', [$like, $like])
+                ->whereRaw(SearchText::like('name'), [$like])
+                ->orWhereRaw(SearchText::like('city'), [$like])
+                ->orWhereRaw(SearchText::like('province'), [$like]))
+            ->orderByRaw('CASE WHEN '.SearchText::like('name').' OR '.SearchText::like('city').' THEN 0 ELSE 1 END', [$like, $like])
             ->orderBy('name')
             ->limit(self::LIMIT)
             ->get(['id', 'name', 'city', 'province'])

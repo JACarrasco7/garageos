@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Services;
 
 use App\Modules\Community\Models\ForumTopic;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -40,9 +41,9 @@ class SimilarTopicsService
             ->with('author:id,name')
             ->where(fn (Builder $query) => $query->where(function (Builder $matches) use ($words) {
                 foreach ($words as $word) {
-                    $like = '%'.$word.'%';
-                    $matches->orWhereRaw('LOWER(title) LIKE ?', [$like])
-                        ->orWhereRaw('LOWER(body) LIKE ?', [$like]);
+                    $like = SearchText::likePattern($word);
+                    $matches->orWhereRaw(SearchText::like('title'), [$like])
+                        ->orWhereRaw(SearchText::like('body'), [$like]);
                 }
             }))
             ->when($excludeId !== null, fn (Builder $query) => $query->whereKeyNot($excludeId))
@@ -56,7 +57,7 @@ class SimilarTopicsService
     /** @return list<string> */
     private function words(string $title): array
     {
-        $parts = preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($title)) ?: [];
+        $parts = preg_split('/[^\p{L}\p{N}]+/u', SearchText::normalize($title)) ?: [];
         $words = array_filter(
             $parts,
             fn (string $word) => mb_strlen($word) >= 3 && ! ctype_digit($word) && ! in_array($word, self::STOPWORDS, true),
@@ -67,7 +68,7 @@ class SimilarTopicsService
 
     private function normalize(?string $value): ?string
     {
-        $value = mb_strtolower(trim((string) $value));
+        $value = SearchText::normalize(trim((string) $value));
 
         return $value === '' ? null : $value;
     }
@@ -76,19 +77,21 @@ class SimilarTopicsService
     {
         $cases = [];
         $bindings = [];
+        $brandColumn = SearchText::column("COALESCE(brand, '')");
+        $modelColumn = SearchText::column("COALESCE(model, '')");
 
         if ($brand !== null && $model !== null) {
-            $cases[] = "WHEN LOWER(COALESCE(brand, '')) = ? AND LOWER(COALESCE(model, '')) = ? THEN 0";
+            $cases[] = "WHEN {$brandColumn} = ? AND {$modelColumn} = ? THEN 0";
             array_push($bindings, $brand, $model);
         }
 
         if ($brand !== null) {
-            $cases[] = "WHEN LOWER(COALESCE(brand, '')) = ? THEN 1";
+            $cases[] = "WHEN {$brandColumn} = ? THEN 1";
             $bindings[] = $brand;
         }
 
         if ($model !== null) {
-            $cases[] = "WHEN LOWER(COALESCE(model, '')) = ? THEN 2";
+            $cases[] = "WHEN {$modelColumn} = ? THEN 2";
             $bindings[] = $model;
         }
 

@@ -194,3 +194,25 @@ test('al borrar la cuenta se van su coche del club y sus fotos del foro', functi
     expect(ClubCar::count())->toBe(0)->and(ForumPhoto::count())->toBe(0)->and(ForumTopic::count())->toBe(1);
     Storage::disk('local')->assertMissing($path);
 });
+
+test('el club busca sin tildes ni mayúsculas y escapa los comodines', function () {
+    ClubCar::create(['vehicle_id' => $this->vehicle->id, 'user_id' => $this->owner->id]);
+    $otherOwner = User::factory()->create();
+    $accented = Vehicle::factory()->for(Garage::factory()->for($otherOwner))->create(['brand' => 'Citroën', 'model' => 'C4']);
+    ClubCar::create(['vehicle_id' => $accented->id, 'user_id' => $otherOwner->id]);
+    $percent = Vehicle::factory()->for(Garage::factory()->for($otherOwner))->create(['brand' => 'Seat', 'model' => '100%']);
+    ClubCar::create(['vehicle_id' => $percent->id, 'user_id' => $otherOwner->id]);
+    $plain = Vehicle::factory()->for(Garage::factory()->for($otherOwner))->create(['brand' => 'Seat', 'model' => '100 grados']);
+    ClubCar::create(['vehicle_id' => $plain->id, 'user_id' => $otherOwner->id]);
+
+    actingAs($this->other);
+
+    $this->get(route('club.index', ['search' => 'citroen']))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 1)->where('cars.data.0.name', 'Citroën C4'));
+    $this->get(route('club.index', ['search' => 'CITROËN']))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 1)->where('cars.data.0.name', 'Citroën C4'));
+    $this->get(route('club.index', ['search' => 'álfa']))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 1)->where('cars.data.0.name', 'Alfa Romeo Brera'));
+    $this->get(route('club.index', ['search' => '100%']))
+        ->assertInertia(fn ($page) => $page->has('cars.data', 1)->where('cars.data.0.name', 'Seat 100%'));
+});

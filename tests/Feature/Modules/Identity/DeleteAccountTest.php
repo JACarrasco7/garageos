@@ -10,6 +10,8 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Maintenance\Models\Workshop;
+use App\Modules\Marketplace\Models\SaleReport;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Vehicle\Models\Vehicle;
@@ -269,4 +271,122 @@ it('al borrar la cuenta borra sus seguimientos en los dos sentidos sin tocar los
         ->and(UserFollow::where('follower_id', $unrelatedA->id)->where('followed_id', $unrelatedB->id)->exists())->toBeTrue();
     expect(User::find($followed->id))->not->toBeNull()
         ->and(User::find($follower->id))->not->toBeNull();
+});
+
+it('retira del directorio el taller propio y vacía sus datos de contacto al borrar la cuenta', function () {
+    $workshop = Workshop::create([
+        'user_id' => $this->user->id,
+        'name' => 'Talleres Pepe',
+        'address' => 'Calle 1',
+        'city' => 'Huelva',
+        'province' => 'Huelva',
+        'phone' => '600111222',
+        'email' => 'pepe@example.test',
+        'website' => 'https://pepe.test',
+        'description' => 'Descripción del taller',
+        'is_verified' => true,
+    ]);
+
+    $client = User::factory()->create();
+    $clientVehicle = Vehicle::factory()->for(Garage::factory()->for($client))->create();
+    $entry = MaintenanceEntry::create([
+        'vehicle_id' => $clientVehicle->id,
+        'workshop_id' => $workshop->id,
+        'type' => 'aceite',
+        'title' => 'Cambio de aceite',
+        'km_at_service' => 1000,
+        'service_date' => '2026-01-01',
+        'is_verified' => true,
+    ]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    $workshop->refresh();
+
+    expect($workshop->user_id)->toBeNull()
+        ->and($workshop->is_verified)->toBeFalse()
+        ->and($workshop->phone)->toBeNull()
+        ->and($workshop->email)->toBeNull()
+        ->and($workshop->website)->toBeNull()
+        ->and($workshop->description)->toBeNull()
+        ->and(MaintenanceEntry::find($entry->id))->not->toBeNull()
+        ->and($entry->fresh()->workshop_id)->toBe($workshop->id)
+        ->and($entry->fresh()->is_verified)->toBeTrue();
+});
+
+it('devuelve el taller de OpenStreetMap a sus datos públicos sin lo que añadió el dueño', function () {
+    $workshop = Workshop::create([
+        'user_id' => $this->user->id,
+        'source' => Workshop::SOURCE_OSM,
+        'source_id' => 'node/3935973227',
+        'name' => 'Nombre cambiado por el dueño',
+        'address' => 'Calle cambiada',
+        'city' => 'Sevilla',
+        'province' => 'Sevilla',
+        'lat' => 37.1,
+        'lng' => -6.1,
+        'phone' => '600000000',
+        'email' => 'cambiado@example.test',
+        'website' => 'https://cambiado.test',
+        'opening_hours' => 'Lunes de 9 a 10',
+        'description' => 'Lo que añadió el dueño',
+        'logo' => 'logos/taller.png',
+        'services' => ['Frenos'],
+        'brands' => ['Seat'],
+        'is_verified' => true,
+    ]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    $workshop->refresh();
+
+    expect($workshop->user_id)->toBeNull()
+        ->and($workshop->source)->toBe(Workshop::SOURCE_OSM)
+        ->and($workshop->source_id)->toBe('node/3935973227')
+        ->and($workshop->is_verified)->toBeTrue()
+        ->and($workshop->name)->toBe('Talleres y Recambios Fernández')
+        ->and($workshop->address)->toBe('Calle Silos 13-16')
+        ->and($workshop->city)->toBe('Aracena')
+        ->and($workshop->province)->toBe('Huelva')
+        ->and($workshop->phone)->toBe('+34 959 128839')
+        ->and($workshop->email)->toBe('info@trfcarservice.es')
+        ->and($workshop->website)->toBe('https://trfcarservice.es')
+        ->and($workshop->opening_hours)->toBeNull()
+        ->and($workshop->description)->toBeNull()
+        ->and($workshop->logo)->toBeNull()
+        ->and($workshop->services)->toBeNull()
+        ->and($workshop->brands)->toBeNull();
+});
+
+it('al borrar la cuenta borra del disco los PDF de los informes de venta de sus coches', function () {
+    Storage::disk('local')->put('sale-reports/informe.pdf', 'pdf');
+    $report = SaleReport::create([
+        'vehicle_id' => $this->vehicle->id,
+        'token' => 'sale-token-propio',
+        'pdf_path' => 'sale-reports/informe.pdf',
+        'is_active' => true,
+    ]);
+
+    $other = User::factory()->create();
+    $otherVehicle = Vehicle::factory()->for(Garage::factory()->for($other))->create();
+    Storage::disk('local')->put('sale-reports/ajeno.pdf', 'pdf');
+    $otherReport = SaleReport::create([
+        'vehicle_id' => $otherVehicle->id,
+        'token' => 'sale-token-ajeno',
+        'pdf_path' => 'sale-reports/ajeno.pdf',
+        'is_active' => true,
+    ]);
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    expect(SaleReport::find($report->id))->toBeNull()
+        ->and(SaleReport::find($otherReport->id))->not->toBeNull();
+    Storage::disk('local')->assertMissing('sale-reports/informe.pdf');
+    Storage::disk('local')->assertExists('sale-reports/ajeno.pdf');
 });

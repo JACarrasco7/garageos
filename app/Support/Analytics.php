@@ -48,7 +48,7 @@ final class Analytics
         'traspaso' => 'Traspaso',
     ];
 
-    private const BOT_PATTERN = '/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|curl|wget|python-requests|headless|semrush|ahrefs|mj12|petalbot|applebot|googlebot|bingbot|yandex|duckduckbot|baiduspider/i';
+    private const BOT_PATTERN = '/bot|crawler|spider|slurp|bingpreview|facebookexternalhit|facebookcatalog|whatsapp|telegrambot|discordbot|slackbot|slack-imgproxy|twitterbot|linkedinbot|skypeuripreview|vkshare|embedly|quora link preview|outbrain|pinterest|google-inspectiontool|adsbot-google|mediapartners-google|feedfetcher-google|apis-google|curl|wget|python-requests|headless|semrush|ahrefs|mj12|petalbot|applebot|googlebot|bingbot|yandex|duckduckbot|baiduspider/i';
 
     public static function record(string $event, string $channel = '', ?Request $request = null): void
     {
@@ -78,15 +78,20 @@ final class Analytics
 
     public static function shouldIgnore(?Request $request): bool
     {
-        $agent = (string) $request?->userAgent();
-
-        if ($agent !== '' && preg_match(self::BOT_PATTERN, $agent) === 1) {
+        if (self::isBot($request)) {
             return true;
         }
 
         $user = $request?->user();
 
         return $user !== null && ($user->isAdmin() || $user->isSuperAdmin());
+    }
+
+    public static function isBot(?Request $request): bool
+    {
+        $agent = (string) $request?->userAgent();
+
+        return $agent !== '' && preg_match(self::BOT_PATTERN, $agent) === 1;
     }
 
     /**
