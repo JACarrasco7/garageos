@@ -118,6 +118,24 @@ test('sin el permiso de documentos no se lee la factura', function () {
     Http::assertNothingSent();
 });
 
+test('el permiso antiguo de facturas no da acceso al lector de documentos', function () {
+    $oldConsent = User::factory()->create();
+    $oldConsent->forceFill(['ai_invoice_consent_at' => now(), 'ai_document_consent_at' => null])->save();
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($oldConsent))->create();
+    Http::fake();
+
+    actingAs($oldConsent)
+        ->post(
+            route('documents.read.analyze', $vehicle),
+            ['tipo' => 'factura', 'file' => UploadedFile::fake()->image('factura.jpg', 200, 200)],
+            ['Accept' => 'application/json'],
+        )
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Para leer documentos con IA, acepta antes el aviso de privacidad.');
+
+    Http::assertNothingSent();
+});
+
 test('un usuario ajeno no puede leer la factura de este coche', function () {
     ($this->fakeModel)(['fecha' => now()->toDateString()]);
 

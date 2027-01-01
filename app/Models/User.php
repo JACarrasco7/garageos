@@ -36,6 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'gdpr_consent' => 'boolean',
             'gdpr_consent_at' => 'timestamp',
+            'ai_invoice_consent_at' => 'datetime',
             'ai_document_consent_at' => 'datetime',
             'profile_hidden' => 'boolean',
             'alert_in_app' => 'boolean',
