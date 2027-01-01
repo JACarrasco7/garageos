@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -80,126 +81,146 @@ const toggleFollow = () => {
     <div class="mx-auto max-w-4xl space-y-6">
       <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="min-w-0">
-          <p class="text-sm text-muted-foreground">Aficionado</p>
-          <p class="break-words text-3xl font-bold text-foreground">{{ profile.name }}</p>
-          <p class="text-sm text-muted-foreground">
+          <p class="text-[15px] text-muted-foreground">Aficionado</p>
+          <h2 class="break-words text-[26px] font-bold leading-tight text-foreground">{{ profile.name }}</h2>
+          <p class="text-[15px] text-muted-foreground">
             {{ profile.followers_count }} {{ profile.followers_count === 1 ? 'seguidor' : 'seguidores' }}
           </p>
         </div>
-        <Button v-if="profile.mine" as-child size="sm" variant="outline" class="w-full shrink-0 sm:w-auto">
-          <Link :href="route('profile.edit')">Configurar mi perfil</Link>
-        </Button>
-        <Button
-          v-else
-          size="sm"
-          :variant="profile.following ? 'outline' : 'default'"
+        <BigButton
+          v-if="!profile.mine"
+          :variant="profile.following ? 'secondary' : 'primary'"
           :disabled="followProcessing"
-          class="w-full shrink-0 sm:w-auto"
+          class="sm:w-auto"
           @click="toggleFollow"
         >
           {{ followProcessing ? 'Guardando…' : profile.following ? 'Siguiendo' : 'Seguir' }}
-        </Button>
+        </BigButton>
       </header>
 
-      <p v-if="profile.hidden" class="rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">
+      <BigButton v-if="profile.mine" variant="secondary" :href="route('profile.edit')">Configurar mi perfil</BigButton>
+
+      <p v-if="profile.hidden" class="rounded-[10px] border border-border bg-card p-3 text-[15px] text-muted-foreground">
         Tu perfil está oculto: solo tú puedes verlo.
-        <Link :href="route('profile.edit')" class="underline">Volver a mostrarlo</Link>
+        <Link :href="route('profile.edit')" class="inline-flex min-h-11 items-center text-link underline">Volver a mostrarlo</Link>
       </p>
 
       <PageCard title="Coches del club">
-        <p v-if="!cars.data.length" class="py-2 text-sm text-muted-foreground">
+        <p v-if="!cars.data.length" class="py-1 text-[15px] text-muted-foreground">
           Todavía no ha enseñado ningún coche en el club.
         </p>
         <template v-else>
-          <ul class="grid gap-4 pt-2 sm:grid-cols-2">
+          <ul class="pt-1">
             <li v-for="car in cars.data" :key="car.id">
-              <Link :href="route('club.show', car.id)" class="block overflow-hidden rounded-xl border border-border">
-                <img v-if="car.photo" :src="car.photo" :alt="car.name" loading="lazy" width="600" height="400" class="aspect-[3/2] w-full object-cover" />
-                <div class="space-y-1 p-3">
-                  <p class="font-medium text-foreground">{{ car.name }}</p>
-                  <p class="text-sm text-muted-foreground">{{ car.year }} · {{ car.likes }} me gusta</p>
-                </div>
+              <Link
+                :href="route('club.show', car.id)"
+                class="flex min-h-11 items-center gap-3 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0"
+              >
+                <span class="h-11 w-14 shrink-0 overflow-hidden rounded-[10px] bg-muted">
+                  <img
+                    v-if="car.photo"
+                    :src="car.photo"
+                    :alt="car.name"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-[17px] font-bold leading-snug text-foreground">{{ car.name }}</span>
+                  <span class="block truncate text-[15px] text-muted-foreground">{{ car.year }} · {{ car.likes }} me gusta</span>
+                </span>
               </Link>
             </li>
           </ul>
-          <div v-if="cars.prev_page_url || cars.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="cars.prev_page_url" as-child size="sm" variant="outline"><Link :href="cars.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="cars.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="cars.next_page_url">Siguientes</Link></Button>
+          <div v-if="cars.prev_page_url || cars.next_page_url" class="flex justify-between gap-2 pt-3">
+            <Button v-if="cars.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="cars.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="cars.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="cars.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
 
       <PageCard title="Rutas públicas">
-        <p v-if="!routes.data.length" class="py-2 text-sm text-muted-foreground">
+        <p v-if="!routes.data.length" class="py-1 text-[15px] text-muted-foreground">
           Todavía no ha compartido ninguna ruta.
         </p>
         <template v-else>
-          <ul class="divide-y divide-border">
+          <ul class="pt-1">
             <li v-for="item in routes.data" :key="item.id">
-              <Link :href="route('trips.routes.show', item.id)" class="flex justify-between gap-4 py-3">
+              <Link
+                :href="route('trips.routes.show', item.id)"
+                class="flex min-h-11 items-start justify-between gap-4 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0"
+              >
                 <span class="min-w-0">
-                  <span class="block font-medium text-foreground">{{ item.title }}</span>
-                  <span class="block text-sm text-muted-foreground">
+                  <span class="block text-[17px] font-bold leading-snug text-foreground">{{ item.title }}</span>
+                  <span class="block text-[15px] text-muted-foreground">
                     {{ item.region }}<template v-if="item.recommendations"> · {{ item.recommendations }} {{ item.recommendations === 1 ? 'recomendación' : 'recomendaciones' }}</template>
                   </span>
                 </span>
-                <span class="shrink-0 text-sm text-muted-foreground">unos {{ Math.round(item.distance_km) }} km</span>
+                <span class="shrink-0 text-[15px] text-muted-foreground">unos {{ Math.round(item.distance_km) }} km</span>
               </Link>
             </li>
           </ul>
-          <div v-if="routes.prev_page_url || routes.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="routes.prev_page_url" as-child size="sm" variant="outline"><Link :href="routes.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="routes.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="routes.next_page_url">Siguientes</Link></Button>
+          <div v-if="routes.prev_page_url || routes.next_page_url" class="flex justify-between gap-2 pt-3">
+            <Button v-if="routes.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="routes.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="routes.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="routes.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
 
       <PageCard title="Temas en el foro">
-        <p v-if="!topics.data.length" class="py-2 text-sm text-muted-foreground">
+        <p v-if="!topics.data.length" class="py-1 text-[15px] text-muted-foreground">
           Todavía no ha abierto ningún tema.
         </p>
         <template v-else>
-          <ul class="divide-y divide-border">
+          <ul class="pt-1">
             <li v-for="topic in topics.data" :key="topic.id">
-              <Link :href="route('community.show', topic.slug)" class="flex items-start justify-between gap-4 py-3">
+              <Link
+                :href="route('community.show', topic.slug)"
+                class="flex min-h-11 items-start justify-between gap-4 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0"
+              >
                 <span class="min-w-0">
                   <span class="flex flex-wrap items-center gap-2">
-                    <span class="font-medium text-foreground">{{ topic.title }}</span>
+                    <span class="text-[17px] font-bold leading-snug text-foreground">{{ topic.title }}</span>
                     <Badge v-if="topic.solved" variant="secondary">Resuelto</Badge>
                   </span>
-                  <span class="block text-sm text-muted-foreground">{{ categories[topic.category] ?? topic.category }}</span>
+                  <span class="block text-[15px] text-muted-foreground">{{ categories[topic.category] ?? topic.category }}</span>
                 </span>
-                <span class="shrink-0 text-right text-sm text-muted-foreground">
+                <span class="shrink-0 text-right text-[15px] text-muted-foreground">
                   <span class="block">{{ topic.replies_count }} {{ topic.replies_count === 1 ? 'respuesta' : 'respuestas' }}</span>
                   <span class="block">{{ formatDate(topic.last_activity_at) }}</span>
                 </span>
               </Link>
             </li>
           </ul>
-          <div v-if="topics.prev_page_url || topics.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="topics.prev_page_url" as-child size="sm" variant="outline"><Link :href="topics.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="topics.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="topics.next_page_url">Siguientes</Link></Button>
+          <div v-if="topics.prev_page_url || topics.next_page_url" class="flex justify-between gap-2 pt-3">
+            <Button v-if="topics.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="topics.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="topics.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="topics.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
 
       <PageCard title="Respuestas que solucionaron algo">
-        <p v-if="!solutions.data.length" class="py-2 text-sm text-muted-foreground">
+        <p v-if="!solutions.data.length" class="py-1 text-[15px] text-muted-foreground">
           Todavía no tiene ninguna respuesta marcada como solución.
         </p>
         <template v-else>
-          <ul class="divide-y divide-border">
-            <li v-for="solution in solutions.data" :key="solution.id" class="space-y-2 py-3">
-              <Link :href="route('community.show', solution.topic.slug)" class="block font-medium text-primary underline">
+          <ul class="pt-1">
+            <li
+              v-for="solution in solutions.data"
+              :key="solution.id"
+              class="space-y-2 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-0"
+            >
+              <Link :href="route('community.show', solution.topic.slug)" class="inline-flex min-h-11 items-center text-[15px] font-bold text-link underline">
                 {{ solution.topic.title }}
               </Link>
-              <p class="whitespace-pre-line break-words text-sm leading-relaxed text-foreground">{{ solution.body }}</p>
-              <p class="text-xs text-muted-foreground">{{ formatDate(solution.created_at) }}</p>
+              <p class="whitespace-pre-line break-words text-[15px] leading-relaxed text-foreground">{{ solution.body }}</p>
+              <p class="text-sm text-muted-foreground">{{ formatDate(solution.created_at) }}</p>
             </li>
           </ul>
-          <div v-if="solutions.prev_page_url || solutions.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="solutions.prev_page_url" as-child size="sm" variant="outline"><Link :href="solutions.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="solutions.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="solutions.next_page_url">Siguientes</Link></Button>
+          <div v-if="solutions.prev_page_url || solutions.next_page_url" class="flex justify-between gap-2 pt-3">
+            <Button v-if="solutions.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="solutions.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="solutions.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="solutions.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>

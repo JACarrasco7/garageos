@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { Activity, CalendarPlus, CarFront, MessageSquarePlus, Route as RouteIcon, Search } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import PageCard from '@/Components/PageCard.vue'
 import SegmentedTabs from '@/Components/SegmentedTabs.vue'
 import { Badge } from '@/Components/ui/badge'
@@ -60,71 +62,67 @@ const openSearch = () => {
       <form class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end" role="search" @submit.prevent="openSearch">
         <div class="min-w-0 flex-1 space-y-1">
           <Label for="community-search">Buscar en la comunidad</Label>
-          <Input id="community-search" v-model="search" type="search" maxlength="100" placeholder="Temas, rutas, quedadas, coches…" />
+          <Input id="community-search" v-model="search" type="search" maxlength="100" placeholder="Temas, rutas, quedadas, coches…" class="h-11" />
         </div>
-        <Button type="submit" variant="outline" class="w-full sm:w-auto">
+        <Button type="submit" variant="outline" class="min-h-11 w-full sm:w-auto">
           <Search class="h-4 w-4" aria-hidden="true" />Buscar
         </Button>
       </form>
 
+      <SegmentedTabs label="Ver actividad" :items="tabs" />
+
+      <BigButton :href="route('community.create')">
+        <MessageSquarePlus class="h-5 w-5" aria-hidden="true" />Abrir un tema
+      </BigButton>
+
       <div class="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-        <Button as-child variant="outline" class="w-full sm:w-auto">
-          <Link :href="route('community.create')"><MessageSquarePlus class="h-4 w-4" aria-hidden="true" />Abrir un tema</Link>
-        </Button>
-        <Button as-child variant="outline" class="w-full sm:w-auto">
+        <Button as-child variant="outline" class="min-h-11 w-full sm:w-auto">
           <Link :href="route('trips.routes.create')"><RouteIcon class="h-4 w-4" aria-hidden="true" />Dibujar una ruta</Link>
         </Button>
-        <Button as-child variant="outline" class="w-full sm:w-auto">
+        <Button as-child variant="outline" class="min-h-11 w-full sm:w-auto">
           <Link :href="route('trips.meetups.create')"><CalendarPlus class="h-4 w-4" aria-hidden="true" />Organizar quedada</Link>
         </Button>
-        <Button as-child variant="outline" class="w-full sm:w-auto">
+        <Button as-child variant="outline" class="min-h-11 w-full sm:w-auto">
           <Link :href="route('club.index')"><CarFront class="h-4 w-4" aria-hidden="true" />Enseñar mi coche</Link>
         </Button>
       </div>
 
-      <SegmentedTabs label="Ver actividad" :items="tabs" />
-
       <PageCard v-if="!hasActivity">
-        <div class="flex flex-col items-center gap-3 py-10 text-center">
-          <Activity class="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-          <template v-if="tab === 'following'">
-            <h2 class="text-lg font-semibold text-foreground">Nada de la gente que sigues</h2>
-            <p class="max-w-md text-sm text-muted-foreground">
-              Aquí verás lo que publiquen las personas que sigues. Entra en el perfil de alguien y pulsa «Seguir» para seguirlo.
-            </p>
-            <Button as-child variant="outline"><Link :href="route('community.index')">Ir al foro</Link></Button>
+        <EmptyState
+          compact
+          :icon="Activity"
+          :title="tab === 'following' ? 'Nada de la gente que sigues' : 'Aún no hay actividad'"
+          :description="tab === 'following'
+            ? 'Aquí verás lo que publiquen las personas que sigues. Entra en el perfil de alguien y pulsa «Seguir» para seguirlo.'
+            : 'Abre un tema en el foro, dibuja una ruta, organiza una quedada o enseña tu coche en el club. Lo que pase después saldrá aquí.'"
+        >
+          <template #action>
+            <Button as-child variant="outline" class="min-h-11"><Link :href="route('community.index')">Ir al foro</Link></Button>
           </template>
-          <template v-else>
-            <h2 class="text-lg font-semibold text-foreground">Aún no hay actividad</h2>
-            <p class="max-w-md text-sm text-muted-foreground">
-              Abre un tema en el foro, dibuja una ruta, organiza una quedada o enseña tu coche en el club. Lo que pase después saldrá aquí.
-            </p>
-            <Button as-child variant="outline"><Link :href="route('community.index')">Ir al foro</Link></Button>
-          </template>
-        </div>
+        </EmptyState>
       </PageCard>
 
       <section v-for="section in sections" :key="section.title" class="space-y-3">
-        <h2 class="text-lg font-semibold text-foreground">{{ section.title }}</h2>
-        <PageCard>
-          <ul class="divide-y divide-border pt-2">
+        <h2 class="text-xl font-bold text-foreground">{{ section.title }}</h2>
+        <div class="rounded-[10px] border border-border bg-card px-4">
+          <ul>
             <li v-for="(item, index) in section.items" :key="`${section.title}-${item.type}-${index}`">
-              <Link :href="item.url" class="flex items-start justify-between gap-3 py-3">
+              <Link :href="item.url" class="flex min-h-11 items-start justify-between gap-3 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-3">
                 <span class="min-w-0 space-y-1">
                   <span class="flex flex-wrap items-center gap-2">
                     <Badge variant="secondary">{{ item.type_label }}</Badge>
-                    <span class="break-words font-medium text-foreground">{{ item.title }}</span>
+                    <span class="break-words text-[17px] font-bold leading-snug text-foreground">{{ item.title }}</span>
                   </span>
-                  <span class="block text-sm text-muted-foreground">
+                  <span class="block text-[15px] text-muted-foreground">
                     {{ item.author }}
                     <template v-if="item.replies_count"> · {{ item.replies_count }} {{ item.replies_count === 1 ? 'respuesta' : 'respuestas' }}</template>
                   </span>
                 </span>
-                <span class="shrink-0 text-right text-sm text-muted-foreground">{{ formatDate(item.when) }}</span>
+                <span class="shrink-0 text-right text-[15px] text-muted-foreground">{{ formatDate(item.when) }}</span>
               </Link>
             </li>
           </ul>
-        </PageCard>
+        </div>
       </section>
     </div>
   </WebLayout>

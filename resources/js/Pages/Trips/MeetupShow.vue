@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
 import { CalendarPlus } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import CommentSection from '@/Components/CommentSection.vue'
 import ForumPhotos from '@/Components/ForumPhotos.vue'
@@ -99,7 +100,7 @@ const uploadPhotos = () =>
     <template #header>{{ meetup.title }}</template>
 
     <div class="mx-auto max-w-3xl space-y-6">
-      <Link :href="route('trips.meetups.index')" class="inline-flex min-h-10 w-fit items-center text-sm text-primary underline">Todas las quedadas</Link>
+      <Link :href="route('trips.meetups.index')" class="inline-flex min-h-11 w-fit items-center text-sm text-link underline">Todas las quedadas</Link>
 
       <PageCard>
         <div class="space-y-4 pt-5">
@@ -108,11 +109,11 @@ const uploadPhotos = () =>
             <p class="text-lg font-medium first-letter:uppercase">{{ formatDateTime(meetup.starts_at) }}</p>
             <p>
               {{ meetup.place }}, {{ meetup.city }} ·
-              <a :href="mapsUrl" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center text-primary underline">Cómo llegar</a>
+              <a :href="mapsUrl" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center text-link underline">Cómo llegar</a>
             </p>
-            <p class="text-sm text-muted-foreground">Organiza {{ meetup.author }}</p>
-            <div v-if="!meetup.cancelled" class="mt-2 flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
-              <Button as-child variant="outline">
+            <p class="text-[15px] text-muted-foreground">Organiza {{ meetup.author }}</p>
+            <div v-if="!meetup.cancelled" class="mt-2 flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center">
+              <Button as-child variant="outline" class="min-h-11">
                 <a :href="route('trips.meetups.ics', meetup.id)" download><CalendarPlus class="h-4 w-4" /> Añadir al calendario</a>
               </Button>
               <ShareButtons
@@ -125,14 +126,16 @@ const uploadPhotos = () =>
           </div>
           <p class="whitespace-pre-line break-words leading-relaxed">{{ meetup.description }}</p>
 
-          <div v-if="!meetup.cancelled && !meetup.past" class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-10 [&_button]:items-center">
-            <Button v-if="meetup.going" variant="outline" @click="leave">No puedo ir</Button>
-            <Button v-else :disabled="full" @click="attend">{{ full ? 'Completa' : 'Me apunto' }}</Button>
-            <template v-if="meetup.mine">
-              <Button as-child variant="ghost"><Link :href="route('trips.meetups.edit', meetup.id)">Editar</Link></Button>
-              <Button variant="ghost" @click="cancel">Cancelar quedada</Button>
-            </template>
-            <span v-else class="text-sm text-muted-foreground"><ReportButton type="meetup" :id="meetup.id" /></span>
+          <div v-if="!meetup.cancelled && !meetup.past" class="space-y-3">
+            <BigButton v-if="meetup.going" variant="secondary" @click="leave">No puedo ir</BigButton>
+            <BigButton v-else :disabled="full" @click="attend">{{ full ? 'Completa' : 'Me apunto' }}</BigButton>
+            <div class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center">
+              <template v-if="meetup.mine">
+                <Button as-child variant="ghost"><Link :href="route('trips.meetups.edit', meetup.id)">Editar</Link></Button>
+                <Button variant="ghost" @click="cancel">Cancelar quedada</Button>
+              </template>
+              <span v-else class="text-sm text-muted-foreground"><ReportButton type="meetup" :id="meetup.id" /></span>
+            </div>
           </div>
 
           <div v-if="meetup.going && !meetup.cancelled && !meetup.past" class="space-y-2">
@@ -142,7 +145,7 @@ const uploadPhotos = () =>
                 id="club_car"
                 :value="meetup.myCarId ?? ''"
                 :disabled="carForm.processing"
-                class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
                 @change="chooseCar"
               >
                 <option value="">Sin decir coche</option>
@@ -167,11 +170,15 @@ const uploadPhotos = () =>
               <Link :href="car.url" class="text-primary underline">{{ car.name }}</Link>
             </template>
           </p>
-          <ul v-if="meetup.attendees.length" class="space-y-1">
-            <li v-for="(person, index) in meetup.attendees" :key="index" class="break-words">
-              {{ person.name }}
+          <ul v-if="meetup.attendees.length">
+            <li
+              v-for="(person, index) in meetup.attendees"
+              :key="index"
+              class="flex min-h-11 flex-wrap items-center gap-x-2 border-t border-rule-soft py-3 text-[15px] first:border-t-2 first:border-rule first:pt-3"
+            >
+              <span class="font-bold text-foreground">{{ person.name }}</span>
               <template v-if="person.car">
-                · <Link :href="person.car.url" class="text-primary underline">{{ person.car.name }}</Link>
+                <Link :href="person.car.url" class="inline-flex min-h-11 items-center text-link underline">{{ person.car.name }}</Link>
               </template>
             </li>
           </ul>
@@ -188,7 +195,7 @@ const uploadPhotos = () =>
             <form v-else class="space-y-3 border-t border-border pt-4" @submit.prevent="uploadPhotos">
               <p class="text-sm text-muted-foreground">Puedes subir hasta {{ meetup.photoLimit }} fotos por persona. Te quedan {{ meetup.photosLeft }}.</p>
               <PhotoPicker v-model="photoForm.photos" :max="Math.min(meetup.photoLimit, meetup.photosLeft)" :error="photoError" />
-              <Button type="submit" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</Button>
+              <Button type="submit" class="min-h-11" :disabled="photoForm.processing || !photoForm.photos.length">Subir fotos</Button>
             </form>
           </template>
         </div>
@@ -196,7 +203,7 @@ const uploadPhotos = () =>
 
       <template v-if="meetup.route">
         <h2 class="text-xl font-semibold">
-          <Link :href="route('trips.routes.show', meetup.route.id)" class="inline-flex min-h-10 items-center underline">{{ meetup.route.title }}</Link>
+          <Link :href="route('trips.routes.show', meetup.route.id)" class="inline-flex min-h-11 items-center text-link underline">{{ meetup.route.title }}</Link>
         </h2>
         <RouteMap :points="meetup.route.points" />
       </template>

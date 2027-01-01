@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import WebLayout from '@/layouts/WebLayout.vue';
-import { Button } from '@/Components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/Components/ui/card';
-import { Badge } from '@/Components/ui/badge';
+import BigButton from '@/Components/BigButton.vue';
 import EmptyState from '@/Components/EmptyState.vue';
+import HistoryRow from '@/Components/HistoryRow.vue';
+import { Badge } from '@/Components/ui/badge';
+import { Button } from '@/Components/ui/button';
 import { Star, Store } from 'lucide-vue-next';
 
 const props = defineProps<{
@@ -45,79 +46,44 @@ const typeLabel = (type: string) => typeLabels[type] ?? type;
         <template #header>Proveedores</template>
 
         <div class="mx-auto max-w-4xl space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-sm text-muted-foreground">
-                    Talleres y negocios que se han dado de alta. Si buscas un taller para tu coche, míralos en Talleres.
-                </p>
-                <Button as-child>
-                    <Link :href="route('providers.create')">Darme de alta como proveedor</Link>
-                </Button>
+            <p class="text-[15px] text-muted-foreground">
+                Talleres y negocios que se han dado de alta. Si buscas un taller para tu coche, míralos en Talleres.
+            </p>
+
+            <BigButton :href="route('providers.create')">Darme de alta como proveedor</BigButton>
+
+            <div v-if="!props.providers.data.length" class="rounded-[10px] border border-border bg-card">
+                <EmptyState
+                    :icon="Store"
+                    title="Todavía no hay proveedores"
+                    description="Cuando un taller o negocio se dé de alta, saldrá aquí. Si lo que buscas es un taller para tu coche, entra en Talleres."
+                >
+                    <template #action>
+                        <Button as-child class="min-h-11">
+                            <Link :href="route('workshops.public')">Ir a Talleres</Link>
+                        </Button>
+                    </template>
+                </EmptyState>
             </div>
 
-            <EmptyState
-                v-if="!props.providers.data.length"
-                :icon="Store"
-                title="Todavía no hay proveedores"
-                description="Cuando un taller o negocio se dé de alta, saldrá aquí. Si lo que buscas es un taller para tu coche, entra en Talleres."
-            >
-                <template #action>
-                    <Button as-child>
-                        <Link :href="route('workshops.public')">Ir a Talleres</Link>
-                    </Button>
-                </template>
-            </EmptyState>
-
-            <div v-else class="grid grid-cols-1 gap-6 md:grid-cols-2">
-                <Card v-for="provider in props.providers.data" :key="provider.id">
-                    <CardHeader>
-                        <div class="flex items-center gap-3">
-                            <img
-                                v-if="provider.logo"
-                                :src="provider.logo"
-                                :alt="provider.business_name"
-                                width="48"
-                                height="48"
-                                loading="lazy"
-                                class="w-12 h-12 rounded-full object-cover"
-                            />
-                            <div>
-                                <CardTitle class="text-lg">{{ provider.business_name }}</CardTitle>
-                                <p class="text-sm text-muted-foreground">{{ provider.user?.name }}</p>
-                            </div>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                        <p class="mb-4 line-clamp-2 text-sm text-muted-foreground">
-                            {{ provider.bio }}
-                        </p>
-
-                        <div class="mb-3 flex items-center gap-2">
+            <div v-else class="rounded-[10px] border border-border bg-card px-4">
+                <ul>
+                    <HistoryRow
+                        v-for="provider in props.providers.data"
+                        :key="provider.id"
+                        :title="provider.business_name"
+                        :note="provider.bio"
+                        :href="route('providers.show', provider.id)"
+                    >
+                        <template #actions>
                             <Badge variant="secondary">{{ typeLabel(provider.type) }}</Badge>
-                            <div v-if="provider.rating > 0" class="flex items-center gap-1">
-                                <Star class="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                <span class="text-sm">{{ provider.rating }}</span>
-                            </div>
-                        </div>
-
-                        <div v-if="provider.services.length" class="mb-4 space-y-2">
-                            <h4 class="text-sm font-medium">Servicios</h4>
-                            <div class="space-y-1">
-                                <div
-                                    v-for="service in provider.services.slice(0, 3)"
-                                    :key="service.name"
-                                    class="flex justify-between text-sm"
-                                >
-                                    <span>{{ service.name }}</span>
-                                    <span class="font-medium">{{ service.price }} €</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <Button as-child class="w-full" variant="outline">
-                            <Link :href="route('providers.show', provider.id)">Ver ficha</Link>
-                        </Button>
-                    </CardContent>
-                </Card>
+                            <span v-if="provider.rating > 0" class="flex items-center gap-1 text-[15px] text-foreground">
+                                <Star class="h-4 w-4" aria-hidden="true" />
+                                {{ provider.rating }}
+                            </span>
+                        </template>
+                    </HistoryRow>
+                </ul>
             </div>
         </div>
     </WebLayout>

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
 import PageCard from '@/Components/PageCard.vue'
 import RouteMap from '@/Components/RouteMap.vue'
 import { Button } from '@/Components/ui/button'
@@ -95,13 +96,13 @@ const importGpx = async (event: Event) => {
               class="sr-only"
               @change="importGpx"
             />
-            <Button type="button" size="sm" variant="outline" @click="gpxInput?.click()">Importar GPX</Button>
+            <Button type="button" size="sm" variant="outline" class="min-h-11" @click="gpxInput?.click()">Importar GPX</Button>
           </div>
         </div>
         <RouteMap ref="mapRef" :points="form.points" editable @add="add" @move="move" />
         <div class="flex items-center justify-between text-sm">
           <span class="text-muted-foreground">{{ form.points.length }} de {{ MAX_GPX_POINTS }} puntos</span>
-          <Button type="button" size="sm" variant="outline" :disabled="!form.points.length" @click="undo">Quitar el último</Button>
+          <Button type="button" size="sm" variant="outline" class="min-h-11" :disabled="!form.points.length" @click="undo">Quitar el último</Button>
         </div>
         <p v-if="gpxError || pointsError" class="text-sm text-destructive" role="alert">{{ gpxError || pointsError }}</p>
         <p v-else-if="gpxNotice" class="text-sm text-muted-foreground" role="status">{{ gpxNotice }}</p>
@@ -112,12 +113,12 @@ const importGpx = async (event: Event) => {
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
               <Label for="title">Nombre</Label>
-              <Input id="title" v-model="form.title" :maxlength="MAX_ROUTE_TITLE_LENGTH" required />
+              <Input id="title" v-model="form.title" :maxlength="MAX_ROUTE_TITLE_LENGTH" required class="h-11" />
               <p v-if="form.errors.title" class="text-sm text-destructive">{{ form.errors.title }}</p>
             </div>
             <div class="space-y-2">
               <Label for="region">Zona</Label>
-              <Input id="region" v-model="form.region" maxlength="100" placeholder="Sierra de Aracena, Huelva" required />
+              <Input id="region" v-model="form.region" maxlength="100" placeholder="Sierra de Aracena, Huelva" required class="h-11" />
               <p v-if="form.errors.region" class="text-sm text-destructive">{{ form.errors.region }}</p>
             </div>
           </div>
@@ -134,6 +135,7 @@ const importGpx = async (event: Event) => {
                 :key="tag"
                 type="button"
                 size="sm"
+                class="min-h-11"
                 :variant="form.tags.includes(tag) ? 'default' : 'outline'"
                 :aria-pressed="form.tags.includes(tag)"
                 @click="toggleTag(tag)"
@@ -143,12 +145,15 @@ const importGpx = async (event: Event) => {
             </div>
             <p v-if="tagsError" class="text-sm text-destructive">{{ tagsError }}</p>
           </div>
-          <div class="flex justify-end gap-3">
-            <Button as-child variant="ghost"><Link :href="route('trips.routes.index')">Cancelar</Link></Button>
-            <Button type="submit" :disabled="form.processing">Guardar ruta</Button>
-          </div>
         </div>
       </PageCard>
+
+      <div class="sticky bottom-[4.5rem] z-30 -mx-4 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pr-20 shadow-lg md:static md:mx-0 md:justify-end md:border-0 md:bg-transparent md:p-0 md:pr-0 md:shadow-none">
+        <BigButton type="submit" :disabled="form.processing">Guardar ruta</BigButton>
+      </div>
+      <p class="text-center">
+        <Link :href="route('trips.routes.index')" class="inline-flex min-h-11 items-center text-[15px] text-link underline">Cancelar</Link>
+      </p>
     </form>
   </WebLayout>
 </template>

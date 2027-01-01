@@ -27,6 +27,11 @@ defineProps<{
       </p>
       <p v-if="note" class="text-[15px] text-muted-foreground">{{ note }}</p>
     </component>
-    <p v-if="amount" class="shrink-0 text-right text-[15px] font-bold tabular-nums text-foreground">{{ amount }}</p>
+    <div v-if="amount || $slots.actions" class="shrink-0 text-right">
+      <p v-if="amount" class="text-[15px] font-bold tabular-nums text-foreground">{{ amount }}</p>
+      <div v-if="$slots.actions" class="mt-1 flex items-center justify-end gap-1">
+        <slot name="actions" />
+      </div>
+    </div>
   </li>
 </template>

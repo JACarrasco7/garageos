@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { Search, SearchX } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
+import EmptyState from '@/Components/EmptyState.vue'
 import PageCard from '@/Components/PageCard.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
@@ -55,9 +56,9 @@ const submit = () => {
       <form class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end" role="search" @submit.prevent="submit">
         <div class="min-w-0 flex-1 space-y-1">
           <Label for="community-search">Buscar en el foro, rutas, quedadas y club</Label>
-          <Input id="community-search" v-model="term" type="search" maxlength="100" placeholder="Temas, rutas, quedadas, coches…" />
+          <Input id="community-search" v-model="term" type="search" maxlength="100" placeholder="Temas, rutas, quedadas, coches…" class="h-11" />
         </div>
-        <Button type="submit" variant="outline" class="w-full shrink-0 sm:w-auto">
+        <Button type="submit" variant="outline" class="min-h-11 w-full shrink-0 sm:w-auto">
           <Search class="h-4 w-4" aria-hidden="true" />Buscar
         </Button>
       </form>
@@ -67,36 +68,38 @@ const submit = () => {
       </PageCard>
 
       <PageCard v-else-if="!groups.length">
-        <div class="flex flex-col items-center gap-3 py-10 text-center">
-          <SearchX class="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-          <h2 class="text-lg font-semibold text-foreground">Sin resultados</h2>
-          <p class="max-w-md text-sm text-muted-foreground">
-            No hemos encontrado nada para «{{ query }}». Prueba con otras palabras o abre un tema en el foro para preguntarlo.
-          </p>
-          <Button as-child variant="outline"><Link :href="route('community.create')">Abrir un tema</Link></Button>
-        </div>
+        <EmptyState
+          compact
+          :icon="SearchX"
+          title="Sin resultados"
+          :description="`No hemos encontrado nada para «${query}». Prueba con otras palabras o abre un tema en el foro para preguntarlo.`"
+        >
+          <template #action>
+            <Button as-child variant="outline" class="min-h-11"><Link :href="route('community.create')">Abrir un tema</Link></Button>
+          </template>
+        </EmptyState>
       </PageCard>
 
       <section v-for="group in groups" :key="group.type" class="space-y-3">
-        <h2 class="text-lg font-semibold text-foreground">{{ group.label }}</h2>
-        <PageCard>
-          <ul class="divide-y divide-border pt-2">
+        <h2 class="text-xl font-bold text-foreground">{{ group.label }}</h2>
+        <div class="rounded-[10px] border border-border bg-card px-4">
+          <ul>
             <li v-for="(item, index) in group.items" :key="`${group.type}-${index}`">
-              <Link :href="item.url" class="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+              <Link :href="item.url" class="flex min-h-11 flex-col gap-2 border-t border-rule-soft py-3 first:border-t-2 first:border-rule first:pt-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                 <span class="min-w-0 space-y-1">
                   <span class="flex flex-wrap items-center gap-2">
-                    <span class="break-words font-medium text-foreground">{{ item.title }}</span>
+                    <span class="break-words text-[17px] font-bold leading-snug text-foreground">{{ item.title }}</span>
                     <Badge v-if="item.cancelled" variant="destructive">Cancelada</Badge>
                     <Badge v-if="item.past" variant="secondary">Pasada</Badge>
                   </span>
-                  <span v-if="item.excerpt" class="block break-words text-sm text-muted-foreground">{{ item.excerpt }}</span>
-                  <span class="block break-words text-sm text-muted-foreground">{{ item.author }}</span>
+                  <span v-if="item.excerpt" class="block break-words text-[15px] text-muted-foreground">{{ item.excerpt }}</span>
+                  <span class="block break-words text-[15px] text-muted-foreground">{{ item.author }}</span>
                 </span>
-                <span class="shrink-0 text-sm text-muted-foreground sm:text-right">{{ formatDate(item.when) }}</span>
+                <span class="shrink-0 text-[15px] text-muted-foreground sm:text-right">{{ formatDate(item.when) }}</span>
               </Link>
             </li>
           </ul>
-        </PageCard>
+        </div>
       </section>
     </div>
   </WebLayout>

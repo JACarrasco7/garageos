@@ -11,7 +11,7 @@ import PlateBadge from '@/Components/PlateBadge.vue'
 import { formatKm, today } from '@/lib/format'
 
 const props = defineProps<{
-  vehicles: { id: number; plate: string; brand: string; model: string; year: number; current_km: number; photo: string | null; km_stale: boolean }[]
+  vehicles: { id: number; plate: string; brand: string; model: string; year: number; current_km: number; photo: string | null; km_stale: boolean; oil: { lastKm: number; nextKm: number } | null }[]
   due: { id: number; vehicle_id: number; title: string; body: string; overdue: boolean }[]
   firstSteps: { done: Record<'vehicle' | 'maintenance' | 'share', boolean>; vehicle_id: number | null } | null
 }>()
@@ -96,7 +96,7 @@ const saveKm = (id: number) => {
         </template>
 
         <div class="mt-4">
-          <KmGauge :km="primary.current_km" />
+          <KmGauge :km="primary.current_km" :oil="primary.oil" />
         </div>
       </PageHeader>
 

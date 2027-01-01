@@ -3,7 +3,9 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { ChevronDown, MapPin, SlidersHorizontal } from 'lucide-vue-next'
 import WebLayout from '@/layouts/WebLayout.vue'
-import PageCard from '@/Components/PageCard.vue'
+import BigButton from '@/Components/BigButton.vue'
+import EmptyState from '@/Components/EmptyState.vue'
+import HistoryRow from '@/Components/HistoryRow.vue'
 import RoutesMap from '@/Components/RoutesMap.vue'
 import SegmentedTabs from '@/Components/SegmentedTabs.vue'
 import TripsNav from '@/Components/TripsNav.vue'
@@ -159,34 +161,31 @@ const viewTabs = computed(() => [
     <template #header>Rutas</template>
 
     <div class="mx-auto max-w-4xl space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <TripsNav current="routes" />
-        <Button v-if="hasRoutes" as-child><Link :href="route('trips.routes.create')">Dibujar una ruta</Link></Button>
-      </div>
+      <TripsNav current="routes" />
 
-      <form class="flex flex-wrap items-end gap-2" @submit.prevent="applyFilters({ search: query })">
-        <div class="min-w-0 flex-1 basis-48 space-y-1">
+      <form class="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end" @submit.prevent="applyFilters({ search: query })">
+        <div class="min-w-0 space-y-1 sm:flex-1 sm:basis-48">
           <Label for="search">Buscar por nombre o zona</Label>
-          <Input id="search" v-model="query" type="search" maxlength="100" />
+          <Input id="search" v-model="query" type="search" maxlength="100" class="h-11" />
         </div>
-        <div class="flex items-center gap-2">
-          <Button type="submit" variant="outline">Buscar</Button>
-          <Button type="button" :variant="onlySaved ? 'default' : 'outline'" :aria-pressed="onlySaved" @click="applyFilters({ saved: !onlySaved })">Guardadas</Button>
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+          <Button type="submit" variant="outline" class="min-h-11">Buscar</Button>
+          <Button type="button" class="min-h-11" :variant="onlySaved ? 'default' : 'outline'" :aria-pressed="onlySaved" @click="applyFilters({ saved: !onlySaved })">Guardadas</Button>
         </div>
       </form>
 
       <Collapsible v-model:open="filtersOpen">
-        <div class="rounded-lg border border-border bg-card px-3 py-2">
+        <div class="rounded-[10px] border border-border bg-card px-3 py-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <CollapsibleTrigger as-child>
-              <Button type="button" variant="ghost" :aria-expanded="filtersOpen">
+              <Button type="button" variant="ghost" class="min-h-11" :aria-expanded="filtersOpen">
                 <SlidersHorizontal class="h-4 w-4" />
                 Filtros
                 <Badge v-if="activeFiltersCount" variant="secondary">{{ activeFiltersCount }}</Badge>
                 <ChevronDown class="h-4 w-4 transition-transform" :class="{ 'rotate-180': filtersOpen }" />
               </Button>
             </CollapsibleTrigger>
-            <Button v-if="activeFiltersCount" type="button" variant="ghost" @click="clearFilters">Quitar filtros</Button>
+            <Button v-if="activeFiltersCount" type="button" variant="ghost" class="min-h-11" @click="clearFilters">Quitar filtros</Button>
           </div>
           <CollapsibleContent class="pt-3">
             <div class="space-y-4 pb-2">
@@ -197,7 +196,7 @@ const viewTabs = computed(() => [
                     v-for="(label, value) in lengthOptions"
                     :key="value"
                     type="button"
-                    class="h-10"
+                    class="min-h-11"
                     :variant="length === String(value) ? 'default' : 'outline'"
                     :aria-pressed="length === String(value)"
                     @click="toggleLength(String(value))"
@@ -213,7 +212,7 @@ const viewTabs = computed(() => [
                     v-for="tag in tagOptions"
                     :key="tag"
                     type="button"
-                    class="h-10"
+                    class="min-h-11"
                     :variant="tags.includes(tag) ? 'default' : 'outline'"
                     :aria-pressed="tags.includes(tag)"
                     @click="toggleTag(tag)"
@@ -227,45 +226,31 @@ const viewTabs = computed(() => [
         </div>
       </Collapsible>
 
+      <BigButton v-if="hasRoutes" :href="route('trips.routes.create')">Dibujar una ruta</BigButton>
+
       <div v-if="hasRoutes" class="md:hidden">
         <SegmentedTabs label="Ver rutas" :items="viewTabs" />
       </div>
 
       <div v-if="hasRoutes" class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div class="min-w-0" :class="{ 'hidden md:block': mobileView === 'map' }">
-          <PageCard>
-            <ul class="divide-y divide-border pt-2">
-              <li v-for="item in routesWithDistance" :key="item.id">
-                <Link :href="route('trips.routes.show', item.id)" class="flex justify-between gap-4 py-4">
-                  <img
-                    v-if="item.photo"
-                    :src="item.photo"
-                    :alt="`Foto de ${item.title}`"
-                    loading="lazy"
-                    class="h-20 w-28 shrink-0 rounded-lg object-cover"
-                  />
-                  <span class="min-w-0">
-                    <span class="block break-words font-medium text-foreground">{{ item.title }}</span>
-                    <span class="block text-sm text-muted-foreground">{{ item.region }} · {{ item.author }}<template v-if="item.recommendations"> · {{ item.recommendations }} {{ item.recommendations === 1 ? 'recomendación' : 'recomendaciones' }}</template></span>
-                    <span v-if="item.tags.length" class="mt-1 flex flex-wrap gap-1.5">
-                      <Badge v-for="tag in item.tags" :key="tag" variant="secondary">{{ tag }}</Badge>
-                    </span>
-                  </span>
-                  <span class="shrink-0 text-right text-sm text-muted-foreground">
-                    <span class="block">unos {{ Math.round(item.distance_km) }} km</span>
-                    <span v-if="nearbyLabel(item.fromMe)" class="block text-primary">a {{ nearbyLabel(item.fromMe) }} de ti</span>
-                  </span>
-                </Link>
-              </li>
-            </ul>
-          </PageCard>
+        <div class="min-w-0 rounded-[10px] border border-border bg-card px-4" :class="{ 'hidden md:block': mobileView === 'map' }">
+          <ul>
+            <HistoryRow
+              v-for="item in routesWithDistance"
+              :key="item.id"
+              :title="item.title"
+              :amount="`unos ${Math.round(item.distance_km)} km`"
+              :href="route('trips.routes.show', item.id)"
+              :note="`${item.region} · ${item.author}${item.recommendations ? ` · ${item.recommendations} ${item.recommendations === 1 ? 'recomendación' : 'recomendaciones'}` : ''}${nearbyLabel(item.fromMe) ? ` · a ${nearbyLabel(item.fromMe)} de ti` : ''}`"
+            />
+          </ul>
         </div>
 
         <div v-if="showMap" class="min-w-0">
           <div class="space-y-2 md:sticky md:top-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p class="text-sm text-muted-foreground">Toca una marca del mapa para ver el nombre y abrir la ruta.</p>
-              <Button type="button" variant="outline" :disabled="locating" @click="locate">
+              <Button type="button" variant="outline" class="min-h-11 shrink-0" :disabled="locating" @click="locate">
                 <MapPin class="h-4 w-4" /> {{ locating ? 'Buscando tu ubicación…' : 'Cerca de mí' }}
               </Button>
             </div>
@@ -275,15 +260,13 @@ const viewTabs = computed(() => [
         </div>
       </div>
 
-      <PageCard v-else>
-        <div class="flex flex-col items-center gap-4 py-10 text-center">
-          <p class="text-muted-foreground">{{ emptyMessage }}</p>
-          <div class="flex flex-wrap justify-center gap-2">
-            <Button v-if="isFiltered" type="button" variant="outline" @click="clearAllFilters">Quitar filtros</Button>
-            <Button as-child><Link :href="route('trips.routes.create')">Dibujar una ruta</Link></Button>
-          </div>
-        </div>
-      </PageCard>
+      <div v-else class="rounded-[10px] border border-border bg-card">
+        <EmptyState :icon="MapPin" :title="emptyMessage">
+          <template #action>
+            <Button v-if="isFiltered" type="button" variant="outline" class="min-h-11" @click="clearAllFilters">Quitar filtros</Button>
+          </template>
+        </EmptyState>
+      </div>
     </div>
   </WebLayout>
 </template>

@@ -23,3 +23,31 @@ test('el inicio guía al usuario nuevo y deja de hacerlo cuando ha dado todos lo
     travel(50)->days();
     $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', true));
 });
+
+test('el inicio trae el tramo de aceite de cada coche para dibujar el arco', function () {
+    $user = User::factory()->create();
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($user))->create(['current_km' => 120000, 'is_active' => true]);
+    actingAs($user)->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.oil', null));
+
+    $vehicle->maintenancePlanItems()->create(['type' => 'aceite', 'interval_km' => 15000, 'interval_months' => 12]);
+    $vehicle->maintenanceEntries()->create(['type' => 'aceite', 'title' => 'Aceite', 'service_date' => today()->subMonths(3), 'km_at_service' => 110000]);
+
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page
+        ->where('vehicles.0.oil.lastKm', 110000)
+        ->where('vehicles.0.oil.nextKm', 125000));
+
+    $vehicle->maintenanceEntries()->create(['type' => 'aceite', 'title' => 'Aceite', 'service_date' => today(), 'km_at_service' => 115000]);
+
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page
+        ->where('vehicles.0.oil.lastKm', 115000)
+        ->where('vehicles.0.oil.nextKm', 130000));
+});
+
+test('un cambio de aceite sin kilómetros no inventa el arco', function () {
+    $user = User::factory()->create();
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($user))->create(['current_km' => 120000, 'is_active' => true]);
+    $vehicle->maintenancePlanItems()->create(['type' => 'aceite', 'interval_km' => 15000, 'interval_months' => 12]);
+    $vehicle->maintenanceEntries()->create(['type' => 'aceite', 'title' => 'Aceite', 'service_date' => today(), 'km_at_service' => null]);
+
+    actingAs($user)->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.oil', null));
+});
