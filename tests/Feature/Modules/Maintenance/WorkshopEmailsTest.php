@@ -183,6 +183,67 @@ test('el enlace firmado del taller abre sin cuenta, enseña solo lo justo y perm
         ->and($other->fresh()->workshop_id)->toBeNull();
 });
 
+test('cuando el taller confirma o rechaza desde el enlace del correo el dueño del coche recibe su aviso en la app', function () {
+    $directory = Workshop::create([
+        'user_id' => null, 'name' => 'Taller del Directorio', 'email' => 'taller@directorio.test', 'is_verified' => true,
+    ]);
+
+    actingAs($this->client)->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'frenos', 'title' => 'Cambio de discos', 'km_at_service' => 90000, 'service_date' => '2026-01-10',
+        'workshop_id' => $directory->id,
+    ])->assertSessionHasNoErrors();
+
+    $entry = MaintenanceEntry::sole();
+    $confirm = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $entry->id, 'done' => 1,
+    ]);
+
+    auth()->logout();
+    $this->post($confirm)->assertRedirect();
+
+    $aviso = Notification::sole();
+    expect($aviso->user_id)->toBe($this->client->id)
+        ->and($aviso->type)->toBe('taller')
+        ->and($aviso->title)->toBe('Taller del Directorio ha confirmado un trabajo')
+        ->and($aviso->body)->toBe('Cambio de discos')
+        ->and($aviso->data['url'])->toBe(route('maintenance.vehicle.index', $this->vehicle->id, false));
+
+    $other = $this->vehicle->maintenanceEntries()->create([
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 91000, 'service_date' => '2026-01-11',
+        'workshop_id' => $directory->id,
+    ]);
+    $reject = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $other->id, 'done' => 0,
+    ]);
+    $this->post($reject)->assertRedirect();
+
+    $rejected = Notification::latest('id')->first();
+    expect(Notification::count())->toBe(2)
+        ->and($rejected->title)->toBe('Taller del Directorio no reconoce un trabajo')
+        ->and($rejected->body)->toBe('Aceite');
+});
+
+test('el enlace del correo deja de valer cuando la ficha del taller ya tiene dueño', function () {
+    $directory = Workshop::create(['user_id' => $this->owner->id, 'name' => 'Taller con dueño', 'is_verified' => true]);
+    $entry = $this->vehicle->maintenanceEntries()->create([
+        'type' => 'frenos', 'title' => 'Discos', 'km_at_service' => 90000, 'service_date' => '2026-01-10',
+        'workshop_id' => $directory->id,
+    ]);
+
+    $show = URL::temporarySignedRoute('workshops.quick.show', now()->addDays(7), ['workshop' => $directory->id]);
+    $confirm = URL::temporarySignedRoute('workshops.quick.confirm', now()->addDays(7), [
+        'workshop' => $directory->id, 'entry' => $entry->id, 'done' => 1,
+    ]);
+
+    auth()->logout();
+    $this->get($show)->assertNotFound();
+    $this->post($confirm)->assertNotFound();
+
+    expect($entry->fresh()->is_verified)->toBeFalse()
+        ->and($entry->fresh()->workshop_id)->toBe($directory->id)
+        ->and(Notification::count())->toBe(0);
+});
+
 test('el enlace de acceso rápido caducado, manipulado o de otro taller no vale', function () {
     $directory = Workshop::create(['user_id' => null, 'name' => 'Taller del Directorio', 'is_verified' => true]);
     $other = Workshop::create(['user_id' => null, 'name' => 'Otro Taller', 'is_verified' => true]);

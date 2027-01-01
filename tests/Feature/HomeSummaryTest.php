@@ -24,6 +24,22 @@ test('el inicio guía al usuario nuevo y deja de hacerlo cuando ha dado todos lo
     $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', true));
 });
 
+test('un gasto reciente con km mantiene al día los kilómetros del inicio y uno sin km no cuenta', function () {
+    $user = User::factory()->create();
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($user))->create(['current_km' => 90000, 'is_active' => true]);
+    $vehicle->kmHistory()->delete();
+    $vehicle->kmHistory()->create(['km' => 80000, 'recorded_at' => now()->subDays(60)]);
+    actingAs($user);
+
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', true));
+
+    $expense = $vehicle->expenses()->create(['category' => 'combustible', 'amount' => 50, 'spent_at' => today(), 'km' => 90000]);
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', false));
+
+    $expense->update(['km' => null]);
+    $this->get(route('dashboard'))->assertInertia(fn ($page) => $page->where('vehicles.0.km_stale', true));
+});
+
 test('el inicio trae el tramo de aceite de cada coche para dibujar el arco', function () {
     $user = User::factory()->create();
     $vehicle = Vehicle::factory()->for(Garage::factory()->for($user))->create(['current_km' => 120000, 'is_active' => true]);

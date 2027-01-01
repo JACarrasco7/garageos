@@ -175,6 +175,103 @@ test('por tarea estima el mes de llegada y usa la fecha que llegue antes', funct
         ->where('maintenancePlan.items.2.expected_label', 'octubre de 2026'));
 });
 
+test('lo que el usuario escribe como próxima vez manda sobre el plan de esa tarea y sin duplicar el aviso', function () {
+    $filters = $this->vehicle->maintenancePlanItems()->create([
+        'type' => 'filtros', 'interval_km' => 30000, 'interval_months' => 24,
+    ]);
+    $this->vehicle->maintenancePlanItems()->create([
+        'type' => 'aceite', 'interval_km' => 10000, 'interval_months' => 12,
+    ]);
+
+    $this->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'filtros', 'title' => 'Filtros', 'km_at_service' => 50000, 'service_date' => '2026-01-10',
+        'next_km' => 70000, 'next_date' => '2027-06-01',
+    ])->assertSessionHasNoErrors();
+
+    $filterRule = $this->vehicle->alertRules()->where('maintenance_interval_id', $filters->id)->sole();
+    expect($filterRule->trigger_km)->toBe(70000)
+        ->and($filterRule->trigger_date->toDateString())->toBe('2027-06-01')
+        ->and($this->vehicle->alertRules()->where('type', 'custom')->count())->toBe(1);
+
+    // Si solo escribe la fecha, los km siguen saliendo del plan: 50000 + 30000.
+    $this->put(route('maintenance.update', $this->vehicle->maintenanceEntries()->sole()), [
+        'type' => 'filtros', 'title' => 'Filtros', 'km_at_service' => 50000, 'service_date' => '2026-01-10',
+        'next_date' => '2027-09-01',
+    ])->assertSessionHasNoErrors();
+
+    $filterRule->refresh();
+    expect($filterRule->trigger_km)->toBe(80000)
+        ->and($filterRule->trigger_date->toDateString())->toBe('2027-09-01')
+        ->and($this->vehicle->alertRules()->where('type', 'custom')->count())->toBe(1);
+
+    // Sin rellenar nada, el aviso sale del plan.
+    $this->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+    ])->assertSessionHasNoErrors();
+
+    $oilRule = $this->vehicle->alertRules()->where('type', 'aceite')->sole();
+    expect($oilRule->trigger_km)->toBe(70000)
+        ->and($oilRule->trigger_date->toDateString())->toBe('2027-02-01');
+
+    // En el aceite del plan, lo que escribe el usuario manda sin crear otro aviso.
+    $this->put(route('maintenance.update', $this->vehicle->maintenanceEntries()->where('type', 'aceite')->sole()), [
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+        'next_km' => 68000,
+    ])->assertSessionHasNoErrors();
+
+    $oilRule->refresh();
+    expect($oilRule->trigger_km)->toBe(68000)
+        ->and($oilRule->trigger_date->toDateString())->toBe('2027-02-01')
+        ->and($this->vehicle->alertRules()->where('type', 'aceite')->count())->toBe(1);
+});
+
+test('un trabajo nuevo sin fecha ni km no reactiva un aviso del plan que el usuario apagó', function () {
+    $this->vehicle->maintenancePlanItems()->create([
+        'type' => 'aceite', 'interval_km' => 10000, 'interval_months' => 12,
+    ]);
+    $off = $this->vehicle->alertRules()->create([
+        'type' => 'aceite', 'trigger_km' => 99999, 'trigger_date' => '2027-03-01', 'is_active' => false,
+    ]);
+
+    $this->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+    ])->assertSessionHasNoErrors();
+
+    // Como en master: el aviso sigue apagado y los valores del plan los pone MaintenancePlanAlertSync.
+    $rule = $this->vehicle->alertRules()->where('type', 'aceite')->sole();
+    expect($rule->is($off))->toBeTrue()
+        ->and($rule->is_active)->toBeFalse()
+        ->and($rule->trigger_km)->toBe(70000)
+        ->and($rule->trigger_date->toDateString())->toBe('2027-02-01');
+});
+
+test('editar solo el título o el coste de un trabajo del plan conserva la fecha puesta a mano', function () {
+    $this->vehicle->maintenancePlanItems()->create([
+        'type' => 'aceite', 'interval_km' => 10000, 'interval_months' => 12,
+    ]);
+
+    $this->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+        'next_date' => '2027-06-01',
+    ])->assertSessionHasNoErrors();
+
+    $entry = $this->vehicle->maintenanceEntries()->sole();
+
+    $this->put(route('maintenance.update', $entry), [
+        'type' => 'aceite', 'title' => 'Aceite y filtro', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+    ])->assertSessionHasNoErrors();
+
+    $rule = $this->vehicle->alertRules()->where('type', 'aceite')->sole();
+    expect($rule->trigger_date->toDateString())->toBe('2027-06-01');
+
+    $this->put(route('maintenance.update', $entry), [
+        'type' => 'aceite', 'title' => 'Aceite y filtro', 'km_at_service' => 60000, 'service_date' => '2026-02-01',
+        'cost' => 120,
+    ])->assertSessionHasNoErrors();
+
+    expect($rule->fresh()->trigger_date->toDateString())->toBe('2027-06-01');
+});
+
 test('solo el dueño ve y edita el plan', function () {
     $item = $this->vehicle->maintenancePlanItems()->create([
         'type' => 'filtros', 'interval_km' => 30000, 'interval_months' => 24,

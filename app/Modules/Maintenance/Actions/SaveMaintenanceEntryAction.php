@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Modules\Maintenance\Models\MaintenanceInterval;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Maintenance\Models\Workshop;
@@ -145,8 +146,9 @@ class SaveMaintenanceEntryAction
      */
     private function remindNextTime(MaintenanceEntry $entry, ?string $date, ?int $km): void
     {
-        // Si el trabajo está en el plan, la próxima vez sale de sus intervalos.
-        if (MaintenancePlan::itemForEntry($entry->vehicle, $entry)) {
+        if ($item = MaintenancePlan::itemForEntry($entry->vehicle, $entry)) {
+            $this->remindPlanTask($entry, $item, $date, $km);
+
             return;
         }
 
@@ -163,6 +165,40 @@ class SaveMaintenanceEntryAction
         if ($date || $km) {
             AlertRule::updateOrCreate(['vehicle_id' => $entry->vehicle_id, ...$key], [...$next, 'is_active' => true]);
         }
+    }
+
+    /**
+     * Lo que el usuario escribe en «Avísame para la próxima vez» manda sobre el plan para esa tarea;
+     * lo que deja vacío sigue saliendo del plan. Se usa el aviso de la tarea, sin crear otro.
+     * Sin fecha ni km del usuario no se toca nada: de eso se encarga MaintenancePlanAlertSync.
+     */
+    private function remindPlanTask(MaintenanceEntry $entry, MaintenanceInterval $item, ?string $date, ?int $km): void
+    {
+        if (! $date && ! $km) {
+            return;
+        }
+
+        $latest = MaintenancePlan::latestEntry($entry->vehicle, $item->type, $item->name);
+        $due = $latest ? MaintenancePlan::nextDue($item, $latest) : ['km' => null, 'date' => null];
+
+        $values = [
+            'trigger_date' => $date ?: $due['date'],
+            'trigger_km' => $km ?: $due['km'],
+        ];
+
+        $key = $item->type === 'aceite'
+            ? ['vehicle_id' => $entry->vehicle_id, 'type' => 'aceite']
+            : ['vehicle_id' => $entry->vehicle_id, 'maintenance_interval_id' => $item->id];
+
+        $rule = AlertRule::firstOrNew($key);
+
+        if (! $rule->exists) {
+            $rule->fill($item->type === 'aceite'
+                ? ['type' => 'aceite']
+                : ['type' => 'custom', 'label' => Str::limit(MaintenancePlan::labelFor($item), 77)]);
+        }
+
+        $rule->fill([...$values, 'is_active' => true])->save();
     }
 
     /**

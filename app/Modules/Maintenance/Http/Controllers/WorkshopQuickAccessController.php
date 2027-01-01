@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Actions\ConfirmWorkshopJobAction;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\Workshop;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +20,8 @@ class WorkshopQuickAccessController extends Controller
 {
     public function show(Workshop $workshop): Response
     {
+        $this->ensureUnowned($workshop);
+
         $expires = now()->addDays(Workshop::QUICK_ACCESS_DAYS);
 
         $entries = $workshop->maintenanceEntries()
@@ -58,8 +61,10 @@ class WorkshopQuickAccessController extends Controller
         ]);
     }
 
-    public function confirm(Request $request, Workshop $workshop, MaintenanceEntry $entry): RedirectResponse
+    public function confirm(Request $request, Workshop $workshop, MaintenanceEntry $entry, ConfirmWorkshopJobAction $action): RedirectResponse
     {
+        $this->ensureUnowned($workshop);
+
         // Solo trabajos pendientes de confirmar: uno ya confirmado o rechazado no se toca desde el correo.
         abort_unless(
             MaintenanceEntry::whereKey($entry->id)
@@ -70,11 +75,16 @@ class WorkshopQuickAccessController extends Controller
         );
 
         $done = $request->boolean('done');
-
-        $entry->forceFill($done
-            ? ['is_verified' => true]
-            : ['is_verified' => false, 'workshop_id' => null])->save();
+        $action->execute($entry, $done);
 
         return back()->with('success', $done ? 'Trabajo confirmado.' : 'Hecho. Ya no aparece como tuyo.');
+    }
+
+    /**
+     * Si la ficha ya tiene dueño, el taller entra con su cuenta y este enlace del correo deja de valer.
+     */
+    private function ensureUnowned(Workshop $workshop): void
+    {
+        abort_if(! $workshop->isUnowned(), 404);
     }
 }

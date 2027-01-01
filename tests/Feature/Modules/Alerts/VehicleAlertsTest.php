@@ -14,6 +14,8 @@ use App\Modules\Trips\Models\Meetup;
 use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 
 use function Pest\Laravel\actingAs;
@@ -195,6 +197,45 @@ test('se añaden avisos propios, se marcan como hechos y se borran', function ()
     $this->post(route('alert-rules.complete', $tax))->assertForbidden();
     $this->delete(route('alert-rules.destroy', $tax))->assertForbidden();
     $this->post(route('alert-rules.store', $this->coche), ['type' => 'impuesto', 'trigger_date' => '2026-06-20'])->assertForbidden();
+});
+
+test('sustituir un aviso del mismo tipo borra y crea en la misma transacción', function () {
+    regla($this->coche, ['type' => 'impuesto', 'trigger_date' => '2026-07-01']);
+    $event = 'eloquent.creating: '.AlertRule::class;
+    $levels = [];
+    Event::listen($event, function () use (&$levels) {
+        $levels[] = DB::transactionLevel();
+    });
+
+    try {
+        actingAs($this->user)->post(route('alert-rules.store', $this->coche), [
+            'type' => 'impuesto', 'trigger_date' => '2026-08-01',
+        ])->assertSessionHasNoErrors();
+    } finally {
+        Event::forget($event);
+    }
+
+    expect($levels)->not->toBeEmpty()
+        ->and(min($levels))->toBeGreaterThan(0)
+        ->and($this->coche->alertRules()->where('type', 'impuesto')->count())->toBe(1)
+        ->and($this->coche->alertRules()->where('type', 'impuesto')->sole()->trigger_date->toDateString())->toBe('2026-08-01');
+});
+
+test('si falla al crear el aviso nuevo no se pierde el que había', function () {
+    $old = regla($this->coche, ['type' => 'impuesto', 'trigger_date' => '2026-07-01']);
+    $event = 'eloquent.creating: '.AlertRule::class;
+    Event::listen($event, fn () => throw new RuntimeException('fallo al guardar'));
+
+    try {
+        actingAs($this->user)->post(route('alert-rules.store', $this->coche), [
+            'type' => 'impuesto', 'trigger_date' => '2026-08-01',
+        ])->assertStatus(500);
+    } finally {
+        Event::forget($event);
+    }
+
+    expect($this->coche->alertRules()->where('type', 'impuesto')->count())->toBe(1)
+        ->and($old->fresh()->trigger_date->toDateString())->toBe('2026-07-01');
 });
 
 test('el correo del aviso lleva a la ficha del coche', function () {

@@ -44,6 +44,8 @@ class RemindStaleKmJob implements ShouldQueue
             ->whereHas('garage.user')
             ->with(['garage.user'])
             ->withMax('kmHistory as last_km_at', 'recorded_at')
+            ->withMax(['maintenanceEntries as last_maintenance_at' => fn ($query) => $query->whereNotNull('km_at_service')], 'service_date')
+            ->withMax(['expenses as last_expense_at' => fn ($query) => $query->whereNotNull('km')], 'spent_at')
             ->chunkById(self::CHUNK, fn ($vehicles) => $vehicles->each(function (Vehicle $vehicle) use ($limit) {
                 try {
                     $this->remind($vehicle, $limit);
@@ -55,9 +57,10 @@ class RemindStaleKmJob implements ShouldQueue
 
     private function remind(Vehicle $vehicle, string $limit): void
     {
-        $since = $vehicle->last_km_at
-            ? CarbonImmutable::parse($vehicle->last_km_at)->toDateString()
-            : $vehicle->created_at?->toDateString();
+        $since = collect([$vehicle->last_km_at, $vehicle->last_maintenance_at, $vehicle->last_expense_at])
+            ->filter()
+            ->map(fn (string $date) => CarbonImmutable::parse($date)->toDateString())
+            ->max() ?? $vehicle->created_at?->toDateString();
 
         if ($since === null || $since > $limit) {
             return;

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
+use App\Modules\Alerts\Models\Notification;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Actions\DeleteAccountAction;
 use App\Modules\Identity\Models\Garage;
@@ -354,6 +355,35 @@ test('el invitado apunta kilómetros, mantenimiento y avería con las reglas del
 
     expect(MaintenanceEntry::count())->toBe(1)
         ->and(VehicleIssue::count())->toBe(1);
+});
+
+test('cuando el invitado apunta km, un trabajo o una avería el dueño recibe un aviso en la app', function () {
+    ($this->shareWith)($this->guest);
+
+    actingAs($this->guest)->post(route('shared.vehicles.km.store', $this->vehicle), [
+        'km' => 50500, 'recorded_at' => now()->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    actingAs($this->guest)->post(route('shared.vehicles.maintenance.store', $this->vehicle), [
+        'type' => 'aceite', 'title' => 'Cambio en casa', 'km_at_service' => 50500, 'service_date' => now()->toDateString(),
+    ])->assertSessionHasNoErrors();
+
+    actingAs($this->guest)->post(route('shared.vehicles.issues.store', $this->vehicle), [
+        'title' => 'Ruido en la rueda', 'reported_date' => now()->toDateString(), 'km' => 50500,
+    ])->assertSessionHasNoErrors();
+
+    $avisos = Notification::where('user_id', $this->owner->id)->orderBy('id')->get();
+    expect($avisos)->toHaveCount(3)
+        ->and($avisos[0]->type)->toBe('compartido')
+        ->and($avisos[0]->title)->toBe('Luis ha apuntado los kilómetros de tu Seat León')
+        ->and($avisos[0]->body)->toBe('50.500 km')
+        ->and($avisos[1]->title)->toBe('Luis ha apuntado un trabajo en tu Seat León')
+        ->and($avisos[1]->body)->toBe('Cambio en casa')
+        ->and($avisos[2]->title)->toBe('Luis ha apuntado una avería en tu Seat León')
+        ->and($avisos[2]->body)->toBe('Ruido en la rueda')
+        ->and($avisos->pluck('vehicle_id')->unique()->all())->toBe([$this->vehicle->id])
+        ->and($avisos[0]->data['url'])->toBe(route('vehicles.show', $this->vehicle, false))
+        ->and(Notification::where('user_id', $this->guest->id)->count())->toBe(0);
 });
 
 test('el invitado y un extraño no pueden editar ni borrar nada del coche ni ver zonas privadas', function () {

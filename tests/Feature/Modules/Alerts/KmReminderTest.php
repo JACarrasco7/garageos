@@ -88,6 +88,38 @@ test('al apuntar km nuevos se vuelve a recordar solo tras otros 60 días', funct
         ->and(Notification::latest('id')->first()->data['since'])->toBe('2026-06-15');
 });
 
+test('no recuerda si los km se apuntaron en un trabajo o en un gasto reciente', function () {
+    leerKm($this->vehicle, '2026-04-01');
+    $this->vehicle->maintenanceEntries()->create([
+        'type' => 'itv', 'title' => 'ITV', 'km_at_service' => 50500, 'service_date' => '2026-06-01',
+    ]);
+
+    (new RemindStaleKmJob)->handle();
+    expect(Notification::count())->toBe(0);
+
+    $this->vehicle->maintenanceEntries()->delete();
+    $this->vehicle->expenses()->create([
+        'category' => 'combustible', 'amount' => 50, 'spent_at' => '2026-06-10', 'km' => 51200,
+    ]);
+
+    (new RemindStaleKmJob)->handle();
+    expect(Notification::count())->toBe(0);
+});
+
+test('un trabajo o un gasto sin km no cuentan como lectura nueva', function () {
+    leerKm($this->vehicle, '2026-04-01');
+    $this->vehicle->maintenanceEntries()->create([
+        'type' => 'itv', 'title' => 'ITV', 'km_at_service' => null, 'service_date' => '2026-06-01',
+    ]);
+    $this->vehicle->expenses()->create([
+        'category' => 'seguro', 'amount' => 300, 'spent_at' => '2026-06-10', 'km' => null,
+    ]);
+
+    (new RemindStaleKmJob)->handle();
+
+    expect(Notification::sole()->data['since'])->toBe('2026-04-01');
+});
+
 test('el recordatorio de kilómetros está programado a diario', function () {
     $tareas = collect(app(Schedule::class)->events())->map(fn ($tarea) => $tarea->description);
 
