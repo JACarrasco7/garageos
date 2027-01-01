@@ -40,6 +40,19 @@ DB_CONNECTION=sqlite
 DB_DATABASE=:memory:
 ```
 
+## Pasar toda la batería contra PostgreSQL
+
+Producción usa PostgreSQL y las pruebas usan SQLite, así que conviene pasar la batería entera contra PostgreSQL de vez en cuando (por ejemplo, antes de una subida que toque consultas, migraciones o fechas). En este PC hay PostgreSQL 16 local; el script toma la conexión `pgsql` de la configuración del proyecto y cambia **solo** el nombre de la base:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\probar-postgres.ps1
+```
+
+- Crea la base vacía `garageos_test` si no existe y ejecuta allí todas las migraciones y pruebas.
+- Nunca usa la base de desarrollo ni la de producción: solo `garageos_test`.
+- No hace falta pasar la contraseña a mano: el script la lee de la configuración local sin mostrarla.
+- Para pasar solo un archivo de pruebas: `powershell -ExecutionPolicy Bypass -File scripts\probar-postgres.ps1 tests/Feature/RouteSweepTest.php`.
+
 ## Migraciones
 
 - `enum()` se convierte a PostgreSQL `ENUM types` nativamente

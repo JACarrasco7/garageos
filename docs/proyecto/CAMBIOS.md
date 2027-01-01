@@ -1,6 +1,16 @@
 # Registro de cambios
 
-Actualizado: 30/12/2026. Se apunta lo que cambia en la app y en la documentación. Las entradas nuevas van arriba.
+Actualizado: 01/01/2027. Se apunta lo que cambia en la app y en la documentación. Las entradas nuevas van arriba.
+
+## 01/01/2027
+
+- **Baja de correos segura:** abrir el enlace firmado de baja ya no da de baja; solo el botón «Dejar de recibirlos» (POST firmado) cambia la preferencia.
+- **Reintentos de correo:** los correos fallidos se reintentan tres veces con espera creciente y el fallo se apunta al agotar los intentos, sin romper la acción que los originó.
+- **Enlace del taller:** solo deja confirmar o rechazar trabajos pendientes; uno ya confirmado o rechazado no se cambia desde el correo.
+- **Barrido de rutas:** la prueba de todas las rutas GET comprueba también que la pantalla Inertia que se pide existe.
+- **Pruebas:** el comando de pruebas JS recoge todos los archivos de `tests/js`; nueva forma de pasar toda la batería contra PostgreSQL de pruebas (`scripts\probar-postgres.ps1`, ver [POSTGRESQL.md](../setup/POSTGRESQL.md)).
+- **Fallos que solo salían en PostgreSQL:** borrar la cuenta fallaba en producción al intentar borrar de tablas sin `user_id` (`provider_availability` y `provider_services`); la búsqueda por cercanía de anuncios y talleres fallaba si no había PostGIS. Ambos corregidos y cubiertos al pasar la batería contra PostgreSQL.
+- **Documentación:** el manual y la página «Ayuda» tienen apartado de ITV y explican cómo sale la matrícula en el enlace; las copias de seguridad ya no se dan por probadas en producción; el responsable de datos y la medición aparecen como hechos; las preguntas aclaran que los documentos se pueden compartir con permiso; el despliegue tiene lista de comprobación con casillas tras cada subida.
 
 ## 30/12/2026
 

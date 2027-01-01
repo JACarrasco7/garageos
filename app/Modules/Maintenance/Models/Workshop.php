@@ -122,7 +122,9 @@ class Workshop extends Model
      */
     public function scopeNearby($query, float $lat, float $lng, int $radiusKm = 25)
     {
-        if ($query->getConnection()->getDriverName() === 'pgsql') {
+        $connection = $query->getConnection();
+
+        if ($connection->getDriverName() === 'pgsql' && $connection->getSchemaBuilder()->hasColumn('workshops', 'location')) {
             return $query->whereRaw(
                 'ST_DWithin(location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?)',
                 [$lng, $lat, $radiusKm * 1000]
@@ -132,12 +134,14 @@ class Workshop extends Model
             );
         }
 
-        // SQLite fallback: bounding box in degrees (fast index scan)
+        // Sin PostGIS: recuadro por grados (índice rápido) y orden por distancia aproximada.
         $latDelta = $radiusKm / 111.0;
-        $lngDelta = $radiusKm / (111.0 * max(cos(deg2rad($lat)), 0.01));
+        $cosLat = max(cos(deg2rad($lat)), 0.01);
+        $lngDelta = $radiusKm / (111.0 * $cosLat);
 
         return $query->whereBetween('lat', [$lat - $latDelta, $lat + $latDelta])
-            ->whereBetween('lng', [$lng - $lngDelta, $lng + $lngDelta]);
+            ->whereBetween('lng', [$lng - $lngDelta, $lng + $lngDelta])
+            ->orderByRaw('((lat - ?) * (lat - ?)) + (((lng - ?) * (lng - ?)) * ?)', [$lat, $lat, $lng, $lng, $cosLat * $cosLat]);
     }
 
     /**

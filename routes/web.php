@@ -50,9 +50,11 @@ Route::get('/privacidad', fn () => Inertia::render('Legal/Privacy', [
 Route::redirect('/privacy', '/privacidad');
 
 // Baja de un tipo de correo desde el enlace firmado que va en cada aviso, sin necesidad de entrar.
-Route::get('/correo/baja/{user}/{type}', UnsubscribeEmailController::class)
-    ->middleware(['signed', 'throttle:30,1'])
-    ->name('email.unsubscribe');
+// El GET solo enseña la confirmación: los antivirus de correo abren los enlaces y no deben dar de baja a nadie.
+Route::middleware(['signed', 'throttle:30,1'])->group(function () {
+    Route::get('/correo/baja/{user}/{type}', [UnsubscribeEmailController::class, 'show'])->name('email.unsubscribe');
+    Route::post('/correo/baja/{user}/{type}/confirmar', [UnsubscribeEmailController::class, 'confirm'])->name('email.unsubscribe.confirm');
+});
 Route::get('/condiciones', fn () => Inertia::render('Legal/Terms', [
     'meta' => [
         'title' => 'Condiciones de uso',

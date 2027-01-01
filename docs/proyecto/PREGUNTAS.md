@@ -4,7 +4,7 @@ Actualizado: 30/12/2026. Las mismas 10 preguntas están en la página «Ayuda» 
 
 ### 1. ¿Quién ve mis facturas y documentos?
 
-Solo tú, con tu sesión iniciada. Los documentos no tienen dirección pública. Si compartes un coche con un enlace o con una invitación, las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.
+Por defecto solo tú, con tu sesión iniciada: los documentos no tienen dirección pública. Puedes compartirlos si compartes el coche con un enlace o con una invitación, pero las facturas y los documentos solo se abren si marcas expresamente «Facturas» o «Documentos»; el enlace de comprador no los enseña por defecto. Puedes ocultar el historial o crear un enlace nuevo cuando quieras y el anterior deja de funcionar.
 
 ### 2. ¿Sustituye al libro de la DGT o a un informe oficial?
 

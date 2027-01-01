@@ -48,50 +48,60 @@ Sin tu permiso no se envía nada. El permiso de circulación no se lee con IA.
 3. En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).
 4. En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.
 
-La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica.
+La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica. El apartado siguiente explica la pestaña «ITV».
 
-## 6. Kilómetros, gastos y averías
+## 6. La ITV
+
+1. Abre tu coche y entra en la pestaña «ITV». Arriba ves el estado, la última inspección, la fecha válida hasta y los días que quedan.
+2. Pulsa «Apuntar ITV» y rellena la fecha de la inspección y el resultado: «Favorable», «Favorable con defectos leves» o «Desfavorable». Los kilómetros, la estación, los defectos leves y graves, la próxima ITV y el documento son opcionales; si adjuntas el documento, se guarda también en «Documentos».
+3. Si no pones la próxima fecha, la app la estima para un turismo particular con la fecha de matriculación: 4 años, cada 2 años hasta los 10 y después cada año. La fecha estimada sale marcada como «Orientativa» y puedes cambiarla con «Guardar fecha» o «Usar la orientativa».
+4. Si tu coche no es un turismo particular, desmarca «Es un turismo particular»: la app deja de estimar la fecha y te pide que la indiques.
+5. Si la ITV sale desfavorable, la app te avisa de la fecha límite para pasar la segunda visita.
+6. En «Historial de ITV» ves las inspecciones que has apuntado, con su resultado, kilómetros, estación, defectos y documento.
+7. Al apuntar la ITV, la app pone la próxima fecha en el aviso de ITV.
+
+## 7. Kilómetros, gastos y averías
 
 1. En la pestaña «Km» apunta las lecturas de kilómetros. Si una lectura es mayor que otra posterior, la app avisa de que no cuadran.
 2. En «Gastos» (dentro del coche) apunta combustible, seguro, impuestos y otros gastos.
 3. En la pestaña «Averías» apunta una avería abierta, con foto si quieres, y ciérrala cuando se arregle.
 
-## 7. Compartir el coche con un enlace
+## 8. Compartir el coche con un enlace
 
 1. Abre el coche y entra en la pestaña «Compartir».
-2. En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula parcial (12•• •BC). La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.
+2. En la pestaña «Compartir» eliges lo que se enseña. Un enlace nuevo con el ajuste «Para un comprador» enseña de entrada el historial de trabajos, las fotos y los kilómetros, con la matrícula a medias (12•• •BC): se ven las dos primeras cifras y las dos últimas letras. La ITV (con «Mostrar la ITV»), las averías, las facturas, los documentos, los precios y gastos y la matrícula y el bastidor completos solo salen si los marcas. Las notas no se enseñan nunca.
 3. Si quieres, marca «Historial de trabajos», «Facturas», «Documentos» o «Precios y gastos». Las facturas y los documentos pueden llevar tu nombre, DNI y dirección: tapa esos datos al subirlos si no quieres que se vean. Solo se abren desde el enlace si los has marcado.
 4. Copia el enlace o descarga el QR. Quien lo tenga lo abre sin cuenta.
 5. Para cortar el acceso, desmarca las opciones o pulsa «Crear enlace nuevo»: el enlace anterior deja de funcionar al momento. También puedes crear enlaces con permisos distintos en «Enlaces para enseñar el coche».
 
-## 8. Compartir el coche con alguien de casa
+## 9. Compartir el coche con alguien de casa
 
 1. En la pestaña «Compartir», entra en «Compartir con alguien de casa».
 2. Invita a la persona y elige qué puede ver y qué puede hacer.
 3. La otra persona entra en GarageOS, acepta la invitación y ve solo lo que le has permitido. No ve gastos ni documentos si no se lo das.
 4. Puedes cambiar los permisos o retirar la invitación cuando quieras.
 
-## 9. Traspasar el coche al venderlo
+## 10. Traspasar el coche al venderlo
 
 1. En la pestaña «Compartir», entra en «He vendido el coche».
 2. Crea el enlace de traspaso y pásaselo al comprador.
 3. El comprador lo acepta con su cuenta y recibe el coche con su historial.
 4. Tus gastos, notas y seguro se borran; el historial pasa a ser del nuevo dueño.
 
-## 10. Foro, club, rutas y quedadas
+## 11. Foro, club, rutas y quedadas
 
 1. **Foro:** en el menú «Foro» puedes leer temas sin cuenta. Para escribir, seguir un tema, marcar una solución o denunciar hace falta tener la cuenta verificada. Pulsa «Nuevo tema» para preguntar.
 2. **Club:** en «Club» puedes enseñar tu coche. Se ve tu nombre, la marca, el modelo, el año, la potencia, las fotos que no son privadas, lo que escribas y los trabajos apuntados como «Modificación», sin su coste.
 3. **Rutas y quedadas:** en «Rutas y quedadas» puedes dibujar una ruta, importar un GPX, añadir fotos y crear una quedada indicando con qué coche vas. Las rutas se pueden ver sin cuenta.
 4. Si ves algo que incumple las normas, pulsa «Denunciar». La moderación revisa las denuncias.
 
-## 11. Talleres y presupuestos
+## 12. Talleres y presupuestos
 
 1. En «Talleres» busca por nombre, ciudad o provincia. Puedes ver reseñas de Google si pulsas «Ver reseñas de Google».
 2. En «Presupuestos» pides un presupuesto a un taller; el taller contesta desde su cuenta y te llega el aviso.
 3. Si eres taller, en «Mi taller» completas tu ficha y puedes confirmar los trabajos que tus clientes te atribuyen.
 
-## 12. Exportar tus datos o borrar la cuenta
+## 13. Exportar tus datos o borrar la cuenta
 
 1. Entra en «Configuración» y busca «Mis datos».
 2. Pulsa «Ver opciones».

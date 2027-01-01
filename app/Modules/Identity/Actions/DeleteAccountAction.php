@@ -75,8 +75,8 @@ class DeleteAccountAction
 
             foreach ([
                 'ai_chat_messages', 'activity_logs', 'contacts', 'favorites', 'marketplace_favorites',
-                'search_alerts', 'meetup_attendees', 'trip_route_marks', 'provider_availability',
-                'provider_services', 'provider_reviews', 'workshop_claims', 'workshop_quotes',
+                'search_alerts', 'meetup_attendees', 'trip_route_marks',
+                'provider_reviews', 'workshop_claims', 'workshop_quotes',
                 'workshop_reviews', 'import_calculations', 'forum_reply_helpful_votes', 'forum_topic_follows',
             ] as $table) {
                 DB::table($table)->where('user_id', $user->id)->delete();

@@ -576,6 +576,7 @@ beforeEach(function () {
         'workshops.quick.show',
         'workshops.quick.confirm',
         'email.unsubscribe',
+        'email.unsubscribe.confirm',
     ];
 });
 

@@ -24,19 +24,24 @@ El archivo `.github/workflows/deploy.yml` es antiguo (habla de Render, rama `mai
    npm run build
    ```
 3. Sube el cambio a `master` (o integra la rama en `master` y súbela).
-4. Espera a que Forge termine el despliegue y comprueba la web (apartado siguiente).
+4. Espera a que Forge termine el despliegue y pasa la lista de comprobación de la subida (apartado siguiente).
 5. No subas claves, `.env`, copias de la base ni documentos con datos personales.
 
-## Comprobar después de subir
+## Lista de comprobación tras cada subida
 
-1. Abre `https://garaje-os.on-forge.com/up`: debe responder correctamente (es la prueba de salud de Laravel).
-2. Abre la portada, `/ayuda` y `/privacidad`: deben cargar sin errores.
-3. Entra con una cuenta de prueba y recorre: inicio, «Mis coches», un coche, «Compartir» y «Ayuda».
-4. Mira los registros del servidor:
-   - `storage/logs/laravel.log`: errores de la aplicación.
-   - `storage/logs/seguridad-*.log`: accesos fallidos, bloqueos, cambios de contraseña, borrado de cuenta y traspasos.
-5. Comprueba que la cola no tiene trabajos fallidos (`php artisan queue:failed`) y que el vigilante de cola está activo.
-6. Comprueba que las tareas programadas se ejecutan (apartado «Cron y cola»).
+Márcala entera después de cada despliegue. Si algo falla, no des la subida por buena: vuelve atrás (apartado «Volver atrás el código») y anótalo en [CAMBIOS.md](CAMBIOS.md).
+
+- [ ] Abre `https://garaje-os.on-forge.com/up`: debe responder correctamente (es la prueba de salud de Laravel).
+- [ ] Abre la portada, `/ayuda` y `/privacidad`: deben cargar sin errores.
+- [ ] Entra con una cuenta de prueba y recorre: inicio, «Mis coches», un coche, «ITV», «Compartir» y «Ayuda».
+- [ ] Reinicia la cola para que los procesos tomen el código nuevo (`php artisan queue:restart` en el servidor).
+- [ ] Mira los registros del servidor:
+  - `storage/logs/laravel.log`: errores de la aplicación.
+  - `storage/logs/seguridad-*.log`: accesos fallidos, bloqueos, cambios de contraseña, borrado de cuenta y traspasos.
+- [ ] Comprueba que la cola no tiene trabajos fallidos (`php artisan queue:failed`) y que el vigilante de cola está activo.
+- [ ] Comprueba que las tareas programadas se ejecutan (apartado «Cron y cola»).
+- [ ] Si el cambio toca correos o avisos, provoca un aviso de prueba y comprueba que llega y que abrir su enlace de baja no da de baja hasta pulsar el botón.
+- [ ] Si el cambio toca pantallas o textos de uso, comprueba que [MANUAL.md](MANUAL.md), [PREGUNTAS.md](PREGUNTAS.md) y la página «Ayuda» dicen lo mismo que la app, y anota el cambio en [CAMBIOS.md](CAMBIOS.md).
 
 ## Volver atrás el código
 
@@ -66,7 +71,7 @@ Antes de tocar la base de producción:
    ```bash
    php artisan up
    ```
-8. Comprueba la web como en el apartado anterior y anota qué se ha restaurado.
+8. Comprueba la web con la lista de comprobación de la subida y anota qué se ha restaurado.
 
 En local se puede probar la restauración sin tocar la base de la app:
 
@@ -86,6 +91,7 @@ La configuración está en `config/backup.php` y usa el paquete de copias de Lar
 - **Cuándo:** cada día a las 02:00 (`backup:run`), limpieza a las 03:00 (`backup:clean`), vigilancia a las 04:00 (`backup:monitor`).
 - **Cuánto se guarda:** 7 días todas, 16 días las diarias, 8 semanas las semanales, 4 meses las mensuales y 2 años las anuales; como máximo 5.000 MB.
 - **Avisos:** si una copia falla, está dañada o falla la limpieza, se envía un correo a `BACKUP_NOTIFICATIONS_EMAIL` (o, si está vacío, a `MAIL_FROM_ADDRESS`). Hace falta que el correo funcione.
+- **Sin probar:** estas copias programadas no se han restaurado nunca en producción. Lo único probado es que la configuración incluye la base de datos y la carpeta privada, que avisa si falla y que el script local `scripts/probar-copia.php` restaura los `.dump` de desarrollo en local. Hasta que alguien haga y anote una restauración completa de una copia programada, no se pueden dar por buenas.
 
 ## Variables obligatorias
 

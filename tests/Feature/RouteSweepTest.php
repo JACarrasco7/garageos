@@ -23,10 +23,13 @@ use App\Modules\Vehicle\Models\VehicleTransfer;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use App\Modules\VehicleImport\Models\VehicleImportRequest;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
@@ -207,6 +210,7 @@ test('todas las rutas GET responden sin 500 con usuario normal, admin, taller y 
     ];
 
     $failures = [];
+    $renderedPages = [];
 
     foreach ($routes as $route) {
         $uri = $route->uri();
@@ -244,10 +248,23 @@ test('todas las rutas GET responden sin 500 con usuario normal, admin, taller y 
             if ($label === 'usuario normal' && $isRestricted && $status === 200) {
                 $failures[] = "usuario normal GET /{$path} => 200 en ruta restringida";
             }
+
+            $base = $response->baseResponse;
+            $content = $base instanceof Response ? $base->getOriginalContent() : null;
+            $component = $content instanceof View ? ($content->getData()['page']['component'] ?? null) : null;
+
+            if (is_string($component)) {
+                $renderedPages[$component] = ($renderedPages[$component] ?? 0) + 1;
+
+                if (! File::exists(resource_path("js/Pages/{$component}.vue"))) {
+                    $failures[] = "{$label} GET /{$path} => página Inertia inexistente: {$component}";
+                }
+            }
         }
     }
 
-    expect($failures)->toBe([]);
+    expect($renderedPages)->not->toBeEmpty()
+        ->and($failures)->toBe([]);
 });
 
 test('un usuario ajeno no entra en los recursos privados de otro', function () {

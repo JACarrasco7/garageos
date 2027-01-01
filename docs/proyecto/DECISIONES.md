@@ -25,7 +25,7 @@ Actualizado: 30/12/2026. Aquí se apuntan las decisiones tomadas y las que queda
 | Marca | Nombre definitivo, logotipo, dominio, perfiles en redes y permiso para usar fotos y casos. | [por decidir] |
 | Etapa 1 | 3 a 5 entrevistas reales y resultado esperado con número validado. | [por decidir] |
 | Etapa 2 | Fecha de lanzamiento, horas por semana y condición de parada. | [por decidir] |
-| Legal y privacidad | Responsable y correo (`LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_EMAIL`), revisión por un profesional y si se pide consentimiento para DeepSeek o se cambia a un proveedor europeo. | [por decidir] |
+| Legal y privacidad | El responsable del tratamiento y su correo (`LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_EMAIL`) están decididos y configurados en el servidor; faltan la revisión por un profesional y si se pide consentimiento para DeepSeek o se cambia a un proveedor europeo. | [por decidir] revisión profesional |
 | Incidentes | Nombre, contacto y quién decide en cada tipo de incidente. | [por decidir] |
 | Marketing | Canal definitivo (se propone grupos de aficionados y vídeo corto), lista de los primeros 10 y mensajes. Nada enviado todavía. | [por decidir] |
 | Copias | Disco externo para `BACKUP_DISKS`, quién hace la prueba de restauración en producción y presupuesto mensual. | [por decidir] |

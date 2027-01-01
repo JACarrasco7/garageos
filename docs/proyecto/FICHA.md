@@ -21,7 +21,7 @@ Actualizada: 30/12/2026. Sigue las 12 etapas de [la base del proyecto](../BASE_P
 | Datos personales | Cuenta, matrículas y bastidores, facturas, documentos y fotos, kilómetros, contenido de comunidad y ubicación al usar mapas o rutas. Hoy se guardan en el servidor de producción. |
 | Contacto de incidentes | [por decidir]. |
 | Riesgo principal | Que nadie apunte los trabajos con constancia. |
-| Etapa actual | 9 Pruebas (1.0 en pruebas) y 11 Marketing (empezado). La 12 está pendiente. |
+| Etapa actual | 9 Pruebas (1.0 en pruebas), 11 Marketing (empezado) y 12 Medir y mantener (empezado: medición propia sin cookies lista). |
 | Siguiente paso | Que lo prueben 3 personas con su coche. |
 
 ## Qué hace hoy

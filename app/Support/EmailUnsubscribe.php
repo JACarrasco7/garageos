@@ -17,4 +17,12 @@ final class EmailUnsubscribe
             'type' => $type,
         ]);
     }
+
+    public static function confirmUrl(User $user, string $type): string
+    {
+        return URL::signedRoute('email.unsubscribe.confirm', [
+            'user' => $user->id,
+            'type' => $type,
+        ]);
+    }
 }
