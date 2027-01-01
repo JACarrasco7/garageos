@@ -57,11 +57,15 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::delete('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'deleteReply'])->name('workshops.reviews.reply.destroy');
     Route::put('/workshops/{workshop}/verify', [WorkshopController::class, 'verify'])->name('workshops.verify')->middleware('role:superadmin');
 
-    // Presupuestos: el cliente pide y el taller responde
+    // Presupuestos: el cliente pide, el taller responde y el cliente decide
     Route::get('/quotes', [QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/create', [QuoteController::class, 'create'])->name('quotes.create');
     Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store')->middleware('throttle:quotes');
     Route::put('/quotes/{quote}/respond', [QuoteController::class, 'respond'])->name('quotes.respond');
+    Route::put('/quotes/{quote}/decline', [QuoteController::class, 'decline'])->name('quotes.decline');
+    Route::put('/quotes/{quote}/cancel', [QuoteController::class, 'cancel'])->name('quotes.cancel');
+    Route::put('/quotes/{quote}/accept', [QuoteController::class, 'accept'])->name('quotes.accept');
+    Route::put('/quotes/{quote}/reject', [QuoteController::class, 'reject'])->name('quotes.reject');
 });
 
 // Directorio público

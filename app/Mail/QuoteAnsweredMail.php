@@ -34,6 +34,7 @@ class QuoteAnsweredMail extends Mailable
             'vehicle' => trim($this->quote->vehicle_brand.' '.$this->quote->vehicle_model),
             'amount' => $amount,
             'note' => $this->quote->response_note,
+            'validUntil' => $this->quote->valid_until?->format('d/m/Y'),
             'url' => route('quotes.index'),
             'unsubscribeUrl' => EmailUnsubscribe::url($this->recipient, 'presupuesto'),
         ]);

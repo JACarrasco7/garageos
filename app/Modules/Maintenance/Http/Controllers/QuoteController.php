@@ -3,8 +3,14 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Actions\AcceptWorkshopQuoteAction;
+use App\Modules\Maintenance\Actions\CancelWorkshopQuoteAction;
 use App\Modules\Maintenance\Actions\CreateWorkshopQuoteAction;
+use App\Modules\Maintenance\Actions\DeclineWorkshopQuoteAction;
+use App\Modules\Maintenance\Actions\RejectWorkshopQuoteAction;
 use App\Modules\Maintenance\Actions\RespondWorkshopQuoteAction;
+use App\Modules\Maintenance\Http\Requests\ClientQuoteActionRequest;
+use App\Modules\Maintenance\Http\Requests\DeclineWorkshopQuoteRequest;
 use App\Modules\Maintenance\Http\Requests\RespondWorkshopQuoteRequest;
 use App\Modules\Maintenance\Http\Requests\StoreWorkshopQuoteRequest;
 use App\Modules\Maintenance\Models\Workshop;
@@ -21,7 +27,7 @@ class QuoteController extends Controller
     public function index(Request $request): Response
     {
         $quotes = WorkshopQuote::where('user_id', $request->user()->id)
-            ->with('workshop:id,name,city,is_verified')
+            ->with(['workshop:id,name,city,is_verified', 'vehicle:id,garage_id', 'vehicle.garage:id,user_id'])
             ->latest()
             ->paginate(20)
             ->through(fn (WorkshopQuote $quote) => WorkshopQuotePresenter::clientView($quote));
@@ -90,5 +96,33 @@ class QuoteController extends Controller
         $action->execute($quote, $request->validated());
 
         return back()->with('success', 'Presupuesto enviado.');
+    }
+
+    public function decline(DeclineWorkshopQuoteRequest $request, WorkshopQuote $quote, DeclineWorkshopQuoteAction $action): RedirectResponse
+    {
+        $action->execute($quote, $request->validated());
+
+        return back()->with('success', 'Le has dicho al cliente que no puedes hacer ese trabajo.');
+    }
+
+    public function cancel(ClientQuoteActionRequest $request, WorkshopQuote $quote, CancelWorkshopQuoteAction $action): RedirectResponse
+    {
+        $action->execute($quote, $request->user());
+
+        return back()->with('success', 'Presupuesto anulado.');
+    }
+
+    public function accept(ClientQuoteActionRequest $request, WorkshopQuote $quote, AcceptWorkshopQuoteAction $action): RedirectResponse
+    {
+        $action->execute($quote, $request->user());
+
+        return back()->with('success', 'Presupuesto aceptado. Ya puedes apuntarlo en el historial de tu coche.');
+    }
+
+    public function reject(ClientQuoteActionRequest $request, WorkshopQuote $quote, RejectWorkshopQuoteAction $action): RedirectResponse
+    {
+        $action->execute($quote, $request->user());
+
+        return back()->with('success', 'Presupuesto rechazado.');
     }
 }

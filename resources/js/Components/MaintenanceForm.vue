@@ -39,6 +39,9 @@ const props = defineProps<{
     title?: string
     description?: string | null
     km_at_service?: number
+    cost?: string | number
+    workshop_id?: number | null
+    quote_id?: number
   } | null
 }>()
 
@@ -55,7 +58,7 @@ const initialValues = {
   title: props.entry?.title ?? props.initial?.title ?? askedTitle,
   km_at_service: props.entry?.km_at_service ?? props.initial?.km_at_service ?? props.vehicle.current_km,
   service_date: props.entry?.service_date ?? today(),
-  cost: props.entry?.cost ?? '',
+  cost: props.entry?.cost ?? (props.initial?.cost !== undefined ? String(props.initial.cost) : ''),
 }
 
 const page = usePage()
@@ -78,7 +81,8 @@ const form = useForm({
   service_date: initialValues.service_date,
   cost: initialValues.cost,
   notes: props.entry?.notes ?? '',
-  workshop_id: props.entry?.workshop_id ?? null,
+  workshop_id: props.entry?.workshop_id ?? props.initial?.workshop_id ?? props.workshop?.id ?? null,
+  quote_id: props.initial?.quote_id ?? null,
   issue_id: props.entry?.issue_id ?? props.initial?.issue_id ?? null,
   invoice: null as File | null,
   photos: [] as File[],
@@ -356,11 +360,11 @@ const submit = () => {
   if (props.entry) {
     // PHP solo lee ficheros en POST, así que el PUT va dentro.
     form
-      .transform((data) => ({ ...data, remove_invoice: data.remove_invoice ? 1 : 0, _method: 'put' }))
+      .transform(({ quote_id, ...data }) => ({ ...data, remove_invoice: data.remove_invoice ? 1 : 0, _method: 'put' }))
       .post(route(`maintenance.update`, props.entry.id), options)
   } else {
     form
-      .transform(({ remove_invoice, ...data }) => data)
+      .transform(({ remove_invoice, quote_id, ...data }) => (quote_id ? { ...data, quote_id } : data))
       .post(route(`maintenance.store`, props.vehicle.id), options)
   }
 }
@@ -368,6 +372,13 @@ const submit = () => {
 
 <template>
   <form class="space-y-5" @submit.prevent="submit">
+    <div v-if="initial?.quote_id" class="space-y-1">
+      <p class="rounded-lg border border-border bg-muted/40 p-3 text-sm">
+        Estás apuntando el presupuesto aceptado{{ selectedWorkshop ? ` de ${selectedWorkshop.name}` : '' }}.
+        Revisa la fecha y los kilómetros.
+      </p>
+      <p v-if="form.errors.quote_id" class="text-sm text-destructive">{{ form.errors.quote_id }}</p>
+    </div>
     <fieldset class="space-y-2">
       <legend class="mb-2 text-sm font-medium">
         Qué se ha hecho

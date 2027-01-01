@@ -23,6 +23,7 @@ class RespondWorkshopQuoteAction
             $quote->update([
                 'amount' => $data['amount'],
                 'response_note' => $data['response_note'] ?? null,
+                'valid_until' => $data['valid_until'] ?? null,
                 'status' => WorkshopQuote::STATUS_ANSWERED,
                 'responded_at' => now(),
             ]);
@@ -57,7 +58,10 @@ class RespondWorkshopQuoteAction
     private function summary(WorkshopQuote $quote): string
     {
         $amount = number_format((float) $quote->amount, 2, ',', '.').' €';
+        $summary = $quote->response_note ? "{$amount} · {$quote->response_note}" : $amount;
 
-        return $quote->response_note ? "{$amount} · {$quote->response_note}" : $amount;
+        return $quote->valid_until
+            ? "{$summary} · Válido hasta el {$quote->valid_until->format('d/m/Y')}"
+            : $summary;
     }
 }

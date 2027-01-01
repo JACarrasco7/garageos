@@ -4,6 +4,7 @@ namespace App\Modules\Maintenance\Http\Requests;
 
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
+use App\Modules\Maintenance\Models\WorkshopQuote;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -53,6 +54,18 @@ class SaveMaintenanceRequest extends FormRequest
             'next_date' => ['nullable', 'date', 'after:today'],
             'next_km' => ['nullable', 'integer', 'gt:km_at_service', 'max:2000000'],
             'remove_invoice' => ['sometimes', 'boolean'],
+            'quote_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('workshop_quotes', 'id')->where(function ($query) use ($vehicle, $entry) {
+                    $query->where('user_id', $this->user()?->id)
+                        ->where('status', WorkshopQuote::STATUS_ACCEPTED);
+
+                    if ($entry === null) {
+                        $query->where('vehicle_id', $vehicle->id);
+                    }
+                }),
+            ],
         ];
     }
 
@@ -66,6 +79,7 @@ class SaveMaintenanceRequest extends FormRequest
             'next_date.after' => 'Tiene que ser una fecha futura.',
             'next_km.gt' => 'Tienen que ser más km que los de este trabajo.',
             'issue_id.exists' => 'Esa avería no está abierta o no es de este coche.',
+            'quote_id.exists' => 'Ese presupuesto ya no se puede apuntar en el historial.',
         ];
     }
 }

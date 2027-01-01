@@ -4,6 +4,7 @@ namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Maintenance\Actions\DeleteMaintenanceEntryAction;
+use App\Modules\Maintenance\Actions\LinkQuoteToMaintenanceAction;
 use App\Modules\Maintenance\Actions\SaveMaintenanceEntryAction;
 use App\Modules\Maintenance\Actions\ShowInvoiceAction;
 use App\Modules\Maintenance\Http\Requests\SaveBulkMaintenanceRequest;
@@ -11,10 +12,12 @@ use App\Modules\Maintenance\Http\Requests\SaveMaintenanceRequest;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\VehicleIssue;
+use App\Modules\Maintenance\Models\WorkshopQuote;
 use App\Modules\Maintenance\Support\IssueJobDraft;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -76,21 +79,68 @@ class MaintenanceController extends Controller
     {
         $this->authorize('update', $vehicle->garage);
 
-        $asked = $request->validate(['issue' => ['nullable', 'integer', 'min:1']]);
+        $asked = $request->validate([
+            'issue' => ['nullable', 'integer', 'min:1'],
+            'quote' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $quoteDraft = $this->quoteDraft($request, $vehicle, $asked['quote'] ?? null);
 
         return Inertia::render('Maintenance/Create', [
             'vehicle' => $vehicle,
-            'workshop' => null,
+            'workshop' => $quoteDraft['workshop'] ?? null,
             'issues' => $this->issueOptions($vehicle),
-            'initial' => IssueJobDraft::forVehicle($vehicle, $asked['issue'] ?? null),
+            'initial' => $quoteDraft !== null
+                ? Arr::except($quoteDraft, ['workshop'])
+                : IssueJobDraft::forVehicle($vehicle, $asked['issue'] ?? null),
         ]);
     }
 
-    public function store(SaveMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action): RedirectResponse
+    public function store(SaveMaintenanceRequest $request, Vehicle $vehicle, SaveMaintenanceEntryAction $action, LinkQuoteToMaintenanceAction $linkQuote): RedirectResponse
     {
-        $action->execute($vehicle, $request->validated(), $request->file('invoice'));
+        $data = $request->validated();
+        $quoteId = isset($data['quote_id']) ? (int) $data['quote_id'] : null;
+        unset($data['quote_id']);
+
+        DB::transaction(function () use ($vehicle, $data, $quoteId, $request, $action, $linkQuote) {
+            $entry = $action->execute($vehicle, $data, $request->file('invoice'));
+
+            if ($quoteId !== null) {
+                $linkQuote->execute($quoteId, $entry, $request->user());
+            }
+        });
 
         return $this->toList($vehicle)->with('success', 'Mantenimiento guardado.');
+    }
+
+    /**
+     * Un presupuesto aceptado de este coche y de este usuario rellena el trabajo.
+     */
+    private function quoteDraft(Request $request, Vehicle $vehicle, ?int $quoteId): ?array
+    {
+        if ($quoteId === null) {
+            return null;
+        }
+
+        $quote = WorkshopQuote::with('workshop:id,name,city,province')
+            ->where('user_id', $request->user()->id)
+            ->where('vehicle_id', $vehicle->id)
+            ->where('status', WorkshopQuote::STATUS_ACCEPTED)
+            ->find($quoteId);
+
+        if ($quote === null) {
+            return null;
+        }
+
+        return [
+            'type' => $quote->work_type,
+            'title' => MaintenanceEntry::typeLabel($quote->work_type),
+            'issue_id' => null,
+            'cost' => (string) $quote->amount,
+            'workshop_id' => $quote->workshop_id,
+            'quote_id' => $quote->id,
+            'workshop' => $quote->workshop?->only(['id', 'name', 'city', 'province']),
+        ];
     }
 
     public function bulk(Vehicle $vehicle): Response

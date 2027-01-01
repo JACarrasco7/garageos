@@ -16,6 +16,7 @@ class RespondWorkshopQuoteRequest extends FormRequest
         return [
             'amount' => ['required', 'numeric', 'gt:0', 'max:99999999'],
             'response_note' => ['nullable', 'string', 'max:1000'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:today'],
         ];
     }
 
@@ -25,6 +26,8 @@ class RespondWorkshopQuoteRequest extends FormRequest
             'amount.required' => 'Pon el importe.',
             'amount.gt' => 'El importe tiene que ser mayor que cero.',
             'response_note.max' => 'La nota no puede pasar de 1000 letras.',
+            'valid_until.date' => 'Pon una fecha de validez válida.',
+            'valid_until.after_or_equal' => 'La validez tiene que ser hoy o más adelante.',
         ];
     }
 }
