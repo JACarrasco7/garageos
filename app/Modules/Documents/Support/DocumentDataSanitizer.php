@@ -3,6 +3,7 @@
 namespace App\Modules\Documents\Support;
 
 use App\Modules\Maintenance\Support\InvoiceDataSanitizer;
+use App\Support\Money;
 use DateTimeImmutable;
 use Illuminate\Support\Str;
 
@@ -325,17 +326,9 @@ class DocumentDataSanitizer
 
     private function decimal(mixed $value, float $min, float $max): ?float
     {
-        if (is_string($value)) {
-            $value = str_replace(',', '.', trim($value));
-        }
+        $number = Money::parse($value);
 
-        if ((! is_int($value) && ! is_float($value) && ! is_string($value)) || ! is_numeric($value)) {
-            return null;
-        }
-
-        $number = (float) $value;
-
-        if (! is_finite($number) || $number < $min || $number > $max) {
+        if ($number === null || $number < $min || $number > $max) {
             return null;
         }
 

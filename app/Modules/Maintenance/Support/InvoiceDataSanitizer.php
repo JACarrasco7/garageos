@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Support;
 
 use App\Modules\Maintenance\Models\MaintenanceEntry;
+use App\Support\Money;
 use DateTimeImmutable;
 use Illuminate\Support\Str;
 
@@ -68,21 +69,9 @@ class InvoiceDataSanitizer
 
     private function cost(mixed $value): ?float
     {
-        if (is_string($value)) {
-            $value = str_replace(',', '.', trim($value));
-        }
+        $cost = Money::parse($value);
 
-        if (! is_int($value) && ! is_float($value) && ! is_string($value)) {
-            return null;
-        }
-
-        if (! is_numeric($value)) {
-            return null;
-        }
-
-        $cost = (float) $value;
-
-        if (! is_finite($cost) || $cost <= 0 || $cost > self::MAX_COST) {
+        if ($cost === null || $cost <= 0 || $cost > self::MAX_COST) {
             return null;
         }
 

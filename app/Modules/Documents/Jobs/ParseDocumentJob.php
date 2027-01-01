@@ -4,6 +4,7 @@ namespace App\Modules\Documents\Jobs;
 
 use App\Modules\Documents\Events\DocumentProcessed;
 use App\Modules\Documents\Models\Document;
+use App\Support\Money;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -142,15 +143,13 @@ class ParseDocumentJob implements ShouldQueue
 
     private function extractAmount(string $text): ?float
     {
-        // Buscar cantidades como "123,45 €" o "123.45 EUR"
-        preg_match('/(\d{1,3}(?:\.\d{3})*,\d{2})\s*(?:€|EUR)/i', $text, $matches);
-        if (isset($matches[1])) {
-            return floatval(str_replace(',', '.', $matches[1]));
-        }
+        // Buscar cantidades como "1.234,56 €", "123,45 €" o "123.45 EUR".
+        if (preg_match('/(\d[\d.,]*)\s*(?:€|EUR)/iu', $text, $matches)) {
+            $amount = Money::parse($matches[1]);
 
-        preg_match('/(\d{1,3}(?:\.\d{3})*)\.\d{2}\s*(?:€|EUR)/i', $text, $matches);
-        if (isset($matches[1])) {
-            return floatval($matches[1]);
+            if ($amount !== null && $amount > 0) {
+                return round($amount, 2);
+            }
         }
 
         return null;

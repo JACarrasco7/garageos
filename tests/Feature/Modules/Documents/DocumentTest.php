@@ -139,3 +139,14 @@ it('oculta la ruta del fichero al serializar el documento', function () {
 
     expect($document->toArray())->not->toHaveKey('file_path');
 });
+
+it('F13: el lector de texto de la factura entiende el importe con miles', function () {
+    $job = new ParseDocumentJob(($this->makeDocument)());
+    $extract = new \ReflectionMethod($job, 'extractAmount');
+
+    expect($extract->invoke($job, 'TOTAL A PAGAR: 1.234,56 €'))->toBe(1234.56)
+        ->and($extract->invoke($job, 'Total: 18.450,00 EUR'))->toBe(18450.0)
+        ->and($extract->invoke($job, 'Total 234,50 €'))->toBe(234.5)
+        ->and($extract->invoke($job, 'Total: 123.45 EUR'))->toBe(123.45)
+        ->and($extract->invoke($job, 'Sin importe'))->toBeNull();
+});

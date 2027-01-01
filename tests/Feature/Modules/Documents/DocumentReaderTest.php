@@ -441,3 +441,24 @@ test('si falla un campo clave hace una segunda lectura con otro modelo y si no c
         ->and($response->json('campos.bastidor.opciones'))->toBe(['WVWZZZ1KZAW000001', 'WVWZZZ1KZAW999999'])
         ->and($response->json('campos.bastidor.motivo'))->toContain('no coinciden');
 });
+
+test('F13: lee importes con separador de miles en vez de confundirlos con decimales', function () {
+    ($this->fakeModel)([
+        'fecha' => now()->subDay()->toDateString(),
+        'importe' => '1.234,56 €',
+        'lineas' => [
+            ['concepto' => 'Aceite', 'importe' => '18.450'],
+            ['concepto' => 'Filtro', 'importe' => '1,234.50 EUR'],
+            ['concepto' => 'Mano de obra', 'importe' => '1.250,00'],
+            ['concepto' => 'Tornillo', 'importe' => '1.234.567,89'],
+        ],
+    ]);
+
+    $datos = ($this->analyze)(null, 'factura')->assertOk()->json('datos');
+
+    expect($datos['importe'])->toBe(1234.56)
+        ->and((float) $datos['lineas'][0]['importe'])->toBe(18450.0)
+        ->and($datos['lineas'][1]['importe'])->toBe(1234.5)
+        ->and((float) $datos['lineas'][2]['importe'])->toBe(1250.0)
+        ->and($datos['lineas'][3]['importe'])->toBe(1234567.89);
+});
