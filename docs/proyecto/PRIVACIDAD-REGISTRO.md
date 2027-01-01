@@ -1,6 +1,6 @@
 # Registro de tratamientos de datos personales
 
-Actualizado: 30/12/2026.
+Actualizado: 01/01/2027.
 
 > **Pendiente de revisión por un profesional.** Las bases legales y los plazos son propuestas para que las revise una persona especializada. No es un documento legal definitivo. El responsable del tratamiento y su correo de contacto ya están decididos y se leen de `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL` (`config/app.php`); se configuran en el servidor y no se guardan en el repositorio. Las páginas legales muestran «Pendiente» solo si faltan en el servidor; desde el repositorio no se pueden ver sus valores.
 
@@ -26,7 +26,7 @@ Actualizado: 30/12/2026.
 | Mapas y rutas: dirección IP y zona del mapa, y puntos de la ruta | Cargar mapas de talleres y rutas | Ejecución del contrato | Mientras se usa la pantalla; el proveedor puede guardar registros según sus condiciones [por decidir] | OpenStreetMap y el servicio de rutas que se elija | Pantallas de mapas y rutas |
 | Reseñas de Google: IP del navegador y fotos de autores | Enseñar reseñas de un taller si el usuario lo pide | Consentimiento al pulsar «Ver reseñas de Google» | Según las condiciones de Google [por decidir] | Google | Ficha del taller |
 | Registros de seguridad y actividad: id de usuario, IP, fecha, tipo de evento | Investigar accesos indebidos y proteger la cuenta | Interés legítimo en la seguridad (art. 6.1.f RGPD) [por revisar] | 30 días. Los registros de seguridad se guardan en `storage/logs/seguridad-*.log`; los de actividad en `activity_logs` | Propio (Forge) | `storage/logs` y tabla `activity_logs` |
-| Copias de seguridad: base de datos, documentos y fotos | Poder recuperar la web si hay un fallo o pérdida | Interés legítimo y obligación de seguridad [por revisar] | 7 días todas, 16 días diarias, 8 semanas semanales, 4 meses mensuales y 2 años anuales; máximo 5.000 MB | Disco que se configure en `BACKUP_DISKS` [por decidir], hoy local | Copias cifradas |
+| Copias de seguridad: base de datos, documentos y fotos | Poder recuperar la web si hay un fallo o pérdida | Interés legítimo y obligación de seguridad [por revisar] | 7 días todas, 16 días diarias, 8 semanas semanales, 4 meses mensuales y 2 años anuales; máximo 5.000 MB | Disco que se configure en `BACKUP_DISKS` [por decidir], hoy local | Copias cifradas si se configura `BACKUP_ARCHIVE_PASSWORD`; recuperación en [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md) |
 | Exportaciones y temporales: ZIP con datos y ficheros, fotos temporales | Que el usuario se lleve sus datos y que la app funcione | Ejecución del contrato | Exportaciones y temporales: 1 día; fotos de factura sin confirmar: 7 días | Propio (Forge) | `storage/app/private/exports`, `temp` e `invoices` |
 | Errores (Sentry, si está configurado) | Detectar y corregir fallos | Interés legítimo [por revisar] | Según el plan de Sentry [por decidir] | Sentry | Sentry; no envía contraseña ni cuerpo de la petición |
 | Avisos push (Firebase, si está configurado) | Enviar notificaciones al móvil | Consentimiento del usuario en el móvil | Mientras el permiso del móvil esté activo | Firebase | Tokens de dispositivo |

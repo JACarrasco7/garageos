@@ -1,6 +1,6 @@
 # Decisiones
 
-Actualizado: 30/12/2026. Aquí se apuntan las decisiones tomadas y las que quedan pendientes. Lo que no está anotado no se da por decidido.
+Actualizado: 01/01/2027. Aquí se apuntan las decisiones tomadas y las que quedan pendientes. Lo que no está anotado no se da por decidido.
 
 ## Decisiones tomadas
 
@@ -16,6 +16,11 @@ Actualizado: 30/12/2026. Aquí se apuntan las decisiones tomadas y las que queda
 | 2026 | El foro se puede leer sin cuenta; para escribir hace falta cuenta verificada. | `routes` de Community y `tests/Feature/Modules/Community/ForumPublicTest.php`. |
 | 2026 | El 30/12/2026 se pidió foco en «mis coches» y comunidad; comprar/vender e importar quedan aparcados sin borrar. | `docs/PLAN-COMUNIDAD.md` (documento pegado al encargo). |
 | 2026 | A7: los documentos de proyecto viven en `docs/proyecto/`; `docs/README.md` clasifica lo vigente y lo antiguo sin borrar; el README de la raíz es corto; la página «Ayuda» muestra el manual y las 10 preguntas. | Este encargo. |
+| 01/01/2027 | Responsable del tratamiento y correo de contacto decididos y configurados en el servidor (`LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_EMAIL`); las páginas legales los leen de `config/app.php`. | `config/app.php` y [PRIVACIDAD-REGISTRO.md](PRIVACIDAD-REGISTRO.md). |
+| 01/01/2027 | Medición propia sin cookies hecha: `app/Support/Analytics.php` y tabla `daily_events`, con embudo semanal en el panel de administrador. Falta decidir cómo medir la vuelta al mes. | `app/Support/Analytics.php` y [FICHA.md](FICHA.md). |
+| 01/01/2027 | La integración continua de GitHub (`.github/workflows/ci.yml`) ejecuta Pint, las pruebas de PHP, `npm test` y `npm run build` en `master` (y en cambios propuestos), sin desplegar ni usar secretos. Se retira el antiguo `deploy.yml` de Render. | `.github/workflows/ci.yml` y [DESPLIEGUE.md](DESPLIEGUE.md). |
+| 01/01/2027 | Los documentos antiguos se guardan en `docs/archivo/` y los vigentes en su carpeta; `docs/README.md` marca cada uno como vigente o antiguo. | `docs/README.md`. |
+| 01/01/2027 | Las copias locales se prueban restaurándolas en una base vacía con `scripts/probar-copia.php` (`.dump` de `app:migrate-local` o `.zip` de `backup:run`) y comprobando tablas y usuarios; los pasos para recuperar están en `docs/setup/RESTAURAR-COPIA.md`. | `tests/Feature/ProbarCopiaTest.php` y [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md). |
 
 ## Decisiones pendientes
 
@@ -25,12 +30,12 @@ Actualizado: 30/12/2026. Aquí se apuntan las decisiones tomadas y las que queda
 | Marca | Nombre definitivo, logotipo, dominio, perfiles en redes y permiso para usar fotos y casos. | [por decidir] |
 | Etapa 1 | 3 a 5 entrevistas reales y resultado esperado con número validado. | [por decidir] |
 | Etapa 2 | Fecha de lanzamiento, horas por semana y condición de parada. | [por decidir] |
-| Legal y privacidad | El responsable del tratamiento y su correo (`LEGAL_CONTROLLER_NAME`, `LEGAL_CONTROLLER_EMAIL`) están decididos y configurados en el servidor; faltan la revisión por un profesional y si se pide consentimiento para DeepSeek o se cambia a un proveedor europeo. | [por decidir] revisión profesional |
+| Legal y privacidad | Revisión de los textos por un profesional y decidir si se pide consentimiento para DeepSeek o se cambia a un proveedor europeo. El responsable del tratamiento ya está decidido. | [por decidir] revisión profesional |
 | Incidentes | Nombre, contacto y quién decide en cada tipo de incidente. | [por decidir] |
 | Marketing | Canal definitivo (se propone grupos de aficionados y vídeo corto), lista de los primeros 10 y mensajes. Nada enviado todavía. | [por decidir] |
 | Copias | Disco externo para `BACKUP_DISKS`, quién hace la prueba de restauración en producción y presupuesto mensual. | [por decidir] |
 | Dependencias | Saltos mayores pendientes (`laravel/cashier` 16, `zod` 4, `i18next` 27) y cuándo se hacen. | [por decidir] |
-| Despliegue | Qué hacer con `.github/workflows/deploy.yml` y `supervisord.conf` antiguos. | [por decidir] |
-| Medición | Embudo semanal ya hecho sin cookies (visitas, altas, coches, trabajos, enlaces y canales). Falta decidir cómo medir la vuelta al mes. | [por decidir] vuelta al mes |
+| Despliegue | Qué hacer con `supervisord.conf` antiguo (el workflow de GitHub ya se sustituyó por `.github/workflows/ci.yml`). | [por decidir] |
+| Medición | El embudo semanal sin cookies ya está hecho (visitas, altas, coches, trabajos, enlaces y canales). Falta decidir cómo medir la vuelta al mes. | [por decidir] vuelta al mes |
 | Foro | Revisar y publicar los temas de [TEMAS-FORO.md](TEMAS-FORO.md) solo con respuestas comprobadas. | [por decidir] |
 | Pruebas manuales | Pasar a mano la lista pendiente de [FICHA.md](FICHA.md), incluido el móvil. | [por decidir] |

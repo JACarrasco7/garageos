@@ -192,5 +192,5 @@ tests/
 ## 📚 Recursos
 
 - Ver [STACK.md](STACK.md) para versiones
-- Ver [DATABASE.md](DATABASE.md) para esquema
-- Ver [docs/modules/](../modules/) para detalle de cada módulo
+- Ver [DATABASE.md](../archivo/architecture/DATABASE.md) para el esquema antiguo (prevalecen la base de datos y las migraciones)
+- Ver [docs/modules/](../archivo/modules/) para detalle histórico de cada módulo

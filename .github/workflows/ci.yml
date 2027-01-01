@@ -1,0 +1,50 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_sqlite, sqlite3, zip, gd, intl, bcmath, exif, fileinfo, curl, dom, xml
+          coverage: none
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias de PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Instalar dependencias de JavaScript
+        run: npm ci
+
+      - name: Preparar base de datos de pruebas
+        run: touch database/database.sqlite
+
+      - name: Formato (Pint)
+        run: ./vendor/bin/pint --test
+
+      - name: Pruebas de PHP
+        run: php artisan test
+
+      - name: Pruebas de JavaScript
+        run: npm test
+
+      - name: Compilar
+        run: npm run build

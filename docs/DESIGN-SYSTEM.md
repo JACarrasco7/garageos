@@ -1,6 +1,6 @@
 # GarageOS Design System
 
-> ⚠️ **Nota (30/12/2026):** `docs/GLASS_SYSTEM_GUIDE.md` está anticuado. El
+> ⚠️ **Nota (30/12/2026):** `docs/archivo/GLASS_SYSTEM_GUIDE.md` está anticuado. El
 > sistema de cristal (glassmorphism) y la paleta verde ya no se usan: el CSS
 > actual tiene fondos lisos, azul de marca `#1F4FBF` y tokens semánticos.
 

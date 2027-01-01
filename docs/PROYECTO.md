@@ -1,6 +1,6 @@
 # GarageOS — Ficha del proyecto
 
-> Actualizado: 2026-12-30
+> Actualizado: 2027-01-01
 
 ## Qué es
 
@@ -49,5 +49,6 @@ móvil con Capacitor.
 
 - `docs/BASE_PROYECTOS.md`: base y etapas del proyecto.
 - `docs/DESIGN-SYSTEM.md`: tokens y estilo visual actuales.
-- `docs/GLASS_SYSTEM_GUIDE.md`: obsoleto (solo histórico).
-- `.github/workflows/deploy.yml`: CI manual; el despliegue real lo hace Forge.
+- `docs/archivo/GLASS_SYSTEM_GUIDE.md`: obsoleto (solo histórico).
+- `docs/setup/RESTAURAR-COPIA.md`: cómo probar y restaurar una copia de seguridad.
+- `.github/workflows/ci.yml`: formato, pruebas y compilación en `master`; no despliega ni usa secretos. El despliegue real lo hace Forge.

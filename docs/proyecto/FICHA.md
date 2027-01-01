@@ -1,6 +1,6 @@
 # Ficha del proyecto GarageOS
 
-Actualizada: 30/12/2026. Sigue las 12 etapas de [la base del proyecto](../BASE_PROYECTOS.md).
+Actualizada: 01/01/2027. Sigue las 12 etapas de [la base del proyecto](../BASE_PROYECTOS.md).
 
 > Todo lo que aparece como **[por decidir]** falta por decidir. Lo marcado como **propuesta** o **suposición** no se ha validado con usuarios.
 
@@ -19,9 +19,10 @@ Actualizada: 30/12/2026. Sigue las 12 etapas de [la base del proyecto](../BASE_P
 | Servidor | Laravel Forge → https://garaje-os.on-forge.com, con PostgreSQL. El despliegue se hace al subir a `master`. |
 | Servicios externos | Brevo (correo), APIVehiculo (matrícula y bastidor), OpenRouter y DeepSeek (lectura de documentos y facturas con IA), OpenStreetMap (mapas), Google Places (reseñas, opcional), Stripe (cobros, aparcado), Sentry (errores, si está configurado), Firebase (avisos push, si está configurado). |
 | Datos personales | Cuenta, matrículas y bastidores, facturas, documentos y fotos, kilómetros, contenido de comunidad y ubicación al usar mapas o rutas. Hoy se guardan en el servidor de producción. |
+| Responsable de datos | Decidido y configurado en el servidor con `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL`; las páginas legales lo leen de `config/app.php`. Ver [PRIVACIDAD-REGISTRO.md](PRIVACIDAD-REGISTRO.md). |
 | Contacto de incidentes | [por decidir]. |
 | Riesgo principal | Que nadie apunte los trabajos con constancia. |
-| Etapa actual | 9 Pruebas (1.0 en pruebas), 11 Marketing (empezado) y 12 Medir y mantener (empezado: medición propia sin cookies lista). |
+| Etapa actual | 9 Pruebas (1.0 en pruebas), 11 Marketing (empezado) y 12 Medir y mantener (en marcha: medición propia sin cookies hecha). |
 | Siguiente paso | Que lo prueben 3 personas con su coche. |
 
 ## Qué hace hoy
@@ -47,9 +48,9 @@ Falta probar a mano: recuperar contraseña con el correo real, contestar un pres
 | 4. Diseño | A medias | Tandas 7 y 8 integradas: alta por años, verificación de correo, matrícula y bastidor, y asistente. Móvil y pantallas nuevas sin probar. Accesibilidad sin revisar. |
 | 5. Datos | A medias | Exportar y borrar, hechos y con pruebas. Plazos de conservación configurados en código; revisión legal pendiente. |
 | 6. Arquitectura | A medias | Publicado en Forge con PostgreSQL. Entorno de pruebas separado y coste mensual [por decidir]. |
-| 7. Seguridad y legal | A medias | Varias protecciones cubiertas con pruebas (ver [SEGURIDAD-E-INCIDENTES.md](SEGURIDAD-E-INCIDENTES.md)). Textos legales y de privacidad sin revisar por un profesional. Contacto de incidentes [por decidir]. |
+| 7. Seguridad y legal | A medias | Varias protecciones cubiertas con pruebas (ver [SEGURIDAD-E-INCIDENTES.md](SEGURIDAD-E-INCIDENTES.md)). Responsable del tratamiento decidido y configurado en el servidor. Copias locales probadas (restauración en una base vacía con comprobación de datos, ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md)); falta probar la restauración en producción. Textos legales y de privacidad sin revisar por un profesional. Contacto de incidentes [por decidir]. |
 | 8. Construcción | En marcha | Encargos por el bus: DeepSeek programa y Claude revisa. |
 | 9. Pruebas | A medias | Pruebas automáticas en verde en las tandas anteriores. Recorrido manual incompleto; sin usuarios reales ni prueba de carga. |
 | 10. Publicación | En marcha | Publicado en Forge con PostgreSQL. Falta salida gradual, vigilancia con avisos que lleguen a alguien y soporte ([por decidir]). Ver [DESPLIEGUE.md](DESPLIEGUE.md). |
 | 11. Marketing | Empezado | Documentos de marca y lanzamiento escritos. Nada enviado ni publicado. Ver [MARCA.md](MARCA.md) y [LANZAMIENTO.md](LANZAMIENTO.md). |
-| 12. Medir y mantener | Empezado | Medición propia sin cookies (`app/Support/Analytics.php`, tabla `daily_events`) con embudo semanal en el panel de administrador; falta decidir cómo medir la vuelta al mes. Plan de tareas en [MANTENIMIENTO.md](MANTENIMIENTO.md). |
+| 12. Medir y mantener | En marcha | Medición propia sin cookies hecha (`app/Support/Analytics.php`, tabla `daily_events`) con embudo semanal en el panel de administrador; falta decidir cómo medir la vuelta al mes. Plan de tareas en [MANTENIMIENTO.md](MANTENIMIENTO.md). |
