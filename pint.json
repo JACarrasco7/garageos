@@ -1,0 +1,22 @@
+{
+    "preset": "laravel",
+    "notPath": [
+        "update_models.php",
+        "update_parser.php",
+        "update_parser2.php",
+        "update_parser3.php",
+        "scripts/add-brands.php",
+        "scripts/add_passat_generations.php",
+        "scripts/check-json.php",
+        "scripts/check_brands_loaded.php",
+        "scripts/check_brand_files.php",
+        "scripts/check_passat.php",
+        "scripts/check_specific_brands.php",
+        "scripts/check_tesla_porsche.php",
+        "scripts/create-test-user.php",
+        "scripts/debug_specs.php",
+        "scripts/integrate-vehicle-details.php",
+        "scripts/integrate_all_brands.php",
+        "scripts/verify_updated_brands.php"
+    ]
+}

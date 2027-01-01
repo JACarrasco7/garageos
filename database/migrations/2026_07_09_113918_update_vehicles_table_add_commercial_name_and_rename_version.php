@@ -8,17 +8,17 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table("vehicles", function (Blueprint $table) {
-            $table->renameColumn("version", "generation");
-            $table->string("commercial_name")->nullable()->after("generation");
+        Schema::table('vehicles', function (Blueprint $table) {
+            $table->renameColumn('version', 'generation');
+            $table->string('commercial_name')->nullable()->after('generation');
         });
     }
 
     public function down(): void
     {
-        Schema::table("vehicles", function (Blueprint $table) {
-            $table->renameColumn("generation", "version");
-            $table->dropColumn("commercial_name");
+        Schema::table('vehicles', function (Blueprint $table) {
+            $table->renameColumn('generation', 'version');
+            $table->dropColumn('commercial_name');
         });
     }
 };

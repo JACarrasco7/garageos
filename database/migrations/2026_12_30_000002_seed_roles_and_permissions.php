@@ -10,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        (new RoleSeeder())->run();
+        (new RoleSeeder)->run();
     }
 
     public function down(): void
