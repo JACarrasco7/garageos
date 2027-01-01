@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table("vehicle_specs", function (Blueprint $table) {
-            $table->string("technical_variant")->nullable()->after("vehicle_id");
+        Schema::table('vehicle_specs', function (Blueprint $table) {
+            $table->string('technical_variant')->nullable()->after('vehicle_id');
         });
     }
 
     public function down(): void
     {
-        Schema::table("vehicle_specs", function (Blueprint $table) {
-            $table->dropColumn("technical_variant");
+        Schema::table('vehicle_specs', function (Blueprint $table) {
+            $table->dropColumn('technical_variant');
         });
     }
 };
