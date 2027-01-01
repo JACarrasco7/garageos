@@ -10,6 +10,7 @@ use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Providers\Models\Provider;
+use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -116,6 +117,18 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->garages()->whereHas('vehicles')->exists()
             || VehicleMember::query()->where('user_id', $this->id)->accepted()->exists();
+    }
+
+    /**
+     * Primer coche propio, activo si lo hay: es el atajo «Apuntar» de la barra inferior.
+     */
+    public function primaryVehicleId(): ?int
+    {
+        return Vehicle::query()
+            ->whereHas('garage', fn (Builder $query) => $query->where('user_id', $this->id))
+            ->orderByDesc('is_active')
+            ->orderBy('id')
+            ->value('id');
     }
 
     public function workshop(): HasOne

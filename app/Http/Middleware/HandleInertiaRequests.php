@@ -51,6 +51,7 @@ class HandleInertiaRequests extends Middleware
                 'providersEnabled' => (bool) config('features.providers_enabled'),
             ],
             'hasVehicles' => fn () => $request->user()?->hasVehicles() ?? false,
+            'primaryVehicleId' => fn () => $request->user()?->primaryVehicleId(),
         ];
     }
 }

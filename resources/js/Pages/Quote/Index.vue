@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
 import EmptyState from '@/Components/EmptyState.vue'
+import PaginationNav from '@/Components/PaginationNav.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { euros, formatDate } from '@/lib/format'
@@ -79,18 +80,7 @@ defineProps<{
           </li>
         </ul>
 
-        <nav v-if="quotes.links.length > 3" class="mt-6 flex flex-wrap gap-2" aria-label="Páginas">
-          <template v-for="(link, index) in quotes.links" :key="index">
-            <Link
-              v-if="link.url"
-              :href="link.url"
-              preserve-scroll
-              class="rounded-md border px-3 py-1 text-sm"
-              :class="link.active ? 'bg-primary text-primary-foreground' : 'text-foreground'"
-              v-html="link.label"
-            />
-          </template>
-        </nav>
+        <PaginationNav :links="quotes.links" />
       </PageCard>
     </div>
   </WebLayout>

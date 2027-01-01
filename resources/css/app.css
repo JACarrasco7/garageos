@@ -2,49 +2,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
-  font-family: 'Inter';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../fonts/inter-latin-wght-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter';
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/barlow-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow';
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/barlow-latin-ext-600-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow';
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/barlow-latin-700-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow';
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/barlow-latin-ext-700-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-@font-face {
   font-family: 'Overpass';
   font-weight: 400 800;
   font-display: swap;
@@ -60,28 +17,28 @@
 }
 
 @theme {
-  --font-sans: 'Inter', ui-sans, system-ui, sans-serif;
+  --font-sans: 'Overpass', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
-  --font-display: 'Barlow', 'Inter', ui-sans, system-ui, sans-serif;
-  --font-overpass: 'Overpass', 'Inter', ui-sans, system-ui, sans-serif;
+  --font-display: 'Overpass', ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-sans);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-plate: var(--plate);
-  --color-car-night: var(--car-night);
-  --color-car-night-fg: var(--car-night-fg);
-  --color-car-night-muted: var(--car-night-muted);
-  --color-car-track: var(--car-track);
-  --color-car-progress: var(--car-progress);
-  --color-car-needle: var(--car-needle);
-  --color-car-itv: var(--car-itv);
-  --color-car-itv-fg: var(--car-itv-fg);
-  --color-car-action: var(--car-action);
-  --color-car-link: var(--car-link);
-  --color-car-rule: var(--car-rule);
+  --color-night: var(--night);
+  --color-night-fg: var(--night-fg);
+  --color-night-muted: var(--night-muted);
+  --color-night-track: var(--night-track);
+  --color-night-link: var(--night-link);
+  --color-progress: var(--progress);
+  --color-needle: var(--needle);
+  --color-itv: var(--itv);
+  --color-itv-fg: var(--itv-fg);
+  --color-link: var(--link);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -124,18 +81,20 @@
   --radius: 0.625rem;
   --plate: #003399; /* franja de la matrícula */
 
-  /* === Ficha del coche (diseño D) === */
-  --car-night: #0E1E42;
-  --car-night-fg: #FFFFFF;
-  --car-night-muted: #B4C4E6;
-  --car-track: #24407A;
-  --car-progress: #5B95FF;
-  --car-needle: #FFD100;
-  --car-itv: #FFD100;
-  --car-itv-fg: #17212B;
-  --car-action: #005A9C;
-  --car-link: #005A9C;
-  --car-rule: #17212B;
+  /* === Diseño combinado: azul noche, ITV y azul de acción === */
+  --night: #0E1E42;
+  --night-fg: #FFFFFF;
+  --night-muted: #B4C4E6;
+  --night-track: #24407A;
+  --night-link: #A9C7FF;
+  --progress: #5B95FF;
+  --needle: #FFD100;
+  --itv: #FFD100;
+  --itv-fg: #17212B;
+  --action: #005A9C;
+  --link: #005A9C;
+  --rule: #17212B;
+  --rule-soft: #D5DCE3;
 
   /* === Spacing scale (4 px) === */
   --space-1: 4px;
@@ -147,7 +106,6 @@
   --space-8: 48px;
   --space-10: 64px;
   --space-12: 96px;
-
 
   /* === Motion tokens === */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -165,10 +123,10 @@
   --popover: #FFFFFF;
   --popover-foreground: #132036;
 
-  /* === Identity Colors - Motor Heritage === */
-  --primary: #1F4FBF;
+  /* === Color principal: azul de acción === */
+  --primary: #005A9C;
   --primary-foreground: #FFFFFF;
-  --sidebar-primary: #1F4FBF;
+  --sidebar-primary: #005A9C;
   --sidebar-primary-foreground: #FFFFFF;
 
   /* === Action Colors === */
@@ -182,19 +140,10 @@
   --success-foreground: #FFFFFF;
   --warning: #B45309;
   --warning-foreground: #FFFFFF;
-  --info: #1F4FBF;
+  --info: #005A9C;
   --info-foreground: #FFFFFF;
   --danger: #B91C1C;
   --danger-foreground: #FFFFFF;
-
-  /* === Heritage Palette === */
-  --heritage-green: #1F4FBF;
-  --heritage-green-light: #1E40AF;
-  --heritage-silver: #CBD5E1; /* Plata McLaren */
-  --heritage-papaya: #FF8000; /* Naranja McLaren */
-  --heritage-red: #CC0000; /* Rojo Ferrari */
-  --heritage-navy: #1E3A8A;
-  --heritage-bronze: #92400E;
 
   /* === Supporting Colors === */
   --secondary: #E9EDF5;
@@ -203,30 +152,40 @@
   --muted-foreground: #4A5568;
 
   /* === Structure === */
-  --border: #DCE2EC;
+  --border: #D5DCE3;
   --input: #B9C3D4;
-  --ring: #1F4FBF;
+  --ring: #005A9C;
 
   /* === Charts === */
-  --chart-1: #1F4FBF;
+  --chart-1: #005A9C;
   --chart-2: #0E7490;
   --chart-3: #B45309;
   --chart-4: #6D28D9;
   --chart-5: #B91C1C;
 
-  /* === Sidebar - Light === */
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #132036;
-  --sidebar-accent: #E8EEFB;
-  --sidebar-accent-foreground: #1F4FBF;
-  --sidebar-border: #DCE2EC;
-  --sidebar-ring: #1F4FBF;
+  /* === Sidebar: azul noche, como la cabecera === */
+  --sidebar: #0E1E42;
+  --sidebar-foreground: #F4F6FA;
+  --sidebar-accent: #24407A;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #24407A;
+  --sidebar-ring: #A9C7FF;
 }
 
 .dark {
-  /* === Ficha del coche (diseño D) === */
-  --car-link: #8CC2FF;
-  --car-rule: #7B8FAE;
+  /* === Diseño combinado (modo oscuro, contraste AA) === */
+  --night: #16274F;
+  --night-fg: #FFFFFF;
+  --night-muted: #C4D2EE;
+  --night-track: #2C4A85;
+  --night-link: #A9C7FF;
+  --progress: #5B95FF;
+  --needle: #FFD100;
+  --itv: #FFD100;
+  --itv-fg: #17212B;
+  --link: #A9C7FF;
+  --rule: #7B8FAE;
+  --rule-soft: #2A3447;
 
   /* === Neutrals - Dark Mode === */
   --background: #0E131C;
@@ -236,10 +195,10 @@
   --popover: #171E2B;
   --popover-foreground: #E8EDF5;
 
-  /* === Identity Colors (dark) === */
-  --primary: #86A8FF;
+  /* === Color principal: azul claro sobre texto oscuro === */
+  --primary: #5B95FF;
   --primary-foreground: #0B1220;
-  --sidebar-primary: #86A8FF;
+  --sidebar-primary: #5B95FF;
   --sidebar-primary-foreground: #0B1220;
 
   /* === Action Colors === */
@@ -258,15 +217,6 @@
   --danger: #EF4444;
   --danger-foreground: #020617;
 
-  /* === Heritage Palette (dark) === */
-  --heritage-green: #86A8FF;
-  --heritage-green-light: #A9C1FF;
-  --heritage-silver: #D4D4D8;
-  --heritage-papaya: #FF8000;
-  --heritage-red: #F87171;
-  --heritage-navy: #3B82F6;
-  --heritage-bronze: #D4A574;
-
   /* === Supporting Colors === */
   --secondary: #222C40;
   --secondary-foreground: #D5DDEB;
@@ -276,22 +226,22 @@
   /* === Structure === */
   --border: #2A3447;
   --input: #475571;
-  --ring: #86A8FF;
+  --ring: #5B95FF;
 
   /* === Charts === */
-  --chart-1: #86A8FF;
+  --chart-1: #5B95FF;
   --chart-2: #22D3EE;
   --chart-3: #FBBF24;
   --chart-4: #C4B5FD;
   --chart-5: #F87171;
 
   /* === Sidebar === */
-  --sidebar: #121824;
+  --sidebar: #0B1936;
   --sidebar-foreground: #E8EDF5;
-  --sidebar-accent: #222C40;
-  --sidebar-accent-foreground: #A9C1FF;
-  --sidebar-border: #2A3447;
-  --sidebar-ring: #86A8FF;
+  --sidebar-accent: #1C3566;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #1C3566;
+  --sidebar-ring: #A9C7FF;
 }
 
 @layer base {

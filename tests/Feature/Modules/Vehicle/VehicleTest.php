@@ -27,6 +27,7 @@ test('la ficha del coche se centra, limita la foto y reparte contenido principal
         ->assertInertia(fn ($page) => $page->component('Vehicle/Show'));
 
     $show = file_get_contents(resource_path('js/Pages/Vehicle/Show.vue'));
+    $hero = file_get_contents(resource_path('js/Components/VehicleHero.vue'));
 
     expect($show)
         ->toContain('class="mx-auto max-w-4xl space-y-6"')
@@ -34,9 +35,12 @@ test('la ficha del coche se centra, limita la foto y reparte contenido principal
         ->toContain('<aside')
         ->toContain('title="Último trabajo"')
         ->toContain('title="Compartir"')
-        ->toContain('h-44 w-full object-cover sm:h-56')
-        ->toContain('flex h-24 w-full flex-col items-center justify-center')
+        ->toContain('<VehicleHero')
         ->not->toContain('aspect-[21/9]');
+
+    expect($hero)
+        ->toContain('h-44 w-full object-cover sm:h-56')
+        ->toContain('vehicles.photos.index');
 });
 
 test('user can create a vehicle', function () {

@@ -72,8 +72,8 @@ test('S12: cada pantalla fuera de WebLayout tiene exactamente un h1', function (
 
 // --- F3: en el movil, foto y Editar arriba ---
 
-test('F3: la ficha movil del coche ensena la foto arriba y tiene Editar a mano', function () {
-    $hero = File::get(resource_path('js/Components/VehicleMobileHero.vue'));
+test('F3: la ficha del coche ensena la foto arriba y tiene Editar a mano', function () {
+    $hero = File::get(resource_path('js/Components/VehicleHero.vue'));
 
     expect($hero)
         ->toContain('coverUrl')

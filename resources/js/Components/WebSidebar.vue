@@ -118,16 +118,16 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                 :href="route('dashboard')"
                 :class="cn(
                     'flex items-center gap-3 rounded-lg',
-                    collapsed ? 'h-10 w-10 justify-center' : 'h-10 flex-1 px-2',
-                    'hover:bg-muted',
+                    collapsed ? 'h-11 w-11 justify-center' : 'min-h-11 flex-1 px-2',
+                    'hover:bg-sidebar-accent',
                 )"
             >
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                     <Car class="h-4 w-4" />
                 </div>
                 <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                    <span class="truncate font-display text-base font-bold">GarageOS</span>
-                    <span class="truncate text-xs text-muted-foreground">El historial de tu coche</span>
+                    <span class="truncate font-display text-base font-bold text-sidebar-foreground">GarageOS</span>
+                    <span class="truncate text-xs text-night-muted">El historial de tu coche</span>
                 </div>
             </Link>
         </div>
@@ -141,7 +141,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
             >
                 <div
                     v-if="!collapsed"
-                    class="px-3 pb-2 text-xs font-medium text-muted-foreground"
+                    class="px-3 pb-2 text-xs font-medium text-night-muted"
                 >
                     {{ group.label }}
                 </div>
@@ -152,16 +152,16 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             @click="emit('navigate')"
                             :class="cn(
                                 'group relative flex items-center rounded-lg text-sm font-medium transition-all duration-200',
-                                collapsed ? 'h-10 w-10 justify-center mx-auto' : 'h-10 gap-3 px-3',
+                                collapsed ? 'h-11 w-11 justify-center mx-auto' : 'min-h-11 gap-3 px-3',
                                 isActive(item.route)
                                     ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                    : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-sidebar-foreground',
                             )"
                             :title="collapsed ? item.title : undefined"
                         >
                             <component
                                 :is="item.icon"
-                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(item.route) ? 'text-sidebar-accent-foreground' : 'text-muted-foreground group-hover:text-foreground')"
+                                :class="cn('h-4 w-4 shrink-0 transition-transform duration-200', isActive(item.route) ? 'text-sidebar-accent-foreground' : 'text-night-muted group-hover:text-sidebar-foreground')"
                             />
                             <span v-if="!collapsed" class="truncate flex-1">
                                 {{ item.title }}
@@ -175,15 +175,15 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
         <!-- Footer / User -->
         <div :class="cn(
             'shrink-0 border-t p-2 transition-all duration-300',
-            'border-border',
+            'border-sidebar-border',
         )">
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <button
                         :class="cn(
                             'flex w-full items-center rounded-lg text-left transition-all duration-200',
-                            collapsed ? 'h-10 w-10 justify-center mx-auto' : 'gap-3 px-2 py-1.5',
-                            'hover:bg-muted'
+                            collapsed ? 'min-h-11 w-11 justify-center mx-auto' : 'min-h-11 gap-3 px-2 py-1.5',
+                            'hover:bg-sidebar-accent'
                         )">
                         <div class="relative">
                             <Avatar :class="cn('shrink-0', collapsed ? 'h-8 w-8' : 'h-9 w-9')">
@@ -191,7 +191,7 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                                     :class="cn(
                                         'rounded-lg font-semibold',
                                         collapsed ? 'text-xs' : 'text-sm',
-                                        'bg-accent text-primary',
+                                        'bg-sidebar-accent text-sidebar-accent-foreground',
                                     )"
                                 >
                                     {{ (user?.name || 'U').charAt(0).toUpperCase() }}
@@ -199,10 +199,10 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             </Avatar>
                         </div>
                         <div v-if="!collapsed" class="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                            <span class="truncate font-semibold">
+                            <span class="truncate font-semibold text-sidebar-foreground">
                                 {{ user?.name || 'Usuario' }}
                             </span>
-                            <span class="truncate text-xs text-muted-foreground">
+                            <span class="truncate text-xs text-night-muted">
                                 {{ user?.email || '' }}
                             </span>
                         </div>

@@ -146,13 +146,13 @@ const shown = computed(() =>
           </select>
         </div>
         <p v-if="entries.length && !shown.length" class="py-6 text-center text-sm text-muted-foreground">Ningún trabajo coincide.</p>
-        <ol v-if="entries.length" class="divide-y divide-border">
-          <li v-for="entry in shown" :key="entry.id" class="flex gap-4 py-4">
+        <ol v-if="entries.length" class="divide-y divide-rule-soft">
+          <li v-for="entry in shown" :key="entry.id" class="flex gap-4 border-t border-rule-soft py-4 first:border-t-2 first:border-rule first:pt-0">
             <ServiceStamp :date="entry.service_date" :km="entry.km_at_service" :verified="entry.is_verified" />
             <div class="min-w-0 flex-1">
               <p v-if="vehicles.length > 1" class="text-xs text-muted-foreground">{{ vehicleName(entry.vehicle_id) }}</p>
               <div class="flex flex-wrap items-baseline justify-between gap-x-3">
-                <h4 class="font-medium">{{ entry.title }}</h4>
+                <h4 class="text-[17px] font-bold">{{ entry.title }}</h4>
                 <p v-if="entry.cost" class="font-medium tabular-nums">{{ euros(entry.cost) }}</p>
               </div>
               <p class="text-sm text-muted-foreground">{{ maintenanceTypes[entry.type] }}</p>

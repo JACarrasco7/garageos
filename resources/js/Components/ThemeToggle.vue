@@ -23,7 +23,7 @@ const { theme, highContrast, setTheme, toggleHighContrast, getThemeIcon, getThem
                 variant="ghost"
                 size="icon"
                 :aria-label="getThemeLabel()"
-                class="hover:bg-accent/10 transition-all duration-300"
+                class="text-night-link hover:bg-night-track hover:text-night-fg transition-all duration-300"
             >
                 <Sun
                     v-if="getThemeIcon() === 'Sun'"
