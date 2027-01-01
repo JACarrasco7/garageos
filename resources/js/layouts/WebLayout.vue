@@ -65,8 +65,8 @@ onMounted(() => {
 
             <WebMainContent>
                 <slot />
+                <InstallAppPrompt />
             </WebMainContent>
-            <InstallAppPrompt />
         </div>
 
         <!-- Barra inferior en móvil -->

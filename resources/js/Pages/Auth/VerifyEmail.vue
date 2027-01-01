@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
+import BigButton from '@/Components/BigButton.vue';
 import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
@@ -83,37 +84,37 @@ const deleteAccount = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">Verifica tu correo electrónico</h1>
-                <p class="text-sm text-muted-foreground mt-1">Antes de continuar, confirma tu correo electrónico</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Verifica tu correo electrónico</h1>
+                <p class="mt-1 text-base text-muted-foreground">Antes de continuar, confirma tu correo electrónico</p>
             </div>
 
-            <div class="text-sm text-muted-foreground">
+            <div class="text-[15px] text-muted-foreground">
                 Gracias por registrarte. Te hemos enviado un correo con el enlace para verificar tu cuenta.
                 Si no lo encuentras, pide que te lo enviemos de nuevo.
             </div>
 
             <div
-                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300"
+                class="rounded-[10px] bg-success/10 p-3 text-sm font-medium text-success"
                 v-if="verificationLinkSent"
             >
                 Se ha enviado un nuevo enlace de verificación a tu correo electrónico.
             </div>
 
             <div
-                class="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm font-medium text-green-700 dark:text-green-300"
+                class="rounded-[10px] bg-success/10 p-3 text-sm font-medium text-success"
                 v-if="emailChanged"
             >
                 Hemos cambiado tu correo y enviado un enlace de verificación a la nueva dirección.
             </div>
 
             <div
-                class="rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm font-medium text-red-700 dark:text-red-300"
+                class="rounded-[10px] bg-destructive/10 p-3 text-sm font-medium text-destructive"
                 v-if="mailFailed"
             >
                 {{ status }}
             </div>
 
-            <div v-if="changeEmailOpen" class="space-y-3 rounded-lg border border-border p-4">
+            <div v-if="changeEmailOpen" class="space-y-3 rounded-[10px] border border-border p-4">
                 <div class="space-y-2">
                     <Label for="change_email">Nuevo correo electrónico</Label>
                     <Input
@@ -121,6 +122,7 @@ const deleteAccount = () => {
                         ref="changeEmailInput"
                         v-model="changeEmailForm.email"
                         type="email"
+                        class="h-11"
                         autocomplete="email"
                         @keyup.enter="changeEmail"
                     />
@@ -133,56 +135,48 @@ const deleteAccount = () => {
                         id="change_email_password"
                         v-model="changeEmailForm.current_password"
                         type="password"
+                        class="h-11"
                         autocomplete="current-password"
                         @keyup.enter="changeEmail"
                     />
                     <p v-if="changeEmailForm.errors.current_password" class="text-sm text-destructive">{{ changeEmailForm.errors.current_password }}</p>
                 </div>
 
-                <div class="flex gap-2">
-                    <Button type="button" :disabled="changeEmailForm.processing" @click="changeEmail">
+                <div class="flex flex-wrap gap-2">
+                    <Button type="button" class="min-h-11" :disabled="changeEmailForm.processing" @click="changeEmail">
                         Guardar correo
                     </Button>
-                    <Button type="button" variant="outline" @click="toggleChangeEmail">Cancelar</Button>
+                    <Button type="button" variant="outline" class="min-h-11" @click="toggleChangeEmail">Cancelar</Button>
                 </div>
             </div>
 
-            <div v-if="localVerifyUrl" class="rounded-lg border border-dashed border-border p-3 text-center text-sm">
-                <a :href="localVerifyUrl" class="font-medium text-primary underline">
+            <div v-if="localVerifyUrl" class="rounded-[10px] border border-dashed border-border p-3 text-center text-sm">
+                <a :href="localVerifyUrl" class="inline-flex min-h-11 items-center font-bold text-link underline">
                     Verificar ahora (solo en pruebas locales)
                 </a>
             </div>
 
-            <form @submit.prevent="submit" class="space-y-4">
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
+            <form @submit.prevent="submit" class="space-y-3">
+                <BigButton type="submit" :disabled="form.processing">
                     Reenviar correo de verificación
-                </Button>
+                </BigButton>
 
-                <Button
-                    type="button"
-                    variant="outline"
-                    class="w-full"
-                    @click="toggleChangeEmail"
-                >
+                <BigButton type="button" variant="secondary" @click="toggleChangeEmail">
                     Cambiar el correo
-                </Button>
+                </BigButton>
 
                 <Link
                     :href="route('logout')"
                     method="post"
                     as="button"
-                    class="block w-full text-center text-sm text-muted-foreground hover:underline"
+                    class="flex min-h-11 w-full items-center justify-center text-center text-sm text-muted-foreground hover:underline"
                 >
                     Cerrar sesión
                 </Link>
 
                 <button
                     type="button"
-                    class="block w-full text-center text-sm text-destructive hover:underline"
+                    class="flex min-h-11 w-full items-center justify-center text-center text-sm text-destructive hover:underline"
                     @click="openDeleteDialog"
                 >
                     Eliminar mi cuenta

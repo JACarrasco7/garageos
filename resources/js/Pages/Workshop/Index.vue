@@ -3,8 +3,6 @@ import { computed, defineAsyncComponent, reactive, ref } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
-import EmptyState from '@/Components/EmptyState.vue'
-import { Wrench } from 'lucide-vue-next'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -143,8 +141,8 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             <Input id="search" v-model="form.search" type="search" maxlength="100" class="h-11" />
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <Button type="submit" class="min-h-11">Buscar</Button>
-            <Button type="button" variant="outline" class="min-h-11" :disabled="locating" @click="useLocation">
+            <Button class="min-h-11" type="submit">Buscar</Button>
+            <Button class="min-h-11" type="button" variant="outline" :disabled="locating" @click="useLocation">
               {{ locating ? 'Buscando…' : location ? 'Cambiar mi ubicación' : 'Cerca de mí' }}
             </Button>
             <Button
@@ -219,7 +217,7 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
           </div>
         </div>
         <div v-if="location || locationError" class="flex flex-wrap items-center gap-3">
-          <Button v-if="location" type="button" variant="ghost" size="sm" class="min-h-11" @click="clearLocation">Quitar ubicación</Button>
+          <Button class="min-h-11" v-if="location" type="button" variant="ghost" size="sm" @click="clearLocation">Quitar ubicación</Button>
           <span v-if="location" class="text-sm text-muted-foreground">
             Tu ubicación solo se usa para esta búsqueda; no la guardamos.
           </span>
@@ -237,19 +235,14 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             El mapa solo muestra los primeros {{ places.length }} talleres. Afina la búsqueda para verlos todos.
           </p>
 
-          <div v-if="!workshops.data.length" class="rounded-[10px] border border-border bg-card">
-            <EmptyState
-              :icon="Wrench"
-              :title="hasFilters ? 'No hay talleres con esos filtros' : 'Todavía no hay talleres aquí'"
-              :description="hasFilters ? 'Prueba a quitar alguno.' : ''"
-            >
-              <template #action>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <Button v-if="hasFilters" as-child variant="outline" class="min-h-11"><Link :href="route('workshops.public')">Quitar filtros</Link></Button>
-                  <Button as-child variant="outline" class="min-h-11"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
-                </div>
-              </template>
-            </EmptyState>
+          <div v-if="!workshops.data.length" class="space-y-4 py-8">
+            <p class="text-muted-foreground">
+              {{ hasFilters ? 'No hay talleres con esos filtros. Prueba a quitar alguno.' : 'Todavía no hay talleres aquí.' }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <Button class="min-h-11" v-if="hasFilters" as-child variant="outline"><Link :href="route('workshops.public')">Quitar filtros</Link></Button>
+              <Button class="min-h-11" as-child variant="outline"><Link :href="route('community.index')">Preguntar en el foro</Link></Button>
+            </div>
           </div>
           <ul v-else class="rounded-[10px] border border-border bg-card px-4">
             <li v-for="workshop in workshops.data" :key="workshop.id">
@@ -276,8 +269,8 @@ const km = (value: number) => value.toLocaleString('es-ES', { maximumFractionDig
             </li>
           </ul>
 
-          <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between gap-2">
-            <Button v-if="workshops.prev_page_url" as-child variant="outline" class="min-h-11"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
+          <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between">
+            <Button class="min-h-11" v-if="workshops.prev_page_url" as-child variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
             <Button v-if="workshops.next_page_url" as-child variant="outline" class="ml-auto min-h-11"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
           </div>
         </div>

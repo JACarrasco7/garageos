@@ -109,7 +109,7 @@ const copyWelcome = async () => {
         <p class="text-muted-foreground">Temas del foro, coches del club, guías y talleres de {{ brand }} {{ model }}.</p>
         <div class="flex flex-wrap items-center gap-2">
           <ShareButtons :url="url" :title="`${brand} ${model}`" />
-          <Button size="sm" variant="outline" @click="copyWelcome">
+          <Button class="min-h-11" size="sm" variant="outline" @click="copyWelcome">
             {{ welcomeCopied ? 'Bienvenida copiada' : 'Copiar bienvenida para tu grupo' }}
           </Button>
         </div>
@@ -118,7 +118,7 @@ const copyWelcome = async () => {
       <PageCard title="Temas del foro">
         <div v-if="!topics.data.length" class="space-y-3 py-2 text-sm text-muted-foreground">
           <p>Todavía no hay temas de este modelo.</p>
-          <Button as-child size="sm"><Link :href="start.topics.href">{{ start.topics.label }}</Link></Button>
+          <Button class="min-h-11" as-child size="sm"><Link :href="start.topics.href">{{ start.topics.label }}</Link></Button>
         </div>
         <template v-else>
           <ul class="divide-y divide-border">
@@ -139,8 +139,8 @@ const copyWelcome = async () => {
             </li>
           </ul>
           <div v-if="topics.prev_page_url || topics.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="topics.prev_page_url" as-child size="sm" variant="outline"><Link :href="topics.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="topics.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="topics.next_page_url">Siguientes</Link></Button>
+            <Button class="min-h-11" v-if="topics.prev_page_url" as-child size="sm" variant="outline"><Link :href="topics.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="topics.next_page_url" as-child size="sm" variant="outline" class="ml-auto min-h-11"><Link :href="topics.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
@@ -148,7 +148,7 @@ const copyWelcome = async () => {
       <PageCard title="Coches del club">
         <div v-if="!cars.data.length" class="space-y-3 py-2 text-sm text-muted-foreground">
           <p>Todavía no hay coches de este modelo en el club.</p>
-          <Button as-child size="sm"><Link :href="start.cars.href">{{ start.cars.label }}</Link></Button>
+          <Button class="min-h-11" as-child size="sm"><Link :href="start.cars.href">{{ start.cars.label }}</Link></Button>
         </div>
         <template v-else>
           <ul class="grid gap-4 sm:grid-cols-2">
@@ -164,8 +164,8 @@ const copyWelcome = async () => {
             </li>
           </ul>
           <div v-if="cars.prev_page_url || cars.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="cars.prev_page_url" as-child size="sm" variant="outline"><Link :href="cars.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="cars.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="cars.next_page_url">Siguientes</Link></Button>
+            <Button class="min-h-11" v-if="cars.prev_page_url" as-child size="sm" variant="outline"><Link :href="cars.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="cars.next_page_url" as-child size="sm" variant="outline" class="ml-auto min-h-11"><Link :href="cars.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
@@ -173,7 +173,7 @@ const copyWelcome = async () => {
       <PageCard title="Guías">
         <div v-if="!guides.data.length" class="space-y-3 py-2 text-sm text-muted-foreground">
           <p>Todavía no hay guías que hablen de este modelo.</p>
-          <Button as-child size="sm"><Link :href="start.guides.href">{{ start.guides.label }}</Link></Button>
+          <Button class="min-h-11" as-child size="sm"><Link :href="start.guides.href">{{ start.guides.label }}</Link></Button>
         </div>
         <template v-else>
           <ul class="divide-y divide-border">
@@ -185,8 +185,8 @@ const copyWelcome = async () => {
             </li>
           </ul>
           <div v-if="guides.prev_page_url || guides.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="guides.prev_page_url" as-child size="sm" variant="outline"><Link :href="guides.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="guides.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="guides.next_page_url">Siguientes</Link></Button>
+            <Button class="min-h-11" v-if="guides.prev_page_url" as-child size="sm" variant="outline"><Link :href="guides.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="guides.next_page_url" as-child size="sm" variant="outline" class="ml-auto min-h-11"><Link :href="guides.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>
@@ -194,7 +194,7 @@ const copyWelcome = async () => {
       <PageCard title="Talleres">
         <div v-if="!workshops.data.length" class="space-y-3 py-2 text-sm text-muted-foreground">
           <p>Todavía no hay talleres con trabajos confirmados de este modelo.</p>
-          <Button as-child size="sm"><Link :href="start.workshops.href">{{ start.workshops.label }}</Link></Button>
+          <Button class="min-h-11" as-child size="sm"><Link :href="start.workshops.href">{{ start.workshops.label }}</Link></Button>
         </div>
         <template v-else>
           <ul class="divide-y divide-border">
@@ -212,8 +212,8 @@ const copyWelcome = async () => {
             </li>
           </ul>
           <div v-if="workshops.prev_page_url || workshops.next_page_url" class="flex justify-between pt-3">
-            <Button v-if="workshops.prev_page_url" as-child size="sm" variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
-            <Button v-if="workshops.next_page_url" as-child size="sm" variant="outline" class="ml-auto"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
+            <Button class="min-h-11" v-if="workshops.prev_page_url" as-child size="sm" variant="outline"><Link :href="workshops.prev_page_url">Anteriores</Link></Button>
+            <Button v-if="workshops.next_page_url" as-child size="sm" variant="outline" class="ml-auto min-h-11"><Link :href="workshops.next_page_url">Siguientes</Link></Button>
           </div>
         </template>
       </PageCard>

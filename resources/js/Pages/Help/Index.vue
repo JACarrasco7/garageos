@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+import { computed } from 'vue'
+import { Head, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
+import PublicLayout from '@/layouts/PublicLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+
+const loggedIn = computed(() => Boolean(usePage().props.auth.user))
+const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 
 const manual = [
   {
@@ -187,10 +192,11 @@ const faqs = [
 <template>
   <Head title="Ayuda" />
 
-  <WebLayout>
-    <template #header>Ayuda</template>
+  <component :is="layout">
+    <template v-if="loggedIn" #header>Ayuda</template>
+    <template v-else #title>Ayuda</template>
 
-    <div class="mx-auto max-w-3xl space-y-6">
+    <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <PageCard title="Manual de uso">
         <div class="space-y-6">
           <section v-for="section in manual" :key="section.title" class="space-y-2">
@@ -211,5 +217,5 @@ const faqs = [
         </div>
       </PageCard>
     </div>
-  </WebLayout>
+  </component>
 </template>

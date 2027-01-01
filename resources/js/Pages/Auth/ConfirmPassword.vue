@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AuthCardLayout from '@/layouts/auth/AuthCardLayout.vue';
-import { Button } from '@/Components/ui/button';
+import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
 import { Head, useForm } from '@inertiajs/vue3';
@@ -24,8 +24,8 @@ const submit = () => {
 
         <div class="space-y-6">
             <div class="text-center">
-                <h1 class="text-2xl font-bold text-foreground">Área segura</h1>
-                <p class="text-sm text-muted-foreground mt-1">Confirma tu contraseña para continuar</p>
+                <h1 class="text-[30px] font-extrabold leading-tight text-foreground">Área segura</h1>
+                <p class="mt-1 text-base text-muted-foreground">Confirma tu contraseña para continuar</p>
             </div>
 
             <form @submit.prevent="submit" class="space-y-4">
@@ -35,6 +35,7 @@ const submit = () => {
                         id="password"
                         type="password"
                         v-model="form.password"
+                        class="h-11"
                         required
                         autocomplete="current-password"
                         autofocus
@@ -43,13 +44,9 @@ const submit = () => {
                     <p v-if="form.errors.password" class="text-sm text-destructive">{{ form.errors.password }}</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    class="w-full"
-                    :disabled="form.processing"
-                >
+                <BigButton type="submit" :disabled="form.processing">
                     Confirmar
-                </Button>
+                </BigButton>
             </form>
         </div>
     </AuthCardLayout>

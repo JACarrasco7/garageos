@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Head, Link, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PublicLayout from '@/layouts/PublicLayout.vue'
+import BigButton from '@/Components/BigButton.vue'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
 
@@ -27,11 +28,13 @@ const layout = computed(() => (loggedIn.value ? WebLayout : PublicLayout))
 
     <div class="mx-auto max-w-3xl space-y-6" :class="loggedIn ? '' : 'px-4 py-8'">
       <div v-if="canManage" class="flex flex-wrap items-center justify-between gap-3">
-        <Button as-child size="sm" class="ml-auto"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
+        <Button as-child size="sm" class="ml-auto min-h-11"><Link :href="route('guides.create')">Escribir una guía</Link></Button>
       </div>
       <div v-if="!guides.length" class="space-y-4">
-        <p class="text-muted-foreground">Estamos preparando las primeras. Mientras tanto, puedes preguntar en el foro.</p>
-        <Button as-child><Link :href="route('community.index')">Ir al foro</Link></Button>
+        <p class="text-[15px] text-muted-foreground">Estamos preparando las primeras. Mientras tanto, puedes preguntar en el foro.</p>
+        <div class="max-w-xs">
+          <BigButton :href="route('community.index')">Ir al foro</BigButton>
+        </div>
       </div>
       <ul class="divide-y divide-border">
         <li v-for="guide in guides" :key="guide.id">
