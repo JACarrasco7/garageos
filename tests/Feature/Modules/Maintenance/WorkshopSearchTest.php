@@ -352,3 +352,25 @@ test('una opinión se denuncia, moderación la oculta y deja de contar en la not
         ->where('workshop.reviews_count', 1)
         ->where('typeCounts', [['work_type' => 'aceite', 'count' => 1]]));
 });
+
+test('busca talleres por texto y listas sin tildes ni mayúsculas y escapa comodines', function () {
+    $workshop = Workshop::factory()->create([
+        'name' => 'Mecánica del Sur', 'city' => 'Alcalá de Guadaíra', 'province' => 'Sevilla',
+        'is_verified' => true, 'services' => ['Neumáticos'], 'brands' => ['Citroën'],
+    ]);
+    Workshop::factory()->create(['name' => 'Taller 100% aceite', 'is_verified' => true]);
+    Workshop::factory()->create(['name' => 'Taller 100 grados', 'is_verified' => true]);
+
+    $this->get(route('workshops.public', ['search' => 'mecanica']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.id', $workshop->id));
+    $this->get(route('workshops.public', ['search' => 'MECÁNICA']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.id', $workshop->id));
+    $this->get(route('workshops.public', ['search' => 'alcala']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.id', $workshop->id));
+    $this->get(route('workshops.public', ['service' => 'neumaticos']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.id', $workshop->id));
+    $this->get(route('workshops.public', ['brand' => 'citroen']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.id', $workshop->id));
+    $this->get(route('workshops.public', ['search' => '100%']))
+        ->assertInertia(fn ($page) => $page->has('workshops.data', 1)->where('workshops.data.0.name', 'Taller 100% aceite'));
+});

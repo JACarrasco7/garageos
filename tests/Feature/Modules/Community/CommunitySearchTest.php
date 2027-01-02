@@ -385,3 +385,33 @@ test('el buscador no hace una consulta por cada resultado', function () {
 
     expect($queries())->toBe($baseline);
 });
+
+test('busca en la comunidad sin tildes ni mayúsculas en los dos lados', function () {
+    communitySearchTopic($this->author, ['title' => 'Cambio de batería', 'body' => 'Tutorial paso a paso.']);
+    $replyTopic = communitySearchTopic($this->author, ['title' => 'Tema general', 'body' => 'Sin coincidencias.']);
+    communitySearchReply($replyTopic, $this->author, 'Revisar la batería.');
+    communitySearchRoute($this->author, ['title' => 'Ruta por la Peña', 'region' => 'Cádiz']);
+    communitySearchMeetup($this->author, ['title' => 'Quedada de primavera', 'city' => 'Alcalá de Guadaíra']);
+    communitySearchCar($this->author, ['brand' => 'Citroën', 'model' => 'Mégane']);
+
+    $this->actingAs($this->viewer);
+
+    $cases = [
+        ['bateria', 'topics', 'Cambio de batería'],
+        ['BATERÍA', 'topics', 'Cambio de batería'],
+        ['bateria', 'replies', 'Tema general'],
+        ['pena', 'routes', 'Ruta por la Peña'],
+        ['cadiz', 'routes', 'Ruta por la Peña'],
+        ['alcala', 'meetups', 'Quedada de primavera'],
+        ['citroen', 'cars', 'Citroën Mégane'],
+        ['MEGANE', 'cars', 'Citroën Mégane'],
+    ];
+
+    foreach ($cases as [$query, $type, $title]) {
+        $this->get(route('community.search', ['q' => $query]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Community/Search')
+                ->where('groups', fn ($groups) => communitySearchGroupItems($groups, $type)->pluck('title')->all() === [$title]));
+    }
+});

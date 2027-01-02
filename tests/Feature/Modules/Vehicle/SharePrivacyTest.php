@@ -299,3 +299,30 @@ test('F6/M6: la ficha resume lo marcado, copia texto para Wallapop/Coches.net y 
         ->toContain('share_private')
         ->toContain('shareStats');
 });
+
+test('el contador de visitas no cuenta al dueño ni a los robots que enseñan la vista previa', function () {
+    $link = publicLink($this->vehicle, ['history' => true]);
+
+    $bots = [
+        'WhatsApp/2.23.20.0 A',
+        'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+        'TelegramBot (like TwitterBot)',
+        'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)',
+    ];
+
+    foreach ($bots as $agent) {
+        get(route('public.vehicles.show', $link->token), ['User-Agent' => $agent])->assertOk();
+    }
+
+    actingAs($this->owner)->get(route('public.vehicles.show', $link->token))->assertOk();
+
+    expect(DB::table('vehicle_share_visits')->count())->toBe(0);
+
+    auth()->logout();
+    get(route('public.vehicles.show', $link->token), [
+        'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36',
+    ])->assertOk();
+
+    expect(DB::table('vehicle_share_visits')->count())->toBe(1);
+});

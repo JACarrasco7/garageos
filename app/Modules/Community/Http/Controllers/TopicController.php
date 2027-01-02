@@ -15,6 +15,7 @@ use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Community\Services\ForumFollowService;
 use App\Modules\Community\Services\SimilarTopicsService;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\SearchText;
 use App\Support\Seo;
 use App\Support\VehicleModelPage;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,12 +56,12 @@ class TopicController extends Controller
         $filters['mine'] = $userId !== null && $request->boolean('mine');
         $filters['following'] = $userId !== null && $request->boolean('following');
 
-        $like = '%'.mb_strtolower($filters['search'] ?? '').'%';
+        $like = SearchText::likePattern($filters['search'] ?? '');
 
         $topics = ForumTopic::visible()
             ->with('author:id,name')
             ->when($filters['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
-            ->when($filters['brand'] ?? null, fn ($query, $brand) => $query->whereRaw('LOWER(brand) = ?', [mb_strtolower($brand)]))
+            ->when($filters['brand'] ?? null, fn ($query, $brand) => $query->whereRaw(SearchText::column('brand').' = ?', [SearchText::normalize($brand)]))
             ->when($filters['solved'], fn ($query) => $query->whereNotNull('solution_reply_id'))
             ->when($filters['unanswered'], fn ($query) => $query->where('replies_count', 0))
             ->when($filters['mine'], fn ($query) => $query->where('user_id', $userId))
@@ -68,9 +69,9 @@ class TopicController extends Controller
                 ->where('user_id', $userId)
                 ->where('following', true)))
             ->when($filters['search'] ?? null, fn ($query) => $query->where(fn ($q) => $q
-                ->whereRaw('LOWER(title) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(body) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(model) LIKE ?', [$like])))
+                ->whereRaw(SearchText::like('title'), [$like])
+                ->orWhereRaw(SearchText::like('body'), [$like])
+                ->orWhereRaw(SearchText::like('model'), [$like])))
             ->orderByDesc('last_activity_at')
             ->orderByDesc('id')
             ->paginate(20)

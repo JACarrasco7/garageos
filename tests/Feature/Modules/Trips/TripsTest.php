@@ -1159,3 +1159,33 @@ test('la lista de quedadas con fotos no hace una consulta por cada quedada', fun
 
     expect($queries())->toBe($baseline);
 });
+
+test('rutas y quedadas se buscan sin tildes ni mayúsculas y escapan los comodines', function () {
+    $route = TripRoute::create([
+        'user_id' => $this->owner->id, 'title' => 'Ruta por la Peña', 'region' => 'Cádiz',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    TripRoute::create([
+        'user_id' => $this->owner->id, 'title' => 'Ruta 100% curvas', 'region' => 'Huelva',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    TripRoute::create([
+        'user_id' => $this->owner->id, 'title' => 'Ruta 100 grados', 'region' => 'Huelva',
+        'points' => [[37.89, -6.56], [37.87, -6.66]],
+    ]);
+    $meetup = Meetup::create([
+        ...$this->meetup, 'user_id' => $this->owner->id, 'title' => 'Quedada en Alcalá',
+        'city' => 'Alcalá de Guadaíra', 'starts_at' => now()->addWeek(),
+    ]);
+
+    actingAs($this->owner);
+
+    $this->get(route('trips.routes.index', ['search' => 'pena']))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.id', $route->id));
+    $this->get(route('trips.routes.index', ['search' => 'CADIZ']))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.id', $route->id));
+    $this->get(route('trips.routes.index', ['search' => '100%']))
+        ->assertInertia(fn ($page) => $page->has('routes', 1)->where('routes.0.title', 'Ruta 100% curvas'));
+    $this->get(route('trips.meetups.index', ['city' => 'alcala']))
+        ->assertInertia(fn ($page) => $page->has('meetups', 1)->where('meetups.0.id', $meetup->id));
+});

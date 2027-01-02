@@ -8,6 +8,7 @@ use App\Modules\Community\Services\CommentService;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
+use App\Support\SearchText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -24,14 +25,14 @@ class ClubController extends Controller
     public function index(Request $request): Response
     {
         $search = $request->validate(['search' => ['nullable', 'string', 'max:100']])['search'] ?? null;
-        $like = '%'.mb_strtolower((string) $search).'%';
+        $like = SearchText::likePattern((string) $search);
 
         return Inertia::render('Club/Index', [
             'cars' => ClubCar::visible()
                 ->with(['author:id,name', 'vehicle.photos'])
                 ->withCount('likes')
                 ->when($search, fn ($query) => $query->whereHas('vehicle', fn ($vehicle) => $vehicle
-                    ->whereRaw("LOWER(brand || ' ' || model) LIKE ?", [$like])))
+                    ->whereRaw(SearchText::like("brand || ' ' || model"), [$like])))
                 ->latest()
                 ->latest('id')
                 ->paginate(24)
