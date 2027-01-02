@@ -36,6 +36,7 @@ use App\Modules\VehicleImport\Models\TransportEvent;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use App\Modules\VehicleImport\Models\VehicleImportOffer;
 use App\Modules\VehicleImport\Models\VehicleImportRequest;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -577,8 +578,6 @@ beforeEach(function () {
         'password.reset',
         'verification.verify',
         'subscription.checkout',
-        'camera.validate',
-        'camera.revoke',
         'marketplace.payment',
         'marketplace.checkout',
         'storage.local',
@@ -780,14 +779,11 @@ test('un usuario normal no entra en el panel de administración ni toca las clav
     $this->put(route('admin.stripe-keys.update'), ['secret' => 'x'])->assertForbidden();
 });
 
-test('el token de cámara solo vale para quien lo creó', function () {
-    actingAs($this->owner);
-    $token = $this->post(route('camera.auth'))->assertOk()->json('token');
-
-    $this->flushSession();
-    actingAs($this->intruder);
-    $this->get(route('camera.validate', $token))->assertStatus(401);
-    $this->delete(route('camera.revoke', $token))->assertOk();
+test('F22: la camara por sesion retirada no vuelve como rutas ni controlador', function () {
+    expect(Route::has('camera.auth'))->toBeFalse()
+        ->and(Route::has('camera.validate'))->toBeFalse()
+        ->and(Route::has('camera.revoke'))->toBeFalse()
+        ->and(File::exists(app_path('Modules/Documents/Http/Controllers/CameraCaptureController.php')))->toBeFalse();
 });
 
 test('todas las rutas con parámetro están clasificadas en este test', function () {

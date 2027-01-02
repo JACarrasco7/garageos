@@ -75,8 +75,7 @@ test('la api pública no enseña km, ficha ni historial si el dueño no comparte
     expect($data['plate'])->toBe(SharePermissions::maskPlate('1234ABC'))
         ->and($data)->not->toHaveKey('current_km')
         ->and($data)->not->toHaveKey('itv')
-        ->and($data['specs']['engine_cc'])->toBe(1600)
-        ->and($data['specs'])->not->toHaveKey('technical_variant')
+        ->and($data['specs'])->toBeNull()
         ->and($data['documents'])->toBeEmpty()
         ->and($data['maintenance'])->toBeEmpty();
 });

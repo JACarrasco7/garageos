@@ -203,7 +203,7 @@ class MarketplaceController extends Controller
         );
 
         return response()->json([
-            'client_secret' => $intent->stripe_payment_intent_id,
+            'client_secret' => $intent->metadata['client_secret'] ?? null,
             'amount' => $intent->amount,
             'currency' => $intent->currency,
         ]);
@@ -213,10 +213,10 @@ class MarketplaceController extends Controller
     {
         $this->authorize('purchase', $listing);
 
-        $clientSecret = request('client_secret');
+        $clientSecret = (string) request('client_secret');
 
-        return inertia('Listings/Checkout', [
-            'listing' => $listing,
+        return Inertia::render('Listings/Checkout', [
+            'listing' => $listing->only(['id', 'title', 'price', 'currency']),
             'client_secret' => $clientSecret,
         ]);
     }

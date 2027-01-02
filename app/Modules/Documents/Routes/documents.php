@@ -1,6 +1,5 @@
 <?php
 
-use App\Modules\Documents\Http\Controllers\CameraCaptureController;
 use App\Modules\Documents\Http\Controllers\DocumentController;
 use App\Modules\Documents\Http\Controllers\DocumentReaderController;
 use App\Modules\Documents\Http\Controllers\VehicleDocumentReaderController;
@@ -19,7 +18,4 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
     Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     Route::get('/documents/{document}/file', [DocumentController::class, 'file'])->name('documents.file');
 
-    Route::post('/camera/auth', [CameraCaptureController::class, 'generateAuth'])->name('camera.auth');
-    Route::get('/camera/auth/{token}', [CameraCaptureController::class, 'validateAuth'])->name('camera.validate');
-    Route::delete('/camera/auth/{token}', [CameraCaptureController::class, 'revokeAuth'])->name('camera.revoke');
 });

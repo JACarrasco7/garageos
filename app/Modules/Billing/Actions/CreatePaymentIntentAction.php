@@ -58,6 +58,7 @@ class CreatePaymentIntentAction
             'currency' => $currency,
             'status' => $stripeIntent->status,
             'description' => $description,
+            'metadata' => ['client_secret' => $stripeIntent->client_secret],
             'platform_fee_amount' => $platformFeeAmount,
             'platform_fee_percent' => $platformFeePercent,
             'connected_account_id' => $sellerAccount?->stripe_account_id,

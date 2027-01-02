@@ -20,15 +20,15 @@ class PaymentController extends Controller
 
     public function create(Request $request)
     {
+        abort_unless($request->user()?->isSuperAdmin(), 403);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.01'],
             'currency' => ['required', 'string', 'size:3'],
             'description' => ['required', 'string', 'max:500'],
-            'connected_account_id' => ['nullable', 'string'],
-            'platform_fee_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
 
-        $platformFeePercent = $validated['platform_fee_percent'] ?? 8.00;
+        $platformFeePercent = (float) config('billing.platform_fee_percent', 8.00);
         $platformFeeAmount = round($validated['amount'] * ($platformFeePercent / 100), 2);
         $applicationFeeAmount = $platformFeeAmount;
 
@@ -40,13 +40,6 @@ class PaymentController extends Controller
                 'user_id' => Auth::id(),
             ],
         ];
-
-        if (! empty($validated['connected_account_id'])) {
-            $paymentIntentParams['transfer_data'] = [
-                'destination' => $validated['connected_account_id'],
-            ];
-            $paymentIntentParams['application_fee_amount'] = (int) round($applicationFeeAmount * 100);
-        }
 
         $stripePaymentIntent = $this->stripe->paymentIntents->create($paymentIntentParams);
 
@@ -60,7 +53,6 @@ class PaymentController extends Controller
             'metadata' => $stripePaymentIntent->metadata->toArray(),
             'platform_fee_amount' => $platformFeeAmount,
             'platform_fee_percent' => $platformFeePercent,
-            'connected_account_id' => $validated['connected_account_id'],
             'application_fee_amount' => $applicationFeeAmount,
         ]);
 

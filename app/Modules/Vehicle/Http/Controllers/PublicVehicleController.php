@@ -64,8 +64,8 @@ class PublicVehicleController extends Controller
             'model' => $vehicle->model,
             'year' => $vehicle->year,
             'fuel_type' => $vehicle->fuel_type,
-            'engine_cc' => $vehicle->specs?->engine_cc,
-            'power_hp' => $vehicle->specs?->power_hp,
+            'engine_cc' => $showVin ? $vehicle->specs?->engine_cc : null,
+            'power_hp' => $showVin ? $vehicle->specs?->power_hp : null,
             'itv_expiry' => $itv['next_date'] ?? null,
         ];
 
