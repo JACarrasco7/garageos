@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Models\PushSubscription;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
@@ -52,7 +53,7 @@ class ExportUserDataAction
         $vehicles = Vehicle::whereHas('garage', $ownedBy)->get();
 
         $zip->addFromString('cuenta.csv', $this->csv(
-            ['Nombre', 'Correo', 'Alta', 'Lectura de facturas con IA', 'Fecha del permiso de IA', 'Lectura de documentos con IA', 'Fecha del permiso de documentos con IA'],
+            ['Nombre', 'Correo', 'Alta', 'Lectura de facturas con IA', 'Fecha del permiso de IA', 'Lectura de documentos con IA', 'Fecha del permiso de documentos con IA', 'Verificación en dos pasos'],
             [[
                 $user->name,
                 $user->email,
@@ -61,6 +62,7 @@ class ExportUserDataAction
                 $user->ai_invoice_consent_at?->toIso8601String(),
                 $user->hasAiDocumentConsent() ? 'Sí' : 'No',
                 $user->ai_document_consent_at?->toIso8601String(),
+                $user->hasTwoFactor() ? 'Sí' : 'No',
             ]],
         ));
 
@@ -234,6 +236,16 @@ class ExportUserDataAction
             Notification::where('user_id', $user->id)->latest('id')->get()->map(fn (Notification $notification) => [
                 $notification->created_at?->format('Y-m-d H:i'), $notification->type, $notification->title,
                 $notification->body, $notification->channel, $notification->read_at ? 'Sí' : 'No',
+            ])->all(),
+        ));
+
+        $zip->addFromString('dispositivos-avisos.csv', $this->csv(
+            ['Alta', 'Dirección del servicio de avisos', 'Navegador', 'Último uso'],
+            PushSubscription::where('user_id', $user->id)->latest('id')->get()->map(fn (PushSubscription $subscription) => [
+                $subscription->created_at?->format('Y-m-d H:i'),
+                $subscription->endpoint,
+                $subscription->user_agent,
+                $subscription->last_used_at?->format('Y-m-d H:i'),
             ])->all(),
         ));
 

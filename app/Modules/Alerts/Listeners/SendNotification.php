@@ -4,7 +4,6 @@ namespace App\Modules\Alerts\Listeners;
 
 use App\Modules\Alerts\Events\AlertTriggered;
 use App\Modules\Alerts\Jobs\SendAlertJob;
-use App\Modules\Alerts\Jobs\SendPushJob;
 use App\Modules\Alerts\Models\Notification;
 
 class SendNotification
@@ -36,10 +35,6 @@ class SendNotification
 
         if ($email) {
             SendAlertJob::dispatch($notification);
-        }
-
-        if ($inApp && $user->fcm_token) {
-            SendPushJob::dispatch($user, $rule);
         }
     }
 }

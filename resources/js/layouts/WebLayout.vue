@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted, provide, ref } from 'vue';
-import { useFcm } from '@/Composables/useFcm';
+import { provide, ref } from 'vue';
 
 import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
@@ -10,20 +9,11 @@ import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
 
-const { registerFcm, addListeners } = useFcm();
-
 const sidebarOpen = ref(true);
 const mobileOpen = ref(false);
 
 provide('sidebarOpen', sidebarOpen);
 provide('mobileSidebarOpen', mobileOpen);
-
-onMounted(() => {
-    if ('PushNotifications' in window) {
-        registerFcm();
-        addListeners();
-    }
-});
 </script>
 
 <template>

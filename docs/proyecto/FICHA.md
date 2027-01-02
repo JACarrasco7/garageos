@@ -17,7 +17,7 @@ Actualizada: 01/01/2027. Sigue las 12 etapas de [la base del proyecto](../BASE_P
 | Tecnología | PHP 8.4+, Laravel 13, Inertia 3, Vue 3.5, Tailwind 4, shadcn-vue, PostgreSQL, Pest y Vite. |
 | Código | GitHub privado `JACarrasco7/garageos`, rama `master`. |
 | Servidor | Laravel Forge → https://garaje-os.on-forge.com, con PostgreSQL. El despliegue se hace al subir a `master`. |
-| Servicios externos | Brevo (correo), APIVehiculo (matrícula y bastidor), OpenRouter y DeepSeek (lectura de documentos y facturas con IA), OpenStreetMap (mapas), Google Places (reseñas, opcional), Stripe (cobros, aparcado), Sentry (errores, si está configurado), Firebase (avisos push, si está configurado). |
+| Servicios externos | Brevo (correo), APIVehiculo (matrícula y bastidor), OpenRouter y DeepSeek (lectura de documentos y facturas con IA), OpenStreetMap (mapas), Google Places (reseñas, opcional), Stripe (cobros, aparcado), Sentry (errores, si está configurado); avisos en el móvil por Web Push del propio navegador (sin Firebase, si está configurado). |
 | Datos personales | Cuenta, matrículas y bastidores, facturas, documentos y fotos, kilómetros, contenido de comunidad y ubicación al usar mapas o rutas. Hoy se guardan en el servidor de producción. |
 | Responsable de datos | Decidido y configurado en el servidor con `LEGAL_CONTROLLER_NAME` y `LEGAL_CONTROLLER_EMAIL`; las páginas legales lo leen de `config/app.php`. Ver [PRIVACIDAD-REGISTRO.md](PRIVACIDAD-REGISTRO.md). |
 | Contacto de incidentes | [por decidir]. |

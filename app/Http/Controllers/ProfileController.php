@@ -10,7 +10,6 @@ use App\Mail\EmailChangedMail;
 use App\Models\User;
 use App\Support\MailDelivery;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -32,6 +31,11 @@ class ProfileController extends Controller
             'alertInApp' => (bool) ($request->user()->alert_in_app ?? true),
             'alertByEmail' => (bool) ($request->user()->alert_by_email ?? true),
             'emailPreferences' => $request->user()->emailPreferences(),
+            'push' => [
+                'enabled' => filled(config('webpush.vapid.public_key')) && filled(config('webpush.vapid.private_key')),
+                'public_key' => (string) config('webpush.vapid.public_key'),
+                'devices' => $request->user()->pushSubscriptions()->count(),
+            ],
         ]);
     }
 
@@ -96,18 +100,5 @@ class ProfileController extends Controller
         $request->user()->forceFill(['profile_hidden' => $hidden])->save();
 
         return back()->with('success', $hidden ? 'Tu perfil ya no lo ven los demás.' : 'Tu perfil ya es visible para la comunidad.');
-    }
-
-    public function updateFcmToken(Request $request): JsonResponse
-    {
-        $request->validate([
-            'fcm_token' => ['required', 'string', 'max:255'],
-        ]);
-
-        $request->user()->update([
-            'fcm_token' => $request->fcm_token,
-        ]);
-
-        return response()->json(['success' => true]);
     }
 }

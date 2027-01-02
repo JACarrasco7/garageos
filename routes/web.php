@@ -8,6 +8,7 @@ use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\UnsubscribeEmailController;
+use App\Modules\Alerts\Http\Controllers\PushController;
 use App\Modules\Identity\Http\Controllers\DataExportController;
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Services\AiChatService;
@@ -77,7 +78,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('/profile/visibility', [ProfileController::class, 'updateVisibility'])->name('profile.visibility');
     Route::patch('/profile/alerts', [ProfileController::class, 'updateAlertPreferences'])->name('profile.alerts');
     Route::patch('/profile/emails', [ProfileController::class, 'updateEmailPreferences'])->name('profile.emails');
-    Route::post('/fcm-token', [ProfileController::class, 'updateFcmToken'])->name('fcm-token.update');
+    Route::post('/push/subscribe', [PushController::class, 'store'])->name('push.subscribe');
+    Route::delete('/push/subscribe', [PushController::class, 'destroy'])->name('push.unsubscribe');
+    Route::post('/push/test', [PushController::class, 'test'])->name('push.test')->middleware('throttle:5,1');
 
     // En web y no en api: el asistente usa la sesión del usuario.
     Route::post('/assistant', [AiChatController::class, 'chat'])->name('assistant.chat')->middleware('throttle:assistant');

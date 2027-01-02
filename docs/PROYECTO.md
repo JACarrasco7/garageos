@@ -37,7 +37,8 @@ móvil con Capacitor.
   indicación del revisor para no usar 5.7.x.
 - El PC no tiene la extensión `sodium`; `composer.json` la declara como
   presente en `config.platform` para que `composer install` funcione sin
-  `--ignore-platform-reqs`. La app usa RSA/OpenSSL con Firebase, no EdDSA.
+  `--ignore-platform-reqs`. Los avisos en el móvil usan Web Push (ECDSA P-256 y
+  cifrado AES-GCM) sobre OpenSSL, no EdDSA ni Firebase.
 - `zod` 3.25.76: aviso alto (GHSA-mrhx-c7xc-m3w5) sin corrección en la rama
   3.x; el arreglo exige `zod` 4 y `@vee-validate/zod` 4.15.1 solo admite
   `zod ^3.24.0`. Se deja pendiente de un salto mayor planificado.

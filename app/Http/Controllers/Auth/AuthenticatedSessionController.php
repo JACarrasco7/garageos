@@ -31,6 +31,18 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Con el segundo paso activado no se entra todavía: se pide el código en la pantalla siguiente.
+        $user = Auth::user();
+
+        if ($user !== null && $user->hasTwoFactor()) {
+            Auth::logout();
+            $request->session()->regenerate();
+            $request->session()->put('two_factor_pending_user_id', $user->id);
+            $request->session()->put('two_factor_remember', $request->boolean('remember'));
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

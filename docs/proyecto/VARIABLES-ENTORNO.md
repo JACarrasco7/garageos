@@ -7,8 +7,8 @@ ningún `config/` ni en código: `BCRYPT_ROUNDS`, `BROADCAST_CONNECTION`, `STRIP
 `DOC_AI_FALLBACK`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `FIREBASE_PROJECT_ID`, `FIREBASE_CREDENTIALS`,
 `MEMCACHED_*` y `REDIS_*` (la app usa base de datos para caché, sesión y cola).
 
-También se borra `config/firebase.php`, que leía `FIREBASE_*` y no lo usaba nadie: el push lee
-`storage/app/firebase-credentials.json` desde `FirebaseServiceProvider`.
+También se borra `config/firebase.php` y el proveedor `FirebaseServiceProvider` (Firebase ya no se usa:
+los avisos en el móvil son Web Push estándar con VAPID).
 
 `[PROD]` marca lo obligatorio o exigible en producción; lo comprueba `php artisan app:comprobar-produccion`.
 
@@ -260,6 +260,10 @@ BACKUP_NOTIFICATIONS_EMAIL=
 # Contraseña para cifrar el archivo de la copia.
 BACKUP_ARCHIVE_PASSWORD=
 
-# Avisos push (Firebase, opcional)
-# Las credenciales no van en el .env: se sube el JSON a storage/app/firebase-credentials.json.
+# Avisos en el móvil (Web Push, opcional; sin Firebase)
+# Las genera `php artisan webpush:claves` y se ponen en el .env de Forge; nunca en el repositorio.
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+# Quién firma los avisos ante el servicio de push (correo o dirección web).
+VAPID_SUBJECT=
 ```

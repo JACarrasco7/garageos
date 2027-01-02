@@ -122,9 +122,24 @@ Nombres solo, sin valores. Los valores van en el `.env` del servidor o en el pan
 | Pagos (aparcado) | `STRIPE_SECRET`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_CLIENT_ID`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_PRO`, `STRIPE_PRICE_IMPORTER` |
 | Reseñas de Google (opcional) | `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_DAILY_LIMIT` |
 | Errores (opcional) | `SENTRY_LARAVEL_DSN`, `SENTRY_TRACES_SAMPLE_RATE` |
-| Avisos push (opcional) | fichero `storage/app/firebase-credentials.json` (no va en el `.env`) |
+| Avisos en el móvil (opcional, Web Push) | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` |
 
 En producción hay que poner `APP_ENV` en modo producción, `APP_DEBUG` desactivado y `SESSION_SECURE_COOKIE` activado. Los valores concretos van en el panel del servidor. [por decidir] quién guarda la lista de dónde está cada clave.
+
+### Avisos en el móvil (Web Push): generar y poner las claves VAPID
+
+Los avisos en el móvil son Web Push estándar (VAPID), sin Firebase. Si faltan las claves, el interruptor de «Avisos en este dispositivo» no aparece en Perfil y no se manda nada.
+
+1. Genera el par de claves en tu ordenador o en el servidor:
+   ```bash
+   php artisan webpush:claves
+   ```
+   Salen dos líneas: `VAPID_PUBLIC_KEY=...` (pública) y `VAPID_PRIVATE_KEY=...` (privada).
+2. En Laravel Forge, abre la site, entra en **Environment** y pega las dos líneas (y, si quieres, `VAPID_SUBJECT=mailto:tu@correo.com`, que por defecto usa `APP_URL`).
+3. Guarda y espera a que Forge reinicie la cola (`php artisan queue:restart`).
+4. Entra en tu perfil: en **Perfil > Avisos** debe aparecer el interruptor.
+
+No pegues claves reales en documentos, tickets, commits ni logs. Si crees que la privada se ha filtrado, genera un par nuevo y sustitúyelo en Forge: las suscripciones existentes dejarán de recibir hasta que cada dispositivo vuelva a activar el interruptor.
 
 ## Cron y cola
 
