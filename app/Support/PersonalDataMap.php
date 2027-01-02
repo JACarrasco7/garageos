@@ -23,6 +23,7 @@ final class PersonalDataMap
         'forum_topic_follows' => 'borrado',
         'forum_topics' => 'anonimizado y exportado',
         'garages' => 'borrado con coches y ficheros',
+        'idempotency_records' => 'borrado',
         'import_calculations' => 'borrado',
         'listings' => 'borrado por cascada del usuario',
         'maintenance_entries' => 'borrado con ficheros',

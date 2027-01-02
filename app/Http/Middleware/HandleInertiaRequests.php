@@ -7,6 +7,7 @@ use App\Modules\Messaging\Services\MessagingService;
 use App\Services\AiChatService;
 use App\Support\ZiggyRoutes;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -61,7 +62,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'hasVehicles' => fn () => $request->user()?->hasVehicles() ?? false,
             'primaryVehicleId' => fn () => $request->user()?->primaryVehicleId(),
-            'offlineVehicles' => fn () => $request->user()?->offlineVehicles() ?? [],
+            'offlineVehicles' => Inertia::defer(fn () => $request->user()?->offlineVehicles() ?? []),
         ];
     }
 }

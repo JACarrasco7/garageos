@@ -257,5 +257,23 @@ test('la lista sin conexión solo lleva los coches propios con id, nombre y matr
     ])->and(json_encode($user->offlineVehicles()))->not->toContain('VF1SECRETO');
 
     $this->actingAs($user)->get(route('dashboard'))
-        ->assertInertia(fn ($page) => $page->where('offlineVehicles', $user->offlineVehicles()));
+        ->assertInertia(fn ($page) => $page
+            ->missing('offlineVehicles')
+            ->loadDeferredProps(fn ($reload) => $reload
+                ->where('offlineVehicles', $user->offlineVehicles())));
+});
+
+test('la matrícula propia no sale en el HTML inicial y la lista sin conexión llega al cargarla', function () {
+    $user = User::factory()->create();
+    Vehicle::factory()->for(Garage::factory()->for($user))->create([
+        'brand' => 'Seat', 'model' => 'León', 'plate' => '4444DDD',
+    ]);
+
+    $this->actingAs($user)->get(route('profile.edit'))
+        ->assertOk()
+        ->assertDontSee('4444DDD')
+        ->assertInertia(fn ($page) => $page
+            ->missing('offlineVehicles')
+            ->loadDeferredProps(fn ($reload) => $reload
+                ->where('offlineVehicles.0.plate', '4444DDD')));
 });

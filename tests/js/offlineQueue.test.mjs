@@ -66,6 +66,32 @@ test('la lista de coches guarda solo id, nombre y matrícula', () => {
   assert.equal(storage.getItem(vehiclesStorageKey(7)) !== null, true)
 })
 
+test('si la lista de coches aún no ha llegado no se borra la guardada; una lista vacía real sí se guarda', () => {
+  const storage = memoryStorage()
+
+  saveVehicles(storage, 7, [{ id: 3, name: 'Seat León', plate: '1234BCD' }])
+  saveVehicles(storage, 7, undefined)
+
+  assert.deepEqual(readVehicles(storage, 7), [{ id: 3, name: 'Seat León', plate: '1234BCD' }])
+
+  saveVehicles(storage, 7, [])
+
+  assert.deepEqual(readVehicles(storage, 7), [])
+  assert.equal(storage.getItem(vehiclesStorageKey(7)), '[]')
+})
+
+test('la cola pendiente se envía aunque la lista de coches aún no haya llegado', async () => {
+  const storage = memoryStorage()
+  enqueueOfflineItem(storage, 7, { kind: 'km', vehicleId: 3, vehicleLabel: 'Seat León', payload: { km: 1000, recorded_at: '2027-01-01' } })
+
+  saveVehicles(storage, 7, undefined)
+
+  const result = await runSync(storage, 7, async () => jsonResponse(302))
+
+  assert.equal(result.sent, 1)
+  assert.deepEqual(readQueue(storage, 7), [])
+})
+
 test('enviar un apunte usa la ruta de siempre con su clave y lo quita de la cola', async () => {
   const storage = memoryStorage()
   const item = enqueueOfflineItem(storage, 7, {
