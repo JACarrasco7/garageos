@@ -14,10 +14,11 @@ use Illuminate\Support\Collection;
 class SharePayload
 {
     /** @return array<int, array<string, mixed>> */
-    public static function issues(Vehicle $vehicle, ShareAccess $access): array
+    public static function issues(Vehicle $vehicle, ShareAccess $access, ?int $selfUserId = null): array
     {
         return $vehicle->issues()
             ->open()
+            ->with('creator:id,name')
             ->orderByDesc('reported_date')
             ->orderByDesc('id')
             ->get()
@@ -27,6 +28,9 @@ class SharePayload
                 'description' => $issue->description,
                 'reported_date' => $issue->reported_date->toDateString(),
                 ...($access->can('km') ? ['km' => $issue->km] : []),
+                ...($selfUserId !== null ? [
+                    'created_by_name' => $issue->created_by === $selfUserId ? $issue->creator?->attributionName() : null,
+                ] : []),
             ])
             ->values()
             ->all();

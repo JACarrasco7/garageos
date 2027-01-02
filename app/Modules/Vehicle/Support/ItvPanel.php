@@ -39,9 +39,11 @@ class ItvPanel
 
     public static function for(Vehicle $vehicle): array
     {
+        $vehicle->loadMissing('garage');
+
         $entries = $vehicle->maintenanceEntries()
             ->where('type', 'itv')
-            ->with('document')
+            ->with(['document', 'creator:id,name'])
             ->orderByDesc('service_date')
             ->orderByDesc('id')
             ->get();
@@ -52,7 +54,7 @@ class ItvPanel
             ->orderByDesc('id')
             ->get();
 
-        $history = self::history($entries, $documents);
+        $history = self::history($entries, $documents, $vehicle);
         $latest = $history->first();
         $rule = AlertRule::query()
             ->where('vehicle_id', $vehicle->id)
@@ -117,11 +119,12 @@ class ItvPanel
      * @param  Collection<int, Document>  $documents
      * @return Collection<int, array<string, mixed>>
      */
-    private static function history(Collection $entries, Collection $documents): Collection
+    private static function history(Collection $entries, Collection $documents, Vehicle $vehicle): Collection
     {
         $linked = $entries->pluck('document_id')->filter()->all();
+        $ownerId = (int) $vehicle->garage?->user_id;
 
-        $fromEntries = $entries->map(fn (MaintenanceEntry $entry) => self::presentEntry($entry));
+        $fromEntries = $entries->map(fn (MaintenanceEntry $entry) => self::presentEntry($entry, $ownerId));
         $fromDocuments = $documents
             ->reject(fn (Document $document) => in_array($document->id, $linked, true))
             ->map(fn (Document $document) => self::presentDocument($document));
@@ -132,7 +135,7 @@ class ItvPanel
             ->values();
     }
 
-    private static function presentEntry(MaintenanceEntry $entry): array
+    private static function presentEntry(MaintenanceEntry $entry, int $ownerId): array
     {
         $result = $entry->itv_result ? (ItvInspection::normalizeResult($entry->itv_result) ?? $entry->itv_result) : null;
 
@@ -145,6 +148,9 @@ class ItvPanel
             'result' => $result,
             'result_label' => ItvInspection::resultLabel($entry->itv_result),
             'defects' => ItvInspection::defectsBySeverity($entry->itv_defects),
+            'created_by_name' => $entry->created_by && $entry->created_by !== $ownerId
+                ? $entry->creator?->attributionName()
+                : null,
             'document' => $entry->document ? [
                 'id' => $entry->document->id,
                 'title' => $entry->document->title,

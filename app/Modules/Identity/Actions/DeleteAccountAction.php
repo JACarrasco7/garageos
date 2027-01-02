@@ -95,6 +95,11 @@ class DeleteAccountAction
             DB::table('providers')->where('user_id', $user->id)->update(['user_id' => null]);
             $this->releaseWorkshops($user);
 
+            // Lo que apuntó en coches de otros se queda, sin su nombre.
+            foreach (['maintenance_entries', 'km_history', 'vehicle_issues'] as $table) {
+                DB::table($table)->where('created_by', $user->id)->update(['created_by' => null]);
+            }
+
             $user->forceDelete();
         });
 

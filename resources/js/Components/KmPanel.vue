@@ -7,31 +7,49 @@ import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatDate, formatKm, today } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 
 const props = defineProps<{
   vehicleId: number
   timeline: {
-    readings: { id: number | null; date: string; km: number; source: string; label: string; consistent: boolean }[]
+    readings: { id: number | null; date: string; km: number; source: string; label: string; consistent: boolean; created_by_name?: string | null }[]
     consistent: boolean
     per_year: number | null
   }
 }>()
 
-const form = useForm({ km: '' as string | number, recorded_at: today() })
+const form = useForm({ km: '' as string | number, recorded_at: today(), confirmar_km: false })
 
 const newestFirst = computed(() => [...props.timeline.readings].reverse())
 
-const save = () =>
+const { confirm } = useConfirm()
+const { confirmKmJump } = useKmConfirmation()
+
+const onSuccess = () => {
+  form.reset('km')
+  form.recorded_at = today()
+  form.confirmar_km = false
+}
+
+const postKm = (options: Record<string, unknown> = {}) =>
   form.post(route('vehicles.km.store', props.vehicleId), {
     preserveScroll: true,
     preserveState: true,
-    onSuccess: () => {
-      form.reset('km')
-      form.recorded_at = today()
-    },
+    onSuccess,
+    ...options,
   })
 
-const { confirm } = useConfirm()
+const save = () => {
+  form.confirmar_km = false
+  postKm({
+    onError: async (errors) => {
+      if (await confirmKmJump(errors.km)) {
+        form.confirmar_km = true
+        postKm()
+      }
+    },
+  })
+}
 
 const remove = async (id: number) => {
   const confirmed = await confirm({
@@ -78,7 +96,10 @@ const remove = async (id: number) => {
             {{ formatKm(reading.km) }}
             <span v-if="!reading.consistent" class="font-normal">· no cuadra</span>
           </p>
-          <p class="truncate text-muted-foreground">{{ formatDate(reading.date) }} · {{ reading.label }}</p>
+          <p class="truncate text-muted-foreground">
+            {{ formatDate(reading.date) }} · {{ reading.label }}
+            <template v-if="reading.created_by_name"> · Apuntado por {{ reading.created_by_name }}</template>
+          </p>
         </div>
         <Button v-if="reading.id" type="button" size="sm" variant="ghost" @click="remove(reading.id)">Borrar</Button>
       </li>

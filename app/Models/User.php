@@ -108,6 +108,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return $parts[0] ?? 'Usuario';
     }
 
+    /** Nombre corto con la inicial del primer apellido: «Ana G.». */
+    public function attributionName(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $first = $parts[0] ?? 'Usuario';
+
+        return isset($parts[1]) ? $first.' '.mb_strtoupper(mb_substr($parts[1], 0, 1)).'.' : $first;
+    }
+
     /**
      * El garaje donde caen sus coches si no elige otro; se crea la primera vez.
      */

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Maintenance\Actions;
 
+use App\Models\User;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
@@ -25,7 +26,7 @@ class RecordItvInspectionAction
     /**
      * @param  array{service_date: string, km?: ?int, station?: ?string, result?: ?string, defects?: array<int, array{tipo: string, texto: string}>, next_date?: ?string}  $data
      */
-    public function execute(Vehicle $vehicle, array $data, ?Document $document = null, ?UploadedFile $file = null): MaintenanceEntry
+    public function execute(Vehicle $vehicle, array $data, ?Document $document = null, ?UploadedFile $file = null, ?User $author = null): MaintenanceEntry
     {
         $serviceDate = CarbonImmutable::parse($data['service_date'])->toDateString();
         $nextDate = filled($data['next_date'] ?? null) ? CarbonImmutable::parse($data['next_date'])->toDateString() : null;
@@ -33,7 +34,7 @@ class RecordItvInspectionAction
         $wasCreated = false;
 
         try {
-            $entry = DB::transaction(function () use ($vehicle, $data, $document, $file, $serviceDate, $nextDate, &$wasCreated) {
+            $entry = DB::transaction(function () use ($vehicle, $data, $document, $file, $serviceDate, $nextDate, $author, &$wasCreated) {
                 if ($file && $document === null) {
                     $document = $this->storeDocument($vehicle, $file, $serviceDate, $data, $nextDate);
                 }
@@ -51,6 +52,7 @@ class RecordItvInspectionAction
                 if ($entry === null) {
                     $entry = new MaintenanceEntry([
                         'vehicle_id' => $vehicle->id,
+                        'created_by' => $author?->id,
                         'document_id' => $document?->id,
                         'type' => 'itv',
                         'title' => 'ITV '.CarbonImmutable::parse($serviceDate)->format('d/m/Y'),

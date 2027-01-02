@@ -2,6 +2,7 @@
 
 namespace App\Modules\Maintenance\Models;
 
+use App\Models\User;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ class VehicleIssue extends Model
 {
     protected $fillable = [
         'vehicle_id',
+        'created_by',
         'maintenance_entry_id',
         'title',
         'description',
@@ -21,6 +23,8 @@ class VehicleIssue extends Model
         'photo_path',
         'closed_at',
     ];
+
+    protected $hidden = ['created_by'];
 
     protected $casts = [
         'reported_date' => 'date',
@@ -45,6 +49,11 @@ class VehicleIssue extends Model
     public function maintenanceEntry(): BelongsTo
     {
         return $this->belongsTo(MaintenanceEntry::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function scopeOpen($query)

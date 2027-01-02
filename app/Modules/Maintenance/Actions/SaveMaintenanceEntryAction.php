@@ -33,7 +33,7 @@ class SaveMaintenanceEntryAction
     /**
      * Crea la entrada o guarda los cambios de una que ya existe, con su factura.
      */
-    public function execute(Vehicle $vehicle, array $data, ?UploadedFile $invoice, ?MaintenanceEntry $entry = null): MaintenanceEntry
+    public function execute(Vehicle $vehicle, array $data, ?UploadedFile $invoice, ?MaintenanceEntry $entry = null, ?User $author = null): MaintenanceEntry
     {
         $oldKm = $vehicle->current_km;
         $previousKm = $entry?->km_at_service;
@@ -42,10 +42,15 @@ class SaveMaintenanceEntryAction
             fn ($query) => $query->where('user_id', $vehicle->garage->user_id),
         )->exists();
 
-        $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry) {
+        $entry = DB::transaction(function () use ($vehicle, $data, $invoice, $entry, $author) {
             $oldDocument = $entry?->document;
+            $isNew = $entry === null;
             $entry ??= $vehicle->maintenanceEntries()->make();
             $entry->fill(Arr::except($data, ['invoice', 'remove_invoice', 'next_date', 'next_km', 'photos', 'remove_photos', 'issue_id']));
+
+            if ($isNew) {
+                $entry->created_by = $author?->id;
+            }
 
             if ($invoice) {
                 $path = PhotoStore::storeDocument($invoice, "documents/{$vehicle->id}");

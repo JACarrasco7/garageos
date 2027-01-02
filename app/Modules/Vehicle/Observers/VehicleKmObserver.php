@@ -32,6 +32,12 @@ class VehicleKmObserver
             return;
         }
 
-        $vehicle->kmHistory()->create(['km' => $km, 'recorded_at' => today(), 'source' => 'manual', 'notes' => $notes]);
+        $vehicle->kmHistory()->create([
+            'created_by' => auth()->id(),
+            'km' => $km,
+            'recorded_at' => today(),
+            'source' => 'manual',
+            'notes' => $notes,
+        ]);
     }
 }

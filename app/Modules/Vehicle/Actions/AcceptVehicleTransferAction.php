@@ -6,10 +6,12 @@ use App\Models\User;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Documents\Models\Document;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use App\Modules\Vehicle\Models\VehicleTransfer;
 use App\Support\SecurityLog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -47,13 +49,27 @@ class AcceptVehicleTransferAction
 
             $vehicle->maintenanceEntries()->update([
                 'notes' => null,
+                'created_by' => null,
                 ...($transfer->include_invoices ? [] : ['cost' => null]),
             ]);
-            $vehicle->kmHistory()->update(['notes' => null]);
+            $vehicle->kmHistory()->update(['notes' => null, 'created_by' => null]);
             $parts = $vehicle->parts ?? [];
             unset($parts['notes']);
             $vehicle->expenses()->delete();
-            $vehicle->issues()->get()->each->delete();
+
+            if ($transfer->show_open_issues) {
+                $vehicle->issues()->whereNotNull('closed_at')->get()->each->delete();
+                $vehicle->issues()->whereNull('closed_at')->get()->each(function (VehicleIssue $issue) {
+                    if ($issue->photo_path) {
+                        Storage::disk('local')->delete($issue->photo_path);
+                    }
+
+                    $issue->fill(['photo_path' => null, 'description' => null, 'created_by' => null])->save();
+                });
+            } else {
+                $vehicle->issues()->get()->each->delete();
+            }
+
             $vehicle->members()->delete();
             $vehicle->shareVisits()->delete();
             $vehicle->shareLinks()->delete();

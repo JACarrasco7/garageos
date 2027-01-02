@@ -188,3 +188,83 @@ test('el directorio y la ficha muestran la atribución de OpenStreetMap', functi
     $this->get(route('workshops.public.show', $ordinary))
         ->assertInertia(fn ($page) => $page->where('workshop.attribution', null));
 });
+
+test('reconoce como el mismo un taller con igual nombre sin tildes y el mismo teléfono normalizado', function () {
+    $existing = Workshop::query()->create([
+        'user_id' => null, 'name' => 'Neumáticos del Sur', 'phone' => '+34 959 654 321',
+        'lat' => 37.3000000, 'lng' => -7.2500000, 'is_verified' => true,
+    ]);
+
+    $path = osmJsonPath(json_encode(['elements' => [[
+        'type' => 'node', 'id' => 51, 'lat' => 37.4, 'lon' => -7.3,
+        'tags' => ['shop' => 'car_repair', 'name' => 'NEUMATICOS DEL SUR', 'phone' => '959654321'],
+    ]]]));
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 0. Actualizados: 1. Reclamados sin tocar: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(1)
+        ->and($existing->fresh()->source_id)->toBe('node/51')
+        ->and($existing->fresh()->source)->toBe('osm');
+});
+
+test('reconoce como el mismo un taller con igual nombre a menos de 100 metros', function () {
+    $existing = Workshop::query()->create([
+        'user_id' => null, 'name' => 'Talleres Huelva Motor', 'phone' => null,
+        'lat' => 37.2540000, 'lng' => -7.2040000, 'is_verified' => true,
+    ]);
+
+    $path = osmJsonPath(json_encode(['elements' => [[
+        'type' => 'node', 'id' => 52, 'lat' => 37.2545, 'lon' => -7.204,
+        'tags' => ['shop' => 'car_repair', 'name' => 'Talleres Huelva Motor'],
+    ]]]));
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 0. Actualizados: 1. Reclamados sin tocar: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(1)
+        ->and($existing->fresh()->source_id)->toBe('node/52');
+});
+
+test('no une talleres con el mismo nombre si cambian teléfono y están lejos, y respeta los reclamados', function () {
+    $owner = User::factory()->create();
+    $claimed = Workshop::query()->create([
+        'user_id' => $owner->id, 'name' => 'Talleres Huelva Motor', 'phone' => '+34 959 123 456',
+        'lat' => 37.2540000, 'lng' => -7.2040000, 'is_verified' => true,
+    ]);
+
+    $path = osmJsonPath(json_encode(['elements' => [
+        [
+            'type' => 'node', 'id' => 53, 'lat' => 37.2541, 'lon' => -7.2041,
+            'tags' => ['shop' => 'car_repair', 'name' => 'Talleres Huelva Motor', 'phone' => '959123456'],
+        ],
+        [
+            'type' => 'node', 'id' => 54, 'lat' => 37.60, 'lon' => -7.00,
+            'tags' => ['shop' => 'car_repair', 'name' => 'Talleres Huelva Motor', 'phone' => '959000000'],
+        ],
+    ]]));
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 1. Actualizados: 0. Reclamados sin tocar: 1. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(2)
+        ->and($claimed->fresh()->name)->toBe('Talleres Huelva Motor')
+        ->and($claimed->fresh()->source_id)->toBeNull()
+        ->and(Workshop::where('source_id', 'node/54')->exists())->toBeTrue();
+});
+
+test('no duplica dos elementos del mismo fichero que son el mismo taller', function () {
+    $path = osmJsonPath(json_encode(['elements' => [
+        ['type' => 'node', 'id' => 60, 'lat' => 37.20, 'lon' => -7.20, 'tags' => ['shop' => 'car_repair', 'name' => 'Taller Duplicado', 'phone' => '959111222']],
+        ['type' => 'node', 'id' => 61, 'lat' => 37.30, 'lon' => -7.30, 'tags' => ['shop' => 'car_repair', 'name' => 'Taller Duplicado', 'phone' => '+34 959 111 222']],
+    ]]));
+
+    $this->artisan('workshops:import-osm', ['file' => $path])
+        ->expectsOutputToContain('Talleres creados: 1. Actualizados: 1. Reclamados sin tocar: 0. Descartados: 0.')
+        ->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(1);
+});
