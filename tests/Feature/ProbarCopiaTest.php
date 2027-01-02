@@ -129,6 +129,21 @@ function copiaZipBackup(string $sqlFile, string $zipFile): void
     $zip->close();
 }
 
+function copiaFakePgClient(string $directory, string $tool, string $version): void
+{
+    $output = "{$tool} (PostgreSQL) {$version}";
+
+    if (PHP_OS_FAMILY === 'Windows') {
+        File::put($directory.DIRECTORY_SEPARATOR.$tool.'.cmd', "@echo off\r\necho {$output}\r\n");
+
+        return;
+    }
+
+    $path = $directory.DIRECTORY_SEPARATOR.$tool;
+    File::put($path, "#!/bin/sh\necho \"{$output}\"\n");
+    chmod($path, 0755);
+}
+
 test('la prueba de restauración no hace nada fuera del equipo local', function () {
     $result = Process::path(base_path())
         ->env(['APP_ENV' => 'testing'])
@@ -246,3 +261,41 @@ test('rechaza una copia sin datos o sin las tablas principales', function () {
         File::deleteDirectory($workdir);
     }
 });
+
+test('avisa con un error claro si el cliente de PostgreSQL es más nuevo que el servidor', function (string $formato, string $herramienta) {
+    copiaRequirePg($this);
+    $serverMajor = intdiv((int) DB::connection()->selectOne("select current_setting('server_version_num') as version")->version, 10000);
+    $clientMajor = $serverMajor + 1;
+    $workdir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'garageos-copia-test-'.bin2hex(random_bytes(4));
+    $fakeBin = $workdir.DIRECTORY_SEPARATOR.'bin';
+
+    File::ensureDirectoryExists($fakeBin);
+    copiaFakePgClient($fakeBin, $herramienta, $clientMajor.'.0');
+
+    try {
+        if ($formato === 'zip') {
+            $sql = $workdir.DIRECTORY_SEPARATOR.'database.sql';
+            File::put($sql, 'select 1;');
+            $copy = $workdir.DIRECTORY_SEPARATOR.'copia.zip';
+            copiaZipBackup($sql, $copy);
+        } else {
+            $copy = $workdir.DIRECTORY_SEPARATOR.'copia.dump';
+            File::put($copy, 'copia falsa');
+        }
+
+        $result = Process::path(base_path())
+            ->timeout(60)
+            ->env(['APP_ENV' => 'local', 'PG_DUMP_DIR' => $fakeBin])
+            ->run([PHP_BINARY, 'scripts/probar-copia.php', $copy]);
+
+        expect($result->failed())->toBeTrue()
+            ->and($result->errorOutput())->toContain("El cliente {$herramienta} (PostgreSQL {$clientMajor}) es más nuevo que el servidor (PostgreSQL {$serverMajor})")
+            ->and($result->output())->not->toContain('Copia restaurada')
+            ->and(copiaPgAdmin()->query("select 1 from pg_database where datname = 'garageos_prueba_copia'")->fetchColumn())->toBeFalse();
+    } finally {
+        File::deleteDirectory($workdir);
+    }
+})->with([
+    'copia .dump con pg_restore' => ['dump', 'pg_restore'],
+    'copia .zip con psql' => ['zip', 'psql'],
+]);
