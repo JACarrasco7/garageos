@@ -3,11 +3,11 @@
 namespace App\Notifications;
 
 use App\Modules\VehicleImport\Models\TemporaryPlate;
+use App\Support\EmailFailures;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class TemporaryPlateExpiringNotification extends Notification implements ShouldQueue
@@ -16,14 +16,14 @@ class TemporaryPlateExpiringNotification extends Notification implements ShouldQ
 
     public int $tries = 3;
 
+    /** @var array<int, int> segundos de espera creciente entre intentos */
+    public array $backoff = [60, 300];
+
     public int $timeout = 30;
 
     public function failed(Throwable $exception): void
     {
-        Log::error('No se ha podido avisar de la matrícula temporal', [
-            'plate_id' => $this->plate->id,
-            'error' => $exception->getMessage(),
-        ]);
+        EmailFailures::record(self::class, $exception);
     }
 
     public function __construct(public TemporaryPlate $plate) {}

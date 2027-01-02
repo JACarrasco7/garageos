@@ -67,8 +67,9 @@ test('F18: el boton de poner a la venta solo sale con el mercado encendido', fun
     $show = file_get_contents(resource_path('js/Pages/Vehicle/Show.vue'));
 
     expect($show)
-        ->toContain('const marketEnabled = ((page.props.menu as Partial<MenuConfig> | undefined) ?? {}).marketEnabled === true')
-        ->toContain('v-if="marketEnabled"')
+        ->toContain('const menu = computed<MenuConfig>(() => ({')
+        ->toContain("...((page.props.menu as Partial<MenuConfig> | undefined) ?? {}),")
+        ->toContain('v-if="menu.marketEnabled"')
         ->toContain("route('marketplace.create', { vehicle: props.vehicle.id })");
 });
 

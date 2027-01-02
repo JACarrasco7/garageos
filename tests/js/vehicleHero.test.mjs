@@ -10,6 +10,7 @@ import {
   gaugePoint,
   gaugeProgressPath,
   gaugeTrackPath,
+  historyLinkLabel,
   itvDaysLeft,
   itvDaysText,
   oilProgress,
@@ -52,6 +53,12 @@ test('el arco es de 270 grados abierto por abajo y la aguja no pisa la cifra', (
   assert.ok(needle !== null)
   assert.ok(distance(needle.from) >= 78, 'la aguja empieza fuera de la cifra central')
   assert.ok(distance(needle.to) > GAUGE_RADIUS)
+})
+
+test('el enlace a los trabajos concierta con la cantidad', () => {
+  assert.equal(historyLinkLabel(1), 'Ver el trabajo')
+  assert.equal(historyLinkLabel(2), 'Ver los 2 trabajos')
+  assert.equal(historyLinkLabel(12), 'Ver los 12 trabajos')
 })
 
 test('los días de ITV se cuentan desde hoy y se explican en castellano', () => {

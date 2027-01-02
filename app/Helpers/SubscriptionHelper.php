@@ -39,9 +39,7 @@ class SubscriptionHelper
             return true; // Unlimited
         }
 
-        $currentCount = $user->garages()->withCount('vehicles')->get()->sum('vehicles_count');
-
-        return $currentCount < $plan['vehicle_limit'];
+        return $user->activeVehicleCount() < $plan['vehicle_limit'];
     }
 
     public static function getRemainingVehicles(User $user): ?int
@@ -52,8 +50,6 @@ class SubscriptionHelper
             return null; // Unlimited
         }
 
-        $currentCount = $user->garages()->withCount('vehicles')->get()->sum('vehicles_count');
-
-        return max(0, $plan['vehicle_limit'] - $currentCount);
+        return max(0, $plan['vehicle_limit'] - $user->activeVehicleCount());
     }
 }

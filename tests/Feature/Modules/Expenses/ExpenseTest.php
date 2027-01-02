@@ -142,3 +142,14 @@ test('los gastos son privados: ni otro usuario ni el enlace público los ven', f
     $this->put(route('expenses.update', $expense), ['category' => 'otro', 'amount' => 1, 'spent_at' => '2026-05-01'])->assertForbidden();
     $this->delete(route('expenses.destroy', $expense))->assertForbidden();
 });
+
+test('al pasarse de kilómetros o de litros el aviso concierta en singular', function () {
+    actingAs($this->user)
+        ->post(route('expenses.store', $this->vehicle), [
+            'category' => 'combustible', 'amount' => 60, 'spent_at' => '2026-06-15', 'km' => 10000000, 'litres' => 10000,
+        ])
+        ->assertSessionHasErrors([
+            'km' => 'El kilometraje no puede ser mayor que 9999999.',
+            'litres' => 'La cantidad de litros no puede ser mayor que 9999.',
+        ]);
+});

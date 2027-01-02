@@ -1,6 +1,38 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeLookupData } from '../../resources/js/lib/vehicle.ts'
+import { mergeLookupData, plateFormatError, vinFormatError } from '../../resources/js/lib/vehicle.ts'
+
+test('plateFormatError acepta las matrículas válidas con y sin separadores', () => {
+  for (const plate of ['1234 BCD', '1234bcd', 'M-1234-AB', 'H1234AB', 'CD1234AB', 'OI1234']) {
+    assert.equal(plateFormatError(plate), null, plate)
+  }
+})
+
+test('plateFormatError rechaza con el texto del servidor lo que no tiene formato', () => {
+  assert.equal(plateFormatError('!!!'), 'La matrícula no tiene un formato válido.')
+  assert.equal(plateFormatError('12'), 'La matrícula no tiene un formato válido.')
+  assert.equal(plateFormatError('????'), 'La matrícula no tiene un formato válido.')
+  assert.equal(plateFormatError('12345678901'), 'La matrícula no puede tener más de 10 caracteres.')
+})
+
+test('plateFormatError deja pasar lo dudoso para que lo confirme el servidor y no marca vacío', () => {
+  assert.equal(plateFormatError('AB-123-CD'), null)
+  assert.equal(plateFormatError('1234BCD9'), null)
+  assert.equal(plateFormatError(''), null)
+  assert.equal(plateFormatError('   '), null)
+})
+
+test('vinFormatError valida 17 caracteres sin I, O ni Q y es opcional', () => {
+  const invalid = 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.'
+  assert.equal(vinFormatError('wvwzzz1kzaw000001'), null)
+  assert.equal(vinFormatError(''), null)
+  assert.equal(vinFormatError('   '), null)
+  assert.equal(vinFormatError('ABC'), invalid)
+  assert.equal(vinFormatError('WVWZZZ1KZAW00000I'), invalid)
+  assert.equal(vinFormatError('WVWZZZ1KZAW00000O'), invalid)
+  assert.equal(vinFormatError('WVWZZZ1KZAW00000Q'), invalid)
+  assert.equal(vinFormatError('WVW-ZZZ-1KZAW-000001'), 'El bastidor no puede tener más de 17 caracteres.')
+})
 
 test('mergeLookupData rellena los campos vacíos y les pone origen matrícula', () => {
   const { values, applied } = mergeLookupData(

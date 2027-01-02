@@ -48,3 +48,46 @@ jobs:
 
       - name: Compilar
         run: npm run build
+
+  pruebas-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: garageos_test
+          POSTGRES_USER: garageos
+          POSTGRES_PASSWORD: garageos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U garageos -d garageos_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: garageos_test
+      DB_USERNAME: garageos
+      DB_PASSWORD: garageos
+      DB_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_pgsql, pgsql, zip, gd, intl, bcmath, exif, fileinfo, curl, dom, xml
+          coverage: none
+
+      - name: Instalar dependencias de PHP
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Migrar base de datos desde cero
+        run: php artisan migrate --force
+
+      - name: Pruebas de PHP contra PostgreSQL
+        run: php artisan test

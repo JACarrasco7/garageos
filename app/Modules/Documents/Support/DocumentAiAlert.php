@@ -3,9 +3,8 @@
 namespace App\Modules\Documents\Support;
 
 use App\Mail\DocumentAiAlertMail;
+use App\Support\MailQueue;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Mail;
-use Throwable;
 
 /**
  * Avisa al administrador por correo de los fallos del lector. Un correo por
@@ -54,14 +53,12 @@ class DocumentAiAlert
             return;
         }
 
-        if (! Cache::add(self::PREFIX.$key.':'.now()->toDateString(), true, self::TTL)) {
+        $day = now()->toDateString();
+
+        if (! Cache::add(self::PREFIX.$key.':'.$day, true, self::TTL)) {
             return;
         }
 
-        try {
-            Mail::to($to)->send(new DocumentAiAlertMail($subject, $body));
-        } catch (Throwable) {
-            // Si el correo falla, la lectura sigue.
-        }
+        MailQueue::dispatch($to, new DocumentAiAlertMail($subject, $body), 'document-ai:'.$key.':'.$day);
     }
 }

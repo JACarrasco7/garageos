@@ -19,7 +19,9 @@ import {
   fuelLabel,
   fuelTypes,
   mergeLookupData,
+  plateFormatError,
   transmissionTypes,
+  vinFormatError,
   type DataOrigin,
   type DataOriginField,
   type EngineVariant,
@@ -434,6 +436,10 @@ for (const field of dataOriginFields) {
   watch(() => form[field], (value) => trackOrigin(field, value))
 }
 
+for (const field of Object.keys(form.data()) as Field[]) {
+  watch(() => form.data()[field], () => form.clearErrors(field, `specs.${field}` as unknown as Field))
+}
+
 const chooseManually = () => {
   enginesDismissed.value = true
   openWizard(0)
@@ -504,8 +510,17 @@ const save = () => {
 }
 
 const submit = () => {
-  if (car) save()
-  else confirming.value = true
+  if (car) {
+    save()
+    return
+  }
+  form.clearErrors('plate', 'vin')
+  const plateError = plateFormatError(form.plate)
+  const vinError = vinFormatError(form.vin)
+  if (plateError) form.setError('plate', plateError)
+  if (vinError) form.setError('vin', vinError)
+  if (plateError || vinError) return
+  confirming.value = true
 }
 </script>
 

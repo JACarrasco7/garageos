@@ -95,6 +95,8 @@ class VehicleImportServiceProvider extends ServiceProvider
         });
 
         // Rutas públicas
-        Route::get('/vehicle-import/portfolio/{user}', [PublicVehiclePortfolioController::class, 'show'])->name('vehicle-import.portfolio.show');
+        Route::middleware('web')->group(function () {
+            Route::get('/vehicle-import/portfolio/{user}', [PublicVehiclePortfolioController::class, 'show'])->name('vehicle-import.portfolio.show');
+        });
     }
 }

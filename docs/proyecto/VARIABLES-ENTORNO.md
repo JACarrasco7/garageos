@@ -105,6 +105,8 @@ MAIL_PORT=2525
 MAIL_USERNAME=null
 # [PROD] Contraseña SMTP.
 MAIL_PASSWORD=null
+# Segundos máximos para conectar y leer del servidor SMTP (por defecto 10).
+MAIL_TIMEOUT=10
 # [PROD] Remitente de los correos que envía la app.
 MAIL_FROM_ADDRESS="hola@garageos.com"
 MAIL_FROM_NAME="${APP_NAME}"

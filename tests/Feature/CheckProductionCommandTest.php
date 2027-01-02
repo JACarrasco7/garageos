@@ -52,3 +52,18 @@ test('app:comprobar-produccion dice que falta y no enseña valores secretos', fu
         ->doesntExpectOutputToContain('or-test')
         ->assertFailed();
 });
+
+test('app:comprobar-produccion avisa si falta un remitente real', function () {
+    productionConfig();
+    config(['mail.from.address' => 'hello@example.com']);
+
+    $this->artisan('app:comprobar-produccion')
+        ->expectsOutputToContain('Correo: falta el remitente')
+        ->assertFailed();
+});
+
+test('app:check es un alias de app:comprobar-produccion', function () {
+    productionConfig();
+
+    $this->artisan('app:check')->assertSuccessful();
+});

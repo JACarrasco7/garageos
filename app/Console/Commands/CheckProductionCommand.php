@@ -9,6 +9,8 @@ class CheckProductionCommand extends Command
 {
     protected $signature = 'app:comprobar-produccion';
 
+    protected $aliases = ['app:check'];
+
     protected $description = 'Revisa lo que falta para poner GarageOS en producción sin mostrar valores secretos';
 
     public function handle(): int
@@ -51,7 +53,10 @@ class CheckProductionCommand extends Command
         $storageOk = is_dir($storage) && is_writable($storage);
         $httpsOk = str_starts_with((string) config('app.url'), 'https://') && (bool) config('session.secure');
         $mailer = strtolower((string) config('mail.default'));
-        $mailOk = ! in_array($mailer, ['', 'log', 'array', 'null'], true) && filled(config('mail.from.address'));
+        $from = trim((string) config('mail.from.address'));
+        $mailerOk = ! in_array($mailer, ['', 'log', 'array', 'null'], true);
+        $fromOk = $from !== '' && ! str_ends_with(strtolower($from), '@example.com');
+        $mailOk = $mailerOk && $fromOk;
 
         return [
             [
@@ -77,7 +82,11 @@ class CheckProductionCommand extends Command
             [
                 'label' => 'Correo',
                 'ok' => $mailOk,
-                'message' => $mailOk ? 'correo real configurado' : 'configura el envío de correo (MAIL_MAILER distinto de log) y el remitente',
+                'message' => $mailOk
+                    ? 'correo real configurado'
+                    : ($mailerOk
+                        ? 'falta el remitente: define MAIL_FROM_ADDRESS con una dirección válida'
+                        : 'configura el envío de correo (MAIL_MAILER distinto de log) y el remitente'),
             ],
             [
                 'label' => 'Cola',
