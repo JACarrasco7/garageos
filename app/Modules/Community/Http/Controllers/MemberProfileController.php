@@ -22,6 +22,7 @@ class MemberProfileController extends Controller
         $isOwner = $request->user()->id === $user->id;
 
         abort_if($user->profile_hidden && ! $isOwner, 404);
+        abort_if(! $isOwner && $request->user()->isBlockedWith($user), 404);
 
         $shortName = $user->shortName();
 
@@ -38,6 +39,12 @@ class MemberProfileController extends Controller
                 'mine' => $isOwner,
                 'following' => ! $isOwner && $this->follows->isFollowing($request->user(), $user),
                 'followers_count' => $user->followers()->count(),
+                'blocked_by_me' => ! $isOwner && $request->user()->hasBlocked($user),
+                'accepts_messages' => $user->acceptsMessagesFromOthers(),
+                'can_message' => ! $isOwner
+                    && ! $request->user()->isBlockedWith($user)
+                    && ! $request->user()->isSuspended()
+                    && $user->acceptsMessagesFromOthers(),
             ],
             ...$this->profiles->build($user),
         ]);

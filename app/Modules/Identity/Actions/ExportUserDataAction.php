@@ -10,6 +10,7 @@ use App\Modules\Alerts\Models\PushSubscription;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
+use App\Modules\Community\Models\UserBlock;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Expenses\Models\VehicleExpense;
@@ -25,6 +26,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\VehicleImport\Models\VehicleImport;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use ZipArchive;
@@ -53,7 +55,12 @@ class ExportUserDataAction
         $vehicles = Vehicle::whereHas('garage', $ownedBy)->get();
 
         $zip->addFromString('cuenta.csv', $this->csv(
-            ['Nombre', 'Correo', 'Alta', 'Lectura de facturas con IA', 'Fecha del permiso de IA', 'Lectura de documentos con IA', 'Fecha del permiso de documentos con IA', 'Verificación en dos pasos'],
+            [
+                'Nombre', 'Correo', 'Alta', 'Lectura de facturas con IA', 'Fecha del permiso de IA',
+                'Lectura de documentos con IA', 'Fecha del permiso de documentos con IA',
+                'Quién puede escribirme', 'Cuenta suspendida', 'Suspendida hasta', 'Motivo de la suspensión',
+                'Verificación en dos pasos',
+            ],
             [[
                 $user->name,
                 $user->email,
@@ -62,8 +69,40 @@ class ExportUserDataAction
                 $user->ai_invoice_consent_at?->toIso8601String(),
                 $user->hasAiDocumentConsent() ? 'Sí' : 'No',
                 $user->ai_document_consent_at?->toIso8601String(),
+                User::MESSAGE_POLICIES[$user->message_policy ?? 'all'] ?? 'Todos',
+                $user->isSuspended() ? 'Sí' : 'No',
+                $user->isSuspended() ? $user->suspended_until?->toIso8601String() : null,
+                $user->isSuspended() ? $user->suspension_reason : null,
                 $user->hasTwoFactor() ? 'Sí' : 'No',
             ]],
+        ));
+
+        $blocked = UserBlock::query()
+            ->where('blocker_id', $user->id)
+            ->with('blocked:id,name')
+            ->latest('id')
+            ->get()
+            ->filter(fn (UserBlock $block) => $block->blocked !== null);
+
+        $zip->addFromString('bloqueados.csv', $this->csv(
+            ['Nombre', 'Desde'],
+            $blocked->map(fn (UserBlock $block) => [
+                $block->blocked->shortName(),
+                $block->created_at?->format('Y-m-d'),
+            ])->all(),
+        ));
+
+        $waitlisted = DB::table('meetup_waitlist')
+            ->join('meetups', 'meetups.id', '=', 'meetup_waitlist.meetup_id')
+            ->where('meetup_waitlist.user_id', $user->id)
+            ->orderBy('meetup_waitlist.id')
+            ->get(['meetups.title', 'meetups.city', 'meetups.starts_at', 'meetup_waitlist.created_at']);
+
+        $zip->addFromString('lista-de-espera.csv', $this->csv(
+            ['Quedada', 'Ciudad', 'Fecha de la quedada', 'Apuntado el'],
+            $waitlisted->map(fn ($row) => [
+                $row->title, $row->city, $row->starts_at, $row->created_at,
+            ])->all(),
         ));
 
         $followed = UserFollow::query()

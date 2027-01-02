@@ -43,6 +43,11 @@ class Meetup extends Model
         return $this->belongsToMany(User::class, 'meetup_attendees')->withPivot('club_car_id')->withTimestamps();
     }
 
+    public function waitlist(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'meetup_waitlist')->withPivot('club_car_id')->withTimestamps();
+    }
+
     public static function photoRules(): array
     {
         return self::photoRulesFor(self::MAX_PHOTOS_PER_ATTENDEE);
@@ -56,6 +61,15 @@ class Meetup extends Model
     public function isShareable(): bool
     {
         return $this->cancelled_at === null && $this->hidden_at === null;
+    }
+
+    /** Una quedada pasada o cancelada no se edita. */
+    public function isEditable(): bool
+    {
+        return $this->cancelled_at === null
+            && $this->hidden_at === null
+            && $this->starts_at !== null
+            && ! $this->starts_at->isPast();
     }
 
     public function shareText(): string

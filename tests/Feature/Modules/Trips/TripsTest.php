@@ -54,8 +54,9 @@ test('se apuntan hasta llenar, y cancelar avisa a los apuntados', function () {
     $meetup = Meetup::sole();
 
     actingAs($this->guest)->post(route('trips.meetups.attend', $meetup))->assertSessionHas('success');
-    actingAs(User::factory()->create())->post(route('trips.meetups.attend', $meetup))->assertSessionHas('error');
-    expect($meetup->attendees()->count())->toBe(2);
+    actingAs(User::factory()->create())->post(route('trips.meetups.attend', $meetup))->assertSessionHas('success');
+    expect($meetup->attendees()->count())->toBe(2)
+        ->and($meetup->waitlist()->count())->toBe(1);
 
     $this->post(route('trips.meetups.cancel', $meetup))->assertForbidden();
     actingAs($this->owner)->post(route('trips.meetups.cancel', $meetup));

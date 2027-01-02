@@ -18,6 +18,10 @@ class SecurityLog
 
     public const VEHICLE_TRANSFER_ACCEPTED = 'vehicle_transfer_accepted';
 
+    public const USER_SUSPENDED = 'user_suspended';
+
+    public const USER_UNSUSPENDED = 'user_unsuspended';
+
     public static function record(string $event, ?int $userId = null): void
     {
         Log::channel('seguridad')->info($event, [

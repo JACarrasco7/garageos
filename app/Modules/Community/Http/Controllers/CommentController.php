@@ -16,7 +16,13 @@ class CommentController extends Controller
 
     public function store(StoreCommentRequest $request, string $type, int $id): RedirectResponse
     {
+        $viewer = $request->user();
         $commentable = $this->target($type, $id);
+
+        if ($commentable->hasBlockedCommenter($viewer)) {
+            return back()->with('error', 'No puedes comentar en esta publicación.');
+        }
+
         $commentable->comments()->create([
             'user_id' => $request->user()->id,
             'body' => $request->validated('body'),

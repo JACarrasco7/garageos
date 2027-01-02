@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { provide, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 
 import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
@@ -8,6 +9,12 @@ import MobileTabBar from '@/Components/MobileTabBar.vue';
 import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
+
+const page = usePage();
+const suspension = computed(() => (page.props as { suspension?: { until: string | null; reason: string | null } | null }).suspension ?? null);
+const suspensionUntil = computed(() => (suspension.value?.until
+    ? new Date(suspension.value.until).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+    : null));
 
 const sidebarOpen = ref(true);
 const mobileOpen = ref(false);
@@ -54,6 +61,19 @@ provide('mobileSidebarOpen', mobileOpen);
             </WebHeader>
 
             <WebMainContent>
+                <div
+                    v-if="suspension"
+                    role="alert"
+                    class="rounded-[10px] border border-destructive bg-destructive/10 px-4 py-3 text-[15px] text-destructive"
+                >
+                    <p class="font-bold">
+                        Tu cuenta está suspendida{{ suspensionUntil ? ` hasta el ${suspensionUntil}` : ' sin fecha de fin' }}.
+                    </p>
+                    <p v-if="suspension.reason" class="mt-1">Motivo: {{ suspension.reason }}</p>
+                    <p class="mt-1">
+                        Puedes entrar, ver y descargar tus datos y borrar tu cuenta, pero no publicar, comentar, escribir ni pedir presupuestos.
+                    </p>
+                </div>
                 <slot />
                 <InstallAppPrompt />
             </WebMainContent>

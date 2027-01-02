@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnforceVehicleLimit;
 use App\Http\Middleware\EnsurePeerPaymentsEnabled;
+use App\Http\Middleware\EnsureUserNotSuspended;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeadersMiddleware;
@@ -28,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'not.suspended' => EnsureUserNotSuspended::class,
             'vehicle.limit' => EnforceVehicleLimit::class,
             'subscription' => SubscriptionMiddleware::class,
             'peer.payments' => EnsurePeerPaymentsEnabled::class,

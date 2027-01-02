@@ -11,6 +11,7 @@ import {
     HelpCircle,
     BookOpen,
     MessagesSquare,
+    MessageSquare,
     Activity,
     Route,
     Store,
@@ -71,6 +72,7 @@ const navGroups = computed<{ label: string; items: NavItem[] }[]>(() =>
             label: 'Comunidad',
             items: [
                 { title: 'Actividad', route: 'community.activity', icon: Activity },
+                { title: 'Mensajes', route: 'messaging.index', icon: MessageSquare },
                 { title: 'Club', route: 'club.index', icon: CarFront },
                 { title: 'Foro', route: 'community.index', icon: MessagesSquare },
                 { title: 'Rutas y quedadas', route: 'trips.meetups.index', icon: Route },
@@ -107,6 +109,7 @@ const isActive = (routeName: string) => {
 };
 
 const user = computed(() => (page.props.auth as { user?: { name?: string; email?: string } } | undefined)?.user);
+const unreadMessages = computed(() => Number((page.props as { unreadMessages?: number }).unreadMessages ?? 0));
 </script>
 
 <template>
@@ -167,6 +170,16 @@ const user = computed(() => (page.props.auth as { user?: { name?: string; email?
                             />
                             <span v-if="!collapsed" class="truncate flex-1">
                                 {{ item.title }}
+                            </span>
+                            <span
+                                v-if="item.route === 'messaging.index' && unreadMessages > 0"
+                                :class="cn(
+                                    'flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-bold text-primary-foreground',
+                                    collapsed ? 'absolute right-0.5 top-0.5 h-4 min-w-4 px-1 text-[10px]' : '',
+                                )"
+                                :aria-label="`${unreadMessages} mensajes sin leer`"
+                            >
+                                {{ unreadMessages > 99 ? '99+' : unreadMessages }}
                             </span>
                         </Link>
                     </li>

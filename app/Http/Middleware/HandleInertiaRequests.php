@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
+use App\Modules\Messaging\Services\MessagingService;
 use App\Services\AiChatService;
 use App\Support\ZiggyRoutes;
 use Illuminate\Http\Request;
@@ -49,6 +50,10 @@ class HandleInertiaRequests extends Middleware
             'documentReader' => fn () => app(DocumentReaderInterface::class)->available(),
             'aiDocumentConsentAt' => fn () => $request->user()?->ai_document_consent_at?->toIso8601String(),
             'unreadAlerts' => fn () => $request->user()?->notifications()->inApp()->whereNull('read_at')->count() ?? 0,
+            'unreadMessages' => fn () => $request->user() !== null
+                ? app(MessagingService::class)->unreadConversationsCount($request->user()->id)
+                : 0,
+            'suspension' => fn () => $request->user()?->suspensionData(),
             'menu' => [
                 'marketEnabled' => (bool) config('features.market_enabled'),
                 'importEnabled' => (bool) config('features.import_enabled'),

@@ -76,6 +76,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/visibility', [ProfileController::class, 'updateVisibility'])->name('profile.visibility');
+    Route::patch('/profile/messages', [ProfileController::class, 'updateMessagePolicy'])->name('profile.messages');
     Route::patch('/profile/alerts', [ProfileController::class, 'updateAlertPreferences'])->name('profile.alerts');
     Route::patch('/profile/emails', [ProfileController::class, 'updateEmailPreferences'])->name('profile.emails');
     Route::post('/push/subscribe', [PushController::class, 'store'])->name('push.subscribe');

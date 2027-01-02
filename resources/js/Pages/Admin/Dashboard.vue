@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import WebLayout from '@/layouts/WebLayout.vue'
 import PageCard from '@/Components/PageCard.vue'
+import SuspendUserPanel from '@/Components/SuspendUserPanel.vue'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
 
@@ -92,6 +93,8 @@ const fmtDateTime = (iso: string | null) =>
         <Button as-child variant="outline"><Link :href="route('guides.index')">Guías</Link></Button>
         <Button as-child variant="outline"><Link :href="route('admin.stripe-keys')">Claves de Stripe</Link></Button>
       </div>
+
+      <SuspendUserPanel />
 
       <PageCard title="Cola de trabajos">
         <div class="space-y-4 pt-4 text-sm">

@@ -38,6 +38,9 @@ const props = defineProps<{
     past: boolean
     mine: boolean
     going: boolean
+    waitlisted: boolean
+    waitlist_count: number
+    waitlist_position: number | null
     author: string
     photos: { id: number; url: string; mine?: boolean; hidden?: boolean }[]
     canUploadPhotos: boolean
@@ -128,7 +131,14 @@ const uploadPhotos = () =>
 
           <div v-if="!meetup.cancelled && !meetup.past" class="space-y-3">
             <BigButton v-if="meetup.going" variant="secondary" @click="leave">No puedo ir</BigButton>
-            <BigButton v-else :disabled="full" @click="attend">{{ full ? 'Completa' : 'Me apunto' }}</BigButton>
+            <template v-else-if="meetup.waitlisted">
+              <p class="text-[15px] text-muted-foreground">
+                Estás en la lista de espera, en el puesto {{ meetup.waitlist_position }}. Te avisamos si queda una plaza libre.
+              </p>
+              <BigButton variant="secondary" @click="leave">Salir de la lista de espera</BigButton>
+            </template>
+            <BigButton v-else-if="full" variant="secondary" @click="attend">Apuntarme a la lista de espera</BigButton>
+            <BigButton v-else @click="attend">Me apunto</BigButton>
             <div class="flex flex-wrap items-center gap-3 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_button]:inline-flex [&_button]:min-h-11 [&_button]:items-center">
               <template v-if="meetup.mine">
                 <Button as-child variant="ghost"><Link :href="route('trips.meetups.edit', meetup.id)">Editar</Link></Button>
@@ -138,7 +148,7 @@ const uploadPhotos = () =>
             </div>
           </div>
 
-          <div v-if="meetup.going && !meetup.cancelled && !meetup.past" class="space-y-2">
+          <div v-if="(meetup.going || meetup.waitlisted) && !meetup.cancelled && !meetup.past" class="space-y-2">
             <template v-if="meetup.myCars.length">
               <Label for="club_car">¿Con qué coche vas?</Label>
               <select
@@ -163,6 +173,9 @@ const uploadPhotos = () =>
 
       <PageCard :title="`Apuntados: ${meetup.attendees_count}${meetup.max_attendees ? ` de ${meetup.max_attendees}` : ''}`">
         <div class="space-y-2">
+          <p v-if="meetup.waitlist_count" class="text-sm text-muted-foreground">
+            Lista de espera: {{ meetup.waitlist_count }} {{ meetup.waitlist_count === 1 ? 'persona' : 'personas' }}.
+          </p>
           <p v-if="meetup.carsGoing.length" class="text-sm text-muted-foreground">
             Coches que van:
             <template v-for="(car, index) in meetup.carsGoing" :key="car.id">

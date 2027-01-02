@@ -36,6 +36,8 @@ defineProps<{
           <li>Los datos de tus coches: matrícula, bastidor si lo pones, kilómetros, mantenimientos y gastos.</li>
           <li>Los documentos y fotos que subes. Una factura puede llevar tu DNI o tu dirección: tápalos si no hacen falta.</li>
           <li>Lo que publicas en el club, el foro, las rutas, las quedadas y los anuncios, con tu nombre.</li>
+          <li>Los mensajes que intercambias en tus conversaciones.</li>
+          <li>Tus preferencias de privacidad: si ocultas tu perfil, quién puede escribirte y a quién bloqueas. Si moderación suspende una cuenta, guardamos el motivo y hasta cuándo.</li>
         </ul>
       </section>
 
@@ -72,6 +74,8 @@ defineProps<{
           </li>
           <li>Los mapas de rutas y talleres se cargan de OpenStreetMap, que recibe tu dirección IP al verlos.</li>
           <li>Los pagos, si contratas un plan, los gestiona Stripe. No guardamos el número de tu tarjeta.</li>
+          <li>Si denuncias una conversación, quien modera la denuncia ve solo los últimos 20 mensajes de esa conversación, además del motivo que expliques.</li>
+          <li>Si bloqueas a otra persona, la otra persona no recibe aviso; ninguno de los dos os veis en la actividad ni en el buscador.</li>
         </ul>
       </section>
 

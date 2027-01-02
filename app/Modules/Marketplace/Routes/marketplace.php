@@ -11,7 +11,7 @@ Route::middleware(['web', 'auth', 'verified'])->prefix('marketplace')->name('mar
 
     Route::middleware('subscription:marketplace.create')->group(function () {
         Route::get('/create', [MarketplaceController::class, 'create'])->name('create');
-        Route::post('/', [MarketplaceController::class, 'store'])->name('store-listing');
+        Route::post('/', [MarketplaceController::class, 'store'])->name('store-listing')->middleware('not.suspended');
     });
 
     Route::get('/analyze', [ListingAnalysisController::class, 'create'])->name('analyze.create');
@@ -20,7 +20,7 @@ Route::middleware(['web', 'auth', 'verified'])->prefix('marketplace')->name('mar
     Route::prefix('listings/{listing}')->group(function () {
         Route::get('/', [MarketplaceController::class, 'show'])->name('show-listing');
         Route::get('/edit', [MarketplaceController::class, 'edit'])->name('edit');
-        Route::patch('/', [MarketplaceController::class, 'update'])->name('update');
+        Route::patch('/', [MarketplaceController::class, 'update'])->name('update')->middleware('not.suspended');
         Route::delete('/', [MarketplaceController::class, 'destroy'])->name('destroy');
         Route::post('/favorite', [MarketplaceController::class, 'toggleFavorite'])->name('favorite');
         Route::post('/payment', [MarketplaceController::class, 'createPayment'])->name('payment');

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Http\Requests\UpdateAlertPreferencesRequest;
 use App\Http\Requests\UpdateEmailPreferencesRequest;
+use App\Http\Requests\UpdateMessagePolicyRequest;
 use App\Http\Requests\UpdateProfileVisibilityRequest;
 use App\Mail\EmailChangedMail;
 use App\Models\User;
@@ -28,6 +29,17 @@ class ProfileController extends Controller
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => session('status'),
             'profileHidden' => (bool) $request->user()->profile_hidden,
+            'messagePolicy' => $request->user()->message_policy ?? 'all',
+            'blockedUsers' => $request->user()->blocksMade()
+                ->with('blocked:id,name')
+                ->latest('id')
+                ->get()
+                ->filter(fn ($block) => $block->blocked !== null)
+                ->map(fn ($block) => [
+                    'id' => $block->blocked->id,
+                    'name' => $block->blocked->shortName(),
+                ])
+                ->values(),
             'alertInApp' => (bool) ($request->user()->alert_in_app ?? true),
             'alertByEmail' => (bool) ($request->user()->alert_by_email ?? true),
             'emailPreferences' => $request->user()->emailPreferences(),
@@ -100,5 +112,12 @@ class ProfileController extends Controller
         $request->user()->forceFill(['profile_hidden' => $hidden])->save();
 
         return back()->with('success', $hidden ? 'Tu perfil ya no lo ven los demás.' : 'Tu perfil ya es visible para la comunidad.');
+    }
+
+    public function updateMessagePolicy(UpdateMessagePolicyRequest $request): RedirectResponse
+    {
+        $request->user()->forceFill(['message_policy' => $request->validated('policy')])->save();
+
+        return back()->with('success', 'Preferencia de mensajes guardada.');
     }
 }

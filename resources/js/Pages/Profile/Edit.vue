@@ -6,6 +6,7 @@ import UpdateProfileInformationForm from './Partials/UpdateProfileInformationFor
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import BigButton from '@/Components/BigButton.vue';
 import PageCard from '@/Components/PageCard.vue';
+import { Button } from '@/Components/ui/button';
 import PushSettings from '@/Components/PushSettings.vue';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
@@ -20,6 +21,8 @@ const props = defineProps<{
     mustVerifyEmail?: boolean;
     status?: string;
     profileHidden?: boolean;
+    messagePolicy?: 'all' | 'nobody';
+    blockedUsers?: { id: number; name: string }[];
     alertInApp?: boolean;
     alertByEmail?: boolean;
     emailPreferences?: Record<EmailType, boolean>;
@@ -32,7 +35,9 @@ const aiDocumentConsentAt = computed(() => (page.props.aiDocumentConsentAt as st
 const hasAiDocumentConsent = computed(() => Boolean(aiDocumentConsentAt.value));
 const { confirm } = useConfirm();
 const revokingDocumentConsent = ref(false);
+const unblockingId = ref<number | null>(null);
 const visibilityForm = useForm({ hidden: props.profileHidden ?? false });
+const messageForm = useForm({ policy: props.messagePolicy ?? 'all' });
 const alertForm = useForm({ in_app: props.alertInApp ?? true, email: props.alertByEmail ?? true });
 const emailForm = useForm({
     itv: props.emailPreferences?.itv ?? true,
@@ -63,6 +68,27 @@ const saveEmailPreferences = (type: EmailType, value: boolean) => {
 const toggleProfile = (hidden: boolean) => {
     visibilityForm.hidden = hidden;
     visibilityForm.patch(route('profile.visibility'), { preserveScroll: true });
+};
+
+const saveMessagePolicy = () => {
+    messageForm.patch(route('profile.messages'), { preserveScroll: true });
+};
+
+const unblock = async (blocked: { id: number; name: string }) => {
+    const accepted = await confirm({
+        title: `Desbloquear a ${blocked.name}`,
+        message: 'Volveréis a veros en la actividad y el buscador, y podréis escribiros y seguiros si queréis.',
+        confirmLabel: 'Desbloquear',
+    });
+    if (!accepted) return;
+
+    unblockingId.value = blocked.id;
+    router.delete(route('profile.unblock', blocked.id), {
+        preserveScroll: true,
+        onFinish: () => {
+            unblockingId.value = null;
+        },
+    });
 };
 
 const revokeDocumentConsent = async () => {
@@ -134,6 +160,54 @@ const revokeDocumentConsent = async () => {
                     <p v-if="visibilityForm.errors.hidden" class="text-sm text-destructive">{{ visibilityForm.errors.hidden }}</p>
                     <p v-if="visibilityForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
                     <BigButton variant="secondary" :href="route('profile.show', user.id)">Ver mi perfil</BigButton>
+                </div>
+            </PageCard>
+
+            <PageCard title="Mensajes y bloqueos">
+                <div class="space-y-4 pt-1">
+                    <div class="space-y-2">
+                        <Label for="message_policy">Quién puede escribirme</Label>
+                        <select
+                            id="message_policy"
+                            v-model="messageForm.policy"
+                            :disabled="messageForm.processing"
+                            class="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                            @change="saveMessagePolicy"
+                        >
+                            <option value="all">Todos</option>
+                            <option value="nobody">Nadie</option>
+                        </select>
+                        <p class="text-[15px] text-muted-foreground">
+                            Si eliges «Nadie», solo podrán escribirte en conversaciones que ya tengas abiertas. Con el perfil oculto no se te puede escribir.
+                        </p>
+                        <p v-if="messageForm.errors.policy" class="text-sm text-destructive">{{ messageForm.errors.policy }}</p>
+                        <p v-if="messageForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
+                    </div>
+
+                    <div class="space-y-2 border-t border-rule-soft pt-4">
+                        <p class="text-[17px] font-bold text-foreground">Personas bloqueadas</p>
+                        <p class="text-[15px] text-muted-foreground">
+                            Con una persona bloqueada ninguno de los dos puede escribirse, comentar en lo del otro, seguirse ni apuntarse a sus quedadas, y no os enseñáis en la actividad ni en el buscador. La otra persona no recibe aviso.
+                        </p>
+                        <p v-if="!blockedUsers?.length" class="text-[15px] text-muted-foreground">No has bloqueado a nadie.</p>
+                        <ul v-else>
+                            <li
+                                v-for="blocked in blockedUsers"
+                                :key="blocked.id"
+                                class="flex min-h-11 items-center justify-between gap-3 border-t border-rule-soft py-2 first:border-t-0 first:pt-0"
+                            >
+                                <span class="min-w-0 break-words text-[15px] font-bold text-foreground">{{ blocked.name }}</span>
+                                <Button
+                                    variant="outline"
+                                    class="min-h-11 shrink-0"
+                                    :disabled="unblockingId === blocked.id"
+                                    @click="unblock(blocked)"
+                                >
+                                    {{ unblockingId === blocked.id ? 'Desbloqueando…' : 'Desbloquear' }}
+                                </Button>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </PageCard>
 

@@ -34,5 +34,6 @@ class UserFollowController extends Controller
     {
         abort_if($request->user()->is($user), 403);
         abort_if($user->profile_hidden, 404);
+        abort_if($request->user()->isBlockedWith($user), 404);
     }
 }
