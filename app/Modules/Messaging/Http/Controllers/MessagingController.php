@@ -84,10 +84,6 @@ class MessagingController extends Controller
     {
         $viewer = $request->user();
 
-        if ($viewer->isSuspended()) {
-            return back()->with('error', 'No puedes escribir mientras tu cuenta está suspendida.');
-        }
-
         if ($viewer->is($user) || $user->profile_hidden) {
             abort(404);
         }
@@ -109,10 +105,6 @@ class MessagingController extends Controller
         ]);
 
         $user = $request->user();
-
-        if ($user->isSuspended()) {
-            return back()->with('error', 'No puedes escribir mientras tu cuenta está suspendida.');
-        }
 
         $listing = MarketplaceListing::findOrFail($validated['listing_id']);
 
@@ -147,10 +139,6 @@ class MessagingController extends Controller
     public function reply(Request $request, Conversation $conversation): RedirectResponse
     {
         $this->authorize('view', $conversation);
-
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', 'No puedes escribir mientras tu cuenta está suspendida.');
-        }
 
         Gate::authorize('reply', $conversation);
 

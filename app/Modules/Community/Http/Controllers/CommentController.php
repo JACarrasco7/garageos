@@ -3,7 +3,6 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Modules\Community\Http\Requests\StoreCommentRequest;
 use App\Modules\Community\Models\Comment;
 use App\Modules\Community\Services\CommentNotifier;
@@ -19,10 +18,6 @@ class CommentController extends Controller
     {
         $viewer = $request->user();
         $commentable = $this->target($type, $id);
-
-        if ($viewer->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
 
         if ($commentable->hasBlockedCommenter($viewer)) {
             return back()->with('error', 'No puedes comentar en esta publicación.');

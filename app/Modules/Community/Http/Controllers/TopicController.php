@@ -3,7 +3,6 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Modules\Community\Actions\DeleteTopicAction;
 use App\Modules\Community\Actions\IssueSolutionOfferAction;
 use App\Modules\Community\Actions\IssueTopicDraftAction;
@@ -229,10 +228,6 @@ class TopicController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
-
         $data = $this->validated($request);
         $photos = $request->validate(ForumTopic::PHOTO_RULES)['photos'] ?? [];
 

@@ -46,33 +46,33 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
 
     // El taller propio y los trabajos que sus clientes le atribuyen
     Route::get('/my-workshop', [WorkshopController::class, 'mine'])->name('workshops.mine');
-    Route::post('/my-workshop', [WorkshopController::class, 'save'])->name('workshops.save');
-    Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm');
+    Route::post('/my-workshop', [WorkshopController::class, 'save'])->name('workshops.save')->middleware('not.suspended');
+    Route::put('/my-workshop/jobs/{entry}', [WorkshopController::class, 'confirm'])->name('workshops.confirm')->middleware('not.suspended');
 
     Route::get('/workshops/search', [PublicWorkshopController::class, 'search'])->name('workshops.search')->middleware('throttle:60,1');
-    Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware('throttle:10,1');
-    Route::post('/workshops/{workshop}/claim', [WorkshopClaimController::class, 'store'])->name('workshops.claim')->middleware('throttle:10,1');
-    Route::put('/workshops/{workshop}/profile', [WorkshopController::class, 'updateProfile'])->name('workshops.profile');
-    Route::put('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'reply'])->name('workshops.reviews.reply');
+    Route::post('/workshops/{workshop}/review', [PublicWorkshopController::class, 'review'])->name('workshops.review')->middleware(['throttle:10,1', 'not.suspended']);
+    Route::post('/workshops/{workshop}/claim', [WorkshopClaimController::class, 'store'])->name('workshops.claim')->middleware(['throttle:10,1', 'not.suspended']);
+    Route::put('/workshops/{workshop}/profile', [WorkshopController::class, 'updateProfile'])->name('workshops.profile')->middleware('not.suspended');
+    Route::put('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'reply'])->name('workshops.reviews.reply')->middleware('not.suspended');
     Route::delete('/workshops/{workshop}/reviews/{review}/reply', [WorkshopController::class, 'deleteReply'])->name('workshops.reviews.reply.destroy');
     Route::put('/workshops/{workshop}/verify', [WorkshopController::class, 'verify'])->name('workshops.verify')->middleware('role:superadmin');
 
     // Presupuestos: el cliente pide, el taller responde y el cliente decide
     Route::get('/quotes', [QuoteController::class, 'index'])->name('quotes.index');
     Route::get('/quotes/create', [QuoteController::class, 'create'])->name('quotes.create');
-    Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store')->middleware('throttle:quotes');
-    Route::put('/quotes/{quote}/respond', [QuoteController::class, 'respond'])->name('quotes.respond');
-    Route::put('/quotes/{quote}/decline', [QuoteController::class, 'decline'])->name('quotes.decline');
-    Route::put('/quotes/{quote}/cancel', [QuoteController::class, 'cancel'])->name('quotes.cancel');
-    Route::put('/quotes/{quote}/accept', [QuoteController::class, 'accept'])->name('quotes.accept');
-    Route::put('/quotes/{quote}/reject', [QuoteController::class, 'reject'])->name('quotes.reject');
+    Route::post('/quotes', [QuoteController::class, 'store'])->name('quotes.store')->middleware(['throttle:quotes', 'not.suspended']);
+    Route::put('/quotes/{quote}/respond', [QuoteController::class, 'respond'])->name('quotes.respond')->middleware('not.suspended');
+    Route::put('/quotes/{quote}/decline', [QuoteController::class, 'decline'])->name('quotes.decline')->middleware('not.suspended');
+    Route::put('/quotes/{quote}/cancel', [QuoteController::class, 'cancel'])->name('quotes.cancel')->middleware('not.suspended');
+    Route::put('/quotes/{quote}/accept', [QuoteController::class, 'accept'])->name('quotes.accept')->middleware('not.suspended');
+    Route::put('/quotes/{quote}/reject', [QuoteController::class, 'reject'])->name('quotes.reject')->middleware('not.suspended');
 });
 
 // Directorio público
 // Acceso rápido del taller desde el correo: enlace firmado y con caducidad, sin cuenta.
 Route::middleware(['web', 'signed', 'throttle:30,1'])->group(function () {
     Route::get('/taller/acceso/{workshop}', [WorkshopQuickAccessController::class, 'show'])->name('workshops.quick.show');
-    Route::post('/taller/acceso/{workshop}/trabajos/{entry}', [WorkshopQuickAccessController::class, 'confirm'])->name('workshops.quick.confirm');
+    Route::post('/taller/acceso/{workshop}/trabajos/{entry}', [WorkshopQuickAccessController::class, 'confirm'])->name('workshops.quick.confirm')->middleware('not.suspended');
 });
 
 Route::middleware('web')->group(function () {

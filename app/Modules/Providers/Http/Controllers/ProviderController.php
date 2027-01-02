@@ -3,7 +3,6 @@
 namespace App\Modules\Providers\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Modules\Providers\Models\Provider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -94,10 +93,6 @@ class ProviderController extends Controller
     {
         abort_unless($provider->is_verified, 404);
         abort_if($provider->user_id === $request->user()->id, 403);
-
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
 
         $validated = $request->validate([
             'rating' => ['required', 'integer', 'min:1', 'max:5'],

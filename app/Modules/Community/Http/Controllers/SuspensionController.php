@@ -42,7 +42,7 @@ class SuspensionController extends Controller
                 'until' => $user->isSuspended() ? $user->suspended_until?->toIso8601String() : null,
                 'reason' => $user->isSuspended() ? $user->suspension_reason : null,
                 'superadmin' => $user->roles->contains('name', 'superadmin'),
-                'can_suspend' => ! $user->roles->contains('name', 'superadmin') && $user->id !== $request->user()->id,
+                'can_suspend' => $this->suspensions->canSuspend($request->user(), $user),
             ]);
 
         return response()->json(['users' => $users]);

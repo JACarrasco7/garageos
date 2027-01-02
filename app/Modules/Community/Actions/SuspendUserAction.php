@@ -14,6 +14,15 @@ class SuspendUserAction
 {
     public const DURATIONS = ['7' => '7 días', '30' => '30 días', 'indefinite' => 'Indefinido'];
 
+    public function canSuspend(User $moderator, User $target): bool
+    {
+        if ($target->is($moderator) || $target->isSuperAdmin()) {
+            return false;
+        }
+
+        return $moderator->isSuperAdmin() || ! $target->isAdmin();
+    }
+
     public function suspend(User $moderator, User $target, string $duration, string $reason): void
     {
         if ($target->isSuperAdmin()) {
@@ -22,6 +31,10 @@ class SuspendUserAction
 
         if ($target->is($moderator)) {
             throw new DomainException('No puedes suspenderte a ti mismo.');
+        }
+
+        if (! $this->canSuspend($moderator, $target)) {
+            throw new DomainException('Solo un superadmin puede suspender a un administrador o moderador.');
         }
 
         $until = match ($duration) {

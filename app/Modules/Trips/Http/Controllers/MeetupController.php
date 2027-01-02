@@ -178,10 +178,6 @@ class MeetupController extends Controller
     {
         abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
 
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
-
         $userId = $request->user()->id;
         abort_unless($meetup->canUploadPhotosBy($userId), 403);
 
@@ -224,10 +220,6 @@ class MeetupController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
-
         $meetup = $this->publishMeetup->execute($request->user(), $this->validated($request));
 
         return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada publicada.');

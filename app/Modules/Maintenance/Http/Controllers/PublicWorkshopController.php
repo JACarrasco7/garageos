@@ -3,7 +3,6 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Modules\Maintenance\Http\Requests\SaveWorkshopReviewRequest;
 use App\Modules\Maintenance\Http\Requests\SearchWorkshopPickerRequest;
 use App\Modules\Maintenance\Http\Requests\SearchWorkshopRequest;
@@ -187,10 +186,6 @@ class PublicWorkshopController extends Controller
 
     public function review(SaveWorkshopReviewRequest $request, Workshop $workshop): RedirectResponse
     {
-        if ($request->user()->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
-
         $workshop->reviews()->updateOrCreate(['user_id' => $request->user()->id], $request->validated());
 
         return back()->with('success', 'Gracias por tu opinión.');

@@ -27,8 +27,48 @@ return new class extends Migration
             $table->foreignId('suspended_by')->nullable()->constrained('users')->nullOnDelete();
         });
 
-        // Una sola conversación directa por pareja, escriba quien escriba primero.
-        DB::statement('CREATE UNIQUE INDEX conversations_direct_unique ON conversations (CASE WHEN buyer_id < seller_id THEN buyer_id ELSE seller_id END, CASE WHEN buyer_id < seller_id THEN seller_id ELSE buyer_id END) WHERE listing_id IS NULL');
+        $this->deduplicateDirectConversations();
+        $this->createDirectConversationIndex();
+    }
+
+    /**
+     * Si ya había conversaciones directas repetidas (escritas en los dos sentidos),
+     * sus mensajes pasan a la más antigua antes de crear el índice único.
+     */
+    public function deduplicateDirectConversations(): void
+    {
+        $conversations = DB::table('conversations')
+            ->whereNull('listing_id')
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get(['id', 'buyer_id', 'seller_id']);
+
+        $groups = [];
+
+        foreach ($conversations as $conversation) {
+            $first = min((int) $conversation->buyer_id, (int) $conversation->seller_id);
+            $second = max((int) $conversation->buyer_id, (int) $conversation->seller_id);
+            $groups[$first.':'.$second][] = $conversation->id;
+        }
+
+        foreach ($groups as $ids) {
+            if (count($ids) < 2) {
+                continue;
+            }
+
+            $keep = array_shift($ids);
+
+            foreach ($ids as $duplicateId) {
+                DB::table('messages')->where('conversation_id', $duplicateId)->update(['conversation_id' => $keep]);
+                DB::table('conversations')->where('id', $duplicateId)->delete();
+            }
+        }
+    }
+
+    /** Una sola conversación directa por pareja, escriba quien escriba primero. */
+    public function createDirectConversationIndex(): void
+    {
+        DB::statement('CREATE UNIQUE INDEX conversations_direct_unique ON conversations ((CASE WHEN buyer_id < seller_id THEN buyer_id ELSE seller_id END), (CASE WHEN buyer_id < seller_id THEN seller_id ELSE buyer_id END)) WHERE listing_id IS NULL');
     }
 
     public function down(): void

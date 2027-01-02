@@ -31,10 +31,6 @@ class ReplyController extends Controller
 
         $viewer = $request->user();
 
-        if ($viewer->isSuspended()) {
-            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
-        }
-
         if ($topic->user_id !== null && $viewer->isBlockedWith(User::findOrFail($topic->user_id))) {
             return back()->with('error', 'No puedes responder en este tema.');
         }
