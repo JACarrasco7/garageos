@@ -47,6 +47,35 @@ test('todos los enlaces internos de la documentación del proyecto existen', fun
     expect($missing)->toBe([]);
 });
 
+test('la ayuda y los textos solo nombran pestañas que existen en la ficha del coche', function () {
+    $tabs = ['Resumen', 'Historial', 'Avisos e ITV', 'Compartir'];
+    $files = [
+        resource_path('js/Pages/Help/Index.vue'),
+        resource_path('js/Components/MaintenancePlan.vue'),
+        resource_path('js/Components/UpcomingAlerts.vue'),
+        base_path('docs/proyecto/MANUAL.md'),
+    ];
+
+    $mentions = 0;
+    $wrong = [];
+
+    foreach ($files as $file) {
+        preg_match_all('/pestaña\s+(?:«([^»]+)»|([^\s«,.;:]+(?:\s+e\s+[^\s«,.;:]+)?))/iu', File::get($file), $matches, PREG_SET_ORDER);
+
+        foreach ($matches as $match) {
+            $mentions++;
+            $name = trim(($match[1] ?? '') !== '' ? $match[1] : ($match[2] ?? ''));
+
+            if (! in_array($name, $tabs, true)) {
+                $wrong[] = basename($file).' -> '.$name;
+            }
+        }
+    }
+
+    expect($mentions)->toBeGreaterThan(0)
+        ->and($wrong)->toBe([]);
+});
+
 test('la página de Ayuda muestra el manual y las 10 preguntas de docs/proyecto', function () {
     $this->get(route('help.index'))
         ->assertOk()

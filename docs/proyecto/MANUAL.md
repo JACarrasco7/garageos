@@ -1,6 +1,6 @@
 # Manual de uso
 
-Actualizado: 30/12/2026. Para cualquier persona con cuenta en GarageOS. Los mismos pasos están en la página «Ayuda» de la web.
+Actualizado: 2/1/2027. Para cualquier persona con cuenta en GarageOS. Los mismos pasos están en la página «Ayuda» de la web.
 
 ## 1. Crear la cuenta y entrar
 
@@ -43,17 +43,17 @@ Sin tu permiso no se envía nada. El permiso de circulación no se lee con IA.
 
 ## 5. Avisos y plan de mantenimiento
 
-1. Abre tu coche y entra en la pestaña «Plan» para ver las revisiones que toca y proponer un plan según los años y los kilómetros.
+1. Abre tu coche y entra en la pestaña «Historial». En la tarjeta «Plan de mantenimiento» ves las revisiones que toca y puedes proponer un plan según los años y los kilómetros con «Proponer valores».
 2. Confirma o cambia cada intervalo. Cuando apuntas un trabajo, la app prepara el aviso del siguiente.
-3. En la pestaña «Avisos» puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras).
+3. En la pestaña «Avisos e ITV», en la tarjeta «Avisos», puedes añadir, cambiar o completar avisos (ITV, seguro, aceite y los que quieras); para añadir otro, pulsa «Añadir otro aviso».
 4. En «Avisos» del menú ves todos los avisos de todos tus coches y el calendario.
 
-La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica. El apartado siguiente explica la pestaña «ITV».
+La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del documento de ITV; si no hay ninguno, se estima con la fecha de matriculación y las reglas de un turismo particular. Confírmala siempre con tu ficha técnica. El apartado siguiente explica la tarjeta «ITV», que está en esa misma pestaña.
 
 ## 6. La ITV
 
-1. Abre tu coche y entra en la pestaña «ITV». Arriba ves el estado, la última inspección, la fecha válida hasta y los días que quedan.
-2. Pulsa «Apuntar ITV» y rellena la fecha de la inspección y el resultado: «Favorable», «Favorable con defectos leves» o «Desfavorable». Los kilómetros, la estación, los defectos leves y graves, la próxima ITV y el documento son opcionales; si adjuntas el documento, se guarda también en «Documentos».
+1. Abre tu coche y entra en la pestaña «Avisos e ITV». En la tarjeta «ITV» ves arriba el estado, la última inspección, la fecha válida hasta y los días que quedan.
+2. Pulsa «Apuntar ITV» y rellena la fecha de la inspección y el resultado: «Favorable», «Favorable con defectos leves» o «Desfavorable». Los kilómetros, la estación, los defectos leves y graves, la próxima ITV y el documento son opcionales; si adjuntas el documento, se guarda también en «Documentos». Al terminar, pulsa «Guardar ITV».
 3. Si no pones la próxima fecha, la app la estima para un turismo particular con la fecha de matriculación: 4 años, cada 2 años hasta los 10 y después cada año. La fecha estimada sale marcada como «Orientativa» y puedes cambiarla con «Guardar fecha» o «Usar la orientativa».
 4. Si tu coche no es un turismo particular, desmarca «Es un turismo particular»: la app deja de estimar la fecha y te pide que la indiques.
 5. Si la ITV sale desfavorable, la app te avisa de la fecha límite para pasar la segunda visita.
@@ -62,9 +62,9 @@ La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del docume
 
 ## 7. Kilómetros, gastos y averías
 
-1. En la pestaña «Km» apunta las lecturas de kilómetros. Si una lectura es mayor que otra posterior, la app avisa de que no cuadran.
-2. En «Gastos» (dentro del coche) apunta combustible, seguro, impuestos y otros gastos.
-3. En la pestaña «Averías» apunta una avería abierta, con foto si quieres, y ciérrala cuando se arregle.
+1. En la pestaña «Resumen», en la tarjeta «Kilómetros», apunta las lecturas de kilómetros y pulsa «Guardar». Si una lectura es mayor que otra posterior, la app avisa de que no cuadran.
+2. En «Gastos», también en la pestaña «Resumen», apunta combustible, seguro, impuestos y otros gastos.
+3. En la pestaña «Avisos e ITV», en la tarjeta «Averías», pulsa «Apuntar una avería» y apunta una avería abierta, con foto si quieres; cuando se arregle, pulsa «Cerrar».
 
 ## 8. Compartir el coche con un enlace
 
