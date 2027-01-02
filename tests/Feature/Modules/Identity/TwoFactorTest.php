@@ -3,7 +3,9 @@
 use App\Models\User;
 use App\Modules\Identity\Services\TwoFactorService;
 use App\Modules\Identity\Support\Totp;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertGuest;
@@ -76,10 +78,109 @@ it('al entrar con segundo paso no deja pasar sin el código', function () {
     post(route('two-factor.challenge'), ['code' => '000000'])->assertSessionHasErrors('code');
     assertGuest();
 
-    travelTo(now());
+    // El código usado para activar ya no vale: se usa el de un tramo (30 s) posterior.
+    travelTo(now()->addSeconds(31));
     post(route('two-factor.challenge'), ['code' => Totp::code($secret)])
         ->assertRedirect(route('dashboard', absolute: false));
     $this->assertAuthenticatedAs($user->fresh());
+});
+
+it('un código de la app ya usado no vale otra vez', function () {
+    $user = User::factory()->create();
+    [$secret] = enableTwoFactor($user);
+    $firstCode = Totp::code($secret);
+
+    travelTo(now()->addSeconds(31));
+    $code = Totp::code($secret);
+    expect($code)->not->toBe($firstCode);
+
+    auth()->logout();
+    post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('two-factor.challenge'));
+    post(route('two-factor.challenge'), ['code' => $code])->assertSessionHasNoErrors();
+    $this->assertAuthenticatedAs($user->fresh());
+
+    // Sale y vuelve a intentar con el mismo código dentro del margen de reloj: no vale.
+    auth()->logout();
+    travelTo(now()->addSeconds(5));
+    post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('two-factor.challenge'));
+    post(route('two-factor.challenge'), ['code' => $code])->assertSessionHasErrors('code');
+    assertGuest();
+
+    // En el tramo siguiente, con el código nuevo, sí entra.
+    travelTo(now()->addSeconds(31));
+    post(route('two-factor.challenge'), ['code' => Totp::code($secret, now()->timestamp)])->assertSessionHasNoErrors();
+    $this->assertAuthenticatedAs($user->fresh());
+});
+
+it('la espera del segundo paso caduca a los 10 minutos', function () {
+    $user = User::factory()->create();
+    [$secret] = enableTwoFactor($user);
+
+    auth()->logout();
+    post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('two-factor.challenge'));
+
+    travelTo(now()->addMinutes(11));
+
+    post(route('two-factor.challenge'), ['code' => Totp::code($secret)])
+        ->assertRedirect(route('login'));
+    assertGuest();
+});
+
+it('la espera del segundo paso sigue valiendo dentro de los 10 minutos', function () {
+    $user = User::factory()->create();
+    [$secret] = enableTwoFactor($user);
+
+    auth()->logout();
+    post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('two-factor.challenge'));
+
+    travelTo(now()->addMinutes(5));
+
+    post(route('two-factor.challenge'), ['code' => Totp::code($secret)])
+        ->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($user->fresh());
+});
+
+it('si cambia la contraseña, la espera del segundo paso deja de valer', function () {
+    $user = User::factory()->create();
+    [$secret] = enableTwoFactor($user);
+
+    auth()->logout();
+    post(route('login'), ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('two-factor.challenge'));
+
+    $user->fresh()->forceFill(['password' => 'nueva-contrasena'])->save();
+
+    post(route('two-factor.challenge'), ['code' => Totp::code($secret)])
+        ->assertRedirect(route('login'));
+    assertGuest();
+});
+
+it('con segundo paso no se inicia sesión al escribir la contraseña ni se rota el recordarme ni salta el evento de entrada', function () {
+    $user = User::factory()->create(['remember_token' => 'token-original']);
+    enableTwoFactor($user);
+    auth()->logout();
+    $token = $user->fresh()->remember_token;
+
+    Event::fake([Login::class]);
+
+    post(route('login'), ['email' => $user->email, 'password' => 'password', 'remember' => true])
+        ->assertRedirect(route('two-factor.challenge'));
+
+    assertGuest();
+    expect($user->fresh()->remember_token)->toBe($token)
+        ->and($token)->not->toBeNull();
+    Event::assertNotDispatched(Login::class);
+});
+
+it('con segundo paso, una contraseña incorrecta no abre la pantalla del código', function () {
+    $user = User::factory()->create();
+    enableTwoFactor($user);
+    auth()->logout();
+
+    post(route('login'), ['email' => $user->email, 'password' => 'otra'])
+        ->assertSessionHasErrors('email');
+
+    post(route('two-factor.challenge'), ['code' => '000000'])->assertRedirect(route('login'));
+    assertGuest();
 });
 
 it('un código de recuperación sirve una sola vez', function () {

@@ -17,6 +17,17 @@ return [
     // Cuántas horas vale el JWT del envío (Web Push admite como máximo 24).
     'jwt_ttl_hours' => 12,
 
+    // Servicios de push conocidos: solo se aceptan suscripciones con https en estos anfitriones.
+    // Evita que la app haga peticiones a direcciones internas o ajenas (SSRF). Un dominio con
+    // `*.` vale para él y sus subdominios, no para el dominio a secas.
+    'allowed_hosts' => [
+        'fcm.googleapis.com',
+        '*.push.services.mozilla.com',
+        '*.notify.windows.com',
+        'web.push.apple.com',
+        '*.push.apple.com',
+    ],
+
     // Segundos de espera de la petición al servicio de push (FCM/Mozilla/Apple).
     'timeout' => 10,
 

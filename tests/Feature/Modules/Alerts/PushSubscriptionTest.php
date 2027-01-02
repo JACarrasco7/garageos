@@ -29,13 +29,13 @@ function pushPayload(string $endpoint): array
 it('apunta el dispositivo del usuario y varios dispositivos a la vez', function () {
     $user = User::factory()->create();
 
-    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://push.example.com/uno'))
+    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://fcm.googleapis.com/fcm/send/uno'))
         ->assertOk()
         ->assertJson(['ok' => true]);
 
     // El mismo endpoint se actualiza en vez de duplicarse; otro endpoint es otro dispositivo.
-    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://push.example.com/uno'))->assertOk();
-    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://push.example.com/dos'))->assertOk();
+    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://fcm.googleapis.com/fcm/send/uno'))->assertOk();
+    actingAs($user)->postJson(route('push.subscribe'), pushPayload('https://fcm.googleapis.com/fcm/send/dos'))->assertOk();
 
     expect(PushSubscription::where('user_id', $user->id)->count())->toBe(2);
 });
@@ -45,16 +45,16 @@ it('un usuario no puede quitar el dispositivo de otro', function () {
     $other = User::factory()->create();
     $subscription = PushSubscription::create([
         'user_id' => $owner->id,
-        'endpoint' => 'https://push.example.com/ajeno',
+        'endpoint' => 'https://fcm.googleapis.com/fcm/send/ajeno',
         'p256dh' => 'clave',
         'auth' => 'secreto',
     ]);
 
-    actingAs($other)->deleteJson(route('push.unsubscribe'), ['endpoint' => 'https://push.example.com/ajeno'])->assertOk();
+    actingAs($other)->deleteJson(route('push.unsubscribe'), ['endpoint' => 'https://fcm.googleapis.com/fcm/send/ajeno'])->assertOk();
 
     expect(PushSubscription::find($subscription->id))->not->toBeNull();
 
-    actingAs($owner)->deleteJson(route('push.unsubscribe'), ['endpoint' => 'https://push.example.com/ajeno'])->assertOk();
+    actingAs($owner)->deleteJson(route('push.unsubscribe'), ['endpoint' => 'https://fcm.googleapis.com/fcm/send/ajeno'])->assertOk();
     expect(PushSubscription::find($subscription->id))->toBeNull();
 });
 
@@ -105,7 +105,7 @@ it('enviar prueba manda el aviso al dispositivo del usuario', function () {
 
     PushSubscription::create([
         'user_id' => $user->id,
-        'endpoint' => 'https://push.example.com/prueba',
+        'endpoint' => 'https://fcm.googleapis.com/fcm/send/prueba',
         'p256dh' => WebPushVapid::base64url("\x04".$public),
         'auth' => WebPushVapid::base64url(random_bytes(16)),
     ]);
@@ -123,7 +123,7 @@ it('un tercero no ve los dispositivos de otro ni sus avisos de prueba', function
     $other = User::factory()->create();
     PushSubscription::create([
         'user_id' => $owner->id,
-        'endpoint' => 'https://push.example.com/ajeno',
+        'endpoint' => 'https://fcm.googleapis.com/fcm/send/ajeno',
         'p256dh' => 'clave',
         'auth' => 'secreto',
     ]);
@@ -138,7 +138,70 @@ it('un tercero no ve los dispositivos de otro ni sus avisos de prueba', function
 });
 
 it('sin sesión no se puede apuntar ni enviar nada', function () {
-    $this->postJson(route('push.subscribe'), pushPayload('https://push.example.com/anonimo'))->assertStatus(401);
+    $this->postJson(route('push.subscribe'), pushPayload('https://fcm.googleapis.com/fcm/send/anonimo'))->assertStatus(401);
     $this->post(route('push.test'))->assertRedirect(route('login'));
     expect(PushSubscription::count())->toBe(0);
+});
+
+it('rechaza direcciones que no sean https o de un servicio de push conocido', function (string $endpoint) {
+    $user = User::factory()->create();
+
+    actingAs($user)->postJson(route('push.subscribe'), pushPayload($endpoint))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('endpoint');
+
+    expect(PushSubscription::count())->toBe(0);
+})->with([
+    'http en vez de https' => 'http://fcm.googleapis.com/fcm/send/uno',
+    'host ajeno' => 'https://avisos.example.com/uno',
+    'host que solo empieza por el bueno' => 'https://fcm.googleapis.com.evil.example/uno',
+    'subdominio falso' => 'https://gfcm.googleapis.com/uno',
+    'usuario en la direccion' => 'https://jose@fcm.googleapis.com/fcm/send/uno',
+    'puerto raro' => 'https://fcm.googleapis.com:8443/fcm/send/uno',
+    'ip interna' => 'https://127.0.0.1/push',
+]);
+
+it('acepta las direcciones de los servicios de push conocidos', function (string $endpoint) {
+    $user = User::factory()->create();
+
+    actingAs($user)->postJson(route('push.subscribe'), pushPayload($endpoint))->assertOk();
+    expect(PushSubscription::where('user_id', $user->id)->count())->toBe(1);
+})->with([
+    'fcm' => 'https://fcm.googleapis.com/fcm/send/abc',
+    'mozilla' => 'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'windows' => 'https://wns2-par02p.notify.windows.com/w/?token=abc',
+    'apple' => 'https://web.push.apple.com/abc',
+    'apple subdominio' => 'https://1.push.apple.com/abc',
+]);
+
+it('al cerrar sesion se borra la suscripcion de este dispositivo y no las demas', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $thisDevice = PushSubscription::create([
+        'user_id' => $user->id, 'endpoint' => 'https://fcm.googleapis.com/fcm/send/este', 'p256dh' => 'clave', 'auth' => 'secreto',
+    ]);
+    $anotherDevice = PushSubscription::create([
+        'user_id' => $user->id, 'endpoint' => 'https://fcm.googleapis.com/fcm/send/otro', 'p256dh' => 'clave', 'auth' => 'secreto',
+    ]);
+    $foreign = PushSubscription::create([
+        'user_id' => $other->id, 'endpoint' => 'https://fcm.googleapis.com/fcm/send/ajeno', 'p256dh' => 'clave', 'auth' => 'secreto',
+    ]);
+
+    actingAs($user)->post(route('logout'), ['endpoint' => 'https://fcm.googleapis.com/fcm/send/este'])
+        ->assertRedirect('/');
+
+    expect(PushSubscription::find($thisDevice->id))->toBeNull()
+        ->and(PushSubscription::find($anotherDevice->id))->not->toBeNull()
+        ->and(PushSubscription::find($foreign->id))->not->toBeNull();
+});
+
+it('al cerrar sesion sin decir cual es el dispositivo no se borra ninguna suscripcion', function () {
+    $user = User::factory()->create();
+    $subscription = PushSubscription::create([
+        'user_id' => $user->id, 'endpoint' => 'https://fcm.googleapis.com/fcm/send/este', 'p256dh' => 'clave', 'auth' => 'secreto',
+    ]);
+
+    actingAs($user)->post(route('logout'))->assertRedirect('/');
+
+    expect(PushSubscription::find($subscription->id))->not->toBeNull();
 });

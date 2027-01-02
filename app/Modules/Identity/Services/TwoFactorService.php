@@ -19,6 +19,9 @@ final class TwoFactorService
 
     public const LOCK_SECONDS = 300;
 
+    /** Cuánto se recuerda el último código aceptado (un día basta: fuera del margen ya no vale). */
+    private const COUNTER_TTL = 86_400;
+
     /** Empieza la activación: guarda un secreto nuevo sin confirmar y lo devuelve. */
     public function begin(User $user): string
     {
@@ -30,6 +33,8 @@ final class TwoFactorService
             'two_factor_confirmed_at' => null,
         ])->save();
 
+        Cache::forget($this->counterKey($user));
+
         return $secret;
     }
 
@@ -38,7 +43,7 @@ final class TwoFactorService
     {
         $secret = $user->two_factor_secret;
 
-        if (blank($secret) || ! Totp::verify($secret, $code)) {
+        if (blank($secret) || ! $this->acceptCode($user, (string) $secret, $code)) {
             $this->hit($user);
 
             return null;
@@ -68,13 +73,37 @@ final class TwoFactorService
 
         $secret = (string) $user->two_factor_secret;
 
-        if (Totp::verify($secret, $code)) {
+        if ($this->acceptCode($user, $secret, $code)) {
             $this->clear($user);
 
             return true;
         }
 
         return $this->useRecoveryCode($user, $code);
+    }
+
+    /**
+     * Acepta un código de la app solo si es de un tramo (cada 30 s) posterior al último aceptado:
+     * así un código ya usado no vale otra vez, ni aunque el margen de reloj lo siga dando por bueno.
+     */
+    private function acceptCode(User $user, string $secret, string $code): bool
+    {
+        $counter = Totp::matchingCounter($secret, $code);
+
+        if ($counter === null) {
+            return false;
+        }
+
+        $key = $this->counterKey($user);
+        $last = (int) Cache::get($key, 0);
+
+        if ($counter <= $last) {
+            return false;
+        }
+
+        Cache::put($key, $counter, self::COUNTER_TTL);
+
+        return true;
     }
 
     /** ¿Está el usuario bloqueado por demasiados intentos fallidos? */
@@ -85,7 +114,7 @@ final class TwoFactorService
 
     public function lockWaitSeconds(User $user): int
     {
-        return max(0, (int) Cache::get($this->lockKey($user), 0) - time());
+        return max(0, (int) Cache::get($this->lockKey($user), 0) - now()->timestamp);
     }
 
     public function hit(User $user): void
@@ -94,7 +123,7 @@ final class TwoFactorService
         $attempts = (int) Cache::get($key, 0) + 1;
 
         if ($attempts >= self::MAX_ATTEMPTS) {
-            Cache::put($this->lockKey($user), time() + self::LOCK_SECONDS, self::LOCK_SECONDS);
+            Cache::put($this->lockKey($user), now()->timestamp + self::LOCK_SECONDS, self::LOCK_SECONDS);
             Cache::forget($key);
 
             return;
@@ -117,6 +146,8 @@ final class TwoFactorService
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
         ])->save();
+
+        Cache::forget($this->counterKey($user));
 
         $this->clear($user);
     }
@@ -147,5 +178,10 @@ final class TwoFactorService
     private function lockKey(User $user): string
     {
         return 'two-factor:locked:'.$user->id;
+    }
+
+    private function counterKey(User $user): string
+    {
+        return 'two-factor:counter:'.$user->id;
     }
 }

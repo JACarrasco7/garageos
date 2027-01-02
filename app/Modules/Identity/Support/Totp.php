@@ -26,7 +26,7 @@ final class Totp
     /** Código de 6 dígitos para el momento dado. */
     public static function code(string $secret, ?int $timestamp = null): string
     {
-        $counter = intdiv($timestamp ?? time(), self::PERIOD);
+        $counter = intdiv($timestamp ?? self::now(), self::PERIOD);
         $key = self::base32Decode($secret);
         $hash = hash_hmac('sha1', pack('J', $counter), $key, true);
         $offset = ord($hash[19]) & 0x0F;
@@ -41,21 +41,37 @@ final class Totp
     /** Comprueba un código con el margen de reloj; ignora espacios y guiones. */
     public static function verify(string $secret, string $code, ?int $timestamp = null): bool
     {
+        return self::matchingCounter($secret, $code, $timestamp) !== null;
+    }
+
+    /**
+     * Número de tramo (cada 30 s) al que pertenece el código, o null si no vale.
+     * Sirve para no aceptar dos veces el mismo código.
+     */
+    public static function matchingCounter(string $secret, string $code, ?int $timestamp = null): ?int
+    {
         $code = preg_replace('/\s+/', '', $code) ?? '';
 
         if (! preg_match('/^\d{'.self::DIGITS.'}$/', $code)) {
-            return false;
+            return null;
         }
 
-        $now = $timestamp ?? time();
+        $now = $timestamp ?? self::now();
 
         for ($i = -self::WINDOW; $i <= self::WINDOW; $i++) {
-            if (hash_equals(self::code($secret, $now + $i * self::PERIOD), $code)) {
-                return true;
+            $seconds = $now + $i * self::PERIOD;
+
+            if (hash_equals(self::code($secret, $seconds), $code)) {
+                return intdiv($seconds, self::PERIOD);
             }
         }
 
-        return false;
+        return null;
+    }
+
+    private static function now(): int
+    {
+        return now()->timestamp;
     }
 
     /** URI de otpauth para el QR que lee la app de autenticación. */

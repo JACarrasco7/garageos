@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Modules\Alerts\Models\PushSubscription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,16 +30,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        // Si la cuenta tiene segundo paso, authenticate() devuelve el usuario SIN iniciar sesión.
+        $pending = $request->authenticate();
 
-        // Con el segundo paso activado no se entra todavía: se pide el código en la pantalla siguiente.
-        $user = Auth::user();
-
-        if ($user !== null && $user->hasTwoFactor()) {
-            Auth::logout();
+        if ($pending !== null) {
             $request->session()->regenerate();
-            $request->session()->put('two_factor_pending_user_id', $user->id);
-            $request->session()->put('two_factor_remember', $request->boolean('remember'));
+            TwoFactorChallengeController::remember($request, $pending, $request->boolean('remember'));
 
             return redirect()->route('two-factor.challenge');
         }
@@ -53,6 +50,17 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        $endpoint = trim((string) $request->input('endpoint'));
+
+        // Este dispositivo deja de recibir avisos de quien sale.
+        if ($user !== null && $endpoint !== '') {
+            PushSubscription::query()
+                ->forUser($user->id)
+                ->where('endpoint', $endpoint)
+                ->delete();
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

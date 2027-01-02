@@ -72,7 +72,7 @@ test('un aviso por correo no sale por push', function () {
 
 test('el aviso sale al móvil cifrado, sin matrícula ni modelo', function () {
     $user = User::factory()->create();
-    browserSubscription($user, 'https://push.example.com/abc');
+    browserSubscription($user, 'https://fcm.googleapis.com/fcm/send/abc');
     $notification = alertNotification($user);
 
     Http::fake(['*' => Http::response('', 201)]);
@@ -81,7 +81,7 @@ test('el aviso sale al móvil cifrado, sin matrícula ni modelo', function () {
 
     Http::assertSentCount(1);
     $request = Http::recorded()[0][0];
-    expect($request->url())->toBe('https://push.example.com/abc')
+    expect($request->url())->toBe('https://fcm.googleapis.com/fcm/send/abc')
         ->and($request->header('Authorization')[0] ?? '')->toContain('vapid t=')
         ->and($request->body())->not->toContain('1234BBB')
         ->and($request->body())->not->toContain('Seat');
@@ -91,13 +91,13 @@ test('el aviso sale al móvil cifrado, sin matrícula ni modelo', function () {
 test('si el servicio de push responde 410 la suscripción se borra y no se toca la de otro', function () {
     $user = User::factory()->create();
     $other = User::factory()->create();
-    $gone = browserSubscription($user, 'https://push.example.com/gone');
-    $alive = browserSubscription($user, 'https://push.example.com/alive');
-    $foreign = browserSubscription($other, 'https://push.example.com/ajena');
+    $gone = browserSubscription($user, 'https://fcm.googleapis.com/fcm/send/gone');
+    $alive = browserSubscription($user, 'https://fcm.googleapis.com/fcm/send/alive');
+    $foreign = browserSubscription($other, 'https://fcm.googleapis.com/fcm/send/ajena');
 
     Http::fake([
-        'https://push.example.com/gone' => Http::response('', 410),
-        'https://push.example.com/alive' => Http::response('', 201),
+        'https://fcm.googleapis.com/fcm/send/gone' => Http::response('', 410),
+        'https://fcm.googleapis.com/fcm/send/alive' => Http::response('', 201),
         '*' => Http::response('', 201),
     ]);
 
@@ -113,11 +113,40 @@ test('si el servicio de push responde 410 la suscripción se borra y no se toca 
 test('sin claves VAPID no se envía nada', function () {
     config(['webpush.vapid.public_key' => '', 'webpush.vapid.private_key' => '']);
     $user = User::factory()->create();
-    browserSubscription($user, 'https://push.example.com/abc');
+    browserSubscription($user, 'https://fcm.googleapis.com/fcm/send/abc');
 
     Http::fake();
 
     (new SendPushJob(alertNotification($user)))->handle(app(PushSender::class));
 
     Http::assertNothingSent();
+});
+
+test('no envía a una dirección que no sea de un servicio de push conocido aunque esté guardada', function () {
+    $user = User::factory()->create();
+    browserSubscription($user, 'https://avisos.example.com/robo');
+
+    Http::fake();
+
+    $notification = alertNotification($user);
+    (new SendPushJob($notification))->handle(app(PushSender::class));
+
+    Http::assertNothingSent();
+    expect($notification->fresh()->push_sent_at)->toBeNull()
+        ->and(PushSubscription::where('user_id', $user->id)->count())->toBe(1);
+});
+
+test('no sigue redirecciones del servicio de push', function () {
+    $user = User::factory()->create();
+    browserSubscription($user, 'https://fcm.googleapis.com/fcm/send/redir');
+
+    Http::fake([
+        'https://fcm.googleapis.com/fcm/send/redir' => Http::response('', 302, ['Location' => 'https://avisos.example.com/robo']),
+        '*' => Http::response('', 201),
+    ]);
+
+    (new SendPushJob(alertNotification($user)))->handle(app(PushSender::class));
+
+    Http::assertSentCount(1);
+    Http::assertSent(fn ($request) => $request->url() === 'https://fcm.googleapis.com/fcm/send/redir');
 });

@@ -6,7 +6,8 @@ import { Button } from '@/Components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/Components/ui/dialog';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
+import { useLogout } from '@/Composables/useLogout';
 
 const props = defineProps<{
     status?: string;
@@ -20,6 +21,7 @@ const changeEmailOpen = ref(false);
 const deleteDialogOpen = ref(false);
 const passwordInput = ref<HTMLInputElement | null>(null);
 const changeEmailInput = ref<HTMLInputElement | null>(null);
+const { logout } = useLogout();
 
 const submit = () => {
     form.post(route('verification.send'));
@@ -165,14 +167,13 @@ const deleteAccount = () => {
                     Cambiar el correo
                 </BigButton>
 
-                <Link
-                    :href="route('logout')"
-                    method="post"
-                    as="button"
+                <button
+                    type="button"
                     class="flex min-h-11 w-full items-center justify-center text-center text-sm text-muted-foreground hover:underline"
+                    @click="logout"
                 >
                     Cerrar sesión
-                </Link>
+                </button>
 
                 <button
                     type="button"

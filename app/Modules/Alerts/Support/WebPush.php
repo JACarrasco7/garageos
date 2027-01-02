@@ -23,6 +23,12 @@ final class WebPush
             return ['ok' => false, 'status' => 400, 'error' => 'La suscripción no tiene claves p256dh y auth.'];
         }
 
+        // Se vuelve a comprobar aquí aunque ya se validó al apuntarse: una fila vieja o retocada
+        // en la base de datos no puede llevar la petición a una dirección ajena (SSRF).
+        if (! PushEndpoint::isAllowed((string) $subscription->endpoint)) {
+            return ['ok' => false, 'status' => 400, 'error' => 'La dirección del dispositivo no es un servicio de avisos conocido.'];
+        }
+
         $payload = [
             'title' => mb_substr($title, 0, 120),
             'body' => mb_substr($body, 0, self::MAX_BODY),
@@ -55,6 +61,7 @@ final class WebPush
                 'Urgency' => 'normal',
             ])->withBody($encrypted, 'application/octet-stream')
                 ->timeout((int) config('webpush.timeout', 10))
+                ->withoutRedirecting()
                 ->post($subscription->endpoint);
         } catch (Throwable $e) {
             return ['ok' => false, 'status' => null, 'error' => $e->getMessage()];
