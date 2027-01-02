@@ -45,8 +45,8 @@ const send = (confirmed: boolean) => {
       form.confirmar_km = false
     },
     onError: async (errors) => {
-      const kmNotice = Object.entries(errors).find(([field]) => field.endsWith('.km_at_service'))?.[1]
-      if (!confirmed && (await confirmKmJump(kmNotice))) {
+      const kmField = Object.keys(errors).find((field) => field.endsWith('.km_at_service')) as `entries.${number}.km_at_service` | undefined
+      if (!confirmed && kmField && (await confirmKmJump(errors[kmField], () => form.clearErrors(kmField)))) {
         form.confirmar_km = true
         send(true)
       }

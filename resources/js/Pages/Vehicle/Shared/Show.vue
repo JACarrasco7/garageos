@@ -112,7 +112,7 @@ const sendKm = (confirmed: boolean) => {
       kmForm.confirmar_km = false
     },
     onError: async (errors) => {
-      if (!confirmed && (await confirmKmJump(errors.km))) {
+      if (!confirmed && (await confirmKmJump(errors.km, () => kmForm.clearErrors('km')))) {
         kmForm.confirmar_km = true
         sendKm(true)
       }
@@ -132,7 +132,7 @@ const sendMaintenance = (confirmed: boolean) => {
       showMaintenanceForm.value = false
     },
     onError: async (errors) => {
-      if (!confirmed && (await confirmKmJump(errors.km_at_service))) {
+      if (!confirmed && (await confirmKmJump(errors.km_at_service, () => maintenanceForm.clearErrors('km_at_service')))) {
         maintenanceForm.confirmar_km = true
         sendMaintenance(true)
       }
@@ -152,7 +152,7 @@ const sendIssue = (confirmed: boolean) => {
       showIssueForm.value = false
     },
     onError: async (errors) => {
-      if (!confirmed && (await confirmKmJump(errors.km))) {
+      if (!confirmed && (await confirmKmJump(errors.km, () => issueForm.clearErrors('km')))) {
         issueForm.confirmar_km = true
         sendIssue(true)
       }

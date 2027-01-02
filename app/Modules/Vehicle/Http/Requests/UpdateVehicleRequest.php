@@ -39,7 +39,7 @@ class UpdateVehicleRequest extends FormRequest
             'vin.regex' => 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.',
             'vin.unique' => 'Este número de bastidor ya está registrado.',
             'current_km.max' => 'Los kilómetros no pueden pasar de 9.999.999.',
-            'emissions_co2.max' => 'Las emisiones de CO2 no pueden superar 500 g/km.',
+            'emissions_co2.max' => 'Las emisiones de CO₂ no pueden superar 500 g/km.',
             'official_consumption.max' => 'El consumo oficial no puede superar 50 l/100 km.',
             'data_origin.array' => 'El origen de los datos no es válido.',
             'data_origin.*.string' => 'El origen de los datos no es válido.',

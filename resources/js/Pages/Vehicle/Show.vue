@@ -419,7 +419,7 @@ const ecoLabelColors: Record<string, string> = {
             </div>
             <div v-if="props.vehicle.emissions_co2">
               <dt class="text-muted-foreground">
-                Emisiones CO2
+                Emisiones CO₂
                 <span v-if="fromCatalog('emissions_co2')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
               </dt>
               <dd class="font-medium">{{ formatNumber(props.vehicle.emissions_co2) }} g/km</dd>

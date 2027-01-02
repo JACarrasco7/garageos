@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use RuntimeException;
 use Spatie\Permission\PermissionServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -44,14 +45,30 @@ class AppServiceProvider extends ServiceProvider
                 URL::forceScheme('https');
             }
 
-            $warnings = BackupAudit::warnings(
+            $this->logBackupWarningsOnceADay(BackupAudit::warnings(
                 (array) config('backup.backup.destination.disks', []),
                 config('backup.backup.password'),
-            );
+            ));
+        }
+    }
 
-            foreach ($warnings as $warning) {
-                Log::warning($warning);
+    /**
+     * @param  array<int, string>  $warnings
+     */
+    private function logBackupWarningsOnceADay(array $warnings): void
+    {
+        $today = now()->toDateString();
+
+        foreach ($warnings as $warning) {
+            try {
+                if (! Cache::add('backup-audit:'.$today.':'.md5($warning), true, now()->endOfDay())) {
+                    continue;
+                }
+            } catch (Throwable) {
+                // Sin caché (instalación nueva, sin tablas) se avisa igual en vez de romper el arranque.
             }
+
+            Log::warning($warning);
         }
     }
 
