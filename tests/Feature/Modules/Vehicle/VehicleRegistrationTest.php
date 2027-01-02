@@ -146,6 +146,39 @@ test('un combustible que la base de datos no admite da un error claro', function
         ->assertSessionHasErrors('fuel_type');
 });
 
+test('el alta de coche rechaza más de 9.999.999 kilómetros con un aviso en plural', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.store'), [...$this->payload, 'current_km' => 10000000])
+        ->assertSessionHasErrors(['current_km' => 'Los kilómetros no pueden pasar de 9.999.999.']);
+});
+
+test('el alta de coche valida matrícula y bastidor antes de abrir el diálogo de confirmación', function () {
+    $form = File::get(resource_path('js/Components/VehicleForm.vue'));
+    $submit = explode('const submit = () => {', $form, 2)[1] ?? '';
+
+    expect($submit)
+        ->toContain("form.clearErrors('plate', 'vin')")
+        ->toContain('const plateError = plateFormatError(form.plate)')
+        ->toContain('const vinError = vinFormatError(form.vin)')
+        ->toContain("form.setError('plate', plateError)")
+        ->toContain("form.setError('vin', vinError)")
+        ->toContain('if (plateError || vinError) return');
+
+    $guard = strpos($submit, 'if (plateError || vinError) return');
+    $dialog = strpos($submit, 'confirming.value = true');
+
+    expect($guard)->not->toBeFalse()
+        ->and($dialog)->not->toBeFalse()
+        ->and($guard)->toBeLessThan($dialog)
+        ->and($form)->toContain('watch(() => form.data()[field], () => form.clearErrors(field');
+
+    $source = File::get(resource_path('js/lib/vehicle.ts'));
+
+    expect($source)
+        ->toContain("'La matrícula no tiene un formato válido.'")
+        ->toContain("'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.'");
+});
+
 test('todas las marcas del catálogo tienen modelos', function () {
     $marcas = getJson('/api/vehicles/brands')->assertOk()->json('*.name');
 

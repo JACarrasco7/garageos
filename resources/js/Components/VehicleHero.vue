@@ -9,7 +9,7 @@ import NoticeBar from '@/Components/NoticeBar.vue'
 import PageHeader from '@/Components/PageHeader.vue'
 import { euros, formatDate, today } from '@/lib/format'
 import { fuelTypes } from '@/lib/vehicle'
-import { itvDaysLeft, itvDaysText, type OilInterval } from '@/lib/vehicleHero'
+import { historyLinkLabel, itvDaysLeft, itvDaysText, type OilInterval } from '@/lib/vehicleHero'
 
 interface HistoryEntry {
   id: number
@@ -133,7 +133,7 @@ const hasKm = computed(() => props.vehicle.current_km !== null && props.vehicle.
         class="mt-3 inline-block text-sm font-bold text-link underline"
         @click.prevent="emit('history')"
       >
-        Ver los {{ maintenanceTotal }} trabajos
+        {{ historyLinkLabel(maintenanceTotal) }}
       </Link>
     </section>
 
