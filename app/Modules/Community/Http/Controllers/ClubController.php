@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
@@ -102,6 +103,10 @@ class ClubController extends Controller
     public function save(Request $request, Vehicle $vehicle): RedirectResponse
     {
         Gate::authorize('update', $vehicle->garage);
+
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
 
         $data = $request->validate(['body' => ['nullable', 'string', 'max:3000']]);
         $car = ClubCar::firstOrNew(['vehicle_id' => $vehicle->id]);

@@ -20,7 +20,7 @@ defineProps<{
         <EmptyState
           v-if="!conversations.length"
           title="Sin mensajes todavía"
-          description="Aquí verás lo que hables con compradores y vendedores."
+          description="Aquí verás lo que hables con otros aficionados, compradores y vendedores."
         />
         <ul v-else>
           <li v-for="conversation in conversations" :key="conversation.id">
@@ -30,7 +30,7 @@ defineProps<{
             >
               <span class="min-w-0">
                 <span class="block break-words text-[17px] font-bold leading-snug text-foreground">{{ conversation.with }}</span>
-                <span class="block truncate text-[15px] text-muted-foreground">{{ conversation.title }}</span>
+                <span class="block truncate text-[15px] text-muted-foreground">{{ conversation.title ?? 'Mensaje directo' }}</span>
                 <span class="block truncate text-[15px]" :class="conversation.unread ? 'font-bold text-foreground' : 'text-muted-foreground'">
                   {{ conversation.last }}
                 </span>

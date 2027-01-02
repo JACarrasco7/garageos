@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
 use App\Modules\Community\Models\ClubCar;
+use App\Modules\Community\Models\UserBlock;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Identity\Models\Garage;
@@ -24,11 +25,16 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'message_policy', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
+#[Hidden(['password', 'remember_token', 'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     use Billable, HasFactory, HasRoles, Notifiable;
+
+    /** Quien puede abrir una conversación contigo. */
+    public const MESSAGE_POLICIES = ['all' => 'Todos', 'nobody' => 'Nadie'];
+
+    public const SUSPENDED_ACTION_ERROR = 'Tu cuenta está suspendida: no puedes publicar, comentar, escribir ni pedir presupuestos.';
 
     protected function casts(): array
     {
@@ -43,6 +49,33 @@ class User extends Authenticatable implements MustVerifyEmail
             'alert_in_app' => 'boolean',
             'alert_by_email' => 'boolean',
             'email_preferences' => 'array',
+            'suspended_at' => 'datetime',
+            'suspended_until' => 'datetime',
+        ];
+    }
+
+    /** Suspendida mientras no pase la fecha (sin fecha = indefinida). */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null
+            && ($this->suspended_until === null || $this->suspended_until->isFuture());
+    }
+
+    public function acceptsMessagesFromOthers(): bool
+    {
+        return $this->message_policy !== 'nobody';
+    }
+
+    /** Lo que se enseña a la persona suspendida: hasta cuándo y por qué. */
+    public function suspensionData(): ?array
+    {
+        if (! $this->isSuspended()) {
+            return null;
+        }
+
+        return [
+            'until' => $this->suspended_until?->toIso8601String(),
+            'reason' => $this->suspension_reason,
         ];
     }
 
@@ -149,6 +182,42 @@ class User extends Authenticatable implements MustVerifyEmail
     public function following(): HasMany
     {
         return $this->hasMany(UserFollow::class, 'follower_id');
+    }
+
+    public function blocksMade(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocker_id');
+    }
+
+    public function blocksReceived(): HasMany
+    {
+        return $this->hasMany(UserBlock::class, 'blocked_id');
+    }
+
+    public function hasBlocked(User $other): bool
+    {
+        return $this->blocksMade()->where('blocked_id', $other->id)->exists();
+    }
+
+    public function isBlockedFrom(User $other): bool
+    {
+        return $other->blocksMade()->where('blocked_id', $this->id)->exists();
+    }
+
+    /** Ni tú a él ni él a ti. */
+    public function isBlockedWith(User $other): bool
+    {
+        return UserBlock::existsBetween($this->id, $other->id);
+    }
+
+    /**
+     * Con quién hay bloqueo en cualquier dirección.
+     *
+     * @return array<int, int>
+     */
+    public function blockedIds(): array
+    {
+        return UserBlock::relatedIds($this->id);
     }
 
     /**

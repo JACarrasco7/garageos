@@ -8,6 +8,7 @@ use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Trips\Actions\AttendMeetupAction;
 use App\Modules\Trips\Actions\CancelMeetupAction;
+use App\Modules\Trips\Actions\LeaveMeetupAction;
 use App\Modules\Trips\Actions\PublishMeetupAction;
 use App\Modules\Trips\Actions\UpdateMeetupAction;
 use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
@@ -35,6 +36,7 @@ class MeetupController extends Controller
         private readonly UpdateMeetupAction $updateMeetup,
         private readonly CancelMeetupAction $cancelMeetup,
         private readonly AttendMeetupAction $attendMeetup,
+        private readonly LeaveMeetupAction $leaveMeetup,
     ) {}
 
     public function index(Request $request): Response
@@ -50,6 +52,7 @@ class MeetupController extends Controller
         $like = SearchText::likePattern((string) $city);
 
         $meetups = Meetup::visible()
+            ->withVisibleAuthor($request->user())
             ->whereNull('cancelled_at')
             ->when($past, fn ($query) => $query->where('starts_at', '<', now()), fn ($query) => $query->where('starts_at', '>=', now()))
             ->when($city, fn ($query) => $query->whereRaw(SearchText::like('city'), [$like]))
@@ -66,6 +69,7 @@ class MeetupController extends Controller
             'tab' => $tab,
             'city' => $city,
             'cityOptions' => Meetup::visible()
+                ->withVisibleAuthor($request->user())
                 ->whereNull('cancelled_at')
                 ->distinct()
                 ->orderBy('city')
@@ -97,7 +101,10 @@ class MeetupController extends Controller
         $carsGoing = $attendees->pluck('car')->filter()->unique('id')->values();
 
         $going = $meetup->attendees->contains('id', $userId);
-        $canChooseCar = $going && ! $meetup->cancelled_at && ! $meetup->starts_at->isPast();
+        $waitlist = $meetup->waitlist()->orderBy('meetup_waitlist.id')->get();
+        $waitlistPosition = $waitlist->search(fn (User $candidate) => $candidate->id === $userId);
+        $waitlisted = $waitlistPosition !== false;
+        $canChooseCar = ($going || $waitlisted) && ! $meetup->cancelled_at && ! $meetup->starts_at->isPast();
         $myCars = collect();
         $myCarId = null;
         $publishCarUrl = null;
@@ -109,9 +116,10 @@ class MeetupController extends Controller
                 ->map(fn (ClubCar $car) => ['id' => $car->id, 'name' => $car->name()])
                 ->values();
 
-            $myAttendee = $meetup->attendees->firstWhere('id', $userId);
-            $myCar = $myCars->firstWhere('id', $myAttendee?->pivot->club_car_id);
-            $myCarId = $myCar['id'] ?? null;
+            $myCar = $going
+                ? $meetup->attendees->firstWhere('id', $userId)?->pivot->club_car_id
+                : $waitlist[$waitlistPosition]?->pivot->club_car_id;
+            $myCarId = $myCars->firstWhere('id', $myCar)['id'] ?? null;
 
             if ($myCars->isEmpty()) {
                 $vehicle = Vehicle::whereHas('garage', fn ($query) => $query->where('user_id', $userId))
@@ -132,6 +140,9 @@ class MeetupController extends Controller
                 'past' => $meetup->starts_at->isPast(),
                 'mine' => $meetup->user_id === $userId,
                 'going' => $going,
+                'waitlisted' => $waitlisted,
+                'waitlist_count' => $waitlist->count(),
+                'waitlist_position' => $waitlisted ? $waitlistPosition + 1 : null,
                 'author' => $meetup->authorShortName(),
                 'attendees' => $attendees,
                 'carsGoing' => $carsGoing,
@@ -167,6 +178,10 @@ class MeetupController extends Controller
     {
         abort_if($meetup->hidden_at && ! Gate::allows('moderate-community'), 404);
 
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
+
         $userId = $request->user()->id;
         abort_unless($meetup->canUploadPhotosBy($userId), 403);
 
@@ -195,6 +210,7 @@ class MeetupController extends Controller
     public function edit(Meetup $meetup): Response
     {
         Gate::authorize('update-content', $meetup);
+        abort_unless($meetup->isEditable(), 403);
 
         return Inertia::render('Trips/MeetupForm', [
             'routes' => $this->availableRoutes(),
@@ -208,6 +224,10 @@ class MeetupController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
+
         $meetup = $this->publishMeetup->execute($request->user(), $this->validated($request));
 
         return redirect()->route('trips.meetups.show', $meetup)->with('success', 'Quedada publicada.');
@@ -216,6 +236,7 @@ class MeetupController extends Controller
     public function update(Request $request, Meetup $meetup): RedirectResponse
     {
         Gate::authorize('update-content', $meetup);
+        abort_unless($meetup->isEditable(), 403);
 
         $this->updateMeetup->execute($meetup, $this->validated($request));
 
@@ -239,13 +260,24 @@ class MeetupController extends Controller
             'joined' => back()->with('success', 'Te esperan. Si no puedes ir, bórrate para dejar el sitio.'),
             'updated' => back()->with('success', 'Coche guardado.'),
             'closed' => back()->with('error', 'La quedada ya no admite cambios.'),
-            default => back()->with('error', 'Ya no admite más gente.'),
+            'waitlisted' => back()->with('success', 'La quedada está completa. Te hemos apuntado a la lista de espera y te avisamos si queda libre.'),
+            'already_waitlisted' => back()->with('success', 'Ya estás en la lista de espera.'),
+            'blocked' => back()->with('error', 'No puedes apuntarte a esta quedada.'),
+            default => back()->with('error', 'No puedes apuntarte a esta quedada.'),
         };
     }
 
     public function leave(Request $request, Meetup $meetup): RedirectResponse
     {
-        $meetup->attendees()->detach($request->user()->id);
+        $result = $this->leaveMeetup->execute($request->user(), $meetup);
+
+        if ($result['left_waitlist']) {
+            return back()->with('success', 'Ya no estás en la lista de espera.');
+        }
+
+        if ($result['promoted'] !== null) {
+            return back()->with('success', 'Ya no estás apuntado. Entra '.$result['promoted']->shortName().' en tu lugar.');
+        }
 
         return back()->with('success', 'Ya no estás apuntado.');
     }

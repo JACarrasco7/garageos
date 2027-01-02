@@ -3,6 +3,7 @@
 namespace App\Modules\Community\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Community\Models\ForumPhoto;
 use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
@@ -26,6 +27,16 @@ class ReplyController extends Controller
 
         if ($topic->locked_at) {
             return back()->with('error', 'Este tema está cerrado.');
+        }
+
+        $viewer = $request->user();
+
+        if ($viewer->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
+
+        if ($topic->user_id !== null && $viewer->isBlockedWith(User::findOrFail($topic->user_id))) {
+            return back()->with('error', 'No puedes responder en este tema.');
         }
 
         $data = $request->validate([...$this->rules(), ...ForumReply::PHOTO_RULES]);

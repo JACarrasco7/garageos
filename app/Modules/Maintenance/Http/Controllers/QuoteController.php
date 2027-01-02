@@ -3,6 +3,7 @@
 namespace App\Modules\Maintenance\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Maintenance\Actions\AcceptWorkshopQuoteAction;
 use App\Modules\Maintenance\Actions\CancelWorkshopQuoteAction;
 use App\Modules\Maintenance\Actions\CreateWorkshopQuoteAction;
@@ -79,6 +80,10 @@ class QuoteController extends Controller
 
     public function store(StoreWorkshopQuoteRequest $request, CreateWorkshopQuoteAction $action): RedirectResponse
     {
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
+
         $data = $request->validated();
 
         $action->execute(

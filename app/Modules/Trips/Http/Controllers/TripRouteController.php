@@ -3,6 +3,7 @@
 namespace App\Modules\Trips\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Community\Services\CommentService;
 use App\Modules\Community\Services\UserFollowNotifier;
 use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
@@ -145,6 +146,10 @@ class TripRouteController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
+
         $route = TripRoute::create([...$this->validated($request), 'user_id' => $request->user()->id]);
         $this->followNotifier->notifyRoute($route);
 
@@ -172,6 +177,10 @@ class TripRouteController extends Controller
     public function storePhotos(Request $request, TripRoute $route): RedirectResponse
     {
         abort_if($route->hidden_at && ! Gate::allows('moderate-community'), 404);
+
+        if ($request->user()->isSuspended()) {
+            return back()->with('error', User::SUSPENDED_ACTION_ERROR);
+        }
 
         $userId = $request->user()->id;
         abort_unless($route->canUploadPhotosBy($userId), 403);

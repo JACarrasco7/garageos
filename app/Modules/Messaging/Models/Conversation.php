@@ -3,11 +3,13 @@
 namespace App\Modules\Messaging\Models;
 
 use App\Models\User;
+use App\Modules\Community\Models\ContentReport;
 use App\Modules\Marketplace\Models\MarketplaceListing;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Conversation extends Model
 {
@@ -54,6 +56,12 @@ class Conversation extends Model
     public function latestMessage(): HasOne
     {
         return $this->hasOne(Message::class)->latestOfMany();
+    }
+
+    /** La conversación se puede denunciar entera como contenido denunciable. */
+    public function reports(): MorphMany
+    {
+        return $this->morphMany(ContentReport::class, 'reportable');
     }
 
     public function unreadMessages(): HasMany
@@ -104,5 +112,21 @@ class Conversation extends Model
                 'is_read' => true,
                 'read_at' => now(),
             ]);
+    }
+
+    /** Limpia el archivado de los dos lados al volver a escribir. */
+    public function unarchive(): void
+    {
+        $this->forceFill(['buyer_archived_at' => null, 'seller_archived_at' => null])->save();
+    }
+
+    /** La conversación de dos personas sin anuncio de por medio (en cualquier orden). */
+    public static function betweenUsers(int $a, int $b)
+    {
+        return static::query()->whereNull('listing_id')
+            ->where(function ($q) use ($a, $b) {
+                $q->where(fn ($inner) => $inner->where('buyer_id', $a)->where('seller_id', $b))
+                    ->orWhere(fn ($inner) => $inner->where('buyer_id', $b)->where('seller_id', $a));
+            });
     }
 }

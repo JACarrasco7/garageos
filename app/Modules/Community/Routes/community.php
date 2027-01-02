@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Community\Http\Controllers\ActivityController;
+use App\Modules\Community\Http\Controllers\BlockController;
 use App\Modules\Community\Http\Controllers\ClubController;
 use App\Modules\Community\Http\Controllers\CommentController;
 use App\Modules\Community\Http\Controllers\FollowController;
@@ -12,6 +13,7 @@ use App\Modules\Community\Http\Controllers\ModerationController;
 use App\Modules\Community\Http\Controllers\ReplyController;
 use App\Modules\Community\Http\Controllers\SearchController;
 use App\Modules\Community\Http\Controllers\SolutionController;
+use App\Modules\Community\Http\Controllers\SuspensionController;
 use App\Modules\Community\Http\Controllers\TopicController;
 use App\Modules\Community\Http\Controllers\UserFollowController;
 use App\Modules\Community\Models\Comment;
@@ -52,6 +54,16 @@ Route::middleware(['web', 'auth', 'verified'])->group(function () {
         ->name('profile.unfollow');
 });
 
+// Bloquear y desbloquear a otro aficionado desde su perfil.
+Route::middleware(['web', 'auth', 'verified'])->group(function () {
+    Route::post('/perfil/{user}/bloquear', [BlockController::class, 'store'])
+        ->whereNumber('user')
+        ->name('profile.block');
+    Route::delete('/perfil/{user}/bloquear', [BlockController::class, 'destroy'])
+        ->whereNumber('user')
+        ->name('profile.unblock');
+});
+
 Route::middleware(['web'])->prefix('community')->name('community.')->group(function () {
     // Leer el foro no pide cuenta, pero lleva freno al spam.
     Route::middleware('throttle:60,1')->group(function () {
@@ -66,6 +78,13 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
     Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/new', [TopicController::class, 'create'])->name('create');
         Route::get('/reports', [ModerationController::class, 'index'])->name('reports.index');
+
+        // Suspender cuentas: desde Denuncias y desde Administración, con buscador de usuarios.
+        Route::get('/moderation/users', [SuspensionController::class, 'users'])->name('moderation.users');
+        Route::post('/moderation/users/{user}/suspend', [SuspensionController::class, 'suspend'])
+            ->whereNumber('user')->name('moderation.suspend');
+        Route::delete('/moderation/users/{user}/suspend', [SuspensionController::class, 'lift'])
+            ->whereNumber('user')->name('moderation.lift');
 
         // Freno al spam.
         Route::middleware('throttle:10,1')->group(function () {
@@ -87,7 +106,7 @@ Route::middleware(['web'])->prefix('community')->name('community.')->group(funct
         });
         Route::delete('/photos/{photo}', [ReplyController::class, 'destroyPhoto'])->name('photos.destroy');
         Route::put('/moderation/{type}/{id}', [ModerationController::class, 'visibility'])
-            ->whereIn('type', ['topic', 'reply', 'comment', 'photo', 'route', 'meetup', 'car', 'review'])->whereNumber('id')->name('visibility');
+            ->whereIn('type', ['topic', 'reply', 'comment', 'photo', 'route', 'meetup', 'car', 'review', 'conversation'])->whereNumber('id')->name('visibility');
 
         Route::post('/{topic:id}/follow', [FollowController::class, 'store'])->whereNumber('topic')->name('follow');
         Route::delete('/{topic:id}/follow', [FollowController::class, 'destroy'])->whereNumber('topic')->name('unfollow');

@@ -7,6 +7,7 @@ import PageCard from '@/Components/PageCard.vue'
 import { Badge } from '@/Components/ui/badge'
 import { Button } from '@/Components/ui/button'
 import { formatDate } from '@/lib/format'
+import { useConfirm } from '@/Composables/useConfirm'
 
 interface Paginated<T> {
   data: T[]
@@ -49,7 +50,17 @@ interface Solution {
 
 const props = defineProps<{
   meta: { title: string; description: string }
-  profile: { id: number; name: string; hidden: boolean; mine: boolean; following: boolean; followers_count: number }
+  profile: {
+    id: number
+    name: string
+    hidden: boolean
+    mine: boolean
+    following: boolean
+    followers_count: number
+    blocked_by_me: boolean
+    accepts_messages: boolean
+    can_message: boolean
+  }
   cars: Paginated<Car>
   routes: Paginated<TripRouteItem>
   topics: Paginated<Topic>
@@ -58,6 +69,8 @@ const props = defineProps<{
 }>()
 
 const followProcessing = ref(false)
+const actionProcessing = ref(false)
+const { confirm } = useConfirm()
 
 const toggleFollow = () => {
   followProcessing.value = true
@@ -66,6 +79,34 @@ const toggleFollow = () => {
     router.delete(route('profile.unfollow', props.profile.id), options)
   } else {
     router.post(route('profile.follow', props.profile.id), {}, options)
+  }
+}
+
+const startConversation = () => {
+  actionProcessing.value = true
+  router.post(route('messaging.start', props.profile.id), {}, {
+    preserveScroll: true,
+    onFinish: () => (actionProcessing.value = false),
+  })
+}
+
+const toggleBlock = async () => {
+  if (!props.profile.blocked_by_me) {
+    const confirmed = await confirm({
+      title: `Bloquear a ${props.profile.name}`,
+      message: 'Ninguno de los dos podréis escribiros, comentar en lo del otro, seguir ni apuntaros a sus quedadas. La otra persona no recibe aviso.',
+      confirmLabel: 'Bloquear',
+      destructive: true,
+    })
+    if (!confirmed) return
+  }
+
+  actionProcessing.value = true
+  const options = { preserveScroll: true, onFinish: () => (actionProcessing.value = false) }
+  if (props.profile.blocked_by_me) {
+    router.delete(route('profile.unblock', props.profile.id), options)
+  } else {
+    router.post(route('profile.block', props.profile.id), {}, options)
   }
 }
 </script>
@@ -87,15 +128,34 @@ const toggleFollow = () => {
             {{ profile.followers_count }} {{ profile.followers_count === 1 ? 'seguidor' : 'seguidores' }}
           </p>
         </div>
-        <BigButton
-          v-if="!profile.mine"
-          :variant="profile.following ? 'secondary' : 'primary'"
-          :disabled="followProcessing"
-          class="sm:w-auto"
-          @click="toggleFollow"
-        >
-          {{ followProcessing ? 'Guardando…' : profile.following ? 'Siguiendo' : 'Seguir' }}
-        </BigButton>
+        <div v-if="!profile.mine" class="flex w-full flex-col gap-2 sm:w-auto sm:min-w-48">
+          <BigButton
+            :variant="profile.following ? 'secondary' : 'primary'"
+            :disabled="followProcessing"
+            @click="toggleFollow"
+          >
+            {{ followProcessing ? 'Guardando…' : profile.following ? 'Siguiendo' : 'Seguir' }}
+          </BigButton>
+          <BigButton
+            v-if="profile.can_message"
+            variant="secondary"
+            :disabled="actionProcessing"
+            @click="startConversation"
+          >
+            Escribir
+          </BigButton>
+          <p v-else-if="!profile.accepts_messages" class="text-center text-[15px] text-muted-foreground">
+            No recibe mensajes.
+          </p>
+          <Button
+            variant="ghost"
+            class="min-h-11"
+            :disabled="actionProcessing"
+            @click="toggleBlock"
+          >
+            {{ profile.blocked_by_me ? 'Desbloquear' : 'Bloquear' }}
+          </Button>
+        </div>
       </header>
 
       <BigButton v-if="profile.mine" variant="secondary" :href="route('profile.edit')">Configurar mi perfil</BigButton>

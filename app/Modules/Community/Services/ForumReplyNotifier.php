@@ -15,10 +15,13 @@ class ForumReplyNotifier
             return;
         }
 
+        $blocked = $replier->blockedIds();
+
         $followers = ForumTopicFollow::query()
             ->where('topic_id', $topic->id)
             ->where('following', true)
             ->where('user_id', '!=', $replier->id)
+            ->when($blocked !== [], fn ($query) => $query->whereNotIn('user_id', $blocked))
             ->pluck('user_id');
 
         foreach ($followers as $userId) {

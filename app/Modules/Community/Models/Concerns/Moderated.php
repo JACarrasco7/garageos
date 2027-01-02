@@ -28,12 +28,21 @@ trait Moderated
         return $query->whereNull('hidden_at');
     }
 
-    /** Lo de perfiles ocultos no sale para los demás; su dueño sí lo ve. */
+    /** Lo de perfiles ocultos o bloqueados no sale para los demás; su dueño sí lo ve. */
     public function scopeWithVisibleAuthor(Builder $query, User $viewer): Builder
     {
+        $blocked = $viewer->blockedIds();
+
         return $query->whereDoesntHave('author', fn (Builder $author) => $author
-            ->where('profile_hidden', true)
-            ->where('id', '!=', $viewer->id));
+            ->where(function (Builder $where) use ($viewer, $blocked) {
+                $where->where(fn (Builder $hidden) => $hidden
+                    ->where('profile_hidden', true)
+                    ->where('id', '!=', $viewer->id));
+
+                if ($blocked !== []) {
+                    $where->orWhereIn('id', $blocked);
+                }
+            }));
     }
 
     public function authorName(): string

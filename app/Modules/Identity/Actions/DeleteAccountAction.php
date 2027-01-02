@@ -80,9 +80,14 @@ class DeleteAccountAction
                 ->orWhere('followed_id', $user->id)
                 ->delete();
 
+            DB::table('user_blocks')
+                ->where('blocker_id', $user->id)
+                ->orWhere('blocked_id', $user->id)
+                ->delete();
+
             foreach ([
                 'ai_chat_messages', 'activity_logs', 'contacts', 'favorites', 'marketplace_favorites',
-                'search_alerts', 'meetup_attendees', 'trip_route_marks',
+                'search_alerts', 'meetup_attendees', 'meetup_waitlist', 'trip_route_marks',
                 'provider_reviews', 'workshop_claims', 'workshop_quotes',
                 'workshop_reviews', 'import_calculations', 'forum_reply_helpful_votes', 'forum_topic_follows',
             ] as $table) {
