@@ -92,7 +92,7 @@ const send = (confirmed: boolean) => {
     preserveState: true,
     onSuccess: reset,
     onError: async (errors: Record<string, string>) => {
-      if (!confirmed && (await confirmKmJump(errors.km))) {
+      if (!confirmed && (await confirmKmJump(errors.km, () => form.clearErrors('km')))) {
         form.confirmar_km = true
         send(true)
       }

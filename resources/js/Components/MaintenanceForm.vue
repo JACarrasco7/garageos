@@ -364,7 +364,7 @@ const send = (confirmed: boolean) => {
     },
     onError: async (errors: Record<string, string>) => {
       if (Object.keys(errors).some((field) => !essential.includes(field))) more.value = true
-      if (!confirmed && (await confirmKmJump(errors.km_at_service))) {
+      if (!confirmed && (await confirmKmJump(errors.km_at_service, () => form.clearErrors('km_at_service')))) {
         form.confirmar_km = true
         send(true)
       }

@@ -43,7 +43,7 @@ const save = () => {
   form.confirmar_km = false
   postKm({
     onError: async (errors) => {
-      if (await confirmKmJump(errors.km)) {
+      if (await confirmKmJump(errors.km, () => form.clearErrors('km'))) {
         form.confirmar_km = true
         postKm()
       }

@@ -58,7 +58,7 @@ class StoreVehicleRequest extends FormRequest
             'year.max' => 'El año de fabricación no puede ser futuro.',
             'fuel_type.enum' => 'El tipo de combustible no es válido.',
             'eco_label.in' => 'La etiqueta medioambiental no es válida.',
-            'emissions_co2.max' => 'Las emisiones de CO2 no pueden superar 500 g/km.',
+            'emissions_co2.max' => 'Las emisiones de CO₂ no pueden superar 500 g/km.',
             'official_consumption.max' => 'El consumo oficial no puede superar 50 l/100 km.',
             'registration_date.before_or_equal' => 'La fecha de matriculación no puede ser futura.',
             'specs.transmission.in' => 'La transmisión no es válida.',
