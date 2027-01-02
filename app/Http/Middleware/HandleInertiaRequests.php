@@ -61,6 +61,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'hasVehicles' => fn () => $request->user()?->hasVehicles() ?? false,
             'primaryVehicleId' => fn () => $request->user()?->primaryVehicleId(),
+            'offlineVehicles' => fn () => $request->user()?->offlineVehicles() ?? [],
         ];
     }
 }

@@ -7,6 +7,7 @@ import { createApp, DefineComponent, h } from 'vue';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import { initPwaInstall } from './Composables/usePwaInstall';
 import ConfirmDialog from './Components/ConfirmDialog.vue';
+import PendingSync from './Components/PendingSync.vue';
 
 const appName = 'GarageOS';
 
@@ -27,7 +28,7 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        createApp({ render: () => [h(App, props), h(ConfirmDialog)] })
+        createApp({ render: () => [h(App, props), h(ConfirmDialog), h(PendingSync)] })
             .use(plugin)
             .use(ZiggyVue)
             .mount(el);

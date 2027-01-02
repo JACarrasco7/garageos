@@ -6,8 +6,11 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import { formatDate, formatKm, today } from '@/lib/format'
+import { newIdempotencyKey } from '@/lib/idempotency'
+import { browserIsOffline } from '@/lib/offlineQueue'
 import { useConfirm } from '@/Composables/useConfirm'
 import { useKmConfirmation } from '@/Composables/useKmConfirmation'
+import { useOfflineQueue } from '@/Composables/useOfflineQueue'
 
 const props = defineProps<{
   vehicleId: number
@@ -18,18 +21,31 @@ const props = defineProps<{
   }
 }>()
 
-const form = useForm({ km: '' as string | number, recorded_at: today(), confirmar_km: false })
+const form = useForm({
+  km: '' as string | number,
+  recorded_at: today(),
+  confirmar_km: false,
+  _idempotency_key: newIdempotencyKey(),
+})
 
 const newestFirst = computed(() => [...props.timeline.readings].reverse())
 
 const { confirm } = useConfirm()
 const { confirmKmJump } = useKmConfirmation()
+const { saveOffline } = useOfflineQueue()
 
 const onSuccess = () => {
   form.reset('km')
   form.recorded_at = today()
   form.confirmar_km = false
+  form._idempotency_key = newIdempotencyKey()
 }
+
+const queueOffline = () =>
+  saveOffline('km', props.vehicleId, {
+    km: Number(form.km),
+    recorded_at: form.recorded_at,
+  })
 
 const postKm = (options: Record<string, unknown> = {}) =>
   form.post(route('vehicles.km.store', props.vehicleId), {
@@ -40,8 +56,16 @@ const postKm = (options: Record<string, unknown> = {}) =>
   })
 
 const save = () => {
+  if (browserIsOffline()) {
+    if (queueOffline()) onSuccess()
+    return
+  }
+
   form.confirmar_km = false
   postKm({
+    onNetworkError: () => {
+      if (queueOffline()) onSuccess()
+    },
     onError: async (errors) => {
       if (await confirmKmJump(errors.km, () => form.clearErrors('km'))) {
         form.confirmar_km = true

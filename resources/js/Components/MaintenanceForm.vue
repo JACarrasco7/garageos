@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Link, useForm, usePage } from '@inertiajs/vue3'
+import { toast } from 'vue-sonner'
 import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
 import { useConfirm } from '@/Composables/useConfirm'
 import { useKmConfirmation } from '@/Composables/useKmConfirmation'
+import { useOfflineQueue } from '@/Composables/useOfflineQueue'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -13,6 +15,7 @@ import { Textarea } from '@/Components/ui/textarea'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 import { formatDate, today } from '@/lib/format'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { browserIsOffline } from '@/lib/offlineQueue'
 
 type WorkshopOption = { id: number; name: string; city: string | null; province: string | null }
 
@@ -352,15 +355,74 @@ const requestInvoiceRead = async () => {
   await readInvoice()
 }
 
+const { saveOffline } = useOfflineQueue()
+
+const resetAfterOfflineSave = () => {
+  form.clearErrors()
+  form.title = ''
+  form.description = ''
+  form.cost = ''
+  form.notes = ''
+  form.service_date = today()
+  form.km_at_service = props.vehicle.current_km
+  form.confirmar_km = false
+  form.workshop_id = props.workshop?.id ?? null
+  form.issue_id = props.initial?.issue_id ?? null
+  form.quote_id = props.initial?.quote_id ?? null
+  form._idempotency_key = newIdempotencyKey()
+  selectedWorkshop.value = props.workshop ?? null
+  readingInvoice.value = false
+  invoiceReadError.value = ''
+  invoiceReadDone.value = false
+  filledFields.value = []
+}
+
+const queueOffline = (): boolean => {
+  if (props.entry) {
+    toast.error('Sin conexión no se pueden editar trabajos. Los cambios no se han guardado.')
+    return false
+  }
+
+  if (form.invoice || form.photos.length > 0) {
+    toast.error('Sin conexión no se pueden guardar fotos ni facturas. Quítalas o espera a tener conexión: lo escrito sigue en el formulario.')
+    return false
+  }
+
+  const saved = saveOffline('maintenance', props.vehicle.id, {
+    type: form.type,
+    title: form.title.trim() || suggestedTitle.value || maintenanceTypes[form.type] || 'Trabajo',
+    description: form.description.trim() || null,
+    km_at_service: form.km_at_service,
+    service_date: form.service_date,
+    cost: form.cost === '' ? null : form.cost,
+    notes: form.notes.trim() || null,
+    workshop_id: form.workshop_id ?? null,
+    issue_id: form.issue_id ?? null,
+    quote_id: form.quote_id ?? null,
+  })
+
+  if (saved) resetAfterOfflineSave()
+
+  return saved
+}
+
 const submit = () => send(false)
 
 const send = (confirmed: boolean) => {
+  if (browserIsOffline()) {
+    queueOffline()
+    return
+  }
+
   form.title ||= suggestedTitle.value ?? ''
   if (!confirmed) form.confirmar_km = false
   // Un error en un campo plegado no puede quedarse escondido.
   const options = {
     onSuccess: () => {
       form.confirmar_km = false
+    },
+    onNetworkError: () => {
+      queueOffline()
     },
     onError: async (errors: Record<string, string>) => {
       if (Object.keys(errors).some((field) => !essential.includes(field))) more.value = true

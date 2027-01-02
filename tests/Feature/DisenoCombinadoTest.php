@@ -236,3 +236,26 @@ test('la barra inferior apunta al primer coche activo del usuario y no al de otr
     $this->actingAs($user)->get(route('dashboard'))
         ->assertInertia(fn ($page) => $page->where('primaryVehicleId', $inactive->id));
 });
+
+// --- Lista guardada para apuntar sin conexión ---
+
+test('la lista sin conexión solo lleva los coches propios con id, nombre y matrícula', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+
+    $inactive = Vehicle::factory()->for(Garage::factory()->for($user))->create([
+        'brand' => 'Seat', 'model' => 'León', 'plate' => '1111AAA', 'is_active' => false, 'vin' => 'VF1SECRETO',
+    ]);
+    $active = Vehicle::factory()->for(Garage::factory()->for($user))->create([
+        'brand' => 'Audi', 'model' => 'A3', 'plate' => '2222BBB', 'is_active' => true,
+    ]);
+    Vehicle::factory()->for(Garage::factory()->for($other))->create(['brand' => 'Ford', 'model' => 'Fiesta', 'plate' => '3333CCC']);
+
+    expect($user->offlineVehicles())->toBe([
+        ['id' => $active->id, 'name' => 'Audi A3', 'plate' => '2222BBB'],
+        ['id' => $inactive->id, 'name' => 'Seat León', 'plate' => '1111AAA'],
+    ])->and(json_encode($user->offlineVehicles()))->not->toContain('VF1SECRETO');
+
+    $this->actingAs($user)->get(route('dashboard'))
+        ->assertInertia(fn ($page) => $page->where('offlineVehicles', $user->offlineVehicles()));
+});
