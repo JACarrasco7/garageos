@@ -366,6 +366,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Cuenta solo los coches activos: los desactivados no ocupan sitio del tope.
+     */
+    public function activeVehicleCount(): int
+    {
+        return (int) $this->garages()->withCount('activeVehicles')->get()->sum('active_vehicles_count');
+    }
+
+    /**
      * Check if user can create more vehicles.
      */
     public function canCreateVehicle(): bool
@@ -375,7 +383,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return true;
         }
 
-        return $this->garages()->withCount('vehicles')->get()->sum('vehicles_count') < $limit;
+        return $this->activeVehicleCount() < $limit;
     }
 
     public function scopeAdmins($query)

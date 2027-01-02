@@ -19,7 +19,7 @@ class EnforceVehicleLimit
         $limit = $user->getVehicleLimit();
 
         if ($limit !== null) {
-            $vehicleCount = $user->garages()->withCount('vehicles')->get()->sum('vehicles_count');
+            $vehicleCount = $user->activeVehicleCount();
 
             if ($vehicleCount >= $limit) {
                 if ($request->expectsJson()) {
