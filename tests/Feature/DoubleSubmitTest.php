@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\IdempotencyRecord;
 use App\Models\User;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
@@ -106,4 +107,80 @@ test('un envio rechazado no se memoriza: se puede corregir y guardar', function 
     ])->assertSessionHasNoErrors();
 
     expect($this->vehicle->expenses()->count())->toBe(1);
+});
+
+test('la clave de un gasto se recuerda aunque se vacie la cache: no duplica al cabo del tiempo', function () {
+    $data = [
+        'category' => 'combustible',
+        'amount' => 60,
+        'spent_at' => now()->toDateString(),
+        '_idempotency_key' => 'gasto-tardio',
+    ];
+
+    actingAs($this->user)->post(route('expenses.store', $this->vehicle), $data)->assertSessionHasNoErrors();
+    Cache::flush();
+
+    actingAs($this->user)->post(route('expenses.store', $this->vehicle), $data)
+        ->assertSessionHas('success', 'Ya estaba guardado. No se ha repetido.');
+
+    expect($this->vehicle->expenses()->count())->toBe(1);
+});
+
+test('mismo identificador dos veces en kilometros deja una sola lectura', function () {
+    $data = ['km' => 10200, 'recorded_at' => now()->toDateString(), '_idempotency_key' => 'km-1'];
+
+    $first = actingAs($this->user)->post(route('vehicles.km.store', $this->vehicle), $data);
+    Cache::flush();
+    $second = actingAs($this->user)->post(route('vehicles.km.store', $this->vehicle), $data);
+
+    $first->assertRedirect();
+    $second->assertRedirect($first->headers->get('Location'));
+    expect($this->vehicle->kmHistory()->where('km', 10200)->count())->toBe(1);
+});
+
+test('la misma clave de otro usuario no choca con la del primero', function () {
+    $other = User::factory()->create();
+    $otherVehicle = Vehicle::factory()->for(Garage::factory()->for($other))->create(['current_km' => 5000]);
+
+    actingAs($this->user)->post(route('expenses.store', $this->vehicle), [
+        'category' => 'combustible', 'amount' => 60, 'spent_at' => now()->toDateString(), '_idempotency_key' => 'compartida',
+    ])->assertSessionHasNoErrors();
+
+    actingAs($other)->post(route('expenses.store', $otherVehicle), [
+        'category' => 'combustible', 'amount' => 40, 'spent_at' => now()->toDateString(), '_idempotency_key' => 'compartida',
+    ])->assertSessionHasNoErrors()->assertSessionHas('success', 'Gasto guardado.');
+
+    expect($this->vehicle->expenses()->count())->toBe(1)
+        ->and($otherVehicle->expenses()->count())->toBe(1);
+});
+
+test('sin permiso responde 403 y no guarda ni recuerda la clave', function () {
+    $other = User::factory()->create();
+    $key = 'ajena';
+
+    actingAs($other)->post(route('expenses.store', $this->vehicle), [
+        'category' => 'combustible', 'amount' => 60, 'spent_at' => now()->toDateString(), '_idempotency_key' => $key,
+    ])->assertForbidden();
+
+    actingAs($other)->post(route('vehicles.km.store', $this->vehicle), [
+        'km' => 10500, 'recorded_at' => now()->toDateString(), '_idempotency_key' => $key,
+    ])->assertForbidden();
+
+    actingAs($other)->post(route('maintenance.store', $this->vehicle), [
+        'type' => 'aceite', 'title' => 'Aceite', 'km_at_service' => 10500,
+        'service_date' => now()->toDateString(), '_idempotency_key' => $key,
+    ])->assertForbidden();
+
+    expect($this->vehicle->expenses()->count())->toBe(0)
+        ->and($this->vehicle->kmHistory()->where('km', 10500)->count())->toBe(0)
+        ->and($this->vehicle->maintenanceEntries()->count())->toBe(0)
+        ->and(IdempotencyRecord::count())->toBe(0);
+
+    $ownVehicle = Vehicle::factory()->for(Garage::factory()->for($other))->create(['current_km' => 5000]);
+
+    actingAs($other)->post(route('expenses.store', $ownVehicle), [
+        'category' => 'combustible', 'amount' => 60, 'spent_at' => now()->toDateString(), '_idempotency_key' => $key,
+    ])->assertSessionHasNoErrors();
+
+    expect($ownVehicle->expenses()->count())->toBe(1);
 });

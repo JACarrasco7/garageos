@@ -1,6 +1,6 @@
 // Siempre se pide la página a la red: guardarla dejaba a la gente en una versión vieja.
 // Sin conexión se enseña un aviso, y solo se guardan los ficheros de /build, que cambian de nombre en cada versión.
-const CACHE = 'garageos-v3'
+const CACHE = 'garageos-v4'
 const OFFLINE = '/offline.html'
 
 // Avisos en el móvil (Web Push): se enseña lo que llega cifrado del servidor.

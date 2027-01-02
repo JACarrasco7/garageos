@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Head, Link, router, useForm } from '@inertiajs/vue3'
+import { toast } from 'vue-sonner'
 import WebLayout from '@/layouts/WebLayout.vue'
 import BigButton from '@/Components/BigButton.vue'
 import EmptyState from '@/Components/EmptyState.vue'
@@ -13,8 +14,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { expenseCategories } from '@/lib/expenses'
 import { euros, today } from '@/lib/format'
 import { newIdempotencyKey } from '@/lib/idempotency'
+import { browserIsOffline } from '@/lib/offlineQueue'
 import { useConfirm } from '@/Composables/useConfirm'
 import { useKmConfirmation } from '@/Composables/useKmConfirmation'
+import { useOfflineQueue } from '@/Composables/useOfflineQueue'
 
 interface Expense {
   id: number
@@ -59,6 +62,7 @@ const blank = () => ({
 
 const form = useForm(blank())
 const { confirmKmJump } = useKmConfirmation()
+const { saveOffline } = useOfflineQueue()
 
 const reset = () => {
   editing.value = null
@@ -82,7 +86,33 @@ const edit = (expense: Expense) => {
 
 const save = () => send(false)
 
+const queueOffline = (): boolean => {
+  if (editing.value) {
+    toast.error('Sin conexión no se puede editar un gasto. Los cambios no se han guardado.')
+    return false
+  }
+
+  const isFuel = form.category === 'combustible'
+  const saved = saveOffline('expense', props.vehicle.id, {
+    category: form.category,
+    amount: form.amount,
+    spent_at: form.spent_at,
+    km: form.km === '' ? null : form.km,
+    litres: isFuel && form.litres !== '' ? form.litres : null,
+    notes: form.notes.trim() || null,
+  })
+
+  if (saved) reset()
+
+  return saved
+}
+
 const send = (confirmed: boolean) => {
+  if (browserIsOffline()) {
+    queueOffline()
+    return
+  }
+
   const isFuel = form.category === 'combustible'
   if (!confirmed) form.confirmar_km = false
   form.transform((data) => ({ ...data, litres: isFuel ? data.litres : null }))
@@ -91,6 +121,9 @@ const send = (confirmed: boolean) => {
     preserveScroll: true,
     preserveState: true,
     onSuccess: reset,
+    onNetworkError: () => {
+      queueOffline()
+    },
     onError: async (errors: Record<string, string>) => {
       if (!confirmed && (await confirmKmJump(errors.km))) {
         form.confirmar_km = true

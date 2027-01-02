@@ -107,3 +107,10 @@ La fecha de la ITV sale del aviso que tengas puesto o de la caducidad del docume
 2. Pulsa «Ver opciones».
 3. Para llevarte una copia, pulsa «Exportar datos» y después «Descargar archivo». Se genera un ZIP con tablas que se abren con Excel y los documentos y fotos que has subido.
 4. Para borrar la cuenta, pulsa «Eliminar cuenta», escribe tu contraseña y confirma. Se borran tus coches, documentos y fotos. Los pagos y facturas se conservan por obligación legal y fiscal; lo que escribiste en el foro se queda sin tu nombre.
+
+## 14. Apuntar sin conexión
+
+1. Si se va la cobertura con la app abierta, al guardar kilómetros, un gasto o un trabajo se queda guardado en el móvil y se envía solo cuando vuelva la conexión. Con fotos o factura no se puede guardar sin conexión: quítalas o espera a tener conexión y no se pierde lo escrito.
+2. Si abres la app sin conexión, la página te deja elegir uno de los coches guardados y apuntar kilómetros, un gasto o un trabajo (sin fotos ni facturas). Si nunca has abierto la app con conexión en este móvil, solo verás el aviso de que no hay conexión.
+3. Abajo a la izquierda verás cuántos apuntes quedan sin enviar: pulsa para revisarlos, corregir los rechazados o descartarlos. Los avisos de kilómetros que piden confirmación se confirman a mano.
+4. Si cierras sesión con apuntes sin enviar, la app pregunta antes de borrarlos. Otra cuenta en el mismo móvil no los ve.

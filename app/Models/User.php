@@ -182,6 +182,26 @@ class User extends Authenticatable implements MustVerifyEmail
             ->value('id');
     }
 
+    /**
+     * Coches propios que se pueden apuntar sin conexión: solo lo justo para la lista guardada.
+     *
+     * @return array<int, array{id: int, name: string, plate: string}>
+     */
+    public function offlineVehicles(): array
+    {
+        return Vehicle::query()
+            ->whereHas('garage', fn (Builder $query) => $query->where('user_id', $this->id))
+            ->orderByDesc('is_active')
+            ->orderBy('id')
+            ->get(['id', 'brand', 'model', 'plate'])
+            ->map(fn (Vehicle $vehicle) => [
+                'id' => $vehicle->id,
+                'name' => trim(implode(' ', array_filter([$vehicle->brand, $vehicle->model]))) ?: $vehicle->plate,
+                'plate' => $vehicle->plate,
+            ])
+            ->all();
+    }
+
     public function workshop(): HasOne
     {
         return $this->hasOne(Workshop::class);

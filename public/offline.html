@@ -5,16 +5,333 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sin conexión · GarageOS</title>
     <style>
-      body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center;
-        font-family: system-ui, sans-serif; background: #f4f6fa; color: #132036; }
-      h1 { margin: 0; font-size: 1.75rem; }
-      p { margin: 0; max-width: 28rem; line-height: 1.5; }
-      a { justify-self: center; padding: 0.75rem 1.5rem; border-radius: 0.6rem; background: #1F4FBF; color: #fff; text-decoration: none; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; padding: 1.5rem 1rem 3rem; font-family: system-ui, sans-serif; background: #f4f6fa; color: #132036; }
+      main { max-width: 28rem; margin: 0 auto; display: grid; gap: 1rem; }
+      h1 { margin: 0; font-size: 1.5rem; }
+      p { margin: 0; line-height: 1.5; }
+      .muted { color: #4b5563; font-size: 0.875rem; }
+      .aviso { min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 2rem; text-align: center; }
+      .aviso h1 { font-size: 1.75rem; }
+      .aviso p { max-width: 28rem; }
+      .aviso a { justify-self: center; padding: 0.75rem 1.5rem; border-radius: 0.6rem; background: #1F4FBF; color: #fff; text-decoration: none; }
+      .tarjeta { background: #fff; border: 1px solid #d7dce6; border-radius: 0.75rem; padding: 1rem; display: grid; gap: 0.75rem; }
+      label { display: grid; gap: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+      input, select { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #c3cad8; border-radius: 0.5rem; font: inherit; background: #fff; color: inherit; }
+      .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      form { display: grid; gap: 0.75rem; }
+      .tipos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .tipos button { min-height: 2.75rem; padding: 0 1rem; border-radius: 0.5rem; border: 1px solid #c3cad8; background: #fff; color: inherit; font: inherit; font-weight: 600; }
+      .tipos button[aria-pressed="true"] { border-color: #1F4FBF; background: #1F4FBF; color: #fff; }
+      .guardar { min-height: 2.75rem; border: 0; border-radius: 0.6rem; background: #1F4FBF; color: #fff; font: inherit; font-weight: 600; }
+      .hecho { border: 1px solid #86c79a; background: #e9f7ee; border-radius: 0.5rem; padding: 0.75rem; font-size: 0.9rem; }
+      [hidden] { display: none !important; }
     </style>
   </head>
   <body>
-    <h1>No hay conexión</h1>
-    <p>Tus datos están a salvo. Vuelve a intentarlo cuando tengas internet.</p>
-    <a href="">Reintentar</a>
+    <section id="sin-lista" class="aviso" hidden>
+      <h1>No hay conexión</h1>
+      <p>Tus datos están a salvo. Vuelve a intentarlo cuando tengas internet.</p>
+      <p class="muted">Para apuntar sin conexión, abre la app con internet al menos una vez en este móvil.</p>
+      <a href="">Reintentar</a>
+    </section>
+
+    <main id="apuntar" hidden>
+      <h1>Apuntar sin conexión</h1>
+      <p class="muted">Lo que apuntes se guarda en este móvil y se enviará solo al volver la conexión. Sin fotos ni facturas.</p>
+
+      <div class="tarjeta">
+        <label for="coche">Coche
+          <select id="coche"></select>
+        </label>
+
+        <div class="tipos" role="group" aria-label="Qué quieres apuntar">
+          <button type="button" data-kind="km" aria-pressed="true">Kilómetros</button>
+          <button type="button" data-kind="expense" aria-pressed="false">Gasto</button>
+          <button type="button" data-kind="maintenance" aria-pressed="false">Trabajo</button>
+        </div>
+
+        <form id="form-km" hidden>
+          <div class="fila">
+            <label>Kilómetros
+              <input id="km-km" type="number" inputmode="numeric" min="1" max="9999999" step="1" required />
+            </label>
+            <label>Fecha
+              <input id="km-date" type="date" required />
+            </label>
+          </div>
+          <p><button class="guardar" type="submit">Guardar kilómetros</button></p>
+        </form>
+
+        <form id="form-expense" hidden>
+          <div class="fila">
+            <label>Tipo
+              <select id="expense-category">
+                <option value="combustible">Combustible</option>
+                <option value="seguro">Seguro</option>
+                <option value="impuesto">Impuesto de circulación</option>
+                <option value="aparcamiento">Aparcamiento</option>
+                <option value="peaje">Peajes</option>
+                <option value="lavado">Lavado</option>
+                <option value="multa">Multas</option>
+                <option value="financiacion">Financiación</option>
+                <option value="accesorios">Accesorios</option>
+                <option value="otro">Otro</option>
+              </select>
+            </label>
+            <label>Importe (€)
+              <input id="expense-amount" type="number" inputmode="decimal" min="0.01" step="0.01" required />
+            </label>
+            <label>Fecha
+              <input id="expense-date" type="date" required />
+            </label>
+            <label>Kilómetros (opcional)
+              <input id="expense-km" type="number" inputmode="numeric" min="1" step="1" />
+            </label>
+          </div>
+          <label>Nota (opcional)
+            <input id="expense-notes" maxlength="255" />
+          </label>
+          <p><button class="guardar" type="submit">Guardar gasto</button></p>
+        </form>
+
+        <form id="form-maintenance" hidden>
+          <div class="fila">
+            <label>Tipo
+              <select id="maintenance-type">
+                <option value="aceite">Aceite</option>
+                <option value="filtros">Filtros</option>
+                <option value="neumaticos">Neumáticos</option>
+                <option value="frenos">Frenos</option>
+                <option value="distribucion">Distribución</option>
+                <option value="embrague">Embrague</option>
+                <option value="bateria">Batería</option>
+                <option value="liquidos">Líquidos</option>
+                <option value="itv">ITV</option>
+                <option value="revision_general">Revisión general</option>
+                <option value="modificacion">Modificación</option>
+                <option value="otro">Otro</option>
+              </select>
+            </label>
+            <label>Fecha
+              <input id="maintenance-date" type="date" required />
+            </label>
+            <label>Kilómetros
+              <input id="maintenance-km" type="number" inputmode="numeric" min="0" max="9999999" step="1" required />
+            </label>
+            <label>Coste (€, opcional)
+              <input id="maintenance-cost" type="number" inputmode="decimal" min="0" step="0.01" />
+            </label>
+          </div>
+          <label>Notas (opcional)
+            <input id="maintenance-notes" maxlength="255" />
+          </label>
+          <p><button class="guardar" type="submit">Guardar trabajo</button></p>
+        </form>
+
+        <p id="hecho" class="hecho" role="status" hidden></p>
+      </div>
+
+      <p id="pendientes" class="muted" hidden></p>
+    </main>
+
+    <script>
+      (function () {
+        var PREFIX = 'garageos.offline'
+        var SAVED_MESSAGE = 'Guardado en este móvil. Se enviará al volver la conexión'
+        var TITLES = {
+          aceite: 'Cambio de aceite y filtro',
+          filtros: 'Cambio de filtros',
+          neumaticos: 'Neumáticos nuevos',
+          frenos: 'Discos y pastillas de freno',
+          distribucion: 'Correa de distribución y bomba de agua',
+          embrague: 'Cambio de embrague',
+          bateria: 'Batería nueva',
+          liquidos: 'Revisión de líquidos',
+          itv: 'ITV pasada',
+          revision_general: 'Revisión general',
+          modificacion: 'Modificación',
+          otro: 'Otro trabajo',
+        }
+
+        function readJson(key, fallback) {
+          try {
+            var raw = localStorage.getItem(key)
+            return raw ? JSON.parse(raw) : fallback
+          } catch (error) {
+            return fallback
+          }
+        }
+
+        function newId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID()
+          }
+          return Date.now() + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+        }
+
+        function today() {
+          return new Date().toLocaleDateString('sv-SE')
+        }
+
+        function numberOrNull(value) {
+          if (value === null || value === undefined || String(value).trim() === '') return null
+          var parsed = Number(String(value).replace(',', '.'))
+          return Number.isFinite(parsed) ? parsed : null
+        }
+
+        function textOrNull(value) {
+          var trimmed = String(value || '').trim()
+          return trimmed === '' ? null : trimmed
+        }
+
+        var saved = readJson(PREFIX + '.user', null)
+        var userId = Number(saved && saved.id)
+        var vehicles = Number.isInteger(userId) && userId > 0 ? readJson(PREFIX + '.vehicles.' + userId, []) : []
+        vehicles = Array.isArray(vehicles)
+          ? vehicles.filter(function (vehicle) {
+              return vehicle && Number.isInteger(Number(vehicle.id)) && Number(vehicle.id) > 0
+            })
+          : []
+
+        if (!(Number.isInteger(userId) && userId > 0) || vehicles.length === 0) {
+          document.getElementById('sin-lista').hidden = false
+          return
+        }
+
+        var queueKey = PREFIX + '.queue.' + userId
+        var vehicleSelect = document.getElementById('coche')
+        var kinds = ['km', 'expense', 'maintenance']
+        var done = document.getElementById('hecho')
+        var pending = document.getElementById('pendientes')
+
+        vehicles.forEach(function (vehicle) {
+          var option = document.createElement('option')
+          option.value = String(Number(vehicle.id))
+          option.textContent = [vehicle.name, vehicle.plate].filter(Boolean).join(' · ') || 'Coche #' + vehicle.id
+          vehicleSelect.appendChild(option)
+        })
+
+        var forms = {
+          km: document.getElementById('form-km'),
+          expense: document.getElementById('form-expense'),
+          maintenance: document.getElementById('form-maintenance'),
+        }
+        var kindButtons = document.querySelectorAll('.tipos button[data-kind]')
+
+        document.getElementById('km-date').value = today()
+        document.getElementById('expense-date').value = today()
+        document.getElementById('maintenance-date').value = today()
+
+        function selectKind(kind) {
+          kindButtons.forEach(function (button) {
+            button.setAttribute('aria-pressed', String(button.getAttribute('data-kind') === kind))
+          })
+          kinds.forEach(function (name) {
+            forms[name].hidden = name !== kind
+          })
+        }
+
+        kindButtons.forEach(function (button) {
+          button.addEventListener('click', function () {
+            selectKind(button.getAttribute('data-kind'))
+          })
+        })
+
+        function updatePending() {
+          var queue = readJson(queueKey, [])
+          var count = Array.isArray(queue)
+            ? queue.filter(function (item) { return item && item.status === 'pending' }).length
+            : 0
+          pending.hidden = count === 0
+          pending.textContent = count === 1
+            ? 'Tienes 1 apunte guardado en este móvil sin enviar.'
+            : 'Tienes ' + count + ' apuntes guardados en este móvil sin enviar.'
+        }
+
+        function selectedVehicle() {
+          var id = Number(vehicleSelect.value)
+          return vehicles.find(function (vehicle) { return Number(vehicle.id) === id }) || null
+        }
+
+        function save(kind, payload, form) {
+          var vehicle = selectedVehicle()
+          if (!vehicle) return
+
+          var queue = readJson(queueKey, [])
+          if (!Array.isArray(queue)) queue = []
+
+          queue.push({
+            id: newId(),
+            kind: kind,
+            vehicleId: Number(vehicle.id),
+            vehicleLabel: [vehicle.name, vehicle.plate].filter(Boolean).join(' · ') || 'Coche #' + vehicle.id,
+            payload: payload,
+            createdAt: new Date().toISOString(),
+            status: 'pending',
+            error: null,
+          })
+
+          try {
+            localStorage.setItem(queueKey, JSON.stringify(queue))
+          } catch (error) {
+            done.hidden = false
+            done.textContent = 'No se ha podido guardar en este móvil. No se ha apuntado nada.'
+            return
+          }
+
+          form.reset()
+          updatePending()
+          done.hidden = false
+          done.textContent = SAVED_MESSAGE
+        }
+
+        forms.km.addEventListener('submit', function (event) {
+          event.preventDefault()
+          var km = numberOrNull(document.getElementById('km-km').value)
+          var date = document.getElementById('km-date').value
+          if (km === null || km < 1 || !date) return
+          save('km', { km: km, recorded_at: date }, forms.km)
+          document.getElementById('km-date').value = today()
+        })
+
+        forms.expense.addEventListener('submit', function (event) {
+          event.preventDefault()
+          var amount = numberOrNull(document.getElementById('expense-amount').value)
+          var date = document.getElementById('expense-date').value
+          if (amount === null || amount <= 0 || !date) return
+          save('expense', {
+            category: document.getElementById('expense-category').value,
+            amount: amount,
+            spent_at: date,
+            km: numberOrNull(document.getElementById('expense-km').value),
+            litres: null,
+            notes: textOrNull(document.getElementById('expense-notes').value),
+          }, forms.expense)
+          document.getElementById('expense-date').value = today()
+        })
+
+        forms.maintenance.addEventListener('submit', function (event) {
+          event.preventDefault()
+          var type = document.getElementById('maintenance-type').value
+          var date = document.getElementById('maintenance-date').value
+          var km = numberOrNull(document.getElementById('maintenance-km').value)
+          var cost = numberOrNull(document.getElementById('maintenance-cost').value)
+          if (!date || km === null || km < 0) return
+          save('maintenance', {
+            type: type,
+            title: TITLES[type] || 'Trabajo',
+            service_date: date,
+            km_at_service: km,
+            cost: cost === null || cost < 0 ? null : cost,
+            notes: textOrNull(document.getElementById('maintenance-notes').value),
+          }, forms.maintenance)
+          document.getElementById('maintenance-date').value = today()
+        })
+
+        document.getElementById('apuntar').hidden = false
+        updatePending()
+      })()
+    </script>
   </body>
 </html>

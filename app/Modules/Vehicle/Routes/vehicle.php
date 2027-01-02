@@ -44,7 +44,7 @@ Route::put('/vehicles/{vehicle}/share', [VehicleController::class, 'updateShare'
 Route::post('/vehicles/{vehicle}/share/regenerate', [VehicleController::class, 'regenerateShareLink'])->name('vehicles.share.regenerate');
 Route::get('/vehicles/{vehicle}/share/qr', [VehicleController::class, 'shareQr'])->name('vehicles.share.qr');
 Route::put('/vehicles/{vehicle}/activate', [VehicleController::class, 'activate'])->name('vehicles.activate');
-Route::post('/vehicles/{vehicle}/km', [KmController::class, 'store'])->name('vehicles.km.store');
+Route::post('/vehicles/{vehicle}/km', [KmController::class, 'store'])->name('vehicles.km.store')->middleware(PreventDuplicateSubmission::class);
 Route::delete('/km/{reading}', [KmController::class, 'destroy'])->name('vehicles.km.destroy');
 Route::post('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'store'])->name('vehicles.transfer.store');
 Route::delete('/vehicles/{vehicle}/transfer', [VehicleTransferController::class, 'destroy'])->name('vehicles.transfer.destroy');
