@@ -23,18 +23,26 @@ class MergeDuplicateWorkshopsAction
     ];
 
     /**
-     * @return array{merges: list<array{keep: Workshop, remove: list<Workshop>, reviews: int, entries: int, quotes: int, claims: int}>, applied: bool}
+     * @return array{merges: list<array{keep: Workshop, remove: list<Workshop>, reviews: int, entries: int, quotes: int, claims: int}>, manual: list<list<Workshop>>, applied: bool}
      */
     public function execute(bool $apply = false): array
     {
         $workshops = Workshop::query()
+            ->with('user:id,name')
             ->withCount(['reviews', 'maintenanceEntries', 'quotes', 'claims'])
             ->orderBy('id')
             ->get();
 
         $merges = [];
+        $manual = [];
 
         foreach ($this->duplicateGroups($workshops) as $group) {
+            if ($this->hasDifferentOwners($group)) {
+                $manual[] = $group->values()->all();
+
+                continue;
+            }
+
             $keep = $this->keeper($group);
             $remove = $group->reject(fn (Workshop $workshop) => $workshop->id === $keep->id)->values();
             $removedIds = $remove->pluck('id')->all();
@@ -59,7 +67,7 @@ class MergeDuplicateWorkshopsAction
             });
         }
 
-        return ['merges' => $merges, 'applied' => $apply];
+        return ['merges' => $merges, 'manual' => $manual, 'applied' => $apply];
     }
 
     /**
@@ -70,7 +78,7 @@ class MergeDuplicateWorkshopsAction
         $removedIds = array_map(fn (Workshop $workshop) => $workshop->id, $remove);
         [$movedClaims, $collapsedClaims] = $this->claimsToMove($keep, $removedIds);
 
-        WorkshopReview::whereIn('workshop_id', $removedIds)->update(['workshop_id' => $keep->id]);
+        $this->moveReviews($keep, $removedIds);
         MaintenanceEntry::whereIn('workshop_id', $removedIds)->update(['workshop_id' => $keep->id]);
         WorkshopQuote::whereIn('workshop_id', $removedIds)->update(['workshop_id' => $keep->id]);
         WorkshopClaim::whereIn('id', $movedClaims)->update(['workshop_id' => $keep->id]);
@@ -79,6 +87,46 @@ class MergeDuplicateWorkshopsAction
         foreach ($remove as $workshop) {
             $workshop->delete();
         }
+
+        $this->refreshReviewStats($keep);
+    }
+
+    /**
+     * @param  list<int>  $removedIds
+     */
+    private function moveReviews(Workshop $keep, array $removedIds): void
+    {
+        WorkshopReview::whereIn('workshop_id', $removedIds)->update(['workshop_id' => $keep->id]);
+
+        $duplicatedIds = WorkshopReview::query()
+            ->where('workshop_id', $keep->id)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get(['id', 'user_id'])
+            ->groupBy('user_id')
+            ->flatMap(fn (Collection $reviews) => $reviews->slice(1)->pluck('id'))
+            ->all();
+
+        if ($duplicatedIds !== []) {
+            WorkshopReview::whereIn('id', $duplicatedIds)->delete();
+        }
+    }
+
+    private function refreshReviewStats(Workshop $keep): void
+    {
+        $keep->loadAvg('visibleReviews as reviews_avg_rating', 'rating')
+            ->loadCount('visibleReviews as reviews_count');
+
+        $keep->rating = $keep->reviews_avg_rating === null ? 0 : (int) round((float) $keep->reviews_avg_rating);
+        $keep->save();
+    }
+
+    /**
+     * @param  Collection<int, Workshop>  $group
+     */
+    private function hasDifferentOwners(Collection $group): bool
+    {
+        return $group->pluck('user_id')->filter()->unique()->count() > 1;
     }
 
     /**

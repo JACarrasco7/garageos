@@ -33,7 +33,7 @@ class VehicleKmObserver
         }
 
         $vehicle->kmHistory()->create([
-            'created_by' => $vehicle->garage?->user_id,
+            'created_by' => auth()->id(),
             'km' => $km,
             'recorded_at' => today(),
             'source' => 'manual',

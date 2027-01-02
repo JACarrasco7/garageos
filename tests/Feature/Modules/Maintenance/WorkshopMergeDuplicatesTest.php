@@ -112,6 +112,48 @@ test('dos reclamaciones pendientes del mismo usuario se quedan en una', function
         ->and(WorkshopClaim::where('workshop_id', $keeper->id)->where('user_id', $other->id)->count())->toBe(1);
 });
 
+test('si el mismo usuario opinó en las dos fichas conserva la más reciente y recalcula media y recuento', function () {
+    $reviewer = User::factory()->create();
+    $otherReviewer = User::factory()->create();
+    $keeper = workshopRow(['user_id' => User::factory()->create()->id]);
+    $dup = workshopRow(['phone' => '959123456']);
+
+    $this->travelTo('2026-05-01');
+    $old = reviewOn($keeper, $reviewer);
+    $old->update(['rating' => 2]);
+
+    $this->travelTo('2026-06-01');
+    $new = reviewOn($dup, $reviewer);
+    $new->update(['rating' => 5]);
+    reviewOn($dup, $otherReviewer)->update(['rating' => 3]);
+
+    $this->artisan('workshops:merge-duplicates', ['--apply' => true])->assertExitCode(0);
+
+    expect(Workshop::count())->toBe(1)
+        ->and(WorkshopReview::where('workshop_id', $keeper->id)->count())->toBe(2)
+        ->and(WorkshopReview::find($old->id))->toBeNull()
+        ->and(WorkshopReview::find($new->id)->workshop_id)->toBe($keeper->id)
+        ->and($keeper->fresh()->rating)->toBe(4);
+
+    $this->get(route('workshops.public.show', $keeper))
+        ->assertInertia(fn ($page) => $page
+            ->where('workshop.rating', 4)
+            ->where('workshop.reviews_count', 2));
+});
+
+test('no une dos fichas con dueños distintos y las lista para revisar a mano', function () {
+    $ownerA = User::factory()->create(['name' => 'Ana García']);
+    $ownerB = User::factory()->create(['name' => 'Luis Pérez']);
+    $first = workshopRow(['user_id' => $ownerA->id]);
+    $second = workshopRow(['user_id' => $ownerB->id, 'phone' => '959123456']);
+
+    $this->artisan('workshops:merge-duplicates', ['--apply' => true])
+        ->expectsOutputToContain('Revisar a mano')
+        ->assertExitCode(0);
+
+    expect(Workshop::pluck('id')->sort()->values()->all())->toBe(collect([$first->id, $second->id])->sort()->values()->all());
+});
+
 test('no hace nada si no hay duplicados y rechaza opciones contradictorias', function () {
     workshopRow();
     workshopRow(['name' => 'Taller Distinto']);

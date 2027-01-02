@@ -17,6 +17,21 @@ beforeEach(function () {
     ]);
 });
 
+test('la lectura del alta se atribuye a quien tiene la sesión y nunca al dueño por defecto', function () {
+    expect($this->vehicle->kmHistory()->sole()->created_by)->toBeNull();
+
+    $other = User::factory()->create();
+    actingAs($other);
+    $this->vehicle->update(['current_km' => 105000]);
+
+    expect($this->vehicle->kmHistory()->where('km', 105000)->sole()->created_by)->toBe($other->id);
+
+    actingAs($this->user);
+    $newVehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['current_km' => 20000]);
+
+    expect($newVehicle->kmHistory()->sole()->created_by)->toBe($this->user->id);
+});
+
 test('el alta deja la primera lectura y guardar otra actualiza el coche', function () {
     expect($this->vehicle->kmHistory()->sole()->km)->toBe(100000);
 

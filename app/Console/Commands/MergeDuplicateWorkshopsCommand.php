@@ -24,7 +24,7 @@ class MergeDuplicateWorkshopsCommand extends Command
 
         $result = $action->execute(apply: (bool) $this->option('apply'));
 
-        if ($result['merges'] === []) {
+        if ($result['merges'] === [] && $result['manual'] === []) {
             $this->info('No hay talleres duplicados.');
 
             return self::SUCCESS;
@@ -48,10 +48,25 @@ class MergeDuplicateWorkshopsCommand extends Command
             ));
         }
 
-        if ($result['applied']) {
-            $this->info(sprintf('Fichas duplicadas unidas: %d.', count($result['merges'])));
-        } else {
-            $this->info('Simulación sin cambios. Repite el comando con --apply para unir las fichas.');
+        foreach ($result['manual'] as $group) {
+            $listed = collect($group)
+                ->map(fn (Workshop $workshop) => sprintf(
+                    '«%s» (nº %d%s)',
+                    $workshop->name,
+                    $workshop->id,
+                    $workshop->user ? ', de '.$workshop->user->name : '',
+                ))
+                ->implode(' y ');
+
+            $this->warn(sprintf('Revisar a mano %s: tienen dueños distintos.', $listed));
+        }
+
+        if ($result['merges'] !== []) {
+            if ($result['applied']) {
+                $this->info(sprintf('Fichas duplicadas unidas: %d.', count($result['merges'])));
+            } else {
+                $this->info('Simulación sin cambios. Repite el comando con --apply para unir las fichas.');
+            }
         }
 
         return self::SUCCESS;
