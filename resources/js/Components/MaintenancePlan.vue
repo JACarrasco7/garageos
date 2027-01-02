@@ -156,7 +156,7 @@ const add = () =>
         Haces unos <span class="font-medium text-foreground">{{ formatKm(props.plan.forecast.km_per_month!) }}</span> al mes.
       </p>
       <p v-else class="mt-1 text-muted-foreground">
-        No se puede estimar: faltan lecturas de kilómetros. Apunta tus km en la pestaña Km.
+        No se puede estimar: faltan lecturas de kilómetros. Apunta tus km en la pestaña «Resumen», en la tarjeta «Kilómetros».
       </p>
     </section>
 

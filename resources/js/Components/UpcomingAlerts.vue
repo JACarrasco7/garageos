@@ -37,7 +37,7 @@ const kmLeft = (left: number) => (left > 0 ? `faltan ${formatKm(left)}` : left =
       </Button>
     </div>
     <p v-if="!items.length" class="mt-3 text-sm text-muted-foreground">
-      Nada con fecha todavía. Pon la ITV, el seguro o el aceite en la pestaña Avisos de cada coche, o apúntate a una quedada.
+      Nada con fecha todavía. Pon la ITV, el seguro o el aceite en la pestaña «Avisos e ITV» de cada coche, o apúntate a una quedada.
     </p>
     <ul v-else class="mt-2 divide-y divide-border">
       <li v-for="item in items" :key="item.key">
