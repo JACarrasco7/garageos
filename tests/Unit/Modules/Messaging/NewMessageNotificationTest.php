@@ -24,6 +24,5 @@ test('el aviso de mensaje nuevo usa el nombre corto del remitente', function () 
 
     $notification = new NewMessageNotification($message->load('sender'));
 
-    expect($notification->toFcm($recipient)['title'])->toBe('Nuevo mensaje de Javi')
-        ->and($notification->toArray($recipient)['sender'])->toBe('Javi');
+    expect($notification->toArray($recipient)['sender'])->toBe('Javi');
 });

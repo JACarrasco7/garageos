@@ -1,6 +1,12 @@
 # Registro de cambios
 
-Actualizado: 01/01/2027. Se apunta lo que cambia en la app y en la documentación. Las entradas nuevas van arriba.
+Actualizado: 02/01/2027. Se apunta lo que cambia en la app y en la documentación. Las entradas nuevas van arriba.
+
+## 02/01/2027
+
+- **Avisos en el móvil (Web Push estándar, sin Firebase):** interruptor «Avisos en este dispositivo» y botón «Enviar prueba» en Perfil > Avisos; funciona con varios dispositivos por usuario, borra solo las suscripciones caducadas (404/410), texto sin matrícula ni datos privados y, al tocar el aviso, abre la pantalla que toca. Va por cola con reintentos y un fallo no rompe nada. Si faltan `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`, el interruptor no aparece; se generan con `php artisan webpush:claves` y se ponen en Forge. Se retiran Firebase, FCM y `@capacitor/push-notifications`.
+- **Segundo paso (TOTP) opcional para todos:** QR generado en el servidor, códigos de recuperación de un solo uso con hash, secreto cifrado, límite de intentos, contraseña para activarlo o quitarlo y aviso fijo para superadmin y moderadores. Recuperación por servidor: `php artisan two-factor:quitar correo@ejemplo.com`. Nadie queda fuera al desplegar.
+- **Privacidad:** las suscripciones a los avisos del móvil se exportan (`dispositivos-avisos.csv`) y se borran con la cuenta.
 
 ## 01/01/2027
 

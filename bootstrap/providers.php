@@ -16,7 +16,6 @@ use App\Modules\Trips\Providers\TripsServiceProvider;
 use App\Modules\Vehicle\Providers\VehicleServiceProvider;
 use App\Modules\VehicleImport\Providers\VehicleImportServiceProvider;
 use App\Providers\AppServiceProvider;
-use App\Providers\FirebaseServiceProvider;
 use App\Providers\ImportPaymentServiceProvider;
 
 return [
@@ -36,6 +35,5 @@ return [
     VehicleImportServiceProvider::class,
     VehicleServiceProvider::class,
     AppServiceProvider::class,
-    FirebaseServiceProvider::class,
     ImportPaymentServiceProvider::class,
 ];

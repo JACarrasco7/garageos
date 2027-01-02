@@ -29,7 +29,7 @@ Actualizado: 01/01/2027.
 | Copias de seguridad: base de datos, documentos y fotos | Poder recuperar la web si hay un fallo o pérdida | Interés legítimo y obligación de seguridad [por revisar] | 7 días todas, 16 días diarias, 8 semanas semanales, 4 meses mensuales y 2 años anuales; máximo 5.000 MB | Disco que se configure en `BACKUP_DISKS` [por decidir], hoy local | Copias cifradas si se configura `BACKUP_ARCHIVE_PASSWORD`; recuperación en [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md) |
 | Exportaciones y temporales: ZIP con datos y ficheros, fotos temporales | Que el usuario se lleve sus datos y que la app funcione | Ejecución del contrato | Exportaciones y temporales: 1 día; fotos de factura sin confirmar: 7 días | Propio (Forge) | `storage/app/private/exports`, `temp` e `invoices` |
 | Errores (Sentry, si está configurado) | Detectar y corregir fallos | Interés legítimo [por revisar] | Según el plan de Sentry [por decidir] | Sentry | Sentry; no envía contraseña ni cuerpo de la petición |
-| Avisos push (Firebase, si está configurado) | Enviar notificaciones al móvil | Consentimiento del usuario en el móvil | Mientras el permiso del móvil esté activo | Firebase | Tokens de dispositivo |
+| Avisos en el móvil (Web Push estándar, sin Firebase) | Enviar notificaciones al móvil | Permiso del navegador al activar el interruptor y consentimiento del usuario | Mientras el dispositivo esté apuntado; se borra al desactivarlo o borrar la cuenta | Servicio de push del propio navegador (FCM para Chrome, Mozilla para Firefox, Apple para Safari) | Suscripción del dispositivo (endpoint, claves y navegador); no se envía matrícula ni datos privados |
 
 Notas:
 

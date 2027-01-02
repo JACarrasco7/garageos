@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Models\PushSubscription;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\UserFollow;
 use App\Modules\Documents\Models\Document;
@@ -24,8 +25,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     use Billable, HasFactory, HasRoles, Notifiable;
@@ -43,7 +44,15 @@ class User extends Authenticatable implements MustVerifyEmail
             'alert_in_app' => 'boolean',
             'alert_by_email' => 'boolean',
             'email_preferences' => 'array',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
     }
 
     /** Tipos de correo de aviso que se pueden elegir en Configuración. */
@@ -139,6 +148,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     public function followers(): HasMany

@@ -38,13 +38,19 @@ class LoginRequest extends FormRequest
     /**
      * Attempt to authenticate the request's credentials.
      *
+     * Devuelve el usuario si tiene el segundo paso activado: en ese caso NO se ha iniciado sesión
+     * todavía (se pide el código en la pantalla siguiente). Devuelve null si ya ha entrado.
+     *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(): ?User
     {
         $this->ensureIsNotRateLimited();
+        $credentials = $this->only('email', 'password');
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // Se comprueban las credenciales sin iniciar sesión: si la cuenta tiene segundo paso no se
+        // toca el remember_token ni se cierran otras sesiones ni se dispara el evento de entrada.
+        if (! Auth::validate($credentials)) {
             RateLimiter::hit($this->throttleKey());
 
             SecurityLog::record(SecurityLog::LOGIN_FAILED, $this->userId());
@@ -55,6 +61,16 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $user = User::where('email', $this->string('email'))->first();
+
+        if ($user !== null && $user->hasTwoFactor()) {
+            return $user;
+        }
+
+        Auth::attempt($credentials, $this->boolean('remember'));
+
+        return null;
     }
 
     /**

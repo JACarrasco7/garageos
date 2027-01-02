@@ -74,6 +74,7 @@ class DeleteAccountAction
             SaleReport::whereIn('vehicle_id', $vehicleIds)->delete();
             Vehicle::whereIn('id', $vehicleIds)->delete();
             $user->garages()->delete();
+            $user->pushSubscriptions()->delete();
             $user->notifications()->delete();
             $user->subscriptions()->delete();
             UserFollow::where('follower_id', $user->id)
