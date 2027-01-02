@@ -36,6 +36,7 @@ const permissions = ref<SharePermissions>({
   issues: false, alerts: false, km: true,
 })
 const copiedId = ref<number | null>(null)
+const errors = ref<Record<string, string>>({})
 
 const activeCount = computed(() => props.links.length)
 const labels: Record<keyof SharePermissions, string> = {
@@ -47,7 +48,13 @@ const labels: Record<keyof SharePermissions, string> = {
 const summary = (item: SharePermissions) =>
   (Object.keys(labels) as (keyof SharePermissions)[]).filter((key) => item[key]).map((key) => labels[key])
 
+const toggleForm = () => {
+  showForm.value = !showForm.value
+  if (showForm.value) errors.value = {}
+}
+
 const create = () => {
+  errors.value = {}
   router.post(route('vehicles.share-links.store', props.vehicleId), {
     name: name.value,
     expires_at: expiresAt.value || null,
@@ -57,7 +64,11 @@ const create = () => {
     onSuccess: () => {
       name.value = ''
       expiresAt.value = ''
+      errors.value = {}
       showForm.value = false
+    },
+    onError: (validationErrors) => {
+      errors.value = validationErrors
     },
   })
 }
@@ -94,19 +105,35 @@ const copy = async (link: ShareLink) => {
       <span class="text-xs text-muted-foreground">{{ activeCount }} de 5</span>
     </div>
 
-    <Button type="button" size="sm" :disabled="activeCount >= 5" @click="showForm = !showForm">
-      <Plus class="h-4 w-4" /> {{ showForm ? 'Cancelar' : 'Crear enlace público' }}
+    <Button type="button" size="sm" :disabled="activeCount >= 5" @click="toggleForm">
+      <Plus v-if="!showForm" class="h-4 w-4" /> {{ showForm ? 'Cancelar' : 'Crear enlace público' }}
     </Button>
 
     <form v-if="showForm" class="space-y-4 rounded-xl border border-border p-4" @submit.prevent="create">
       <div class="space-y-2">
         <Label for="share-link-name">Nombre del enlace</Label>
-        <Input id="share-link-name" v-model="name" maxlength="80" placeholder="Para Juan, el del concesionario…" required />
+        <Input
+          id="share-link-name"
+          v-model="name"
+          maxlength="80"
+          placeholder="Para Juan, el del concesionario…"
+          required
+          :class="{ 'border-destructive': errors.name }"
+          :aria-invalid="!!errors.name"
+        />
+        <p v-if="errors.name" class="text-sm text-destructive">{{ errors.name }}</p>
       </div>
       <SharePermissionsFields v-model="permissions" mode="link" />
       <div class="max-w-xs space-y-2">
         <Label for="share-link-expires">Caduca el (opcional)</Label>
-        <Input id="share-link-expires" v-model="expiresAt" type="date" />
+        <Input
+          id="share-link-expires"
+          v-model="expiresAt"
+          type="date"
+          :class="{ 'border-destructive': errors.expires_at }"
+          :aria-invalid="!!errors.expires_at"
+        />
+        <p v-if="errors.expires_at" class="text-sm text-destructive">{{ errors.expires_at }}</p>
       </div>
       <div class="flex justify-end gap-2">
         <Button type="button" variant="ghost" @click="showForm = false">Cancelar</Button>

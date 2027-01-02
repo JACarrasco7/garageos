@@ -22,6 +22,7 @@
 </head>
 <body>
 @php($km = fn ($value) => number_format($value, 0, ',', '.').' km')
+@php($number = fn ($value) => number_format($value, 0, ',', '.'))
 <table>
     <tr>
         <td>
@@ -40,8 +41,8 @@
     <tr>
         <td><div class="label">Kilómetros</div><div class="value">{{ $km($vehicle->current_km) }}</div></td>
         <td><div class="label">Combustible</div><div class="value">{{ ucfirst($vehicle->fuel_type?->value ?? '—') }}</div></td>
-        <td><div class="label">Motor</div><div class="value">{{ $vehicle->specs?->engine_cc ? $vehicle->specs->engine_cc.' cc' : '—' }}</div></td>
-        <td><div class="label">Potencia</div><div class="value">{{ $vehicle->specs?->power_hp ? $vehicle->specs->power_hp.' CV' : '—' }}</div></td>
+        <td><div class="label">Motor</div><div class="value">{{ $vehicle->specs?->engine_cc ? $number($vehicle->specs->engine_cc).' cc' : '—' }}</div></td>
+        <td><div class="label">Potencia</div><div class="value">{{ $vehicle->specs?->power_hp ? $number($vehicle->specs->power_hp).' CV' : '—' }}</div></td>
         @if($itv)
             <td>
                 <div class="label">ITV hasta</div>

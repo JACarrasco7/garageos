@@ -117,7 +117,10 @@ class VehicleController extends Controller
         $vehicle->loadCount('maintenanceEntries');
 
         return Inertia::render('Vehicle/Show', [
-            'vehicle' => $vehicle,
+            'vehicle' => [
+                ...$vehicle->toArray(),
+                'share_expires_at' => $vehicle->share_expires_at?->toDateString(),
+            ],
             'maintenanceTotal' => $vehicle->maintenance_entries_count,
             'cover' => $vehicle->coverUrl(),
             'modelPageUrl' => VehicleModelPage::url($vehicle->brand, $vehicle->model),

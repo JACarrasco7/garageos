@@ -34,7 +34,8 @@ class StoreKmRequest extends FormRequest
             }
 
             $vehicle = $this->route('vehicle');
-            $error = KmTimeline::for($vehicle)->errorFor($this->date('recorded_at'), $this->integer('km'));
+            $timeline = KmTimeline::for($vehicle);
+            $error = $timeline->higherReadingAfterErrorFor($this->date('recorded_at'), $this->integer('km'));
 
             if ($error !== null) {
                 $validator->errors()->add('km', $error);
@@ -42,7 +43,14 @@ class StoreKmRequest extends FormRequest
                 return;
             }
 
-            $this->checkKmConfirmation($validator, 'km', $vehicle, $this->integer('km'), $this->date('recorded_at')?->toDateString());
+            $this->checkKmConfirmation(
+                $validator,
+                'km',
+                $vehicle,
+                $this->integer('km'),
+                $this->date('recorded_at')?->toDateString(),
+                true,
+            );
         }];
     }
 

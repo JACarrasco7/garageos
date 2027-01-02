@@ -24,4 +24,11 @@ class UpdateVehicleShareRequest extends FormRequest
             'share_private' => ['sometimes', 'boolean'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'share_expires_at.after_or_equal' => 'La fecha de caducidad no puede ser anterior a hoy.',
+        ];
+    }
 }

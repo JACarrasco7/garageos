@@ -111,6 +111,15 @@ test('la ficha técnica valida los rangos', function (array $payload, string $fi
     'tracción desconocida' => [['drive' => 'lateral'], 'drive'],
 ]);
 
+test('la ficha técnica devuelve los errores con los nombres en español', function () {
+    actingAs($this->owner)
+        ->put(route('vehicles.specs.update', $this->vehicle), ['power_hp' => 4000, 'doors' => 9])
+        ->assertSessionHasErrors([
+            'power_hp' => 'La potencia no puede ser mayor que 3000.',
+            'doors' => 'El número de puertas no puede ser mayor que 6.',
+        ]);
+});
+
 test('vaciar un campo lo borra', function () {
     $this->vehicle->specs()->create(['kerb_weight' => 1325, 'engine_code' => 'BKC']);
 

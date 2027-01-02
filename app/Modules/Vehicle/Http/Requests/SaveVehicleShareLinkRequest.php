@@ -32,4 +32,11 @@ class SaveVehicleShareLinkRequest extends FormRequest
             'permissions.km' => ['sometimes', 'boolean'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'expires_at.after_or_equal' => 'La fecha de caducidad no puede ser anterior a hoy.',
+        ];
+    }
 }
