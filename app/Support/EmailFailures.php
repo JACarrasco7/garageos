@@ -55,9 +55,15 @@ final class EmailFailures
             ->all();
     }
 
-    /** Quita direcciones de correo y tokens para no enseñar datos privados. */
+    /** Quita direcciones de correo, claves y contraseñas para no enseñar datos privados. */
     private static function clean(string $message): string
     {
+        $password = (string) config('mail.mailers.smtp.password', '');
+
+        if (strlen($password) >= 4) {
+            $message = str_replace($password, '[clave]', $message);
+        }
+
         return SafeText::clean($message, self::MAX_ERROR_LENGTH);
     }
 }

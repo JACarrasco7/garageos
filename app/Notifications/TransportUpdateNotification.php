@@ -3,15 +3,30 @@
 namespace App\Notifications;
 
 use App\Modules\VehicleImport\Models\TransportEvent;
+use App\Support\EmailFailures;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Throwable;
 
-class TransportUpdateNotification extends Notification
+class TransportUpdateNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 3;
+
+    /** @var array<int, int> segundos de espera creciente entre intentos */
+    public array $backoff = [60, 300];
+
+    public int $timeout = 30;
+
     public function __construct(protected TransportEvent $event) {}
+
+    public function failed(Throwable $exception): void
+    {
+        EmailFailures::record(self::class, $exception);
+    }
 
     public function via($notifiable): array
     {

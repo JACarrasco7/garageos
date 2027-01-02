@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import BigButton from '@/Components/BigButton.vue';
 import { Input } from '@/Components/ui/input';
 import { Label } from '@/Components/ui/label';
-import { Link, useForm, usePage } from '@inertiajs/vue3';
+import { router, useForm, usePage } from '@inertiajs/vue3';
 
 defineProps<{
     mustVerifyEmail?: Boolean;
@@ -19,6 +19,21 @@ const form = useForm({
 });
 
 const emailChanged = computed(() => form.email !== user.email);
+const resendingVerification = ref(false);
+
+const resendVerification = () => {
+    if (resendingVerification.value) {
+        return;
+    }
+
+    resendingVerification.value = true;
+    router.post(route('verification.send'), {}, {
+        preserveScroll: true,
+        onFinish: () => {
+            resendingVerification.value = false;
+        },
+    });
+};
 </script>
 
 <template>
@@ -78,14 +93,14 @@ const emailChanged = computed(() => form.email !== user.email);
             <div v-if="mustVerifyEmail && user.email_verified_at === null" class="space-y-1">
                 <p class="text-[15px] text-muted-foreground">
                     Todavía no has confirmado tu correo.
-                    <Link
-                        :href="route('verification.send')"
-                        method="post"
-                        as="button"
-                        class="inline-flex min-h-11 items-center text-[15px] text-link underline"
+                    <button
+                        type="button"
+                        class="inline-flex min-h-11 items-center text-[15px] text-link underline disabled:pointer-events-none disabled:opacity-50"
+                        :disabled="resendingVerification"
+                        @click="resendVerification"
                     >
-                        Volver a mandar el correo de confirmación.
-                    </Link>
+                        {{ resendingVerification ? 'Enviando…' : 'Volver a mandar el correo de confirmación.' }}
+                    </button>
                 </p>
 
                 <p
