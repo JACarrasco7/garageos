@@ -5,6 +5,7 @@ import FileSourcePicker from '@/Components/FileSourcePicker.vue'
 import PhotoPicker from '@/Components/PhotoPicker.vue'
 import RedactImage from '@/Components/RedactImage.vue'
 import { useConfirm } from '@/Composables/useConfirm'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
@@ -63,6 +64,7 @@ const initialValues = {
 
 const page = usePage()
 const { confirm } = useConfirm()
+const { confirmKmJump } = useKmConfirmation()
 const canReadInvoice = computed(() => Boolean(page.props.documentReader))
 const hasInvoiceConsent = ref(Boolean(page.props.aiDocumentConsentAt))
 
@@ -90,6 +92,7 @@ const form = useForm({
   next_date: '',
   next_km: '',
   remove_invoice: false,
+  confirmar_km: false,
   _idempotency_key: props.entry ? '' : newIdempotencyKey(),
 })
 
@@ -349,12 +352,22 @@ const requestInvoiceRead = async () => {
   await readInvoice()
 }
 
-const submit = () => {
+const submit = () => send(false)
+
+const send = (confirmed: boolean) => {
   form.title ||= suggestedTitle.value ?? ''
+  if (!confirmed) form.confirmar_km = false
   // Un error en un campo plegado no puede quedarse escondido.
   const options = {
-    onError: (errors: Record<string, string>) => {
+    onSuccess: () => {
+      form.confirmar_km = false
+    },
+    onError: async (errors: Record<string, string>) => {
       if (Object.keys(errors).some((field) => !essential.includes(field))) more.value = true
+      if (!confirmed && (await confirmKmJump(errors.km_at_service))) {
+        form.confirmar_km = true
+        send(true)
+      }
     },
   }
   if (props.entry) {

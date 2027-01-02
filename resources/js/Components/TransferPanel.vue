@@ -7,17 +7,18 @@ import { useConfirm } from '@/Composables/useConfirm'
 
 const props = defineProps<{
   vehicleId: number
-  transfer: { url: string; include_invoices: boolean; expires_at: string } | null
+  transfer: { url: string; include_invoices: boolean; show_open_issues: boolean; expires_at: string } | null
 }>()
 
 const includeInvoices = ref(false)
+const showOpenIssues = ref(false)
 const copied = ref(false)
 const { prompt } = useConfirm()
 
 const create = () =>
   router.post(
     route('vehicles.transfer.store', props.vehicleId),
-    { include_invoices: includeInvoices.value },
+    { include_invoices: includeInvoices.value, show_open_issues: showOpenIssues.value },
     { preserveScroll: true, preserveState: true },
   )
 
@@ -44,6 +45,9 @@ const copy = async () => {
       </p>
       <p class="break-all rounded-lg bg-muted p-3">{{ transfer.url }}</p>
       <p class="text-muted-foreground">{{ transfer.include_invoices ? 'Incluye las facturas.' : 'No incluye las facturas.' }}</p>
+      <p class="text-muted-foreground">
+        {{ transfer.show_open_issues ? 'El comprador verá las averías abiertas antes de aceptar.' : 'No se enseñan las averías abiertas.' }}
+      </p>
       <div class="flex flex-wrap gap-2">
         <Button size="sm" @click="copy">{{ copied ? 'Copiado' : 'Copiar enlace' }}</Button>
         <Button size="sm" variant="outline" @click="cancel">Cancelar traspaso</Button>
@@ -64,6 +68,15 @@ const copy = async () => {
         <span>
           Entregar también las facturas y lo que costó cada trabajo
           <span class="block text-muted-foreground">Llevan tus datos. Si no lo marcas, se borran al aceptar el traspaso.</span>
+        </span>
+      </label>
+      <label class="flex items-start gap-2">
+        <input v-model="showOpenIssues" type="checkbox" class="mt-1" />
+        <span>
+          Enseñar las averías abiertas
+          <span class="block text-muted-foreground">
+            El comprador las verá antes de aceptar y pasarán a su nombre sin fotos ni notas. Si no lo marcas, se borran al aceptar.
+          </span>
         </span>
       </label>
       <Button size="sm" @click="create">Crear enlace de traspaso</Button>

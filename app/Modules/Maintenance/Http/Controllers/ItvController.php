@@ -23,7 +23,7 @@ class ItvController extends Controller
             'result' => $data['result'],
             'defects' => ItvInspection::defectsFromLines($data['defectos_leves'] ?? [], $data['defectos_graves'] ?? []),
             'next_date' => $data['next_date'] ?? null,
-        ], null, $request->file('document'));
+        ], null, $request->file('document'), $request->user());
 
         return back()->with('success', 'ITV apuntada.');
     }

@@ -9,6 +9,7 @@ defineProps<{
   invoice?: boolean
   amount?: string | null
   note?: string | null
+  attribution?: string | null
   href?: string | null
 }>()
 </script>
@@ -26,6 +27,7 @@ defineProps<{
         <template v-if="invoice">, con factura</template>
       </p>
       <p v-if="note" class="text-[15px] text-muted-foreground">{{ note }}</p>
+      <p v-if="attribution" class="text-[15px] text-muted-foreground">Apuntado por {{ attribution }}</p>
       <slot />
     </component>
     <div v-if="amount || $slots.actions" class="shrink-0 text-right">

@@ -111,18 +111,19 @@ class ExportUserDataAction
             ])->all(),
         ));
 
-        $entries = MaintenanceEntry::whereHas('vehicle.garage', $ownedBy)->with('vehicle')->get();
+        $entries = MaintenanceEntry::whereHas('vehicle.garage', $ownedBy)->with(['vehicle', 'creator:id,name'])->get();
 
         $zip->addFromString('mantenimientos.csv', $this->csv(
-            ['Matrícula', 'Tipo', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Coste', 'Notas'],
+            ['Matrícula', 'Tipo', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Coste', 'Notas', 'Apuntado por'],
             $entries->map(fn (MaintenanceEntry $entry) => [
                 $entry->vehicle->plate, $entry->type, $entry->title, $entry->description,
                 $entry->service_date?->format('Y-m-d'), $entry->km_at_service, $entry->cost, $entry->notes,
+                $entry->created_by ? $entry->creator?->attributionName() : null,
             ])->all(),
         ));
 
         $zip->addFromString('itv.csv', $this->csv(
-            ['Matrícula', 'Fecha', 'Kilómetros', 'Estación', 'Resultado', 'Defectos'],
+            ['Matrícula', 'Fecha', 'Kilómetros', 'Estación', 'Resultado', 'Defectos', 'Apuntado por'],
             $entries
                 ->filter(fn (MaintenanceEntry $entry) => $entry->type === 'itv' || filled($entry->itv_result))
                 ->map(fn (MaintenanceEntry $entry) => [
@@ -132,6 +133,7 @@ class ExportUserDataAction
                     $entry->itv_station,
                     $entry->itv_result,
                     filled($entry->itv_defects) ? json_encode($entry->itv_defects, JSON_UNESCAPED_UNICODE) : null,
+                    $entry->created_by ? $entry->creator?->attributionName() : null,
                 ])->all(),
         ));
 
@@ -182,12 +184,13 @@ class ExportUserDataAction
             }
         }
 
-        $issues = VehicleIssue::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get();
+        $issues = VehicleIssue::whereIn('vehicle_id', $vehicles->pluck('id'))->with(['vehicle', 'creator:id,name'])->get();
         $zip->addFromString('averias.csv', $this->csv(
-            ['Matrícula', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Fichero'],
+            ['Matrícula', 'Título', 'Descripción', 'Fecha', 'Kilómetros', 'Fichero', 'Apuntado por'],
             $issues->map(fn (VehicleIssue $issue) => [
                 $issue->vehicle->plate, $issue->title, $issue->description, $issue->reported_date?->format('Y-m-d'),
                 $issue->km, $issue->photo_path ? basename($issue->photo_path) : null,
+                $issue->created_by ? $issue->creator?->attributionName() : null,
             ])->all(),
         ));
 
@@ -206,9 +209,10 @@ class ExportUserDataAction
         ));
 
         $zip->addFromString('kilometraje.csv', $this->csv(
-            ['Matrícula', 'Kilómetros', 'Fecha', 'Origen', 'Notas'],
-            KmHistory::whereIn('vehicle_id', $vehicles->pluck('id'))->with('vehicle')->get()->map(fn (KmHistory $km) => [
+            ['Matrícula', 'Kilómetros', 'Fecha', 'Origen', 'Notas', 'Apuntado por'],
+            KmHistory::whereIn('vehicle_id', $vehicles->pluck('id'))->with(['vehicle', 'creator:id,name'])->get()->map(fn (KmHistory $km) => [
                 $km->vehicle->plate, $km->km, $km->recorded_at?->format('Y-m-d'), $km->source, $km->notes,
+                $km->created_by ? $km->creator?->attributionName() : null,
             ])->all(),
         ));
 

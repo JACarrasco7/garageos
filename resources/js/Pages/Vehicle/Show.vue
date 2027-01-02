@@ -68,6 +68,7 @@ interface Vehicle {
     km_at_service: number | null
     cost: string | null
     document_id: number | null
+    created_by_name?: string | null
   }[]
   share_history: boolean
   share_invoices: boolean
@@ -468,6 +469,7 @@ const ecoLabelColors: Record<string, string> = {
             :invoice="Boolean(entry.document_id)"
             :amount="entry.cost ? euros(entry.cost) : null"
             :note="maintenanceTypes[entry.type] ?? entry.type"
+            :attribution="entry.created_by_name"
           />
         </ul>
         <div class="mt-4 flex flex-wrap gap-2">

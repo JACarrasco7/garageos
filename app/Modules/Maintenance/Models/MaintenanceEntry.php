@@ -2,6 +2,7 @@
 
 namespace App\Modules\Maintenance\Models;
 
+use App\Models\User;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Vehicle\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,7 @@ class MaintenanceEntry extends Model
 
     protected $fillable = [
         'vehicle_id',
+        'created_by',
         'document_id',
         'workshop_id',
         'type',
@@ -46,6 +48,8 @@ class MaintenanceEntry extends Model
         'itv_result',
         'itv_defects',
     ];
+
+    protected $hidden = ['created_by'];
 
     protected $casts = [
         'km_at_service' => 'integer',
@@ -70,6 +74,11 @@ class MaintenanceEntry extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Documents\Actions;
 
+use App\Models\User;
 use App\Modules\Documents\Models\Document;
 use App\Modules\Documents\Support\DocumentDataSanitizer;
 use App\Modules\Documents\Support\FichaSpecMapper;
@@ -36,6 +37,7 @@ class StoreReviewedDocumentAction
         ?string $title = null,
         bool $applyToVehicle = true,
         array $confirmed = [],
+        ?User $author = null,
     ): array {
         $data = $this->sanitizer->sanitize($type, $rawData);
         $warnings = $type === 'ficha' ? $this->mapper->identityWarnings($data, $vehicle) : [];
@@ -77,11 +79,11 @@ class StoreReviewedDocumentAction
         }
 
         if ($type === 'itv') {
-            $this->recordItv($vehicle, $document, $rawData, $data);
+            $this->recordItv($vehicle, $document, $rawData, $data, $author);
         }
 
         if ($type === 'ficha' && $warnings === [] && ! $identityMismatch) {
-            $this->recordFichaInspections($vehicle, $document, $data);
+            $this->recordFichaInspections($vehicle, $document, $data, $author);
         }
 
         return [
@@ -130,7 +132,7 @@ class StoreReviewedDocumentAction
      * @param  array<string, mixed>  $rawData
      * @param  array<string, mixed>  $data
      */
-    private function recordItv(Vehicle $vehicle, Document $document, array $rawData, array $data): void
+    private function recordItv(Vehicle $vehicle, Document $document, array $rawData, array $data, ?User $author = null): void
     {
         if (! filled($data['fecha'] ?? null)) {
             return;
@@ -152,20 +154,20 @@ class StoreReviewedDocumentAction
             'result' => $result,
             'defects' => $defects,
             'next_date' => $data['proxima'] ?? null,
-        ], $document);
+        ], $document, null, $author);
     }
 
     /**
      * @param  array<string, mixed>  $data
      */
-    private function recordFichaInspections(Vehicle $vehicle, Document $document, array $data): void
+    private function recordFichaInspections(Vehicle $vehicle, Document $document, array $data, ?User $author = null): void
     {
         $inspections = is_array($data['inspecciones'] ?? null) ? $data['inspecciones'] : [];
 
         collect($inspections)
             ->filter(fn ($inspection) => is_array($inspection) && filled($inspection['fecha'] ?? null))
             ->sortBy(fn (array $inspection) => $inspection['fecha'])
-            ->each(function (array $inspection) use ($vehicle, $document): void {
+            ->each(function (array $inspection) use ($vehicle, $document, $author): void {
                 $this->itv->execute($vehicle, [
                     'service_date' => $inspection['fecha'],
                     'km' => null,
@@ -173,7 +175,7 @@ class StoreReviewedDocumentAction
                     'result' => $inspection['resultado'] ?? null,
                     'defects' => [],
                     'next_date' => $inspection['validez'] ?? null,
-                ], $document);
+                ], $document, null, $author);
             });
     }
 

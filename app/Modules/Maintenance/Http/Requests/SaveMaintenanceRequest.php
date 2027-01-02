@@ -5,12 +5,16 @@ namespace App\Modules\Maintenance\Http\Requests;
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Models\MaintenancePhoto;
 use App\Modules\Maintenance\Models\WorkshopQuote;
+use App\Modules\Vehicle\Http\Requests\Concerns\ChecksKmConfirmation;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SaveMaintenanceRequest extends FormRequest
 {
+    use ChecksKmConfirmation;
+
     public function authorize(): bool
     {
         $vehicle = $this->route('vehicle') ?? $this->route('entry')->vehicle;
@@ -54,6 +58,7 @@ class SaveMaintenanceRequest extends FormRequest
             'next_date' => ['nullable', 'date', 'after:today'],
             'next_km' => ['nullable', 'integer', 'gt:km_at_service', 'max:2000000'],
             'remove_invoice' => ['sometimes', 'boolean'],
+            'confirmar_km' => ['sometimes', 'boolean'],
             'quote_id' => [
                 'nullable',
                 'integer',
@@ -67,6 +72,27 @@ class SaveMaintenanceRequest extends FormRequest
                 }),
             ],
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            $entry = $this->route('entry');
+            $vehicle = $this->route('vehicle') ?? $entry?->vehicle;
+
+            if ($vehicle === null) {
+                return;
+            }
+
+            $km = $this->filled('km_at_service') ? $this->integer('km_at_service') : null;
+
+            if ($entry !== null && (int) $entry->km_at_service === $km) {
+                return;
+            }
+
+            $date = $this->filled('service_date') ? (string) $this->input('service_date') : null;
+            $this->checkKmConfirmation($validator, 'km_at_service', $vehicle, $km, $date);
+        }];
     }
 
     public function messages(): array

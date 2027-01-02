@@ -36,7 +36,7 @@ class SharedVehicleController extends Controller
         $access = $this->access($request, $vehicle);
 
         return Inertia::render('Vehicle/Shared/Show', [
-            ...VehicleSharing::guestVehicle($vehicle, $access),
+            ...VehicleSharing::guestVehicle($vehicle, $access, $request->user()),
             'meta' => [
                 'title' => "{$vehicle->brand} {$vehicle->model} · compartido",
                 'private' => true,
@@ -46,7 +46,7 @@ class SharedVehicleController extends Controller
 
     public function storeKm(StoreSharedKmRequest $request, Vehicle $vehicle, UpdateKmAction $action, SharedActivityNotifier $notifier): RedirectResponse
     {
-        $reading = $action->execute($vehicle, $request->validated());
+        $reading = $action->execute($vehicle, $request->validated(), $request->user());
         $notifier->km($vehicle, $request->user(), $reading->km);
 
         return back()->with('success', 'Kilómetros guardados.');
@@ -58,7 +58,7 @@ class SharedVehicleController extends Controller
             'type', 'title', 'description', 'km_at_service', 'service_date', 'cost',
         ]);
 
-        $entry = $action->execute($vehicle, $data, null);
+        $entry = $action->execute($vehicle, $data, null, null, $request->user());
         $notifier->maintenance($vehicle, $request->user(), $entry->title);
 
         return back()->with('success', 'Mantenimiento guardado.');
@@ -68,7 +68,7 @@ class SharedVehicleController extends Controller
     {
         $data = Arr::only($request->validated(), ['title', 'description', 'reported_date', 'km']);
 
-        $issue = $action->execute($vehicle, $data, null);
+        $issue = $action->execute($vehicle, $data, null, $request->user());
         $notifier->issue($vehicle, $request->user(), $issue->title);
 
         return back()->with('success', 'Avería apuntada.');

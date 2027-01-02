@@ -34,6 +34,7 @@ interface MaintenanceEntry {
   document_id: number | null
   workshop?: { name: string } | null
   photos: { id: number }[]
+  created_by_name?: string | null
 }
 
 const props = defineProps<{
@@ -157,6 +158,7 @@ const shown = computed(() =>
               </div>
               <p class="text-sm text-muted-foreground">{{ maintenanceTypes[entry.type] }}</p>
               <p v-if="entry.description" class="mt-1 text-sm text-muted-foreground">{{ entry.description }}</p>
+              <p v-if="entry.created_by_name" class="mt-1 text-sm text-muted-foreground">Apuntado por {{ entry.created_by_name }}</p>
               <JobPhotos :urls="entry.photos.map((photo) => route('maintenance.photo', photo.id))" :title="entry.title" />
                 <div class="flex flex-wrap gap-3 mt-2 text-xs text-muted-foreground">
                   <a
