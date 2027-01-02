@@ -224,11 +224,121 @@ test('el aviso de instalar solo sale con sesion y con un coche, y no tapa conten
 
 // --- Estados vacios: EmptyState en las pantallas vacias y sin componentes huerfanos ---
 
+test('los atributos de lang/es van en singular para concertar con los avisos de validacion', function () {
+    $labels = (require lang_path('es/validation.php'))['attributes'];
+    $plural = array_filter($labels, fn (string $label) => str_starts_with($label, 'los ') || str_starts_with($label, 'las '));
+
+    expect($plural)->toBe([]);
+
+    $validator = validator(
+        ['current_km' => 10000000, 'km' => 'mucho'],
+        ['current_km' => ['integer', 'max:9999999'], 'km' => ['numeric']],
+        [],
+        ['current_km' => $labels['current_km'], 'km' => $labels['km']],
+    );
+
+    $messages = $validator->errors()->messages();
+
+    expect($messages['current_km'])->toContain('El kilometraje no puede ser mayor que 9999999.')
+        ->and($messages['km'][0])->toBe('El kilometraje tiene que ser un número.');
+});
+
+test('la ficha del coche dice Ver el trabajo cuando solo hay uno', function () {
+    expect(File::get(resource_path('js/Components/VehicleHero.vue')))
+        ->toContain('{{ historyLinkLabel(maintenanceTotal) }}')
+        ->not->toContain('Ver los {{ maintenanceTotal }} trabajos');
+});
+
 test('EmptyState se usa en las pantallas vacias', function () {
     $pages = collect(['Vehicle/Index.vue', 'Alerts/Index.vue', 'Garage/Index.vue', 'Messaging/Index.vue', 'Quote/Index.vue', 'Providers/Index.vue', 'Documents/Index.vue', 'Expenses/Index.vue', 'Maintenance/Index.vue']);
     $using = $pages->filter(fn (string $page) => str_contains(File::get(resource_path('js/Pages/'.$page)), 'EmptyState'));
 
     expect($using->count())->toBe($pages->count());
+});
+
+test('ningun withDefaults usa un componente importado como valor por defecto', function () {
+    // Un valor por defecto que es funcion se llama como fabrica: `icon: Car` revienta
+    // al pintar el componente; tiene que ir como `icon: () => Car`.
+    $defaultsCalls = function (string $source): array {
+        $calls = [];
+        $offset = 0;
+
+        while (($start = strpos($source, 'withDefaults(', $offset)) !== false) {
+            $depth = 0;
+            $length = strlen($source);
+
+            for ($i = $start + strlen('withDefaults'); $i < $length; $i++) {
+                if ($source[$i] === '(') {
+                    $depth++;
+                } elseif ($source[$i] === ')') {
+                    $depth--;
+
+                    if ($depth === 0) {
+                        break;
+                    }
+                }
+            }
+
+            $calls[] = substr($source, $start, $i - $start + 1);
+            $offset = $i + 1;
+        }
+
+        return $calls;
+    };
+
+    $defaultsObject = function (string $call): string {
+        $depth = 0;
+        $lastTopComma = null;
+        $length = strlen($call);
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $call[$i];
+
+            if (in_array($char, ['(', '[', '{'], true)) {
+                $depth++;
+            } elseif (in_array($char, [')', ']', '}'], true)) {
+                $depth--;
+            } elseif ($char === ',' && $depth === 1) {
+                $lastTopComma = $i;
+            }
+        }
+
+        return $lastTopComma === null ? $call : substr($call, $lastTopComma + 1);
+    };
+
+    $offenders = [];
+
+    foreach (File::allFiles(resource_path('js')) as $file) {
+        if ($file->getExtension() !== 'vue') {
+            continue;
+        }
+
+        $source = $file->getContents();
+        $imports = [];
+
+        preg_match_all('/^\s*import\s+(?!type\b)([^;]+?)\s+from\s+[\'"]/m', $source, $matches);
+
+        foreach ($matches[1] as $clause) {
+            $clause = preg_replace('/\b[A-Za-z_$][\w$]*\s+as\s+/', '', $clause);
+            preg_match_all('/\b([A-Z][A-Za-z0-9_]*)\b/', $clause, $names);
+            $imports = [...$imports, ...$names[0]];
+        }
+
+        $imports = array_unique($imports);
+
+        foreach ($defaultsCalls($source) as $call) {
+            $object = $defaultsObject($call);
+            preg_match_all('/(?:^|[,{\s])[\'"]?\w+[\'"]?\s*:\s*([A-Z][A-Za-z0-9_]*)\s*(?=[,}])/m', $object, $defaults);
+
+            foreach ($defaults[1] as $value) {
+                if (in_array($value, $imports, true)) {
+                    $offenders[] = $file->getRelativePathname().': '.$value;
+                }
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
 });
 
 test('no quedan componentes sin ningun uso', function () {

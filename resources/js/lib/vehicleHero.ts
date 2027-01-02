@@ -29,6 +29,9 @@ export const itvDaysText = (days: number | null): string | null => {
   return past === 1 ? 'Vencida ayer' : `Vencida hace ${past} días`
 }
 
+export const historyLinkLabel = (total: number): string =>
+  total === 1 ? 'Ver el trabajo' : `Ver los ${total} trabajos`
+
 export const GAUGE_CENTER_X = 140
 export const GAUGE_CENTER_Y = 108
 export const GAUGE_RADIUS = 96

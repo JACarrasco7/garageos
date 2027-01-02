@@ -125,6 +125,30 @@ export const engineDescription = (fuel: string | null, cc: number | null, powerH
   return parts.join(' · ')
 }
 
+// Mismo formato que comprueba el servidor (VehicleFieldChecker) y texto de sus errores.
+const PLATE_FORMATS = [/^\d{4}[A-Z]{3}$/, /^[A-Z]{1,2}\d{4}[A-Z]{1,2}$/, /^(?:[EHPCRST]\d{4}[A-Z]{2}|(?:CD|CC|OI)\d{4}[A-Z]{0,2})$/]
+const PLATE_LOOSE_FORMAT = /^[A-Z0-9]{4,10}$/
+const PLATE_MAX_LENGTH = 10
+const VIN_MAX_LENGTH = 17
+
+export const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/
+
+export const plateFormatError = (raw: string): string | null => {
+  const plate = raw.toUpperCase().replace(/[\s\-.]/g, '')
+  if (plate === '') return null
+  if (plate.length > PLATE_MAX_LENGTH) return `La matrícula no puede tener más de ${PLATE_MAX_LENGTH} caracteres.`
+  // Las que no son españolas pero parecen matrícula son «dudosas»: el servidor pide confirmarlas.
+  if (PLATE_FORMATS.some((pattern) => pattern.test(plate)) || PLATE_LOOSE_FORMAT.test(plate)) return null
+  return 'La matrícula no tiene un formato válido.'
+}
+
+export const vinFormatError = (raw: string): string | null => {
+  const vin = raw.trim().toUpperCase()
+  if (vin === '' || VIN_PATTERN.test(vin)) return null
+  if (vin.length > VIN_MAX_LENGTH) return `El bastidor no puede tener más de ${VIN_MAX_LENGTH} caracteres.`
+  return 'El bastidor debe tener 17 caracteres y no puede llevar I, O ni Q.'
+}
+
 export const engineKey = (engine: EngineVariant) => `${engine.fuel_type}|${engine.engine_cc ?? ''}|${engine.power_kw}`
 
 export const engineLabel = (engine: EngineVariant) => {

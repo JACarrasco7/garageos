@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { cn } from '@/lib/utils';
+import type { Component } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { Car } from 'lucide-vue-next';
+import { cn } from '@/lib/utils';
 
 interface Props {
     title?: string;
     description?: string;
     actionLabel?: string;
     actionHref?: string;
-    icon?: any;
+    icon?: Component;
     compact?: boolean;
 }
 
 withDefaults(defineProps<Props>(), {
-    icon: Car,
+    icon: () => Car,
     compact: false,
 });
 </script>

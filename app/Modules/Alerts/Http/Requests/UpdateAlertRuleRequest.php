@@ -27,10 +27,10 @@ class UpdateAlertRuleRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'trigger_date' => 'fecha',
-            'trigger_km' => 'kilómetros',
-            'advance_days' => 'días de antelación',
-            'advance_km' => 'kilómetros de antelación',
+            'trigger_date' => 'la fecha',
+            'trigger_km' => 'el kilometraje',
+            'advance_days' => 'la antelación en días',
+            'advance_km' => 'la antelación en kilómetros',
         ];
     }
 }
