@@ -159,3 +159,20 @@ test('el taller del mantenimiento sigue siendo opcional y solo admite publicados
 
     expect(MaintenanceEntry::where('workshop_id', $verified->id)->count())->toBe(1);
 });
+
+test('el buscador de talleres del formulario busca sin tildes ni mayúsculas y escapa comodines', function () {
+    $workshop = Workshop::factory()->create([
+        'name' => 'Mecánica del Sur', 'city' => 'Alcalá de Guadaíra', 'province' => 'Huelva', 'is_verified' => true,
+    ]);
+    Workshop::factory()->create(['name' => 'Taller 100%', 'is_verified' => true]);
+    Workshop::factory()->create(['name' => 'Taller 100 grados', 'is_verified' => true]);
+    actingAs($this->user);
+
+    foreach (['mecanica', 'MECÁNICA', 'alcala', 'huelva'] as $term) {
+        $results = $this->getJson(route('workshops.search', ['q' => $term]))->assertOk()->json('workshops');
+        expect($results)->toHaveCount(1)->and($results[0]['id'])->toBe($workshop->id);
+    }
+
+    $escaped = $this->getJson(route('workshops.search', ['q' => '100%']))->assertOk()->json('workshops');
+    expect($escaped)->toHaveCount(1)->and($escaped[0]['name'])->toBe('Taller 100%');
+});

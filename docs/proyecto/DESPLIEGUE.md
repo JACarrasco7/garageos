@@ -27,11 +27,22 @@ La integración continua está en `.github/workflows/ci.yml`: en cada subida a `
 4. Espera a que Forge termine el despliegue y pasa la lista de comprobación de la subida (apartado siguiente).
 5. No subas claves, `.env`, copias de la base ni documentos con datos personales.
 
+### robots.txt
+
+El texto de `/robots.txt` se genera desde un único sitio: `app/Support/RobotsTxt.php`. Lo usan tanto el controlador de la ruta `/robots.txt` como el comando `php artisan robots:export`, que escribe el fichero físico `public/robots.txt` con la dirección que tenga `APP_URL` en ese momento (no hay dominio escrito a mano en el código).
+
+Para que los buscadores lo lean con un 200, el fichero físico tiene que existir en el servidor: el nginx de Forge tiene `location = /robots.txt` y, si el fichero no está, responde 404 aunque Laravel sepa atender la ruta. `public/robots.txt` no se guarda en Git (está en `.gitignore`) porque lleva el dominio de `APP_URL` de cada entorno y no debe viajar del local a producción. Se regenera solo al instalar dependencias (`composer install` ejecuta `php artisan robots:export` en `post-autoload-dump`), así que en el despliegue de Forge queda con la dirección de `APP_URL` del servidor. Si tu guion de despliegue no ejecuta los scripts de Composer, añade `php artisan robots:export` después de `composer install` (o lánzalo a mano tras cada subida). En local se regenera igual con `php artisan robots:export` o al ejecutar `composer install`.
+
+### Cabeceras repetidas
+
+Si en las respuestas aparecen dos `X-Frame-Options` (por ejemplo `DENY` y `SAMEORIGIN`), no es del código de Laravel: es la configuración de nginx de Forge, que añade una cabecera mientras la aplicación añade otra. Hay que corregirlo en la configuración de nginx del servidor (dejar una sola), no en la aplicación.
+
 ## Lista de comprobación tras cada subida
 
 Márcala entera después de cada despliegue. Si algo falla, no des la subida por buena: vuelve atrás (apartado «Volver atrás el código») y anótalo en [CAMBIOS.md](CAMBIOS.md).
 
 - [ ] Abre `https://garaje-os.on-forge.com/up`: debe responder correctamente (es la prueba de salud de Laravel).
+- [ ] Abre `https://garaje-os.on-forge.com/robots.txt`: debe responder 200 y la línea `Sitemap:` debe llevar el dominio de la web (si no, ejecuta `php artisan robots:export` en el servidor).
 - [ ] Abre la portada, `/ayuda` y `/privacidad`: deben cargar sin errores.
 - [ ] Entra con una cuenta de prueba y recorre: inicio, «Mis coches», un coche, «ITV», «Compartir» y «Ayuda».
 - [ ] Reinicia la cola para que los procesos tomen el código nuevo (`php artisan queue:restart` en el servidor).

@@ -8,6 +8,7 @@ use App\Modules\Community\Models\ForumReply;
 use App\Modules\Community\Models\ForumTopic;
 use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -181,7 +182,7 @@ class CommunitySearchService
             ->with('author:id,name')
             ->where(function (Builder $query) use ($like) {
                 $this->matches($query, ['title', 'region'], $like)
-                    ->orWhereRaw("LOWER(CAST(tags AS TEXT)) LIKE ? ESCAPE '!'", [$like]);
+                    ->orWhereRaw(SearchText::like('CAST(tags AS TEXT)'), [$like]);
             })
             ->latest('created_at')
             ->latest('id')
@@ -223,7 +224,7 @@ class CommunitySearchService
     {
         foreach ($columns as $index => $column) {
             $method = $index === 0 ? 'whereRaw' : 'orWhereRaw';
-            $query->{$method}("LOWER({$column}) LIKE ? ESCAPE '!'", [$like]);
+            $query->{$method}(SearchText::like($column), [$like]);
         }
 
         return $query;
@@ -231,9 +232,7 @@ class CommunitySearchService
 
     private function likePattern(string $query): string
     {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($query));
-
-        return '%'.$escaped.'%';
+        return SearchText::likePattern($query);
     }
 
     /** @return array<string, mixed> */

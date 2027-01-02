@@ -215,6 +215,10 @@ class PublicVehicleController extends Controller
 
     private function recordVisit(Request $request, Vehicle $vehicle, ?VehicleShareLink $link): void
     {
+        if (Analytics::isBot($request) || $this->isOwner($request, $vehicle)) {
+            return;
+        }
+
         $ip = $request->ip();
 
         VehicleShareVisit::create([
@@ -223,5 +227,12 @@ class PublicVehicleController extends Controller
             'ip_hash' => $ip !== null ? hash('sha256', $ip.'|'.config('app.key')) : null,
             'visited_at' => now(),
         ]);
+    }
+
+    private function isOwner(Request $request, Vehicle $vehicle): bool
+    {
+        $user = $request->user();
+
+        return $user !== null && $vehicle->garage()->where('user_id', $user->id)->exists();
     }
 }

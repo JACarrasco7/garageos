@@ -128,3 +128,28 @@ test('flujo completo: se denuncia una respuesta y un moderador la oculta para to
         ->post(route('community.reports.store'), ['type' => 'reply', 'id' => $reply->id, 'reason' => 'Otra'])
         ->assertNotFound();
 });
+
+test('el foro busca sin tildes ni mayúsculas y escapa los comodines', function () {
+    $author = User::factory()->create();
+    ForumTopic::create([
+        'user_id' => $author->id, 'category' => 'averias', 'title' => 'Cambio de batería', 'body' => 'Se cambia cada cuatro años.', 'last_activity_at' => now(),
+    ]);
+    ForumTopic::create([
+        'user_id' => $author->id, 'category' => 'general', 'title' => 'Bateria sin tilde', 'body' => 'Otra batería.', 'last_activity_at' => now(),
+    ]);
+    ForumTopic::create([
+        'user_id' => $author->id, 'category' => 'general', 'title' => '100% aceite', 'body' => 'Con comodín.', 'last_activity_at' => now(),
+    ]);
+    ForumTopic::create([
+        'user_id' => $author->id, 'category' => 'general', 'title' => '100 grados', 'body' => 'Sin comodín.', 'last_activity_at' => now(),
+    ]);
+
+    actingAs($this->other);
+
+    $this->get(route('community.index', ['search' => 'bateria']))
+        ->assertInertia(fn ($page) => $page->has('topics.data', 2));
+    $this->get(route('community.index', ['search' => 'BATERÍA']))
+        ->assertInertia(fn ($page) => $page->has('topics.data', 2));
+    $this->get(route('community.index', ['search' => '100%']))
+        ->assertInertia(fn ($page) => $page->has('topics.data', 1)->where('topics.data.0.title', '100% aceite'));
+});

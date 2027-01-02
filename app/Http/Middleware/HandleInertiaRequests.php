@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Modules\Maintenance\Services\DocumentReaderInterface;
 use App\Services\AiChatService;
+use App\Support\ZiggyRoutes;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -18,10 +19,13 @@ class HandleInertiaRequests extends Middleware
 
     /**
      * Determine the current asset version.
+     *
+     * Incluye el grupo de rutas de Ziggy: al entrar, salir o cambiar de rol
+     * Inertia responde 409 y el navegador recarga la página con las rutas nuevas.
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        return parent::version($request).'|'.ZiggyRoutes::current($request);
     }
 
     /**

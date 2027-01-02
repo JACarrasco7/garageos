@@ -16,6 +16,7 @@ use App\Modules\Trips\Models\Meetup;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Support\IcsExporter;
 use App\Modules\Vehicle\Models\Vehicle;
+use App\Support\SearchText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -46,12 +47,12 @@ class MeetupController extends Controller
         $city = $filters['city'] ?? null;
         $past = $tab === Meetup::TAB_PAST;
         $userId = $request->user()->id;
-        $like = '%'.mb_strtolower((string) $city).'%';
+        $like = SearchText::likePattern((string) $city);
 
         $meetups = Meetup::visible()
             ->whereNull('cancelled_at')
             ->when($past, fn ($query) => $query->where('starts_at', '<', now()), fn ($query) => $query->where('starts_at', '>=', now()))
-            ->when($city, fn ($query) => $query->whereRaw('LOWER(city) LIKE ?', [$like]))
+            ->when($city, fn ($query) => $query->whereRaw(SearchText::like('city'), [$like]))
             ->with(['photos' => fn ($query) => $query->whereNull('hidden_at')])
             ->withCount('attendees')
             ->withExists(['attendees as going' => fn ($query) => $query->where('users.id', $userId)])

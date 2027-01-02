@@ -9,6 +9,7 @@ use App\Modules\Trips\Http\Controllers\Concerns\StoresPhotos;
 use App\Modules\Trips\Models\TripRoute;
 use App\Modules\Trips\Models\TripRouteMark;
 use App\Modules\Trips\Support\GpxExporter;
+use App\Support\SearchText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -39,7 +40,7 @@ class TripRouteController extends Controller
         $length = $filters['length'] ?? null;
         $tags = array_values(array_unique($filters['tags'] ?? []));
         $onlySaved = $request->boolean('saved');
-        $like = '%'.mb_strtolower((string) $search).'%';
+        $like = SearchText::likePattern((string) $search);
 
         return Inertia::render('Trips/Routes', [
             'routes' => TripRoute::visible()
@@ -48,7 +49,7 @@ class TripRouteController extends Controller
                 ->when($onlySaved, fn ($query) => $query->whereHas('marks', fn ($q) => $q
                     ->where('user_id', $request->user()->id)->where('kind', TripRouteMark::SAVED)))
                 ->when($search, fn ($query) => $query->where(fn ($q) => $q
-                    ->whereRaw('LOWER(title) LIKE ?', [$like])->orWhereRaw('LOWER(region) LIKE ?', [$like])))
+                    ->whereRaw(SearchText::like('title'), [$like])->orWhereRaw(SearchText::like('region'), [$like])))
                 ->when($length, fn ($query) => $query->ofLength($length))
                 ->when($tags, fn ($query) => $query->withTags($tags))
                 ->orderByDesc('recommendations_count')

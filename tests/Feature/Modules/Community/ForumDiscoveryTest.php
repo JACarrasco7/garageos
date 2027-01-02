@@ -241,3 +241,15 @@ test('no se vota en respuestas ocultas ni en temas ocultos y la solución enseñ
 
     expect(ForumReplyHelpfulVote::count())->toBe(1);
 });
+
+test('sugiere temas parecidos sin tildes ni mayúsculas', function () {
+    $sameCar = temaForo($this->author, ['title' => 'Fallo de batería al arrancar', 'brand' => 'Seat', 'model' => 'León']);
+    $otherCar = temaForo($this->author, ['title' => 'Fallo de batería en otro coche', 'brand' => 'Seat', 'model' => 'Ibiza']);
+    temaForo($this->author, ['title' => 'Cambio de aceite', 'body' => 'Nada que ver.']);
+
+    $this->get(route('community.similar', ['title' => 'BATERIA', 'brand' => 'SEAT', 'model' => 'LEON']))
+        ->assertOk()
+        ->assertJsonCount(2, 'topics')
+        ->assertJsonPath('topics.0.id', $sameCar->id)
+        ->assertJsonPath('topics.1.id', $otherCar->id);
+});
