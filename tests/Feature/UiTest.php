@@ -117,6 +117,14 @@ test('S17: las solicitudes de importacion se listan sin tablas anchas en movil',
         ->toContain('sm:grid-cols-2');
 });
 
+test('menu: con Mercado apagado la ficha del coche no ofrece ponerlo a la venta', function () {
+    $show = File::get(resource_path('js/Pages/Vehicle/Show.vue'));
+
+    expect(config('features.market_enabled'))->toBeFalse()
+        ->and($show)->toContain('menu.marketEnabled')
+        ->and($show)->toMatch('/v-if="menu\.marketEnabled"[^>]*>[\s\S]{0,200}marketplace\.create/');
+});
+
 // --- Menu: opciones de configuracion apagadas por defecto ---
 
 test('menu: Mercado, Importar y Proveedores estan apagados por defecto', function () {

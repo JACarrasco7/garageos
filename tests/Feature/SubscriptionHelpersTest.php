@@ -67,6 +67,37 @@ test('sin tope se pueden añadir más de tres coches y con el tope activado el c
     expect(Vehicle::count())->toBe(4);
 });
 
+test('con el tope activado los coches desactivados no ocupan sitio', function () {
+    $user = User::factory()->create();
+    $garage = Garage::factory()->create(['user_id' => $user->id]);
+    Vehicle::factory()->count(2)->create(['garage_id' => $garage->id, 'is_active' => true]);
+    Vehicle::factory()->count(2)->create(['garage_id' => $garage->id, 'is_active' => false]);
+
+    config(['subscription.vehicle_limit_enabled' => true]);
+
+    expect($user->activeVehicleCount())->toBe(2)
+        ->and($user->canCreateVehicle())->toBeTrue()
+        ->and(SubscriptionHelper::canAddVehicle($user))->toBeTrue()
+        ->and(SubscriptionHelper::getRemainingVehicles($user))->toBe(1);
+
+    $this->actingAs($user)
+        ->post(route('vehicles.store'), [
+            'plate' => '4444DDD', 'brand' => 'Seat', 'model' => 'Ibiza', 'year' => 2020,
+            'fuel_type' => 'gasolina', 'current_km' => 10000,
+        ])
+        ->assertSessionHasNoErrors();
+    expect(Vehicle::where('is_active', true)->count())->toBe(3);
+
+    $this->actingAs($user)
+        ->post(route('vehicles.store'), [
+            'plate' => '5555EEE', 'brand' => 'Seat', 'model' => 'Ibiza', 'year' => 2020,
+            'fuel_type' => 'gasolina', 'current_km' => 10000,
+        ])
+        ->assertRedirect(route('subscription.index'))
+        ->assertSessionHas('error');
+    expect(Vehicle::where('is_active', true)->count())->toBe(3);
+});
+
 test('SubscriptionHelper getPlan retorna null si plan no existe', function () {
     $user = User::factory()->create();
 
