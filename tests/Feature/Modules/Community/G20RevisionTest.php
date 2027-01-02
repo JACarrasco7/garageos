@@ -18,6 +18,34 @@ use Spatie\Permission\Models\Role;
 
 use function Pest\Laravel\actingAs;
 
+/**
+ * En PostgreSQL una sentencia que choca con el índice único deja abortada la transacción
+ * de la prueba; se cierra y se reabre con el mismo nivel para poder seguir comprobando.
+ */
+function cierraTransaccionAbortada(): void
+{
+    $connection = DB::connection();
+    $pdo = $connection->getPdo();
+
+    if ($connection->getDriverName() !== 'pgsql' || ! $pdo->inTransaction()) {
+        return;
+    }
+
+    $level = $connection->transactionLevel();
+    $pdo->exec('ROLLBACK');
+
+    if ($level === 0) {
+        return;
+    }
+
+    $pdo->exec('BEGIN');
+    for ($i = 1; $i <= $level; $i++) {
+        $pdo->exec('SAVEPOINT trans'.$i);
+    }
+
+    (new ReflectionProperty($connection, 'transactions'))->setValue($connection, $level);
+}
+
 test('G20 revisión: las rutas de escribir de comunidad, viajes, mensajes, mercado y talleres bloquean la suspensión o están en excepciones', function () {
     $modules = ['Community', 'Trips', 'Messaging', 'Marketplace', 'Maintenance', 'Providers'];
 
@@ -189,21 +217,14 @@ test('G20 revisión: la migración fusiona conversaciones directas duplicadas an
     $second = User::factory()->create();
     $migration = require database_path('migrations/2027_01_02_000001_create_blocks_and_user_controls.php');
 
+    DB::statement('DROP INDEX IF EXISTS conversations_direct_unique');
+
     $original = Conversation::create([
         'buyer_id' => $first->id,
         'seller_id' => $second->id,
         'status' => 'active',
         'last_message_at' => now(),
     ]);
-
-    expect(fn () => Conversation::create([
-        'buyer_id' => $second->id,
-        'seller_id' => $first->id,
-        'status' => 'active',
-        'last_message_at' => now(),
-    ]))->toThrow(QueryException::class);
-
-    DB::statement('DROP INDEX IF EXISTS conversations_direct_unique');
 
     $duplicate = Conversation::create([
         'buyer_id' => $second->id,
@@ -236,4 +257,6 @@ test('G20 revisión: la migración fusiona conversaciones directas duplicadas an
         'status' => 'active',
         'last_message_at' => now(),
     ]))->toThrow(QueryException::class);
+
+    cierraTransaccionAbortada();
 });

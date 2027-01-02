@@ -12,6 +12,7 @@ use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehiclePhoto;
 use App\Modules\Vehicle\Support\HistorySummary;
 use App\Modules\Vehicle\Support\KmTimeline;
+use App\Support\SearchText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,16 +33,16 @@ class MarketplaceController extends Controller
             'with_history' => ['nullable', 'boolean'],
         ]);
 
-        $like = '%'.mb_strtolower($filters['search'] ?? '').'%';
+        $like = SearchText::likePattern($filters['search'] ?? null);
 
         $listings = MarketplaceListing::query()
             ->active()
             ->with('vehicle.photos')
             ->when($filters['search'] ?? null, fn ($query) => $query->where(fn ($q) => $q
-                ->whereRaw('LOWER(title) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(location_city) LIKE ?', [$like])
-                ->orWhereRaw('LOWER(location_region) LIKE ?', [$like])
-                ->orWhereHas('vehicle', fn ($v) => $v->whereRaw('LOWER(brand) LIKE ?', [$like])->orWhereRaw('LOWER(model) LIKE ?', [$like]))))
+                ->whereRaw(SearchText::like('title'), [$like])
+                ->orWhereRaw(SearchText::like('location_city'), [$like])
+                ->orWhereRaw(SearchText::like('location_region'), [$like])
+                ->orWhereHas('vehicle', fn ($v) => $v->whereRaw(SearchText::like('brand'), [$like])->orWhereRaw(SearchText::like('model'), [$like]))))
             ->when($filters['max_price'] ?? null, fn ($query, $price) => $query->where('price', '<=', $price))
             ->when($filters['max_km'] ?? null, fn ($query, $km) => $query->whereHas('vehicle', fn ($v) => $v->where('current_km', '<=', $km)))
             ->when($filters['year_from'] ?? null, fn ($query, $year) => $query->whereHas('vehicle', fn ($v) => $v->where('year', '>=', $year)))

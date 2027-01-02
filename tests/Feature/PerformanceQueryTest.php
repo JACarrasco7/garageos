@@ -146,7 +146,7 @@ test('el listado de coches no hace una consulta por cada coche ni por cada coche
 
     $other = User::factory()->create();
     $otherGarage = Garage::factory()->create(['user_id' => $other->id]);
-    $shared = Vehicle::factory()->create(['garage_id' => $otherGarage->id, 'plate' => 'COMPARTIDO0']);
+    $shared = Vehicle::factory()->create(['garage_id' => $otherGarage->id, 'plate' => 'COMPARTIDO']);
     VehicleMember::create([
         'vehicle_id' => $shared->id, 'user_id' => $user->id, 'invited_by' => $other->id,
         'token' => Str::random(64), 'expires_at' => now()->addDays(7), 'accepted_at' => now(),
@@ -159,7 +159,7 @@ test('el listado de coches no hace una consulta por cada coche ni por cada coche
         $vehicle = Vehicle::factory()->create(['garage_id' => $garage->id, 'plate' => "LISTA{$i}"]);
         VehiclePhoto::create(['vehicle_id' => $vehicle->id, 'file_path' => "vehicles/{$i}.jpg"]);
         $sharedGarage = Garage::factory()->create(['user_id' => $other->id]);
-        $shared = Vehicle::factory()->create(['garage_id' => $sharedGarage->id, 'plate' => "COMPARTIDO{$i}"]);
+        $shared = Vehicle::factory()->create(['garage_id' => $sharedGarage->id, 'plate' => str_pad((string) $i, 10, '0', STR_PAD_LEFT)]);
         VehicleMember::create([
             'vehicle_id' => $shared->id, 'user_id' => $user->id, 'invited_by' => $other->id,
             'token' => Str::random(64), 'expires_at' => now()->addDays(7), 'accepted_at' => now(),
