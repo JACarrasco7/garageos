@@ -15,7 +15,7 @@ class KmController extends Controller
 {
     public function store(StoreKmRequest $request, Vehicle $vehicle, UpdateKmAction $action): RedirectResponse
     {
-        $action->execute($vehicle, $request->validated());
+        $action->execute($vehicle, $request->validated(), $request->user());
 
         return back()->with('success', 'Kilómetros guardados.');
     }

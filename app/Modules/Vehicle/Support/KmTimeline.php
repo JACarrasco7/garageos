@@ -15,7 +15,7 @@ class KmTimeline
     private const MIN_DAYS_FOR_AVERAGE = 60;
 
     /**
-     * @param  Collection<int, array{id: ?int, date: string, km: int, source: string, label: string, consistent: bool}>  $readings
+     * @param  Collection<int, array{id: ?int, date: string, km: int, source: string, label: string, created_by: ?int, consistent: bool}>  $readings
      */
     private function __construct(public readonly Collection $readings) {}
 
@@ -27,6 +27,7 @@ class KmTimeline
             'km' => $reading->km,
             'source' => 'manual',
             'label' => $reading->notes ?: 'Lectura del cuentakilómetros',
+            'created_by' => $reading->created_by,
         ]);
 
         $services = $vehicle->maintenanceEntries()->with('document')->get()->map(fn ($entry) => [
@@ -35,6 +36,7 @@ class KmTimeline
             'km' => $entry->km_at_service,
             'source' => $entry->hasInvoice() ? 'factura' : 'mantenimiento',
             'label' => $entry->title,
+            'created_by' => $entry->created_by,
         ]);
 
         $expenses = $vehicle->expenses()->whereNotNull('km')->get()->map(fn (VehicleExpense $expense) => [
@@ -43,6 +45,7 @@ class KmTimeline
             'km' => $expense->km,
             'source' => 'gasto',
             'label' => $expense->notes ?: 'Gasto',
+            'created_by' => null,
         ]);
 
         $sorted = $manual->concat($services)->concat($expenses)
@@ -63,6 +66,14 @@ class KmTimeline
     public function latestKm(): ?int
     {
         return $this->consistent()->last()['km'] ?? null;
+    }
+
+    /**
+     * @return array{id: ?int, date: string, km: int, source: string, label: string, created_by: ?int, consistent: bool}|null
+     */
+    public function latestReading(): ?array
+    {
+        return $this->consistent()->last();
     }
 
     public function perYear(): ?int

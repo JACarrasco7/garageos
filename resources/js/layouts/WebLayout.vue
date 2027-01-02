@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref } from 'vue';
+import { computed, provide, ref } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import { useFcm } from '@/Composables/useFcm';
 
 import FlashMessages from '@/Components/FlashMessages.vue';
 import AiChatWidget from '@/Components/AiChatWidget.vue';
@@ -11,7 +10,6 @@ import WebHeader from '@/Components/WebHeader.vue';
 import WebMainContent from '@/Components/WebMainContent.vue';
 import WebSidebar from '@/Components/WebSidebar.vue';
 
-const { registerFcm, addListeners } = useFcm();
 const page = usePage();
 const suspension = computed(() => (page.props as { suspension?: { until: string | null; reason: string | null } | null }).suspension ?? null);
 const suspensionUntil = computed(() => (suspension.value?.until
@@ -23,13 +21,6 @@ const mobileOpen = ref(false);
 
 provide('sidebarOpen', sidebarOpen);
 provide('mobileSidebarOpen', mobileOpen);
-
-onMounted(() => {
-    if ('PushNotifications' in window) {
-        registerFcm();
-        addListeners();
-    }
-});
 </script>
 
 <template>

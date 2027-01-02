@@ -7,6 +7,7 @@ import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import BigButton from '@/Components/BigButton.vue';
 import PageCard from '@/Components/PageCard.vue';
 import { Button } from '@/Components/ui/button';
+import PushSettings from '@/Components/PushSettings.vue';
 import { Label } from '@/Components/ui/label';
 import { Switch } from '@/Components/ui/switch';
 import { useConfirm } from '@/Composables/useConfirm';
@@ -25,6 +26,7 @@ const props = defineProps<{
     alertInApp?: boolean;
     alertByEmail?: boolean;
     emailPreferences?: Record<EmailType, boolean>;
+    push?: { enabled: boolean; public_key: string; devices: number };
 }>();
 
 const page = usePage();
@@ -132,6 +134,15 @@ const revokeDocumentConsent = async () => {
                 </div>
             </PageCard>
 
+            <PageCard title="Seguridad de la cuenta">
+                <div class="space-y-3 pt-1">
+                    <p class="text-[15px] text-muted-foreground">
+                        Añade un código de tu móvil al entrar, además de la contraseña.
+                    </p>
+                    <BigButton variant="secondary" :href="route('two-factor.show')">Verificación en dos pasos</BigButton>
+                </div>
+            </PageCard>
+
             <PageCard title="Perfil de aficionado">
                 <div class="space-y-3 pt-1">
                     <p class="text-[15px] text-muted-foreground">
@@ -227,6 +238,8 @@ const revokeDocumentConsent = async () => {
                         {{ alertForm.errors.in_app || alertForm.errors.email }}
                     </p>
                     <p v-if="alertForm.recentlySuccessful" class="text-[15px] text-muted-foreground" role="status">Guardado.</p>
+
+                    <PushSettings v-if="push?.enabled" :public-key="push.public_key" />
 
                     <div class="space-y-3 border-t border-rule-soft pt-4">
                         <p class="text-[17px] font-bold text-foreground">Qué correos quieres recibir</p>

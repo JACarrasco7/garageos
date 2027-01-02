@@ -4,7 +4,6 @@
 
 ```bash
 npm install @capacitor/core @capacitor/cli
-npm install @capacitor/push-notifications
 npm install @capacitor/camera
 npm install @capacitor/filesystem
 npm install @capacitor/share

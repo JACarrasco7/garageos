@@ -38,6 +38,8 @@ final class PersonalDataMap
         'provider_reviews' => 'borrado',
         'provider_services' => 'servicios del taller; sin user_id, se quedan con el taller anónimo',
         'providers' => 'perfil del taller pasa a anónimo',
+        'push_deliveries' => 'borrado por cascada del aviso',
+        'push_subscriptions' => 'borrado con la cuenta y exportado',
         'search_alerts' => 'borrado',
         'sessions' => 'framework (se borra al cerrar sesión)',
         'stripe_accounts' => 'conservado por obligación legal y fiscal',

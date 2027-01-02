@@ -14,6 +14,7 @@ import { expenseCategories } from '@/lib/expenses'
 import { euros, today } from '@/lib/format'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { useConfirm } from '@/Composables/useConfirm'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 
 interface Expense {
   id: number
@@ -52,10 +53,12 @@ const blank = () => ({
   km: '' as string | number,
   litres: '',
   notes: '',
+  confirmar_km: false,
   _idempotency_key: newIdempotencyKey(),
 })
 
 const form = useForm(blank())
+const { confirmKmJump } = useKmConfirmation()
 
 const reset = () => {
   editing.value = null
@@ -77,10 +80,24 @@ const edit = (expense: Expense) => {
   document.getElementById('expense-form')?.scrollIntoView({ behavior: 'smooth' })
 }
 
-const save = () => {
-  const options = { preserveScroll: true, preserveState: true, onSuccess: reset }
+const save = () => send(false)
+
+const send = (confirmed: boolean) => {
   const isFuel = form.category === 'combustible'
+  if (!confirmed) form.confirmar_km = false
   form.transform((data) => ({ ...data, litres: isFuel ? data.litres : null }))
+
+  const options = {
+    preserveScroll: true,
+    preserveState: true,
+    onSuccess: reset,
+    onError: async (errors: Record<string, string>) => {
+      if (!confirmed && (await confirmKmJump(errors.km))) {
+        form.confirmar_km = true
+        send(true)
+      }
+    },
+  }
 
   if (editing.value) form.put(route('expenses.update', editing.value), options)
   else form.post(route('expenses.store', props.vehicle.id), options)

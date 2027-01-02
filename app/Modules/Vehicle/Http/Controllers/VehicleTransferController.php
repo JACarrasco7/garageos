@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Maintenance\Models\VehicleIssue;
 use App\Modules\Vehicle\Actions\AcceptVehicleTransferAction;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleTransfer;
@@ -22,11 +23,15 @@ class VehicleTransferController extends Controller
     {
         Gate::authorize('update', $vehicle->garage);
 
-        $validated = $request->validate(['include_invoices' => ['required', 'boolean']]);
+        $validated = $request->validate([
+            'include_invoices' => ['required', 'boolean'],
+            'show_open_issues' => ['sometimes', 'boolean'],
+        ]);
 
         $vehicle->transfers()->pending()->delete();
         $vehicle->transfers()->create([
             ...$validated,
+            'show_open_issues' => $validated['show_open_issues'] ?? false,
             'from_user_id' => $request->user()->id,
             'token' => Str::random(64),
             'expires_at' => now()->addDays(VehicleTransfer::DAYS_VALID),
@@ -55,6 +60,15 @@ class VehicleTransferController extends Controller
             'from' => $transfer->from->shortName(),
             'isOwner' => $transfer->from_user_id === $request->user()->id,
             'includeInvoices' => $transfer->include_invoices,
+            'showOpenIssues' => $transfer->show_open_issues,
+            'openIssues' => $transfer->show_open_issues
+                ? $vehicle->issues()->open()->orderByDesc('reported_date')->orderByDesc('id')->get()
+                    ->map(fn (VehicleIssue $issue) => [
+                        'title' => $issue->title,
+                        'reported_date' => $issue->reported_date->toDateString(),
+                        'km' => $issue->km,
+                    ])->values()->all()
+                : [],
             'expiresAt' => $transfer->expires_at->toDateString(),
             'summary' => HistorySummary::from(
                 $vehicle->maintenanceEntries()->with('document')->get(),

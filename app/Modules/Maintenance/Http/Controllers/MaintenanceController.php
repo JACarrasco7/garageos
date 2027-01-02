@@ -37,14 +37,14 @@ class MaintenanceController extends Controller
 
         $vehicles = Vehicle::whereIn('id', $vehicleIds)->get();
         $entries = MaintenanceEntry::whereIn('vehicle_id', $vehicleIds)
-            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
+            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id', 'creator:id,name'])
             ->orderByDesc('service_date')
             ->get();
 
         return Inertia::render('Maintenance/Index', [
             'vehicle' => $vehicles->first(),
             'vehicles' => $vehicles,
-            'entries' => $entries,
+            'entries' => $this->presentEntries($entries),
             'stats' => $this->stats($entries),
         ]);
     }
@@ -54,15 +54,33 @@ class MaintenanceController extends Controller
         $this->authorize('view', $vehicle->garage);
 
         $entries = $vehicle->maintenanceEntries()
-            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id'])
+            ->with(['workshop:id,name', 'photos:id,maintenance_entry_id', 'creator:id,name'])
             ->orderByDesc('service_date')
             ->get();
 
         return Inertia::render('Maintenance/Index', [
             'vehicle' => $vehicle,
             'vehicles' => collect([$vehicle]),
-            'entries' => $entries,
+            'entries' => $this->presentEntries($entries),
             'stats' => $this->stats($entries),
+        ]);
+    }
+
+    /**
+     * @param  Collection<int, MaintenanceEntry>  $entries
+     */
+    private function presentEntries(Collection $entries): Collection
+    {
+        $viewerId = (int) auth()->id();
+
+        return $entries->map(fn (MaintenanceEntry $entry) => [
+            ...$entry->only(['id', 'vehicle_id', 'type', 'title', 'description', 'km_at_service', 'cost', 'is_verified', 'document_id']),
+            'service_date' => $entry->service_date->toDateString(),
+            'workshop' => $entry->workshop?->only(['name']),
+            'photos' => $entry->photos->map(fn (MaintenancePhoto $photo) => ['id' => $photo->id])->all(),
+            'created_by_name' => $entry->created_by && $entry->created_by !== $viewerId
+                ? $entry->creator?->attributionName()
+                : null,
         ]);
     }
 
@@ -103,7 +121,7 @@ class MaintenanceController extends Controller
         unset($data['quote_id']);
 
         DB::transaction(function () use ($vehicle, $data, $quoteId, $request, $action, $linkQuote) {
-            $entry = $action->execute($vehicle, $data, $request->file('invoice'));
+            $entry = $action->execute($vehicle, $data, $request->file('invoice'), null, $request->user());
 
             if ($quoteId !== null) {
                 $linkQuote->execute($quoteId, $entry, $request->user());
@@ -155,7 +173,7 @@ class MaintenanceController extends Controller
         // De más antiguo a más nuevo: así los km actuales y el aviso del aceite acaban bien.
         $entries = collect($request->validated('entries'))->sortBy('service_date');
 
-        DB::transaction(fn () => $entries->each(fn (array $entry) => $action->execute($vehicle, $entry, null)));
+        DB::transaction(fn () => $entries->each(fn (array $entry) => $action->execute($vehicle, $entry, null, null, $request->user())));
 
         return redirect()->route('maintenance.vehicle.index', $vehicle)
             ->with('success', $entries->count() === 1 ? 'Trabajo guardado.' : "{$entries->count()} trabajos guardados.");
@@ -184,7 +202,7 @@ class MaintenanceController extends Controller
 
     public function update(SaveMaintenanceRequest $request, MaintenanceEntry $entry, SaveMaintenanceEntryAction $action): RedirectResponse
     {
-        $action->execute($entry->vehicle, $request->validated(), $request->file('invoice'), $entry);
+        $action->execute($entry->vehicle, $request->validated(), $request->file('invoice'), $entry, $request->user());
 
         return $this->toList($entry->vehicle)->with('success', 'Cambios guardados.');
     }

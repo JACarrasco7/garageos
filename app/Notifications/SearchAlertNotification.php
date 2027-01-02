@@ -35,21 +35,6 @@ class SearchAlertNotification extends Notification implements ShouldQueue
         return ['database'];
     }
 
-    public function toFcm($notifiable): array
-    {
-        return [
-            'title' => '¡Nuevos anuncios encontrados!',
-            'body' => "{$this->newListingsCount} nuevos anuncios coinciden con '{$this->alertName}'",
-            'icon' => asset('images/icon.png'),
-            'data' => [
-                'type' => 'search_alert',
-                'listing_ids' => $this->listingIds,
-                'count' => $this->newListingsCount,
-            ],
-            'sound' => 'default',
-        ];
-    }
-
     public function toArray($notifiable): array
     {
         return [

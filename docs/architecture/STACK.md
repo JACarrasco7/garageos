@@ -42,7 +42,6 @@
   "spatie/laravel-backup": "^10.3",
   "barryvdh/laravel-dompdf": "^3.1",
   "chillerlan/php-qrcode": "^6.0",
-  "kreait/firebase-php": "^7.0",
   "smalot/pdfparser": "^2.0"
 }
 ```

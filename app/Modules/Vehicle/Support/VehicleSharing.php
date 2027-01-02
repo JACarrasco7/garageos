@@ -137,10 +137,11 @@ class VehicleSharing
         ];
     }
 
-    public static function guestVehicle(Vehicle $vehicle, ShareAccess $access): array
+    public static function guestVehicle(Vehicle $vehicle, ShareAccess $access, ?User $viewer = null): array
     {
         $vehicle->loadMissing(['garage.user:id,name']);
         $showPrivate = $access->can('private');
+        $viewerId = $viewer ? (int) $viewer->id : null;
 
         $vehicleData = [
             'id' => $vehicle->id,
@@ -170,13 +171,13 @@ class VehicleSharing
 
         if ($access->can('history')) {
             $entries = $vehicle->maintenanceEntries()
-                ->with(['document', 'photos:id,maintenance_entry_id'])
+                ->with(['document', 'photos:id,maintenance_entry_id', 'creator:id,name'])
                 ->orderByDesc('service_date')
                 ->orderByDesc('id')
                 ->get();
 
             $data['entries'] = $entries
-                ->map(function (MaintenanceEntry $entry) use ($vehicle, $access) {
+                ->map(function (MaintenanceEntry $entry) use ($vehicle, $access, $viewerId) {
                     $item = [
                         'id' => $entry->id,
                         'type' => $entry->type,
@@ -184,6 +185,9 @@ class VehicleSharing
                         'description' => $entry->description,
                         'service_date' => $entry->service_date->toDateString(),
                         ...($access->can('km') ? ['km_at_service' => $entry->km_at_service] : []),
+                        'created_by_name' => $viewerId !== null && $entry->created_by === $viewerId
+                            ? $entry->creator?->attributionName()
+                            : null,
                     ];
 
                     if ($access->can('expenses')) {
@@ -221,7 +225,7 @@ class VehicleSharing
         }
 
         if ($access->can('issues')) {
-            $data['issues'] = SharePayload::issues($vehicle, $access);
+            $data['issues'] = SharePayload::issues($vehicle, $access, $viewerId);
         }
 
         if ($access->can('alerts')) {
@@ -230,12 +234,22 @@ class VehicleSharing
 
         if ($access->can('km')) {
             $timeline = KmTimeline::for($vehicle);
+            $creators = User::whereIn('id', $timeline->readings->pluck('created_by')->filter()->unique()->values())
+                ->get()
+                ->keyBy('id');
             $data['kmTimeline'] = [
-                'readings' => $timeline->readings->map(fn (array $reading) => [
-                    'date' => $reading['date'],
-                    'km' => $reading['km'],
-                    'consistent' => $reading['consistent'],
-                ])->values()->all(),
+                'readings' => $timeline->readings->map(function (array $reading) use ($creators, $viewerId) {
+                    $creatorId = $reading['created_by'] ?? null;
+
+                    return [
+                        'date' => $reading['date'],
+                        'km' => $reading['km'],
+                        'consistent' => $reading['consistent'],
+                        'created_by_name' => $viewerId !== null && $creatorId === $viewerId
+                            ? $creators->get($creatorId)?->attributionName()
+                            : null,
+                    ];
+                })->values()->all(),
                 'consistent' => $timeline->isConsistent(),
             ];
         }

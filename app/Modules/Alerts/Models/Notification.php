@@ -25,6 +25,7 @@ class Notification extends Model
         'data' => 'json',
         'read_at' => 'timestamp',
         'sent_at' => 'timestamp',
+        'push_sent_at' => 'timestamp',
     ];
 
     public function user(): BelongsTo

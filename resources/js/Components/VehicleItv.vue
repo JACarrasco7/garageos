@@ -10,6 +10,7 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm, today } from '@/lib/format'
 import { itvDaysText } from '@/lib/vehicleHero'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 
 interface ItvHistoryItem {
   key: string
@@ -20,6 +21,7 @@ interface ItvHistoryItem {
   result: string | null
   result_label: string | null
   defects: { leves: string[]; graves: string[] }
+  created_by_name?: string | null
   document: { id: number; title: string | null; url: string } | null
   next_date: string | null
 }
@@ -80,7 +82,9 @@ const form = useForm({
   defectos_graves: '',
   next_date: '',
   document: null as File | null,
+  confirmar_km: false,
 })
+const { confirmKmJump } = useKmConfirmation()
 
 const splitLines = (value: string) =>
   value.split('\n').map((line) => line.trim()).filter(Boolean)
@@ -89,7 +93,10 @@ const onDocument = (files: FileList | null) => {
   form.document = files?.[0] ?? null
 }
 
-const save = () => {
+const save = () => send(false)
+
+const send = (confirmed: boolean) => {
+  if (!confirmed) form.confirmar_km = false
   form
     .transform((data) => ({
       ...data,
@@ -106,6 +113,12 @@ const save = () => {
         form.service_date = today()
         form.km = props.currentKm
         showForm.value = false
+      },
+      onError: async (errors) => {
+        if (!confirmed && (await confirmKmJump(errors.km))) {
+          form.confirmar_km = true
+          send(true)
+        }
       },
     })
 }
@@ -286,6 +299,7 @@ const toggleTurismo = () => {
             <span v-if="item.km" class="text-sm text-muted-foreground">{{ formatKm(item.km) }}</span>
           </div>
           <p v-if="item.station" class="text-sm text-muted-foreground">{{ item.station }}</p>
+          <p v-if="item.created_by_name" class="text-sm text-muted-foreground">Apuntado por {{ item.created_by_name }}</p>
           <div v-if="item.defects.leves.length || item.defects.graves.length" class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div v-if="item.defects.leves.length">
               <p class="font-medium">Defectos leves</p>

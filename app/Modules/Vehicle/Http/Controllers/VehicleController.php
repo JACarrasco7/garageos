@@ -3,6 +3,7 @@
 namespace App\Modules\Vehicle\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Modules\Alerts\Support\VehicleAlertPanel;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\VehicleIssue;
@@ -95,11 +96,21 @@ class VehicleController extends Controller
         Gate::authorize('view', $vehicle->garage);
 
         $vehicle->load([
+            'garage',
             'specs',
             'photos',
             'documents' => fn ($q) => $q->latest()->limit(10),
-            'maintenanceEntries' => fn ($q) => $q->latest('service_date')->latest('id')->limit(10),
+            'maintenanceEntries' => fn ($q) => $q->with('creator:id,name')->latest('service_date')->latest('id')->limit(10),
         ]);
+
+        $ownerId = (int) $vehicle->garage->user_id;
+
+        $vehicle->maintenanceEntries->each(function ($entry) use ($ownerId) {
+            $entry->setAttribute(
+                'created_by_name',
+                $entry->created_by && $entry->created_by !== $ownerId ? $entry->creator?->attributionName() : null,
+            );
+        });
 
         $transfer = $vehicle->transfers()->pending()->latest()->first();
         $timeline = KmTimeline::for($vehicle);
@@ -116,11 +127,12 @@ class VehicleController extends Controller
             'transfer' => $transfer ? [
                 'url' => route('transfers.show', $transfer->token),
                 'include_invoices' => $transfer->include_invoices,
+                'show_open_issues' => $transfer->show_open_issues,
                 'expires_at' => $transfer->expires_at->toDateString(),
             ] : null,
             'alertPanel' => VehicleAlertPanel::for($vehicle),
             'itvPanel' => ItvPanel::for($vehicle),
-            'kmTimeline' => $timeline->toArray(),
+            'kmTimeline' => $this->kmTimeline($vehicle, $timeline, $ownerId),
             'maintenancePlan' => MaintenancePlan::forVehicle($vehicle, $timeline),
             'issues' => $this->issues($vehicle),
             'members' => VehicleSharing::ownerPanel($vehicle),
@@ -133,8 +145,10 @@ class VehicleController extends Controller
      */
     private function issues(Vehicle $vehicle): array
     {
+        $ownerId = $vehicle->garage->user_id;
+
         return $vehicle->issues()
-            ->with('maintenanceEntry:id,title,service_date')
+            ->with(['maintenanceEntry:id,title,service_date', 'creator:id,name'])
             ->orderBy('closed_at')
             ->orderByDesc('reported_date')
             ->orderByDesc('id')
@@ -148,6 +162,9 @@ class VehicleController extends Controller
                 'is_open' => $issue->isOpen(),
                 'closed_at' => $issue->closed_at?->toDateString(),
                 'photo_url' => $issue->photo_path ? route('issues.photo', $issue) : null,
+                'created_by_name' => $issue->created_by && $issue->created_by !== $ownerId
+                    ? $issue->creator?->attributionName()
+                    : null,
                 'entry' => $issue->maintenanceEntry ? [
                     'id' => $issue->maintenanceEntry->id,
                     'title' => $issue->maintenanceEntry->title,
@@ -156,6 +173,31 @@ class VehicleController extends Controller
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function kmTimeline(Vehicle $vehicle, KmTimeline $timeline, int $ownerId): array
+    {
+        $data = $timeline->toArray();
+        $creators = User::whereIn('id', collect($data['readings'])->pluck('created_by')->filter()->unique()->values())
+            ->get()
+            ->keyBy('id');
+
+        $data['readings'] = collect($data['readings'])->map(function (array $reading) use ($creators, $ownerId) {
+            $creatorId = $reading['created_by'] ?? null;
+            unset($reading['created_by']);
+
+            return [
+                ...$reading,
+                'created_by_name' => $creatorId && $creatorId !== $ownerId
+                    ? $creators->get($creatorId)?->attributionName()
+                    : null,
+            ];
+        })->all();
+
+        return $data;
     }
 
     public function updateShare(UpdateVehicleShareRequest $request, Vehicle $vehicle): RedirectResponse

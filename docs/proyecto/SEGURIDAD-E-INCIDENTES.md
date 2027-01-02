@@ -23,6 +23,8 @@ Los archivos de prueba están en `tests/` y se ejecutan con `php artisan test`.
 | Exportar y borrar | El mapa de datos personales obliga a tratar toda tabla con `user_id`; la exportación incluye fotos públicas y privadas; borrar la cuenta elimina también fotos privadas y miniaturas. | `tests/Feature/Security/PrivacyCoverageTest.php:22`, `:38`, `:81`; `DataExportTest.php`; `DeleteAccountTest.php`. |
 | Copias de seguridad | La copia diaria guarda base de datos, documentos y fotos, verifica el zip, avisa si falla y se limpia según los plazos; una copia local `.dump` o `.zip` se restaura en una base vacía y se comprueba que existen las tablas principales y que hay usuarios. | `tests/Feature/BackupConfigTest.php`; `tests/Feature/ProbarCopiaTest.php`; `tests/Feature/Security/PrivateFilesTest.php:136`; ver [RESTAURAR-COPIA.md](../setup/RESTAURAR-COPIA.md). |
 | Lectura con IA | Sin permiso del usuario no se envía nada; el permiso se guarda con fecha, se puede retirar y se borra con la cuenta; los límites diarios por usuario y globales cortan las lecturas; los PDF y el permiso de circulación no se mandan como imagen. | `tests/Feature/Modules/Identity/AiInvoiceConsentTest.php:17`, `:34`; `AiDocumentConsentTest.php:17`, `:34`; `ReadInvoiceTest.php:281`, `:308`; `DocumentReaderFailureTest.php:153`, `:173`, `:185`; `DocumentAiProvidersTest.php:337`; `DocumentReviewStoreTest.php:213`. |
+| Segundo paso (TOTP) | Opcional para todos. Código de 6 dígitos de la app de autenticación (SHA-1, 30 s, margen de reloj), secreto cifrado con la clave de la app, 8 códigos de recuperación con hash que se gastan al usarse, 5 intentos fallidos bloquean 5 minutos, y se pide la contraseña para activarlo o quitarlo. El QR se genera en el servidor (no sale a terceros). | `tests/Feature/Modules/Identity/TwoFactorTest.php`; `tests/Unit/Modules/Identity/TotpTest.php`. |
+| Avisos en el móvil (Web Push) | Suscripciones por usuario y dispositivo; un fallo o un 404/410 del servicio de push no rompe nada y borra solo la suscripción caducada; el aviso sale sin matrícula ni datos privados. | `tests/Feature/Modules/Alerts/PushSubscriptionTest.php`; `tests/Unit/Modules/Alerts/SendPushJobTest.php`. |
 
 ### Lo que todavía no está cubierto o está pendiente
 
@@ -31,9 +33,23 @@ Los archivos de prueba están en `tests/` y se ejecutan con `php artisan test`.
 - Contacto y responsable de incidentes: [por decidir].
 - Avisos automáticos al dueño cuando hay un acceso raro o cae la web: hoy se escribe en el registro, pero nadie recibe un aviso.
 - Auditoría de dependencias de JavaScript (`npm audit`): no está automatizada; se revisa a mano en [MANTENIMIENTO.md](MANTENIMIENTO.md).
-- Autenticación en dos pasos: no existe.
+- Autenticación en dos pasos: existe como segundo paso TOTP opcional (ver más abajo), pero no está forzado a nadie.
 - Repetición a mano de todo el control de acceso antes de abrir a más gente: pendiente.
 - Prueba de carga y de recuperación completa en producción: pendientes.
+
+## Segundo paso (TOTP): cómo se usa y cómo se recupera
+
+- Cualquier cuenta puede activarlo en **Perfil > Verificación en dos pasos**: se pide la contraseña, se escanea el QR (o se copia la clave) en una app de autenticación y se confirma con el primer código de 6 dígitos. Al activarlo se enseñan una sola vez **8 códigos de recuperación**; cada uno sirve una sola vez.
+- Quitarlo vuelve a pedir la contraseña. Superadmin y moderadores ven un aviso fijo para activarlo, pero nadie está obligado.
+- Al entrar: primero correo y contraseña; después la pantalla del código (de la app o uno de recuperación). Tras 5 intentos fallidos se bloquea la pantalla 5 minutos; las entradas fallidas quedan en el registro de seguridad.
+- **Recuperación si se pierde el móvil y los códigos**, desde el servidor (SSH o consola de Forge):
+
+  ```bash
+  php artisan two-factor:quitar correo@ejemplo.com
+  ```
+
+  El usuario vuelve a entrar solo con su contraseña; conviene que la cambie y reactive el segundo paso. El comando no imprime secretos ni códigos, solo el correo y si se ha quitado o no.
+- Dónde se guarda: en la tabla `users` se guardan cifrados (clave de la app) `two_factor_secret` y `two_factor_recovery_codes`; los códigos de recuperación son hashes. Se borran con la cuenta y se exportan (solo si están activados, como «Sí/No») en la copia de datos.
 
 ## Plan de incidentes
 

@@ -4,6 +4,7 @@ namespace App\Modules\Maintenance\Http\Requests;
 
 use App\Modules\Maintenance\Models\MaintenanceEntry;
 use App\Modules\Maintenance\Support\ItvInspection;
+use App\Modules\Vehicle\Http\Requests\Concerns\ChecksKmConfirmation;
 use App\Modules\Vehicle\Support\KmTimeline;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Validator;
 
 class SaveItvInspectionRequest extends FormRequest
 {
+    use ChecksKmConfirmation;
+
     public function authorize(): bool
     {
         return Gate::allows('update', $this->route('vehicle')->garage);
@@ -31,6 +34,7 @@ class SaveItvInspectionRequest extends FormRequest
             'defectos_graves.*' => ['nullable', 'string', 'max:'.ItvInspection::MAX_DEFECT_LENGTH],
             'next_date' => ['nullable', 'date', 'after:service_date'],
             'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,heic,heif', 'max:10240'],
+            'confirmar_km' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -74,6 +78,14 @@ class SaveItvInspectionRequest extends FormRequest
                     $validator->errors()->add('km', $error);
                 }
             }
+
+            $this->checkKmConfirmation(
+                $validator,
+                'km',
+                $vehicle,
+                $this->filled('km') ? (int) $this->input('km') : null,
+                $date,
+            );
         }];
     }
 }

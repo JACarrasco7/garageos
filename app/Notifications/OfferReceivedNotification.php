@@ -35,21 +35,6 @@ class OfferReceivedNotification extends Notification implements ShouldQueue
         return ['database', 'mail'];
     }
 
-    public function toFcm($notifiable): array
-    {
-        return [
-            'title' => '¡Nueva oferta para tu vehículo!',
-            'body' => "Alguien ofreció {$offerAmount}€ por {$this->listing->title}",
-            'icon' => asset('images/icon.png'),
-            'data' => [
-                'type' => 'offer',
-                'listing_id' => $this->listing->id,
-                'amount' => $this->offerAmount,
-            ],
-            'sound' => 'default',
-        ];
-    }
-
     public function toArray($notifiable): array
     {
         return [

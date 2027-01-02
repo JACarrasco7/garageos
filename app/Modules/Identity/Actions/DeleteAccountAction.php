@@ -74,6 +74,7 @@ class DeleteAccountAction
             SaleReport::whereIn('vehicle_id', $vehicleIds)->delete();
             Vehicle::whereIn('id', $vehicleIds)->delete();
             $user->garages()->delete();
+            $user->pushSubscriptions()->delete();
             $user->notifications()->delete();
             $user->subscriptions()->delete();
             UserFollow::where('follower_id', $user->id)
@@ -98,6 +99,11 @@ class DeleteAccountAction
             DB::table('vehicle_transfers')->where('from_user_id', $user->id)->orWhere('to_user_id', $user->id)->delete();
             DB::table('providers')->where('user_id', $user->id)->update(['user_id' => null]);
             $this->releaseWorkshops($user);
+
+            // Lo que apuntó en coches de otros se queda, sin su nombre.
+            foreach (['maintenance_entries', 'km_history', 'vehicle_issues'] as $table) {
+                DB::table($table)->where('created_by', $user->id)->update(['created_by' => null]);
+            }
 
             $user->forceDelete();
         });

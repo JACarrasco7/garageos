@@ -22,6 +22,7 @@ import {
 } from 'lucide-vue-next';
 
 import { cn } from '@/lib/utils';
+import { useLogout } from '@/Composables/useLogout';
 import { filterNavItems, menuConfig, type MenuConfig } from '@/lib/menu';
 import { isActivePath } from '@/lib/nav';
 import { Avatar, AvatarFallback } from '@/Components/ui/avatar';
@@ -39,6 +40,7 @@ defineProps<{
 }>();
 
 const page = usePage();
+const { logout } = useLogout();
 
 const emit = defineEmits<{
     navigate: [];
@@ -267,18 +269,17 @@ const unreadMessages = computed(() => Number((page.props as { unreadMessages?: n
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem as-child>
-                        <Link
-                            :href="route('logout')"
-                            method="post"
-                            as="button"
+                        <button
+                            type="button"
                             :class="cn(
                                 'flex w-full cursor-pointer items-center gap-2 transition-colors',
                                 'text-destructive hover:bg-destructive/10 focus:text-destructive',
                             )"
+                            @click="logout"
                         >
                             <LogOut class="h-4 w-4" />
                             <span>Cerrar sesión</span>
-                        </Link>
+                        </button>
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>

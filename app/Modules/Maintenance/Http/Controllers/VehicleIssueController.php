@@ -14,7 +14,7 @@ class VehicleIssueController extends Controller
 {
     public function store(SaveIssueRequest $request, Vehicle $vehicle, SaveIssueAction $action): RedirectResponse
     {
-        $action->execute($vehicle, $request->validated(), $request->file('photo'));
+        $action->execute($vehicle, $request->validated(), $request->file('photo'), $request->user());
 
         return back()->with('success', 'Avería apuntada.');
     }

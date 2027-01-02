@@ -87,8 +87,8 @@ test('al apuntar un trabajo se puede poner el aviso de la próxima vez', functio
     actingAs($this->user);
 
     $this->post(route('maintenance.store', $this->vehicle), [...$belt, 'next_km' => 60000])->assertSessionHasErrors('next_km');
-    $this->post(route('maintenance.store', $this->vehicle), [...$belt, 'next_km' => 181000])->assertSessionHasNoErrors();
-    $this->post(route('maintenance.store', $this->vehicle), [...$this->data, 'km_at_service' => 70000, 'service_date' => '2026-02-01', 'next_km' => 85000]);
+    $this->post(route('maintenance.store', $this->vehicle), [...$belt, 'next_km' => 181000, 'confirmar_km' => true])->assertSessionHasNoErrors();
+    $this->post(route('maintenance.store', $this->vehicle), [...$this->data, 'km_at_service' => 70000, 'service_date' => '2026-02-01', 'next_km' => 85000, 'confirmar_km' => true]);
 
     $rules = $this->vehicle->alertRules();
     expect((clone $rules)->where('type', 'custom')->sole())->label->toBe('Correa')->trigger_km->toBe(181000)

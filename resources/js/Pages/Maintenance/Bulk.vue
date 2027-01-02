@@ -6,6 +6,7 @@ import { Button } from '@/Components/ui/button'
 import { Input } from '@/Components/ui/input'
 import { Label } from '@/Components/ui/label'
 import WebLayout from '@/layouts/WebLayout.vue'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 import { today } from '@/lib/format'
 import { maintenanceTitles, maintenanceTypes } from '@/lib/maintenance'
 
@@ -15,7 +16,8 @@ const MAX_ROWS = 50
 const emptyRow = (type = 'aceite') => ({ type, title: '', service_date: '', km_at_service: '' as string | number, cost: '' as string | number })
 type Row = ReturnType<typeof emptyRow>
 
-const form = useForm({ entries: [emptyRow('aceite'), emptyRow('neumaticos'), emptyRow('frenos')] as Row[] })
+const form = useForm({ entries: [emptyRow('aceite'), emptyRow('neumaticos'), emptyRow('frenos')] as Row[], confirmar_km: false })
+const { confirmKmJump } = useKmConfirmation()
 
 const isFilled = (row: Row) => !!(row.title || row.service_date || row.km_at_service !== '' || row.cost !== '')
 const filled = computed(() => form.entries.filter(isFilled).length)
@@ -30,11 +32,26 @@ const remove = (index: number) => {
   form.entries.splice(index, 1)
   form.clearErrors()
 }
-const save = () => {
+const save = () => send(false)
+
+const send = (confirmed: boolean) => {
   // Las filas sin tocar se quitan de la pantalla: así cada error sale en la suya.
   form.entries = form.entries.filter(isFilled)
   form.entries.forEach((row) => (row.title ||= maintenanceTitles[row.type] ?? ''))
-  form.post(route('maintenance.bulk.store', props.vehicle.id), { preserveScroll: true })
+  if (!confirmed) form.confirmar_km = false
+  form.post(route('maintenance.bulk.store', props.vehicle.id), {
+    preserveScroll: true,
+    onSuccess: () => {
+      form.confirmar_km = false
+    },
+    onError: async (errors) => {
+      const kmNotice = Object.entries(errors).find(([field]) => field.endsWith('.km_at_service'))?.[1]
+      if (!confirmed && (await confirmKmJump(kmNotice))) {
+        form.confirmar_km = true
+        send(true)
+      }
+    },
+  })
 }
 </script>
 

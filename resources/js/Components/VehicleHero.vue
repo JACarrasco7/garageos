@@ -18,6 +18,7 @@ interface HistoryEntry {
   km_at_service: number | null
   cost: string | null
   document_id: number | null
+  created_by_name?: string | null
 }
 
 const props = defineProps<{
@@ -121,6 +122,7 @@ const hasKm = computed(() => props.vehicle.current_km !== null && props.vehicle.
           :km="entry.km_at_service"
           :invoice="Boolean(entry.document_id)"
           :amount="entry.cost ? euros(entry.cost) : null"
+          :attribution="entry.created_by_name"
         />
       </ul>
       <p v-else class="text-sm text-muted-foreground">Todavía no hay trabajos apuntados.</p>

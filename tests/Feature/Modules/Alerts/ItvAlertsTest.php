@@ -6,6 +6,7 @@ use App\Modules\Alerts\Jobs\SendAlertJob;
 use App\Modules\Alerts\Jobs\SendPushJob;
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Models\PushSubscription;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Vehicle\Models\Vehicle;
 use Carbon\CarbonImmutable;
@@ -54,7 +55,13 @@ test('la ITV avisa una vez a 60, 30 y 7 días y al caducar, sin repetir cada tra
 
 test('los avisos respetan las preferencias de app y correo', function () {
     Queue::fake([SendAlertJob::class, SendPushJob::class]);
-    $this->user->forceFill(['alert_in_app' => true, 'alert_by_email' => false, 'fcm_token' => 'token-1'])->save();
+    $this->user->forceFill(['alert_in_app' => true, 'alert_by_email' => false])->save();
+    PushSubscription::create([
+        'user_id' => $this->user->id,
+        'endpoint' => 'https://push.example.com/abc',
+        'p256dh' => 'clave',
+        'auth' => 'secreto',
+    ]);
     $this->rule->update(['trigger_date' => '2026-06-25']);
 
     (new EvaluateAlertsJob)->handle();

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Vehicle\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,11 +15,14 @@ class KmHistory extends Model
 
     protected $fillable = [
         'vehicle_id',
+        'created_by',
         'km',
         'recorded_at',
         'source',
         'notes',
     ];
+
+    protected $hidden = ['created_by'];
 
     protected $casts = [
         'km' => 'integer',
@@ -32,6 +36,11 @@ class KmHistory extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function scopeByVehicle($query, $vehicleId)

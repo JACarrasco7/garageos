@@ -4,6 +4,7 @@ namespace App\Modules\Maintenance\Actions;
 
 use App\Modules\Maintenance\Models\Workshop;
 use App\Modules\Maintenance\Support\OsmWorkshopData;
+use App\Modules\Maintenance\Support\WorkshopMatching;
 
 /**
  * Importa talleres desde un fichero JSON de Overpass (OpenStreetMap) ya descargado.
@@ -19,11 +20,16 @@ class ImportOsmWorkshopsAction
     public function execute(string $path): array
     {
         $elements = $this->data->elements($path);
-        $existing = Workshop::query()
-            ->where('source', Workshop::SOURCE_OSM)
-            ->whereNotNull('source_id')
-            ->get(['id', 'source_id', 'user_id'])
+        $known = Workshop::query()->get();
+        $existing = $known
+            ->filter(fn (Workshop $workshop) => $workshop->source === Workshop::SOURCE_OSM && $workshop->source_id !== null)
             ->keyBy('source_id');
+        $byName = [];
+
+        foreach ($known as $workshop) {
+            $byName[WorkshopMatching::normalizedName((string) $workshop->name)][] = $workshop;
+        }
+
         $result = ['created' => 0, 'updated' => 0, 'claimed' => 0, 'skipped' => []];
 
         foreach ($elements as $element) {
@@ -36,7 +42,8 @@ class ImportOsmWorkshopsAction
                 continue;
             }
 
-            $current = $existing->get($id);
+            $name = WorkshopMatching::normalizedName((string) $attributes['name']);
+            $current = $existing->get($id) ?? WorkshopMatching::matchingWorkshop($attributes, $byName[$name] ?? []);
 
             if ($current !== null) {
                 if ($current->user_id !== null) {
@@ -45,7 +52,12 @@ class ImportOsmWorkshopsAction
                     continue;
                 }
 
-                Workshop::query()->whereKey($current->id)->update($attributes);
+                $current->fill([
+                    ...$attributes,
+                    'source' => Workshop::SOURCE_OSM,
+                    'source_id' => $id,
+                ])->save();
+                $existing->put($id, $current);
                 $result['updated']++;
 
                 continue;
@@ -57,6 +69,7 @@ class ImportOsmWorkshopsAction
                 'source_id' => $id,
             ]);
             $existing->put($id, $workshop);
+            $byName[$name][] = $workshop;
             $result['created']++;
         }
 

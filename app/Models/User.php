@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Modules\Alerts\Models\AlertRule;
 use App\Modules\Alerts\Models\Notification;
+use App\Modules\Alerts\Models\PushSubscription;
 use App\Modules\Community\Models\ClubCar;
 use App\Modules\Community\Models\UserBlock;
 use App\Modules\Community\Models\UserFollow;
@@ -25,8 +26,8 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'fcm_token', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'message_policy', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
-#[Hidden(['password', 'remember_token', 'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by'])]
+#[Fillable(['name', 'email', 'password', 'gdpr_consent', 'gdpr_consent_at', 'ai_document_consent_at', 'profile_hidden', 'message_policy', 'alert_in_app', 'alert_by_email', 'email_preferences'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'suspended_at', 'suspended_until', 'suspension_reason', 'suspended_by'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     use Billable, HasFactory, HasRoles, Notifiable;
@@ -51,6 +52,9 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_preferences' => 'array',
             'suspended_at' => 'datetime',
             'suspended_until' => 'datetime',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -77,6 +81,11 @@ class User extends Authenticatable implements MustVerifyEmail
             'until' => $this->suspended_until?->toIso8601String(),
             'reason' => $this->suspension_reason,
         ];
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
     }
 
     /** Tipos de correo de aviso que se pueden elegir en Configuración. */
@@ -132,6 +141,15 @@ class User extends Authenticatable implements MustVerifyEmail
         return $parts[0] ?? 'Usuario';
     }
 
+    /** Nombre corto con la inicial del primer apellido: «Ana G.». */
+    public function attributionName(): string
+    {
+        $parts = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $first = $parts[0] ?? 'Usuario';
+
+        return isset($parts[1]) ? $first.' '.mb_strtoupper(mb_substr($parts[1], 0, 1)).'.' : $first;
+    }
+
     /**
      * El garaje donde caen sus coches si no elige otro; se crea la primera vez.
      */
@@ -172,6 +190,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function notifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     public function followers(): HasMany

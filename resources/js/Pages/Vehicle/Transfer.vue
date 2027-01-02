@@ -12,6 +12,8 @@ const props = defineProps<{
   from: string
   isOwner: boolean
   includeInvoices: boolean
+  showOpenIssues: boolean
+  openIssues: { title: string; reported_date: string; km: number }[]
   expiresAt: string
   summary: { entries: number; with_invoice: number; first_date: string | null }
 }>()
@@ -56,6 +58,18 @@ const accept = () => form.post(route('transfers.accept', props.token))
             {{ includeInvoices ? 'Las facturas vienen incluidas.' : 'El dueño anterior no entrega las facturas.' }}
             Tienes hasta el {{ formatDate(expiresAt) }}.
           </p>
+
+          <div v-if="showOpenIssues" class="space-y-2">
+            <p class="font-medium">Averías abiertas</p>
+            <p v-if="!openIssues.length" class="text-muted-foreground">No hay averías abiertas.</p>
+            <ul v-else class="divide-y divide-border rounded-lg border border-border">
+              <li v-for="(issue, index) in openIssues" :key="index" class="px-3 py-2">
+                <p class="font-medium">{{ issue.title }}</p>
+                <p class="text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
+              </li>
+            </ul>
+          </div>
+          <p v-else class="rounded-lg bg-muted p-3 text-muted-foreground">El vendedor no ha indicado si hay averías abiertas.</p>
 
           <p v-if="isOwner" class="rounded-lg bg-muted p-3">
             Este coche es tuyo. Manda el enlace al comprador: tiene que abrirlo con su cuenta.

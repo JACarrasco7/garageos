@@ -16,6 +16,7 @@ import { Textarea } from '@/Components/ui/textarea'
 import { euros, formatDate, formatKm, today } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { useConfirm } from '@/Composables/useConfirm'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 
 interface Entry {
   id: number
@@ -27,6 +28,7 @@ interface Entry {
   cost?: string | null
   invoice_url?: string | null
   photos?: string[]
+  created_by_name?: string | null
 }
 
 interface Issue {
@@ -35,6 +37,7 @@ interface Issue {
   description: string | null
   reported_date: string
   km: number
+  created_by_name?: string | null
 }
 
 const props = defineProps<{
@@ -54,7 +57,7 @@ const props = defineProps<{
   issues?: Issue[]
   alerts?: { id: number; stage: 'proxima' | 'vencida'; message: string }[]
   kmTimeline?: {
-    readings: { date: string; km: number; consistent: boolean }[]
+    readings: { date: string; km: number; consistent: boolean; created_by_name?: string | null }[]
     consistent: boolean
   }
   photos?: { id: number; url: string; caption: string | null; category: string }[]
@@ -73,8 +76,9 @@ const props = defineProps<{
 }>()
 
 const keep = { preserveScroll: true, preserveState: true }
+const { confirmKmJump } = useKmConfirmation()
 
-const kmForm = useForm({ km: '' as string | number, recorded_at: today() })
+const kmForm = useForm({ km: '' as string | number, recorded_at: today(), confirmar_km: false })
 const maintenanceForm = useForm({
   type: 'aceite',
   title: '',
@@ -82,12 +86,14 @@ const maintenanceForm = useForm({
   km_at_service: (props.vehicle.current_km ?? 0) as string | number,
   service_date: today(),
   cost: '',
+  confirmar_km: false,
 })
 const issueForm = useForm({
   title: '',
   description: '',
   reported_date: today(),
   km: (props.vehicle.current_km ?? 0) as string | number,
+  confirmar_km: false,
 })
 
 const newestReadings = computed(() => [...(props.kmTimeline?.readings ?? [])].reverse())
@@ -95,29 +101,64 @@ const photos = computed(() => props.photos ?? [])
 const showMaintenanceForm = ref(false)
 const showIssueForm = ref(false)
 
-const saveKm = () =>
+const saveKm = () => sendKm(false)
+
+const sendKm = (confirmed: boolean) => {
+  if (!confirmed) kmForm.confirmar_km = false
   kmForm.post(route('shared.vehicles.km.store', props.vehicle.id), {
     ...keep,
-    onSuccess: () => kmForm.reset('km'),
+    onSuccess: () => {
+      kmForm.reset('km')
+      kmForm.confirmar_km = false
+    },
+    onError: async (errors) => {
+      if (!confirmed && (await confirmKmJump(errors.km))) {
+        kmForm.confirmar_km = true
+        sendKm(true)
+      }
+    },
   })
+}
 
-const saveMaintenance = () =>
+const saveMaintenance = () => sendMaintenance(false)
+
+const sendMaintenance = (confirmed: boolean) => {
+  if (!confirmed) maintenanceForm.confirmar_km = false
   maintenanceForm.post(route('shared.vehicles.maintenance.store', props.vehicle.id), {
     ...keep,
     onSuccess: () => {
       maintenanceForm.reset('title', 'description', 'cost')
+      maintenanceForm.confirmar_km = false
       showMaintenanceForm.value = false
     },
+    onError: async (errors) => {
+      if (!confirmed && (await confirmKmJump(errors.km_at_service))) {
+        maintenanceForm.confirmar_km = true
+        sendMaintenance(true)
+      }
+    },
   })
+}
 
-const saveIssue = () =>
+const saveIssue = () => sendIssue(false)
+
+const sendIssue = (confirmed: boolean) => {
+  if (!confirmed) issueForm.confirmar_km = false
   issueForm.post(route('shared.vehicles.issues.store', props.vehicle.id), {
     ...keep,
     onSuccess: () => {
       issueForm.reset('title', 'description')
+      issueForm.confirmar_km = false
       showIssueForm.value = false
     },
+    onError: async (errors) => {
+      if (!confirmed && (await confirmKmJump(errors.km))) {
+        issueForm.confirmar_km = true
+        sendIssue(true)
+      }
+    },
   })
+}
 
 const { confirm } = useConfirm()
 
@@ -214,7 +255,10 @@ const leave = async () => {
           <ul v-else class="divide-y divide-border">
             <li v-for="(reading, index) in newestReadings" :key="index" class="flex items-center justify-between gap-3 py-2 text-sm">
               <span class="font-medium tabular-nums">{{ formatKm(reading.km) }}</span>
-              <span class="text-muted-foreground">{{ formatDate(reading.date) }}</span>
+              <span class="text-right text-muted-foreground">
+                {{ formatDate(reading.date) }}
+                <span v-if="reading.created_by_name" class="block">Apuntado por {{ reading.created_by_name }}</span>
+              </span>
             </li>
           </ul>
         </div>
@@ -286,6 +330,7 @@ const leave = async () => {
             </p>
             <p v-if="entry.cost !== undefined && entry.cost !== null" class="text-muted-foreground">{{ euros(entry.cost) }}</p>
             <p v-if="entry.description" class="mt-1 text-muted-foreground">{{ entry.description }}</p>
+            <p v-if="entry.created_by_name" class="mt-1 text-muted-foreground">Apuntado por {{ entry.created_by_name }}</p>
             <JobPhotos v-if="entry.photos?.length" :urls="entry.photos" :title="entry.title" />
             <a
               v-if="entry.invoice_url"
@@ -346,7 +391,10 @@ const leave = async () => {
               {{ issue.title }}
               <Badge variant="destructive">Abierta</Badge>
             </p>
-            <p class="text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
+            <p class="text-muted-foreground">
+              {{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}
+              <template v-if="issue.created_by_name"> · Apuntado por {{ issue.created_by_name }}</template>
+            </p>
             <p v-if="issue.description" class="mt-1 text-muted-foreground">{{ issue.description }}</p>
           </li>
         </ul>

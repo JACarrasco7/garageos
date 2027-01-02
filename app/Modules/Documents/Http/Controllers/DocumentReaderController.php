@@ -57,6 +57,7 @@ class DocumentReaderController extends Controller
             $validated['title'] ?? null,
             (bool) ($validated['apply_to_vehicle'] ?? true),
             is_array($validated['confirmar'] ?? null) ? $validated['confirmar'] : [],
+            $request->user(),
         );
 
         $message = match (true) {

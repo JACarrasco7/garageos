@@ -10,6 +10,7 @@ import { Label } from '@/Components/ui/label'
 import { Textarea } from '@/Components/ui/textarea'
 import { formatDate, formatKm, today } from '@/lib/format'
 import { useConfirm } from '@/Composables/useConfirm'
+import { useKmConfirmation } from '@/Composables/useKmConfirmation'
 
 interface Issue {
   id: number
@@ -20,6 +21,7 @@ interface Issue {
   is_open: boolean
   closed_at: string | null
   photo_url: string | null
+  created_by_name?: string | null
   entry: { id: number; title: string; service_date: string } | null
 }
 
@@ -30,6 +32,7 @@ const props = defineProps<{
 }>()
 
 const keep = { preserveScroll: true, preserveState: true }
+const { confirmKmJump } = useKmConfirmation()
 
 const showForm = ref(false)
 const form = useForm({
@@ -38,6 +41,7 @@ const form = useForm({
   reported_date: today(),
   km: props.currentKm as string | number,
   photo: null as File | null,
+  confirmar_km: false,
 })
 
 const openForm = () => {
@@ -49,12 +53,21 @@ const onPhotoChange = (files: File[]) => {
   form.photo = files[0] ?? null
 }
 
-const submit = () => {
+const submit = () => send(false)
+
+const send = (confirmed: boolean) => {
+  if (!confirmed) form.confirmar_km = false
   form.post(route('issues.store', props.vehicleId), {
     ...keep,
     onSuccess: () => {
       form.reset()
       showForm.value = false
+    },
+    onError: async (errors) => {
+      if (!confirmed && (await confirmKmJump(errors.km))) {
+        form.confirmar_km = true
+        send(true)
+      }
     },
   })
 }
@@ -138,7 +151,10 @@ const removeIssue = async (issue: Issue) => {
                 {{ issue.title }}
                 <Badge :variant="issue.is_open ? 'destructive' : 'secondary'">{{ issue.is_open ? 'Abierta' : 'Cerrada' }}</Badge>
               </p>
-              <p class="text-sm text-muted-foreground">{{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ formatDate(issue.reported_date) }} · {{ formatKm(issue.km) }}
+                <template v-if="issue.created_by_name"> · Apuntado por {{ issue.created_by_name }}</template>
+              </p>
               <p v-if="issue.description" class="mt-1 text-sm text-muted-foreground">{{ issue.description }}</p>
               <p v-if="issue.entry" class="mt-1 text-sm text-muted-foreground">
                 Arreglada con «{{ issue.entry.title }}» ({{ formatDate(issue.entry.service_date) }})
