@@ -53,6 +53,12 @@ powershell -ExecutionPolicy Bypass -File scripts\probar-postgres.ps1
 - No hace falta pasar la contraseña a mano: el script la lee de la configuración local sin mostrarla.
 - Para pasar solo un archivo de pruebas: `powershell -ExecutionPolicy Bypass -File scripts\probar-postgres.ps1 tests/Feature/RouteSweepTest.php`.
 
+### En cada cambio (GitHub Actions)
+
+El flujo `.github/workflows/ci.yml` mantiene el job `pruebas` con SQLite y añade `pruebas-postgres`: levanta un servicio PostgreSQL 16 con la base vacía `garageos_test`, ejecuta `php artisan migrate --force` desde cero y pasa toda la suite de PHP contra esa base. Así los fallos que solo salen en PostgreSQL (orden de resultados, `LIKE` sensible a mayúsculas, booleanos, agrupaciones o SQL crudo) se detectan antes de desplegar.
+
+Las búsquedas de texto usan `App\Support\SearchText`, que pasa a minúsculas y quita las tildes en ambos lados de la comparación para que funcionen igual en SQLite y en PostgreSQL.
+
 ## Migraciones
 
 - `enum()` se convierte a PostgreSQL `ENUM types` nativamente

@@ -103,3 +103,29 @@ test('anuncio, conversación y aviso de mensaje enseñan solo el nombre corto', 
         ->assertInertia(fn ($page) => $page->where('conversation.with', 'Comprador'))
         ->assertDontSee('Comprador Apellido');
 });
+
+test('la búsqueda del mercado encuentra sin distinguir mayúsculas ni tildes y escapa comodines', function () {
+    $seat = Vehicle::factory()->for(Garage::factory()->for($this->seller))->create(['brand' => 'Seat', 'model' => 'León']);
+    $bmw = Vehicle::factory()->for(Garage::factory()->for($this->seller))->create(['brand' => 'BMW', 'model' => 'Serie 3']);
+
+    actingAs($this->seller)->post(route('marketplace.store-listing'), [...$this->data, 'vehicle_id' => $seat->id])->assertSessionHasNoErrors();
+    actingAs($this->seller)->post(route('marketplace.store-listing'), [
+        ...$this->data, 'vehicle_id' => $bmw->id, 'title' => 'Deportivo 100% original', 'location_city' => 'Sevilla',
+    ])->assertSessionHasNoErrors();
+
+    actingAs($this->buyer)->get(route('marketplace.index', ['search' => 'LEON']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('listings.data', 1)->where('listings.data.0.title', 'Seat León'));
+
+    $this->get(route('marketplace.index', ['search' => '100%']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('listings.data', 1)->where('listings.data.0.title', 'Deportivo 100% original'));
+
+    $this->get(route('marketplace.index', ['search' => 'BMW']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('listings.data', 1)->where('listings.data.0.title', 'Deportivo 100% original'));
+
+    $this->get(route('marketplace.index', ['search' => 'no existe']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->has('listings.data', 0));
+});
