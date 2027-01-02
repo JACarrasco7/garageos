@@ -129,7 +129,7 @@ test('al editar el coche los errores de la ficha técnica salen en español', fu
         ->assertSessionHasErrors([
             'specs.power_hp' => 'La potencia no puede ser mayor que 3000.',
             'specs.doors' => 'El número de puertas no puede ser mayor que 6.',
-            'emissions_co2' => 'Las emisiones de CO2 no pueden superar 500 g/km.',
+            'emissions_co2' => 'Las emisiones de CO₂ no pueden superar 500 g/km.',
             'official_consumption' => 'El consumo oficial no puede superar 50 l/100 km.',
         ]);
 });
