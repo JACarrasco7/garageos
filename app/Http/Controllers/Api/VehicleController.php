@@ -48,7 +48,7 @@ class VehicleController extends ApiController
             'model' => $vehicle->model,
             'year' => $vehicle->year,
             'fuel_type' => $vehicle->fuel_type,
-            'specs' => $vehicle->specs ? Arr::only($vehicle->specs->toArray(), ['engine_cc', 'power_hp']) : null,
+            'specs' => $showPrivate && $vehicle->specs ? Arr::only($vehicle->specs->toArray(), ['engine_cc', 'power_hp']) : null,
             'documents' => $documents->map(fn ($d) => [
                 'type' => $d->type,
                 'title' => $d->title,

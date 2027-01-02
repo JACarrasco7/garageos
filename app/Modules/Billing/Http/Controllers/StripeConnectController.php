@@ -31,6 +31,14 @@ class StripeConnectController extends Controller
             'country' => ['required', 'string', 'size:2'],
         ]);
 
+        $existing = StripeAccount::where('user_id', Auth::id())->first();
+
+        if ($existing) {
+            return redirect()->route('stripe.connect.onboard', [
+                'account_id' => $existing->stripe_account_id,
+            ]);
+        }
+
         $account = $this->stripe->accounts->create([
             'type' => 'express',
             'country' => $request->country,
@@ -63,28 +71,14 @@ class StripeConnectController extends Controller
             ->where('stripe_account_id', $request->account_id)
             ->firstOrFail();
 
-        $accountLink = $this->stripe->accountLinks->create([
-            'account' => $account->stripe_account_id,
-            'refresh_url' => route('stripe.connect.refresh'),
-            'return_url' => route('stripe.connect.complete'),
-            'type' => 'account_onboarding',
-        ]);
-
-        return redirect($accountLink->url);
+        return $this->redirectToOnboarding($account);
     }
 
     public function refresh()
     {
         $account = StripeAccount::where('user_id', Auth::id())->firstOrFail();
 
-        $accountLink = $this->stripe->accountLinks->create([
-            'account' => $account->stripe_account_id,
-            'refresh_url' => route('stripe.connect.refresh'),
-            'return_url' => route('stripe.connect.complete'),
-            'type' => 'account_onboarding',
-        ]);
-
-        return redirect($accountLink->url);
+        return $this->redirectToOnboarding($account);
     }
 
     public function complete()
@@ -111,5 +105,17 @@ class StripeConnectController extends Controller
         $loginLink = $this->stripe->accounts->createLoginLink($account->stripe_account_id);
 
         return redirect($loginLink->url);
+    }
+
+    private function redirectToOnboarding(StripeAccount $account)
+    {
+        $accountLink = $this->stripe->accountLinks->create([
+            'account' => $account->stripe_account_id,
+            'refresh_url' => route('stripe.connect.refresh'),
+            'return_url' => route('stripe.connect.complete'),
+            'type' => 'account_onboarding',
+        ]);
+
+        return redirect($accountLink->url);
     }
 }

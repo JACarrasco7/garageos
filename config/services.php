@@ -43,6 +43,10 @@ return [
         'webhook' => [
             'secret' => env('STRIPE_WEBHOOK_SECRET'),
         ],
+        // Avisos de suscripciones (Cashier): van aparte de los cobros entre usuarios.
+        'subscription_webhook' => [
+            'secret' => env('STRIPE_SUBSCRIPTION_WEBHOOK_SECRET'),
+        ],
     ],
     'cochesnet' => [
         'key' => env('SERVICES_COCHESNET_KEY'),

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fuelTypes, type DataOrigin, type DataOriginField } from '@/lib/vehicle'
+import type { MenuConfig } from '@/lib/menu'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import WebLayout from '@/layouts/WebLayout.vue'
@@ -235,6 +236,8 @@ const legacyTabs: Record<string, string> = {
 }
 
 const page = usePage()
+
+const marketEnabled = ((page.props.menu as Partial<MenuConfig> | undefined) ?? {}).marketEnabled === true
 const tabsBar = ref<HTMLElement | null>(null)
 
 const resolveTab = (raw: string | null) => {
@@ -714,7 +717,7 @@ const ecoLabelColors: Record<string, string> = {
             Editar
           </Link>
         </Button>
-        <Button as-child variant="outline" size="sm" class="rounded-lg">
+        <Button v-if="marketEnabled" as-child variant="outline" size="sm" class="rounded-lg">
           <Link :href="route('marketplace.create', { vehicle: props.vehicle.id })">
             <TrendingUp class="mr-2 h-4 w-4" />
             Poner a la venta

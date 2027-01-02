@@ -171,6 +171,8 @@ STRIPE_PUBLISHABLE_KEY=
 STRIPE_CLIENT_ID=
 # Secreto para firmar los avisos (webhooks) de Stripe.
 STRIPE_WEBHOOK_SECRET=
+# Secreto para firmar los avisos (webhooks) de suscripciones (Cashier), separado del de cobros.
+STRIPE_SUBSCRIPTION_WEBHOOK_SECRET=
 # Precio de Stripe del plan Pro.
 STRIPE_PRICE_PRO=
 # Precio de Stripe del plan Importador.
