@@ -32,7 +32,7 @@ beforeEach(function () {
     ]);
 });
 
-test('S5: con el codigo de un enlace, la ficha tecnica no viaja en la web ni en la API sin permiso privado', function () {
+test('S5: el enlace web enseña cilindrada y potencia, pero el bastidor y la ficha de la API solo salen con permiso privado', function () {
     $vehicle = Vehicle::factory()->for(Garage::factory()->for($this->owner))->create([
         'brand' => 'Seat', 'model' => 'Leon', 'year' => 2020, 'plate' => '4321ZXZ', 'vin' => 'WVWZZZ1KZAW000777',
         'share_history' => true, 'share_itv' => true, 'current_km' => 50000,
@@ -47,9 +47,10 @@ test('S5: con el codigo de un enlace, la ficha tecnica no viaja en la web ni en 
     $this->get(route('public.vehicles.show', $link->token))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
-            ->where('vehicle.engine_cc', null)
-            ->where('vehicle.power_hp', null)
+            ->where('vehicle.engine_cc', 1896)
+            ->where('vehicle.power_hp', 105)
             ->missing('vehicle.vin')
+            ->missing('vehicle.technical_variant')
             ->where('vehicle.plate', SharePermissions::maskPlate('4321ZXZ')));
 
     $data = getJson(route('api.vehicles.show', $link->token))->assertOk()->json();

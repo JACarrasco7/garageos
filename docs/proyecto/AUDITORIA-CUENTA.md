@@ -15,7 +15,7 @@ Repaso uno a uno de los puntos del encargo contra el codigo actual. Cada fila di
 
 | Punto | Estado | Prueba o fichero |
 |---|---|---|
-| S5 | arreglado ahora | La ficha tecnica que viajaba con el codigo del enlace (cilindrada y potencia) sale ahora solo con el permiso privado, en la web publica y en la API. Matricula enmascarada, bastidor y km ya lo respetaban. `app/Modules/Vehicle/Http/Controllers/PublicVehicleController.php`, `app/Http/Controllers/Api/VehicleController.php`; prueba nueva en `tests/Feature/Modules/Vehicle/ItvSharingTest.php` |
+| S5 | arreglado ahora (API) | En la API publica, la ficha tecnica (cilindrada y potencia) y el bastidor solo salen con el permiso privado. En la web publica del enlace, la cilindrada y la potencia se siguen mostrando como siempre; el bastidor, la matricula enmascarada y los km ya se respetaban. `app/Modules/Vehicle/Http/Controllers/PublicVehicleController.php`, `app/Http/Controllers/Api/VehicleController.php`; prueba nueva en `tests/Feature/Modules/Vehicle/ItvSharingTest.php` |
 
 ## Cobros
 

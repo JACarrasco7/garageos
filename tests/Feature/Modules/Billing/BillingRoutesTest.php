@@ -68,7 +68,7 @@ test('F18: el boton de poner a la venta solo sale con el mercado encendido', fun
 
     expect($show)
         ->toContain('const menu = computed<MenuConfig>(() => ({')
-        ->toContain("...((page.props.menu as Partial<MenuConfig> | undefined) ?? {}),")
+        ->toContain('...((page.props.menu as Partial<MenuConfig> | undefined) ?? {}),')
         ->toContain('v-if="menu.marketEnabled"')
         ->toContain("route('marketplace.create', { vehicle: props.vehicle.id })");
 });
