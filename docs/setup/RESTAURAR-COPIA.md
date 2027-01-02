@@ -57,6 +57,7 @@ Cuándo falla (código de salida distinto de 0):
 - La conexión no es PostgreSQL: `La comprobación solo está preparada para PostgreSQL.`
 - No hay ninguna copia local o la ruta indicada no existe: `No hay ninguna copia local (.dump o .zip)...`
 - Falta `pg_restore` o `psql`: `No encuentro pg_restore...` o `No encuentro psql...`
+- El cliente (`pg_restore` o `psql`) es más nuevo que el servidor: `El cliente ... es más nuevo que el servidor ...`. Usa un cliente de la misma versión mayor que el servidor (o indica su carpeta en `PG_DUMP_DIR`).
 - La base temporal ya existe: `La base garageos_prueba_copia ya existe; no se toca...`
 - La copia no restaura o no se puede leer: mensaje de `pg_restore`/`psql` y salida con error.
 - Faltan tablas o no hay usuarios: `Faltan tablas: ...`, `Tablas sin datos: users` o `La copia no tiene los datos mínimos esperados.`

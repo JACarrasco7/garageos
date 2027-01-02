@@ -23,21 +23,49 @@ const REQUIRED_TABLES = ['users', 'vehicles', 'maintenance_entries', 'workshops'
 const NON_EMPTY_TABLES = ['users'];
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '::1'];
 const RESTORE_TIMEOUT = 600;
+const PG_VERSION_NUM_DIVISOR = 10000;
 
 function findPgBinary(string $name): ?string
 {
     $folder = rtrim((string) config('database.connections.pgsql.dump.dump_binary_path'), '/\\');
 
-    $candidates = [
+    $configured = [
         $folder ? $folder.'/'.$name.'.exe' : null,
+        $folder ? $folder.'/'.$name.'.cmd' : null,
+        $folder ? $folder.'/'.$name.'.bat' : null,
         $folder ? $folder.'/'.$name : null,
+    ];
+
+    // La carpeta indicada en PG_DUMP_DIR manda sobre la búsqueda automática.
+    foreach ($configured as $path) {
+        if ($path && is_file($path)) {
+            return $path;
+        }
+    }
+
+    $installed = [
         ...(glob('C:/laragon/bin/postgresql/*/bin/'.$name.'.exe') ?: []),
         ...(glob('C:/Program Files/PostgreSQL/*/bin/'.$name.'.exe') ?: []),
         '/usr/bin/'.$name,
     ];
 
-    // La versión más nueva: las herramientas nuevas leen copias de servidores más antiguos, pero no al contrario.
-    return collect($candidates)->filter(fn ($path) => $path && is_file($path))->sort(SORT_NATURAL)->last();
+    return collect($installed)->filter(fn ($path) => $path && is_file($path))->sort(SORT_NATURAL)->last();
+}
+
+function pgClientMajor(string $binary): ?int
+{
+    $result = Process::timeout(15)->run([$binary, '--version']);
+
+    if ($result->failed() || ! preg_match('/PostgreSQL\)\s+(\d+)/', $result->output(), $matches)) {
+        return null;
+    }
+
+    return (int) $matches[1];
+}
+
+function pgServerMajor(PDO $admin): int
+{
+    return intdiv((int) $admin->query('show server_version_num')->fetchColumn(), PG_VERSION_NUM_DIVISOR);
 }
 
 function connect(array $config, string $database): PDO
@@ -123,6 +151,7 @@ if ($copy === null || ! is_file($copy)) {
 }
 
 $isZip = strtolower(pathinfo($copy, PATHINFO_EXTENSION)) === 'zip';
+$tool = $isZip ? 'psql' : 'pg_restore';
 $sql = null;
 $extractDirectory = null;
 
@@ -137,10 +166,10 @@ if ($isZip) {
     }
 }
 
-$binary = findPgBinary($isZip ? 'psql' : 'pg_restore');
+$binary = findPgBinary($tool);
 
 if ($binary === null) {
-    fwrite(STDERR, 'No encuentro '.($isZip ? 'psql' : 'pg_restore').". Indica su carpeta en PG_DUMP_DIR.\n");
+    fwrite(STDERR, 'No encuentro '.$tool.". Indica su carpeta en PG_DUMP_DIR.\n");
 
     if ($extractDirectory !== null) {
         File::deleteDirectory($extractDirectory);
@@ -150,6 +179,19 @@ if ($binary === null) {
 }
 
 $admin = connect($config, 'postgres');
+$clientMajor = pgClientMajor($binary);
+$serverMajor = pgServerMajor($admin);
+
+if ($clientMajor !== null && $clientMajor > $serverMajor) {
+    fwrite(STDERR, "El cliente {$tool} (PostgreSQL {$clientMajor}) es más nuevo que el servidor (PostgreSQL {$serverMajor}). Usa un cliente de la misma versión mayor que el servidor o indica su carpeta en PG_DUMP_DIR.\n");
+
+    if ($extractDirectory !== null) {
+        File::deleteDirectory($extractDirectory);
+    }
+
+    exit(1);
+}
+
 $exists = $admin->prepare('select 1 from pg_database where datname = ?');
 $exists->execute([TEST_DATABASE]);
 
@@ -185,7 +227,7 @@ try {
         ->run($command);
 
     if ($restore->failed()) {
-        fwrite(STDERR, ($isZip ? 'psql' : 'pg_restore')." ha fallado.\n".$restore->errorOutput()."\n");
+        fwrite(STDERR, $tool." ha fallado.\n".$restore->errorOutput()."\n");
         $exitCode = 1;
     } else {
         $database = connect($config, TEST_DATABASE);
