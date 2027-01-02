@@ -21,7 +21,7 @@ const editingId = ref<string | null>(null)
 const draft = reactive<Record<string, string>>({})
 
 const userId = computed(() => (page.props.auth as { user?: { id?: number } | null } | undefined)?.user?.id ?? null)
-const vehicles = computed(() => (page.props.offlineVehicles as OfflineVehicle[] | undefined) ?? [])
+const vehicles = computed(() => page.props.offlineVehicles as OfflineVehicle[] | undefined)
 
 const syncIfPossible = () => {
   if (userId.value !== null && !browserIsOffline()) void sync()

@@ -79,7 +79,9 @@ export const readVehicles = (storage: StorageLike, userId: number): OfflineVehic
   })
 }
 
-export const saveVehicles = (storage: StorageLike, userId: number, vehicles: OfflineVehicle[]): void => {
+export const saveVehicles = (storage: StorageLike, userId: number, vehicles: OfflineVehicle[] | undefined): void => {
+  if (vehicles === undefined) return
+
   const clean = vehicles.map((vehicle) => ({
     id: Number(vehicle.id),
     name: String(vehicle.name ?? ''),

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\IdempotencyRecord;
 use App\Models\User;
 use App\Modules\Identity\Models\Garage;
 use App\Modules\Maintenance\Models\VehicleIssue;
@@ -94,4 +95,21 @@ test('borrar la cuenta elimina la foto privada y su miniatura del disco privado'
 
     expect(VehiclePhoto::find($photo->id))->toBeNull();
     Storage::disk('local')->assertMissing(['vehicles/1/photos/privada.jpg', 'vehicles/1/photos/privada-thumb.jpg']);
+});
+
+test('borrar la cuenta elimina los registros de envíos repetidos', function () {
+    actingAs($this->user)->post(route('expenses.store', $this->vehicle), [
+        'category' => 'combustible',
+        'amount' => 60,
+        'spent_at' => now()->toDateString(),
+        '_idempotency_key' => 'gasto-borrado',
+    ])->assertRedirect();
+
+    expect(IdempotencyRecord::where('user_id', $this->user->id)->exists())->toBeTrue();
+
+    actingAs($this->user)
+        ->delete(route('account.delete'), ['current_password' => 'password'])
+        ->assertRedirect('/');
+
+    expect(IdempotencyRecord::where('user_id', $this->user->id)->exists())->toBeFalse();
 });

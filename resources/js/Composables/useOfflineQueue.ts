@@ -39,7 +39,7 @@ const refresh = () => {
 }
 
 export function useOfflineQueue() {
-  const init = (userId: number, vehicles: OfflineVehicle[]) => {
+  const init = (userId: number, vehicles?: OfflineVehicle[]) => {
     if (state.userId !== userId) {
       state.userId = userId
       state.authRequired = false
