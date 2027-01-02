@@ -160,7 +160,7 @@ const deleteAccount = () => {
 
             <form @submit.prevent="submit" class="space-y-3">
                 <BigButton type="submit" :disabled="form.processing">
-                    Reenviar correo de verificación
+                    {{ form.processing ? 'Enviando…' : 'Reenviar correo de verificación' }}
                 </BigButton>
 
                 <BigButton type="button" variant="secondary" @click="toggleChangeEmail">

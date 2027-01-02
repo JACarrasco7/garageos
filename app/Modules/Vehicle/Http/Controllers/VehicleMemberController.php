@@ -10,9 +10,10 @@ use App\Modules\Vehicle\Http\Requests\SaveVehicleMemberPermissionsRequest;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Modules\Vehicle\Models\VehicleMember;
 use App\Modules\Vehicle\Support\SharePermissions;
-use App\Support\UserMailer;
+use App\Support\MailDelivery;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 
 class VehicleMemberController extends Controller
 {
@@ -23,7 +24,11 @@ class VehicleMemberController extends Controller
         $permissions = SharePermissions::forMember($request->validated());
         $member = $action->execute($vehicle, $request->user(), $permissions);
 
-        $this->sendInviteEmail($member, (string) ($request->validated('email') ?? ''));
+        $emailSent = $this->sendInviteEmail($member, (string) ($request->validated('email') ?? ''));
+
+        if (! $emailSent) {
+            return back()->with('error', MailDelivery::FAILURE_MESSAGE);
+        }
 
         return back()->with('success', 'Enlace de invitación creado. Vale 7 días y solo se puede usar una vez.');
     }
@@ -32,25 +37,23 @@ class VehicleMemberController extends Controller
      * Si el correo es de alguien con cuenta en GarageOS, se le avisa según sus preferencias.
      * No se dice si ese correo tiene cuenta o no.
      */
-    private function sendInviteEmail(VehicleMember $member, string $email): void
+    private function sendInviteEmail(VehicleMember $member, string $email): bool
     {
         if (trim($email) === '') {
-            return;
+            return true;
         }
 
         $invitee = User::whereRaw('LOWER(email) = ?', [mb_strtolower(trim($email))])->first();
 
-        if ($invitee === null || $invitee->id === $member->invited_by) {
-            return;
+        if ($invitee === null || $invitee->id === $member->invited_by || ! $invitee->wantsEmail('invitacion')) {
+            return true;
         }
 
         $member->loadMissing(['vehicle', 'inviter']);
 
-        UserMailer::queue(
-            $invitee,
-            new VehicleInviteMail($invitee, $member),
-            'invitacion',
-            'invite:'.$member->id,
+        return MailDelivery::attempt(
+            fn () => Mail::to($invitee->email)->send(new VehicleInviteMail($invitee, $member)),
+            VehicleInviteMail::class,
         );
     }
 

@@ -17,6 +17,7 @@ use App\Modules\Messaging\Models\Message;
 use App\Modules\Vehicle\Models\Vehicle;
 use App\Support\EmailFailures;
 use App\Support\EmailUnsubscribe;
+use App\Support\MailDelivery;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -293,7 +294,9 @@ test('un fallo del correo no impide crear la invitación', function () {
     $vehicle = Vehicle::factory()->for(Garage::factory()->for($owner))->create();
 
     actingAs($owner)->post(route('vehicles.members.store', $vehicle), ['email' => $this->user->email])
-        ->assertSessionHasNoErrors();
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('error', MailDelivery::FAILURE_MESSAGE)
+        ->assertSessionMissing('success');
 
     expect($vehicle->members()->count())->toBe(1)
         ->and(EmailFailures::recent(5)[0]['mailable'])->toBe('VehicleInviteMail');

@@ -3,10 +3,10 @@
 namespace App\Notifications;
 
 use App\Modules\Marketplace\Models\MarketplaceListing;
+use App\Support\EmailFailures;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class OfferReceivedNotification extends Notification implements ShouldQueue
@@ -15,14 +15,14 @@ class OfferReceivedNotification extends Notification implements ShouldQueue
 
     public int $tries = 3;
 
+    /** @var array<int, int> segundos de espera creciente entre intentos */
+    public array $backoff = [60, 300];
+
     public int $timeout = 30;
 
     public function failed(Throwable $exception): void
     {
-        Log::error('No se ha podido enviar el aviso de oferta', [
-            'listing_id' => $this->listing->id,
-            'error' => $exception->getMessage(),
-        ]);
+        EmailFailures::record(self::class, $exception);
     }
 
     public function __construct(
