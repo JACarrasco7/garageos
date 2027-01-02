@@ -2,7 +2,9 @@
 
 namespace App\Modules\Alerts\Http\Requests;
 
+use App\Modules\Alerts\Models\AlertRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateAlertRuleRequest extends FormRequest
 {
@@ -32,5 +34,32 @@ class UpdateAlertRuleRequest extends FormRequest
             'advance_days' => 'la antelación en días',
             'advance_km' => 'la antelación en kilómetros',
         ];
+    }
+
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            /** @var AlertRule $rule */
+            $rule = $this->route('rule');
+            $hasDate = $this->filled('trigger_date');
+            $hasKm = $this->filled('trigger_km');
+
+            if ($rule->type === 'itv') {
+                if (! $hasDate && $rule->trigger_date === null) {
+                    $validator->errors()->add('trigger_date', 'Pon la fecha de la próxima ITV.');
+                }
+
+                return;
+            }
+
+            if (! $hasDate && ! $hasKm) {
+                $validator->errors()->add('trigger_date', 'Pon una fecha o unos kilómetros.');
+                $validator->errors()->add('trigger_km', 'Pon una fecha o unos kilómetros.');
+            }
+        }];
     }
 }

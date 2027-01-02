@@ -27,7 +27,10 @@ beforeEach(function () {
     Storage::fake('local');
     Storage::fake('public');
     $this->user = User::factory()->create();
-    $this->vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['share_history' => true]);
+    $this->vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create([
+        'share_history' => true,
+        'current_km' => 50000,
+    ]);
     $this->data = ['type' => 'frenos', 'title' => 'Discos', 'km_at_service' => 60000, 'service_date' => '2026-01-10'];
     actingAs($this->user);
 });

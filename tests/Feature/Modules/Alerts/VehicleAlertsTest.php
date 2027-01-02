@@ -134,6 +134,42 @@ test('el dueño configura su aviso; otro usuario no puede', function () {
     actingAs($this->user)->put(route('alert-rules.update', $regla), [...$datos, 'advance_days' => 500])->assertSessionHasErrors('advance_days');
 });
 
+test('la ITV vacía no se guarda si no había fecha que quitar', function () {
+    $regla = regla($this->coche, ['type' => 'itv']);
+    $datos = ['trigger_date' => null, 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true];
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), $datos)
+        ->assertSessionHasErrors(['trigger_date' => 'Pon la fecha de la próxima ITV.']);
+
+    expect($regla->fresh()->trigger_date)->toBeNull();
+});
+
+test('la ITV con fecha manual se puede quedar sin fecha y el mensaje dice que se ha quitado', function () {
+    $regla = regla($this->coche, ['type' => 'itv', 'trigger_date' => '2026-09-01']);
+    $datos = ['trigger_date' => null, 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true];
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), $datos)
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('success', 'Aviso guardado. Se ha quitado la fecha.');
+
+    expect($regla->fresh()->trigger_date)->toBeNull();
+});
+
+test('un aviso sin fecha ni kilómetros no se guarda, pero solo con kilómetros sí', function () {
+    $regla = regla($this->coche, ['type' => 'seguro']);
+    $vacio = ['trigger_date' => null, 'trigger_km' => null, 'advance_days' => 30, 'advance_km' => 1000, 'is_active' => true];
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), $vacio)
+        ->assertSessionHasErrors(['trigger_date', 'trigger_km']);
+
+    expect($regla->fresh()->trigger_date)->toBeNull()->and($regla->fresh()->trigger_km)->toBeNull();
+
+    actingAs($this->user)->put(route('alert-rules.update', $regla), [...$vacio, 'trigger_km' => 62000])
+        ->assertSessionHasNoErrors();
+
+    expect($regla->fresh()->trigger_km)->toBe(62000);
+});
+
 test('cada uno marca como leídos solo sus avisos', function () {
     regla($this->coche, ['trigger_date' => '2026-06-20']);
     evaluar();
