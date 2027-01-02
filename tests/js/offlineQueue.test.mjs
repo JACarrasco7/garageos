@@ -14,6 +14,7 @@ import {
   syncQueue,
   vehiclesStorageKey,
   writeQueue,
+  xsrfTokenFromCookie,
 } from '../../resources/js/lib/offlineQueue.ts'
 
 const memoryStorage = () => {
@@ -31,8 +32,8 @@ const jsonResponse = (status, body = null) => ({
   json: async () => body,
 })
 
-const runSync = (storage, userId, request, csrfToken = 'token-1') =>
-  syncQueue({ storage, userId, request, csrfToken: () => csrfToken })
+const runSync = (storage, userId, request, xsrfToken = () => 'token-1') =>
+  syncQueue({ storage, userId, request, xsrfToken: typeof xsrfToken === 'function' ? xsrfToken : () => xsrfToken })
 
 test('guardar un apunte lo deja pendiente en la cola del usuario con su identificador', () => {
   const storage = memoryStorage()
@@ -86,7 +87,7 @@ test('enviar un apunte usa la ruta de siempre con su clave y lo quita de la cola
   assert.equal(calls[0].url, '/vehicles/3/expenses')
   assert.equal(calls[0].init.method, 'POST')
   assert.equal(calls[0].init.credentials, 'same-origin')
-  assert.equal(calls[0].init.headers['X-CSRF-TOKEN'], 'token-1')
+  assert.equal(calls[0].init.headers['X-XSRF-TOKEN'], 'token-1')
   assert.equal(JSON.parse(calls[0].init.body)._idempotency_key, item.id)
   assert.equal(JSON.parse(calls[0].init.body).amount, 60)
 })
@@ -213,6 +214,57 @@ test('un error puntual del servidor no borra ni marca el apunte', async () => {
 
   assert.equal(result.pending, 1)
   assert.equal(readQueue(storage, 7)[0].status, 'pending')
+})
+
+test('el token XSRF sale de la cookie decodificada y se lee en cada intento', async () => {
+  assert.equal(xsrfTokenFromCookie('otra=1; XSRF-TOKEN=abc%3D%3D; sesion=xyz'), 'abc==')
+  assert.equal(xsrfTokenFromCookie('otra=1'), null)
+  assert.equal(xsrfTokenFromCookie('XSRF-TOKEN='), null)
+
+  const storage = memoryStorage()
+  enqueueOfflineItem(storage, 7, { kind: 'km', vehicleId: 3, vehicleLabel: 'Seat', payload: { km: 1000, recorded_at: '2027-01-01' } })
+  enqueueOfflineItem(storage, 7, { kind: 'expense', vehicleId: 3, vehicleLabel: 'Seat', payload: { category: 'otro', amount: 10, spent_at: '2027-01-01' } })
+  const tokens = ['viejo%3D', 'nuevo%3D']
+  const headers = []
+
+  await syncQueue({
+    storage,
+    userId: 7,
+    request: async (url, init) => {
+      headers.push(init.headers['X-XSRF-TOKEN'])
+      return jsonResponse(302)
+    },
+    xsrfToken: () => decodeURIComponent(tokens.shift()),
+  })
+
+  assert.deepEqual(headers, ['viejo=', 'nuevo='])
+})
+
+test('un 200 que no es del servidor (portal de wifi) conserva el apunte pendiente', async () => {
+  const storage = memoryStorage()
+  enqueueOfflineItem(storage, 7, { kind: 'km', vehicleId: 3, vehicleLabel: 'Seat', payload: { km: 1000, recorded_at: '2027-01-01' } })
+
+  const result = await runSync(storage, 7, async () => jsonResponse(200, { login: 'wifi' }))
+
+  assert.equal(result.sent, 0)
+  assert.equal(result.pending, 1)
+  assert.equal(readQueue(storage, 7)[0].status, 'pending')
+})
+
+test('si el mismo identificador esta bloqueado (dos pestañas) se conserva y se envía al reintentar', async () => {
+  const storage = memoryStorage()
+  enqueueOfflineItem(storage, 7, { kind: 'km', vehicleId: 3, vehicleLabel: 'Seat', payload: { km: 1000, recorded_at: '2027-01-01' } })
+
+  const blocked = await runSync(storage, 7, async () => jsonResponse(409, { message: 'Ya se está guardando. Espera un momento.' }))
+
+  assert.equal(blocked.sent, 0)
+  assert.equal(blocked.rejected, 0)
+  assert.equal(blocked.pending, 1)
+  assert.equal(readQueue(storage, 7)[0].status, 'pending')
+
+  const retried = await runSync(storage, 7, async () => jsonResponse(302))
+  assert.equal(retried.sent, 1)
+  assert.deepEqual(readQueue(storage, 7), [])
 })
 
 test('otra cuenta en el mismo móvil no ve ni envía la cola de la primera', async () => {

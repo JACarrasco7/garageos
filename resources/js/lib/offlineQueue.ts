@@ -213,8 +213,30 @@ export interface SyncQueueOptions {
   storage: StorageLike
   userId: number
   request: OfflineRequest
-  csrfToken: () => string | null
+  xsrfToken: () => string | null
   isKmNotice?: (message: unknown) => boolean
+}
+
+const XSRF_COOKIE = 'XSRF-TOKEN'
+
+/** El token de la cookie XSRF-TOKEN (codificado) es lo que Laravel espera en X-XSRF-TOKEN. */
+export const xsrfTokenFromCookie = (cookie: string): string | null => {
+  const prefix = `${XSRF_COOKIE}=`
+  const entry = cookie
+    .split(';')
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix))
+
+  if (!entry) return null
+
+  const raw = entry.slice(prefix.length)
+  if (!raw) return null
+
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
 }
 
 export interface SyncQueueResult {
@@ -281,6 +303,8 @@ export const syncQueue = async (options: SyncQueueOptions): Promise<SyncQueueRes
   for (const item of [...items]) {
     if (item.status !== 'pending') continue
 
+    const token = options.xsrfToken()
+
     let response: OfflineResponse
     try {
       response = await options.request(offlineEndpoint(item), {
@@ -289,7 +313,7 @@ export const syncQueue = async (options: SyncQueueOptions): Promise<SyncQueueRes
           'Content-Type': 'application/json',
           Accept: 'application/json',
           'X-Requested-With': 'XMLHttpRequest',
-          ...(options.csrfToken() ? { 'X-CSRF-TOKEN': options.csrfToken() as string } : {}),
+          ...(token ? { 'X-XSRF-TOKEN': token } : {}),
         },
         body: JSON.stringify({ ...item.payload, _idempotency_key: item.id }),
         credentials: 'same-origin',
@@ -299,19 +323,22 @@ export const syncQueue = async (options: SyncQueueOptions): Promise<SyncQueueRes
       break
     }
 
-    if (response.status === 0 || (response.status >= 200 && response.status < 400)) {
+    // Solo una redirección del servidor confirma el guardado. Un 200 puede ser un portal cautivo.
+    if (response.status === 0 || (response.status >= 300 && response.status < 400)) {
       items = items.filter((candidate) => candidate.id !== item.id)
       writeQueue(storage, userId, items)
       result.sent++
       continue
     }
 
+    if (response.status >= 200 && response.status < 300) break
+
     if (response.status === 401 || response.status === 419) {
       result.authRequired = true
       break
     }
 
-    if (response.status === 429 || response.status >= 500) break
+    if (response.status === 409 || response.status === 429 || response.status >= 500) break
 
     const messages = messagesFrom(await readBody(response))
     const reject = (error: string) => {

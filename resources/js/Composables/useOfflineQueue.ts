@@ -15,6 +15,7 @@ import {
   removeOfflineItem,
   saveVehicles,
   syncQueue,
+  xsrfTokenFromCookie,
   type OfflineItem,
   type OfflineKind,
   type OfflineVehicle,
@@ -30,7 +31,7 @@ const state = reactive({
 
 const browserStorage = () => window.localStorage
 
-const readCsrfToken = () => document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || null
+const readXsrfToken = () => (typeof document === 'undefined' ? null : xsrfTokenFromCookie(document.cookie))
 
 const refresh = () => {
   state.items = state.userId === null ? [] : readQueue(browserStorage(), state.userId)
@@ -98,7 +99,7 @@ export function useOfflineQueue() {
         storage: browserStorage(),
         userId: state.userId,
         request: (url, init) => fetch(url, init),
-        csrfToken: readCsrfToken,
+        xsrfToken: readXsrfToken,
       })
 
       state.authRequired = result.authRequired
