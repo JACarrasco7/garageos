@@ -41,7 +41,7 @@ import {
   Trash2,
   Download,
 } from 'lucide-vue-next'
-import { euros, formatDate } from '@/lib/format'
+import { euros, formatConsumption, formatDate, formatNumber } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { menuConfig, type MenuConfig } from '@/lib/menu'
 
@@ -105,6 +105,7 @@ const copied = ref(false)
 const marketplaceCopied = ref(false)
 const expiresAt = ref(props.vehicle.share_expires_at ?? '')
 watch(() => props.vehicle.share_expires_at, (value) => { expiresAt.value = value ?? '' })
+const shareErrors = ref<Record<string, string>>({})
 const { confirm, prompt } = useConfirm()
 
 const shareSummary = computed(() => {
@@ -181,7 +182,13 @@ const saveShare = async (changes: {
       share_private: props.vehicle.share_private,
       ...changes,
     },
-    { preserveScroll: true, preserveState: true },
+    { preserveScroll: true, preserveState: true,
+      onSuccess: () => { shareErrors.value = {} },
+      onError: (errors) => {
+        shareErrors.value = errors
+        if (errors.share_expires_at) expiresAt.value = props.vehicle.share_expires_at ?? ''
+      },
+    },
   )
 }
 
@@ -415,11 +422,11 @@ const ecoLabelColors: Record<string, string> = {
                 Emisiones CO2
                 <span v-if="fromCatalog('emissions_co2')" class="ml-1.5 text-[11px] font-normal text-muted-foreground/80">catálogo</span>
               </dt>
-              <dd class="font-medium">{{ props.vehicle.emissions_co2 }} g/km</dd>
+              <dd class="font-medium">{{ formatNumber(props.vehicle.emissions_co2) }} g/km</dd>
             </div>
             <div v-if="props.vehicle.official_consumption">
               <dt class="text-muted-foreground">Consumo oficial</dt>
-              <dd class="font-medium">{{ props.vehicle.official_consumption }} l/100km</dd>
+              <dd class="font-medium">{{ formatConsumption(props.vehicle.official_consumption) }}</dd>
             </div>
             <div v-if="props.vehicle.color">
               <dt class="text-muted-foreground">Color</dt>
@@ -618,8 +625,11 @@ const ecoLabelColors: Record<string, string> = {
               id="share-expires-at"
               v-model="expiresAt"
               type="date"
+              :class="{ 'border-destructive': shareErrors.share_expires_at }"
+              :aria-invalid="!!shareErrors.share_expires_at"
               @change="saveShare({ share_expires_at: expiresAt || null })"
             />
+            <p v-if="shareErrors.share_expires_at" class="text-sm text-destructive">{{ shareErrors.share_expires_at }}</p>
             <p class="text-xs text-muted-foreground">Déjalo vacío si no quieres que caduque.</p>
           </div>
 

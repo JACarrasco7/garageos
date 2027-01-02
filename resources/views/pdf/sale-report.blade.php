@@ -32,7 +32,7 @@
             <tr><th>Marca</th><td>{{ $vehicle->brand }}</td></tr>
             <tr><th>Modelo</th><td>{{ $vehicle->model }}</td></tr>
             <tr><th>Año</th><td>{{ $vehicle->year }}</td></tr>
-            <tr><th>Kilómetros</th><td>{{ number_format($vehicle->current_km) }} km</td></tr>
+            <tr><th>Kilómetros</th><td>{{ number_format($vehicle->current_km, 0, ',', '.') }} km</td></tr>
             <tr><th>Combustible</th><td>{{ ucfirst($vehicle->fuel_type->value) }}</td></tr>
             @if($vehicle->specs)
                 <tr><th>Cilindrada</th><td>{{ $vehicle->specs->engine_cc }} cc</td></tr>
@@ -53,7 +53,7 @@
                         <td>{{ $entry->service_date->format('d/m/Y') }}</td>
                         <td>{{ ucfirst($entry->type) }}</td>
                         <td>{{ $entry->title }}</td>
-                        <td>{{ $entry->cost ? number_format($entry->cost, 2) . ' €' : '-' }}</td>
+                        <td>{{ $entry->cost ? number_format($entry->cost, 2, ',', '.') . ' €' : '-' }}</td>
                     </tr>
                 @endforeach
             </tbody>

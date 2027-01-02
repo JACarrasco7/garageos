@@ -60,6 +60,31 @@ test('el primer dato de un coche con 0 km no pregunta', function () {
     expect($zero->fresh()->current_km)->toBe(1500000);
 });
 
+test('una lectura menor que otra de la misma fecha pide confirmación y se puede guardar', function () {
+    $vehicle = Vehicle::factory()->for(Garage::factory()->for($this->user))->create(['current_km' => 260000]);
+
+    actingAs($this->user)
+        ->post(route('vehicles.km.store', $vehicle), ['km' => 100, 'recorded_at' => '2026-06-15'])
+        ->assertSessionHasErrors(['km' => 'Es menos que los 260.000 km ya apuntados. ¿Guardar de todas formas?']);
+
+    expect($vehicle->kmHistory()->where('km', 100)->exists())->toBeFalse();
+
+    actingAs($this->user)
+        ->post(route('vehicles.km.store', $vehicle), ['km' => 100, 'recorded_at' => '2026-06-15', 'confirmar_km' => true])
+        ->assertSessionHasNoErrors();
+
+    expect($vehicle->kmHistory()->where('km', 100)->exists())->toBeTrue()
+        ->and($vehicle->fresh()->current_km)->toBe(260000);
+});
+
+test('una fecha antigua con menos km que las posteriores no pide confirmación', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.km.store', $this->vehicle), ['km' => 80000, 'recorded_at' => '2026-01-01'])
+        ->assertSessionHasNoErrors();
+
+    expect($this->vehicle->kmHistory()->where('km', 80000)->exists())->toBeTrue();
+});
+
 test('pide confirmación en trabajos, varios trabajos, gastos, ITV y averías', function () {
     actingAs($this->user)
         ->post(route('maintenance.store', $this->vehicle), [

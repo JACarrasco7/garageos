@@ -10,7 +10,7 @@ import NoticeBar from '@/Components/NoticeBar.vue'
 import PageHeader from '@/Components/PageHeader.vue'
 import PlateBadge from '@/Components/PlateBadge.vue'
 import { Badge } from '@/Components/ui/badge'
-import { euros, formatDate, formatKm } from '@/lib/format'
+import { euros, formatDate, formatKm, formatNumber } from '@/lib/format'
 import { maintenanceTypes } from '@/lib/maintenance'
 import { fuelTypes } from '@/lib/vehicle'
 
@@ -153,11 +153,11 @@ const sectionClass = 'rounded-[10px] border border-border bg-card p-4'
             </div>
             <div v-if="vehicle.engine_cc">
               <dt class="text-muted-foreground">Cilindrada</dt>
-              <dd class="font-medium">{{ vehicle.engine_cc }} cc</dd>
+              <dd class="font-medium">{{ formatNumber(vehicle.engine_cc) }} cc</dd>
             </div>
             <div v-if="vehicle.power_hp">
               <dt class="text-muted-foreground">Potencia</dt>
-              <dd class="font-medium">{{ vehicle.power_hp }} CV</dd>
+              <dd class="font-medium">{{ formatNumber(vehicle.power_hp) }} CV</dd>
             </div>
             <div v-if="itv?.next_date || vehicle.itv_expiry">
               <dt class="text-muted-foreground">ITV hasta</dt>

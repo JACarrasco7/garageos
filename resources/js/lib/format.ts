@@ -14,6 +14,14 @@ export const formatNumber = (value: number) => value.toLocaleString('es-ES', { u
 
 export const formatKm = (km: number) => `${formatNumber(km)} km`;
 
+const toNumber = (value: number | string) => Number(typeof value === 'string' ? value.replace(',', '.') : value);
+
+/** Número con separadores de miles y coma decimal, como se escribe en España. */
+export const formatDecimal = (value: number | string, decimals = 1) =>
+  toNumber(value).toLocaleString('es-ES', { maximumFractionDigits: decimals, useGrouping: 'always' } as Intl.NumberFormatOptions);
+
+export const formatConsumption = (value: number | string) => `${formatDecimal(value)} l/100 km`;
+
 export const euros = (amount: number | string) =>
   Number(amount).toLocaleString('es-ES', {
     style: 'currency',

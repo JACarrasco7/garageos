@@ -14,10 +14,21 @@ class KmConfirmation
 
     public const MAX_KM_PER_DAY = 300;
 
-    public static function messageFor(Vehicle $vehicle, ?int $km, ?string $date): ?string
+    public static function messageFor(Vehicle $vehicle, ?int $km, ?string $date, bool $checkLower = false): ?string
     {
         if ($km === null || $km <= 0) {
             return null;
+        }
+
+        $timeline = KmTimeline::for($vehicle);
+        $when = $date !== null ? CarbonImmutable::parse($date) : null;
+
+        if ($checkLower && $when !== null) {
+            $higher = $timeline->higherReadingUpTo($when, $km);
+
+            if ($higher !== null) {
+                return 'Es menos que los '.self::format($higher).' km ya apuntados. ¿Guardar de todas formas?';
+            }
         }
 
         $current = (int) $vehicle->current_km;
@@ -31,15 +42,15 @@ class KmConfirmation
             return self::message($km, $current);
         }
 
-        if ($date === null) {
+        if ($when === null) {
             return null;
         }
 
-        $last = KmTimeline::for($vehicle)->latestReading();
+        $last = $timeline->latestReading();
         $lastKm = $last['km'] ?? $current;
         $lastDate = $last['date'] ?? today()->toDateString();
         $days = (int) CarbonImmutable::parse($lastDate)->startOfDay()
-            ->diffInDays(CarbonImmutable::parse($date)->startOfDay());
+            ->diffInDays($when->startOfDay());
 
         if ($days >= 1 && $km - $lastKm > self::MAX_KM_PER_DAY * $days) {
             return self::message($km, $current);

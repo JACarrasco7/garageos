@@ -135,6 +135,25 @@ trait HandlesVehicleInput
         return $rules;
     }
 
+    /**
+     * Nombres en español de la ficha técnica, las emisiones y el consumo en los errores.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $attributes = [
+            'emissions_co2' => 'el CO₂',
+            'official_consumption' => 'el consumo oficial',
+        ];
+
+        foreach (TechnicalSheet::attributes() as $field => $label) {
+            $attributes["specs.{$field}"] = $label;
+        }
+
+        return $attributes;
+    }
+
     protected function confirmRules(): array
     {
         return [

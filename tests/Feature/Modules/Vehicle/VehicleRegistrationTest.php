@@ -113,6 +113,27 @@ test('la ficha técnica se guarda al crear y al editar', function () {
         ->and($coche->specs()->first()->transmission)->toBeNull();
 });
 
+test('al editar el coche los errores de la ficha técnica salen en español', function () {
+    actingAs($this->user)->post(route('vehicles.store'), $this->payload)->assertSessionHasNoErrors();
+    $coche = Vehicle::sole();
+
+    actingAs($this->user)
+        ->put(route('vehicles.update', $coche), [
+            ...$this->payload,
+            'garage_id' => $coche->garage_id,
+            'power_hp' => 4000,
+            'doors' => 9,
+            'emissions_co2' => 600,
+            'official_consumption' => 60,
+        ])
+        ->assertSessionHasErrors([
+            'specs.power_hp' => 'La potencia no puede ser mayor que 3000.',
+            'specs.doors' => 'El número de puertas no puede ser mayor que 6.',
+            'emissions_co2' => 'Las emisiones de CO2 no pueden superar 500 g/km.',
+            'official_consumption' => 'El consumo oficial no puede superar 50 l/100 km.',
+        ]);
+});
+
 test('la foto del alta queda guardada como principal', function () {
     Storage::fake('public');
 

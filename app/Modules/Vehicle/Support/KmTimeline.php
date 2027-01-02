@@ -106,7 +106,7 @@ class KmTimeline
     }
 
     /**
-     * Si después de esa fecha ya hay una lectura con más kilómetros.
+     * Si la lectura no cuadra con otra de antes o de después de esa fecha.
      */
     public function errorFor(CarbonInterface $date, int $km): ?string
     {
@@ -117,11 +117,35 @@ class KmTimeline
             return "Antes de esa fecha ya tenía {$format($bounds['min'])} km.";
         }
 
-        if ($bounds['max'] !== null && $km > $bounds['max']) {
-            return "Después de esa fecha tenía {$format($bounds['max'])} km.";
+        return $this->higherReadingAfterErrorFor($date, $km);
+    }
+
+    /**
+     * Si después de esa fecha ya hay una lectura con menos kilómetros que la nueva.
+     */
+    public function higherReadingAfterErrorFor(CarbonInterface $date, int $km): ?string
+    {
+        $max = $this->boundsAt($date)['max'];
+
+        if ($max !== null && $km > $max) {
+            return 'Después de esa fecha tenía '.number_format($max, 0, ',', '.').' km.';
         }
 
         return null;
+    }
+
+    /**
+     * La lectura más alta apuntada en esa fecha o antes, si supera a la nueva.
+     */
+    public function higherReadingUpTo(CarbonInterface $date, int $km): ?int
+    {
+        $day = $date->toDateString();
+
+        $higher = $this->consistent()
+            ->filter(fn (array $reading) => $reading['date'] <= $day && $reading['km'] > $km)
+            ->max('km');
+
+        return $higher !== null ? (int) $higher : null;
     }
 
     public function hasHigherReadingAfter(string $date, int $km): bool

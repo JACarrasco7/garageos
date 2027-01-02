@@ -45,16 +45,35 @@ test('el alta deja la primera lectura y guardar otra actualiza el coche', functi
         ->and($this->vehicle->kmHistory()->count())->toBe(2);
 });
 
-test('no deja guardar una lectura que no cuadra con las demás', function (int $km, string $date, string $message) {
+test('una lectura que baja pide confirmación y una que sube de más no se guarda', function (int $km, string $date, string $message) {
     ($this->service)('2025-06-15', 80000);
 
     actingAs($this->user)
         ->post(route('vehicles.km.store', $this->vehicle), ['km' => $km, 'recorded_at' => $date])
         ->assertSessionHasErrors(['km' => $message]);
 })->with([
-    'baja' => [70000, '2026-01-01', 'Antes de esa fecha ya tenía 80.000 km.'],
+    'baja' => [70000, '2026-01-01', 'Es menos que los 80.000 km ya apuntados. ¿Guardar de todas formas?'],
     'sube de más' => [120000, '2026-01-01', 'Después de esa fecha tenía 100.000 km.'],
 ]);
+
+test('con confirmar_km guarda una lectura baja sin bajar los km del coche', function () {
+    ($this->service)('2025-06-15', 80000);
+
+    actingAs($this->user)
+        ->post(route('vehicles.km.store', $this->vehicle), ['km' => 70000, 'recorded_at' => '2026-01-01', 'confirmar_km' => true])
+        ->assertSessionHasNoErrors();
+
+    expect($this->vehicle->kmHistory()->where('km', 70000)->exists())->toBeTrue()
+        ->and($this->vehicle->fresh()->current_km)->toBe(100000);
+});
+
+test('una fecha antigua con menos km que las lecturas posteriores no avisa', function () {
+    actingAs($this->user)
+        ->post(route('vehicles.km.store', $this->vehicle), ['km' => 80000, 'recorded_at' => '2025-01-01'])
+        ->assertSessionHasNoErrors();
+
+    expect($this->vehicle->kmHistory()->where('km', 80000)->exists())->toBeTrue();
+});
 
 test('un solo dato mal escrito no estropea a los demás', function () {
     ($this->service)('2024-06-15', 60000);
