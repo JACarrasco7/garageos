@@ -135,17 +135,17 @@ const useSuggested = (date: string) => {
 }
 
 const saveNext = () => {
-  if (!props.panel.rule) return
-  router.put(
-    route('alert-rules.update', props.panel.rule.id),
-    {
-      trigger_date: nextForm.trigger_date || null,
-      advance_days: props.panel.rule.advance_days,
-      advance_km: props.panel.rule.advance_km,
-      is_active: props.panel.rule.is_active,
-    },
-    { preserveScroll: true, preserveState: true },
-  )
+  const rule = props.panel.rule
+  if (!rule) return
+
+  nextForm
+    .transform((data) => ({
+      trigger_date: data.trigger_date || null,
+      advance_days: rule.advance_days,
+      advance_km: rule.advance_km,
+      is_active: rule.is_active,
+    }))
+    .put(route('alert-rules.update', rule.id), { preserveScroll: true, preserveState: true })
 }
 
 const toggleTurismo = () => {
@@ -204,6 +204,7 @@ const toggleTurismo = () => {
           <div class="min-w-40 flex-1 space-y-1">
             <Label for="itv-next-date">Próxima ITV</Label>
             <Input id="itv-next-date" v-model="nextForm.trigger_date" type="date" />
+            <p v-if="nextForm.errors.trigger_date" class="text-sm text-destructive">{{ nextForm.errors.trigger_date }}</p>
           </div>
           <Button type="submit" size="sm" :disabled="nextForm.processing">Guardar fecha</Button>
           <Button v-if="panel.estimated && panel.next_date" type="button" size="sm" variant="ghost" @click="useSuggested(panel.next_date)">

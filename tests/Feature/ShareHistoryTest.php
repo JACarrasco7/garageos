@@ -15,7 +15,7 @@ beforeEach(function () {
     Storage::fake('local');
     $this->user = User::factory()->create();
     $this->garage = Garage::factory()->create(['user_id' => $this->user->id]);
-    $this->vehicle = Vehicle::factory()->create(['garage_id' => $this->garage->id]);
+    $this->vehicle = Vehicle::factory()->create(['garage_id' => $this->garage->id, 'current_km' => 500]);
 });
 
 function addEntryWithInvoice($test)

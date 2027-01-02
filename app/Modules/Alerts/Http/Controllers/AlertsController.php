@@ -42,9 +42,16 @@ class AlertsController extends Controller
 
     public function update(UpdateAlertRuleRequest $request, AlertRule $rule): RedirectResponse
     {
-        $rule->update($request->validated());
+        $data = $request->validated();
+        $removedDate = $rule->trigger_date !== null
+            && array_key_exists('trigger_date', $data)
+            && blank($data['trigger_date']);
 
-        return back()->with('success', 'Aviso guardado.');
+        $rule->update($data);
+
+        return back()->with('success', $removedDate
+            ? 'Aviso guardado. Se ha quitado la fecha.'
+            : 'Aviso guardado.');
     }
 
     public function store(StoreAlertRuleRequest $request, Vehicle $vehicle): RedirectResponse
